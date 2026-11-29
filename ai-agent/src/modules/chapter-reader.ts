@@ -5,6 +5,7 @@ import {
   getCurrentCourseId,
 } from "./learning-progress";
 import { initMachineFullscreen } from "./machine-fullscreen";
+import { topicCourses } from "../topic-catalog";
 
 type Chapter = {
   id: string;
@@ -68,9 +69,12 @@ const courseGroups: Record<string, ModuleGroup[]> = {
   ],
 };
 
+for (const course of topicCourses) courseGroups[course.id] = course.groups;
+
 function coverageFor(view: HTMLElement): string[] {
   const coverage = ["概念"];
   if (view.querySelector(".lesson-brief")) coverage.push("案例");
+  if (view.querySelector(".code-sketch")) coverage.push("代码");
   if (view.querySelector(".machine")) coverage.push("实验");
   if (view.querySelector(".decision, .fact-boundary, .environment-matrix")) coverage.push("权衡");
   if (view.querySelector(".interview")) coverage.push("自测");
@@ -96,7 +100,7 @@ function buildCourseMap(chapters: Chapter[], courseId: string): HTMLElement {
   map.setAttribute("aria-labelledby", "reader-map-title");
   map.innerHTML = `
     <header class="reader-map-head">
-      <span class="label-mono">PROJECT CASE · ${structure}</span>
+      <span class="label-mono">${document.body.dataset.track === "topic" ? "TOPIC" : "PROJECT CASE"} · ${structure}</span>
       <h2 id="reader-map-title">本课学习目录</h2>
       <p>可以按顺序阅读，也可以从最接近当前问题的一章开始。</p>
     </header>`;

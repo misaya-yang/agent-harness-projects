@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="从何时值得检索讲起，经过切块、向量索引、混合检索、重排、查询改写、引用组装到评测排障。" />
+  <meta property="og:type" content="website" /><meta property="og:title" content="RAG：从文档切块到有出处的答案" /><meta property="og:description" content="从何时值得检索讲起，经过切块、向量索引、混合检索、重排、查询改写、引用组装到评测排障。" /><meta property="og:url" content="https://harness.lvy-u.chatgpt.site/rag" />
+  <link rel="canonical" href="https://harness.lvy-u.chatgpt.site/rag" /><meta name="twitter:card" content="summary" /><title>RAG：从文档切块到有出处的答案</title>
+  <link rel="icon" href="/atlas-mark.svg" type="image/svg+xml" />
+  <link href="/src/styles/course.css" rel="stylesheet" />
+  <link href="/src/styles/topic.css" rel="stylesheet" />
+  <link href="/src/styles/topic-rag.css" rel="stylesheet" />
+  <script>document.documentElement.classList.add("js");try{const t=localStorage.getItem("codex-atlas-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("rm");</script>
+</head>
+<body class="topic-page" data-agent="rag" data-track="topic">
+  <a class="skip-link" href="#main">跳到正文</a><div class="progress-line" aria-hidden="true"></div>
+  <header class="topbar"><button class="menu-btn" type="button" data-menu-btn aria-expanded="false" aria-controls="chapter-nav">章节</button><a class="brand" href="/"><img src="/atlas-mark.svg" width="27" height="27" alt="">Agent 工程手册</a><div class="topbar-actions"><div data-series-nav data-variant="top"><a class="series-fallback" href="/">技术专题</a></div><button class="theme-btn" type="button" data-theme-toggle aria-label="切换到深色模式"><span aria-hidden="true" data-theme-icon>◐</span><span data-theme-label>深色模式</span></button></div></header>
+  <nav class="chapter-nav" id="chapter-nav" data-menu-panel hidden aria-label="课程章节"><a href="#top" data-spy-link><span class="no">00</span>学习入口</a><a href="#why" data-spy-link><span class="no">01</span>何时检索</a><a href="#chunking" data-spy-link><span class="no">02</span>切块</a><a href="#embedding" data-spy-link><span class="no">03</span>向量与索引</a><a href="#hybrid" data-spy-link><span class="no">04</span>混合检索</a><a href="#rerank" data-spy-link><span class="no">05</span>重排</a><a href="#query" data-spy-link><span class="no">06</span>查询改写</a><a href="#assembly" data-spy-link><span class="no">07</span>组装与引用</a><a href="#agentic" data-spy-link><span class="no">08</span>Agentic RAG</a><a href="#practice" data-spy-link><span class="no">09</span>评测与排障</a></nav>
+  <aside class="rail" aria-label="课程章节">
+      <p class="rail-course">RAG</p><a href="#top" data-spy-link><span class="no">00</span>学习入口</a><a href="#why" data-spy-link><span class="no">01</span>何时检索</a><a href="#chunking" data-spy-link><span class="no">02</span>切块</a><a href="#embedding" data-spy-link><span class="no">03</span>向量与索引</a><a href="#hybrid" data-spy-link><span class="no">04</span>混合检索</a><a href="#rerank" data-spy-link><span class="no">05</span>重排</a><a href="#query" data-spy-link><span class="no">06</span>查询改写</a><a href="#assembly" data-spy-link><span class="no">07</span>组装与引用</a><a href="#agentic" data-spy-link><span class="no">08</span>Agentic RAG</a><a href="#practice" data-spy-link><span class="no">09</span>评测与排障</a><button class="theme-btn rail-theme" type="button" data-theme-toggle aria-label="切换到深色模式"><span aria-hidden="true" data-theme-icon>◐</span><span data-theme-label>深色模式</span></button></aside>
+  <main id="main">
+    <div data-series-nav data-variant="tabs"><nav class="course-tabs" aria-label="选择 Agent 课程"><a href="/">全部课程</a><a href="/harness">Agent Harness</a><a href="/tools">工具管理</a><a href="/context">上下文工程</a><a href="/memory">记忆管理</a><a href="/rag" aria-current="page">RAG</a><a href="/eval">Agent 评测</a><a href="/multi-agent">多 Agent</a></nav></div>
+    <section class="hero shell" id="top" data-spy>
+      <div class="hero-grid">
+        <div data-reveal>
+          <p class="eyebrow label-mono">TOPIC / RETRIEVAL · CHUNK → INDEX → RANK → CITE</p>
+          <h1>RAG：从文档切块<span class="alt">到有出处的答案。</span></h1>
+          <p class="sub">一条坏答案可能坏在五个地方：文档切得不对，向量没召回，排序没排上来，上下文组装出错，或者模型没有照着来源回答。本专题沿检索链路逐环讲机制、算数量级、给排查方法，最后用指标把一条坏答案定位到具体环节。</p>
+          <ul class="hero-outcomes" aria-label="学完本专题你将能够"><li>按语料规模、查询量和更新频率，用数字在 RAG、长上下文与微调之间做选择</li><li>估算切块数、索引内存和重排延迟，说清 chunk size、overlap、efSearch 各自换来了什么</li><li>写出 BM25 + 向量的 RRF 融合，解释错误码查询为什么离不开稀疏检索</li><li>设计带来源编号的上下文和引用校验，让“资料里没有”成为合法答案</li><li>用 recall@k、MRR、nDCG 与 faithfulness 把坏答案归因到检索、排序或生成</li></ul>
+          <div class="hero-cta"><a class="btn-primary" href="#why">从第一个故障开始 <span class="arrow" aria-hidden="true">→</span></a><a class="btn-secondary" href="#practice">直接看评测与排障</a></div>
+        </div>
+        <figure class="hero-loop" data-hero-loop data-reveal data-reveal-delay="120">
+          <svg viewBox="0 0 480 360" role="img" aria-labelledby="rg-hero-title rg-hero-desc">
+            <title id="rg-hero-title">RAG 检索链路</title>
+            <desc id="rg-hero-desc">切块、建索引、召回、重排和带引用生成首尾相接；评测结果再反馈到切块与索引。</desc>
+            <circle class="ring" cx="240" cy="180" r="128"/>
+            <g class="hnode"><circle cx="240" cy="48" r="38"/><text x="240" y="44" text-anchor="middle">切块</text><text class="hno" x="240" y="61" text-anchor="middle">CHUNK</text></g>
+            <g class="hnode"><circle cx="365" cy="140" r="38"/><text x="365" y="136" text-anchor="middle">索引</text><text class="hno" x="365" y="153" text-anchor="middle">INDEX</text></g>
+            <g class="hnode"><circle cx="318" cy="288" r="38"/><text x="318" y="284" text-anchor="middle">召回</text><text class="hno" x="318" y="301" text-anchor="middle">RETRIEVE</text></g>
+            <g class="hnode"><circle cx="162" cy="288" r="38"/><text x="162" y="284" text-anchor="middle">重排</text><text class="hno" x="162" y="301" text-anchor="middle">RERANK</text></g>
+            <g class="hnode"><circle cx="115" cy="140" r="38"/><text x="115" y="136" text-anchor="middle">引用</text><text class="hno" x="115" y="153" text-anchor="middle">CITE</text></g>
+            <circle class="packet" cx="240" cy="52" r="5"><animateTransform attributeName="transform" type="rotate" from="0 240 180" to="360 240 180" dur="7s" repeatCount="indefinite"/></circle>
+          </svg>
+          <figcaption><span>retrieve · rank · cite · measure</span><button class="pause-btn" type="button" data-loop-pause aria-pressed="false">⏸ 暂停</button></figcaption>
+        </figure>
+      </div>
+      <div class="hero-meta label-mono" aria-label="课程范围"><span>技术专题 · TOPIC / RETRIEVAL</span><span>9 章 · 09 个交互实验</span><span>场景 → 机制 → 推算 → 判断</span></div>
+      <div class="fact-boundary" data-reveal><span class="label-mono">教学边界</span><strong>这里归纳通用做法，不描述某个产品的内部实现。</strong><span class="prose">标明出处的数字来自论文或官方工程博客；其余数字（价格、延迟、曲线形状）都是页面内计算的教学示例，用来比较数量级，换到自己的系统要重新测量。</span></div>
+    </section>
+
+    <section class="chapter shell" id="why" data-spy>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 01 · WHEN TO RETRIEVE</span><h2>员工问“试用期能休年假吗”，模型自信地引用了一条公司从未写过的制度。</h2><p class="lede">这家公司的员工手册从没进过模型的训练数据，模型却照样给出一个流畅、具体、错误的答案。要让它答对，有三条路：把手册片段检索出来放进提示，把整本手册塞进长上下文，或者用手册微调模型。先判断：手册 15 万 token、每天 1 万次提问、每月改一次，哪条路最便宜，哪条路最不容易出错？</p></header>
+        <div class="spread">
+          <article class="prose" data-reveal>
+            <h3>参数记忆与外部记忆</h3>
+            <p>模型在训练中学到的知识存在权重里，叫参数记忆 (parametric memory)。它有三个工程上的硬伤：训练截止之后的事不知道；说不出某句话出自哪份文件；无法按用户权限隐藏内容。</p>
+            <p>Lewis 等人 2020 年提出 RAG (Retrieval-Augmented Generation)：在生成模型前面接一个可检索的外部索引，称为非参数记忆 (non-parametric memory)。知识放在索引里，改文档就是改知识；检索结果自带出处。</p>
+            <p>代价是多了一条会出错的链路。模型答错时，可能是索引里根本没有答案，可能是有但没检索到，可能是检索到了却没排进前几名，也可能排进了但模型没用上。后面八章按这条链路逐环拆开。</p>
+            <h3>三条路各管什么</h3>
+            <p><strong>微调</strong> (fine-tuning) 擅长改变行为：格式、语气、领域里的推理习惯。它不擅长注入会变化的事实：政策每改一次就要重训一次，答案也给不出出处。</p>
+            <p><strong>长上下文直接塞入</strong> (long-context stuffing) 没有“检索漏了”这类故障，但每次查询都为整个语料付费。Liu 等人还发现，相关信息落在长输入的中段时，模型的利用率明显下降，这个现象叫 lost in the middle。</p>
+            <p><strong>RAG</strong> 每次只为 k 个片段付费，代价是检索可能漏掉答案。</p>
+          </article>
+          <article class="lesson-brief" data-reveal><span class="label-mono">REFERENCE POINT</span><h3>一个公开的分界：约 20 万 token</h3><p>Anthropic 在 Contextual Retrieval 一文中建议：知识库小于 200,000 token（约 500 页）时，可以直接把整个知识库放进提示，再配合提示缓存降低延迟和成本；更大的知识库才需要检索。</p><p>这条分界值得记住，但它没有考虑查询量。同样是 15 万 token，每天 100 次和每天 1 万次提问，是两本完全不同的账。</p></article>
+        </div>
+        <div class="table-wrap" data-reveal><table class="num-table"><caption>三条路的定性对比</caption><thead><tr><th>方案</th><th>更新知识</th><th>能否给出处</th><th>按权限过滤</th><th>每次查询的输入</th><th>主要风险</th></tr></thead><tbody><tr><td>RAG</td><td>重建受影响片段的索引</td><td>能，片段带来源</td><td>能，检索时过滤</td><td>k × 片段大小</td><td>漏召回、排序错</td></tr><tr><td>长上下文</td><td>替换提示里的文档</td><td>能，需自己标页码</td><td>难，整库可见</td><td>整个语料</td><td>成本随语料线性增长、中段遗忘</td></tr><tr><td>微调</td><td>重新训练</td><td>不能</td><td>不能</td><td>只有问题</td><td>事实过时、错误难以察觉</td></tr></tbody></table></div>
+        <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>手册 150,000 token，系统提示加问题约 600 token。教学价格：每百万输入 token $3。</li><li>长上下文每次输入 150,600 token，约 $0.452；每天 1 万次约 $4,518。</li><li>RAG 取 8 个 400 token 的片段：每次 8 × 400 + 600 = 3,800 token，约 $0.0114；每天约 $114。</li><li>若长上下文命中提示缓存，缓存读取按基础价的 10% 计（教学假设）：每次 150,000 × $0.3 / 10⁶ + 600 × $3 / 10⁶ ≈ $0.047，每天约 $468，仍是 RAG 的 4 倍多。</li><li>结论：这个规模两条路都可行，成本相差一个数量级。准确率要另外测，不能从成本推出来。</li></ol></div>
+        <p class="topic-note predict" data-reveal><strong>先猜：</strong>把每日查询从 1 万次降到 200 次，再勾上缓存，长上下文的日成本会是 RAG 的几倍？</p>
+        <div class="machine" id="rg-cost" data-verdict="warn" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>长上下文 vs RAG 成本计算器</strong></span><span class="label-mono" data-status>窗口 200k · 装得下</span></div>
+          <div class="machine-body calc-layout">
+            <div class="calc-controls">
+              <label>语料大小（token） <span data-show="corpus">150k</span><input type="range" min="10" max="2000" step="10" value="150" data-var="corpus"></label>
+              <label>每日查询 <span data-show="qpd">10k</span><input type="range" min="100" max="50000" step="100" value="10000" data-var="qpd"></label>
+              <label>输入价格（每百万 token） <span data-show="price">$3</span><input type="range" min="0.5" max="15" step="0.5" value="3" data-var="price"></label>
+              <label>上下文窗口<select data-var="window"><option value="128">128k</option><option value="200" selected>200k</option><option value="1000">1M</option></select></label>
+              <label>检索片段数 k <span data-show="k">8</span><input type="range" min="2" max="20" step="1" value="8" data-var="k"></label>
+              <label>片段大小（token） <span data-show="chunk">400</span><input type="range" min="200" max="1000" step="50" value="400" data-var="chunk"></label>
+              <label>长上下文命中缓存（读取价按 10% 计）<input type="checkbox" data-var="cache"></label>
+              <div class="calc-presets"><button class="cbtn" type="button" data-preset='{"qpd":200,"cache":1}'>低频 + 缓存</button><button class="cbtn" type="button" data-preset='{"corpus":800,"window":1000}'>80 万 token / 1M 窗口</button><button class="cbtn" type="button" data-preset='{"corpus":150,"qpd":10000,"cache":0,"window":200}'>复原</button></div>
+            </div>
+            <div class="calc-view">
+              <dl class="calc-readouts"><div><dt>长上下文 / 次</dt><dd data-out="stuffTok">150.6k</dd></div><div><dt>RAG / 次</dt><dd data-out="ragTok">3.8k</dd></div><div><dt>长上下文 / 日</dt><dd data-out="stuffDay">$4,518</dd></div><div><dt>RAG / 日</dt><dd data-out="ragDay">$114</dd></div><div class="is-key"><dt>成本倍数</dt><dd data-out="ratio">39.6×</dd></div></dl>
+              <div data-view><svg class="topic-bars" viewBox="0 0 360 80" role="img" aria-label="长上下文 tokens 150.6k，RAG tokens 3.8k"><g transform="translate(0 0)"><text class="bar-label" x="0" y="13">长上下文 tokens</text><rect class="bar bar-mute" x="0" y="19" width="305.4" height="12" rx="3"/><text class="bar-value" x="311.4" y="29.5">150.6k</text></g><g transform="translate(0 40)"><text class="bar-label" x="0" y="13">RAG tokens</text><rect class="bar bar-accent" x="0" y="19" width="7.7" height="12" rx="3"/><text class="bar-value" x="13.7" y="29.5">3.8k</text></g></svg><svg class="topic-bars" viewBox="0 0 360 80" role="img" aria-label="长上下文 $/日 $4,518，RAG $/日 $114"><g transform="translate(0 0)"><text class="bar-label" x="0" y="13">长上下文 $/日</text><rect class="bar bar-mute" x="0" y="19" width="305.4" height="12" rx="3"/><text class="bar-value" x="311.4" y="29.5">$4,518</text></g><g transform="translate(0 40)"><text class="bar-label" x="0" y="13">RAG $/日</text><rect class="bar bar-accent" x="0" y="19" width="7.7" height="12" rx="3"/><text class="bar-value" x="13.7" y="29.5">$114</text></g></svg></div>
+              <p class="stage-note" data-note>装得下，但每次查询要多付 39.6 倍的输入成本。语料越大、查询越多，差距越大；先确认长上下文的准确率是否值这个价。</p>
+            </div>
+          </div>
+        </div>
+        <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“已经有 100 万 token 的上下文窗口了，为什么还要做 RAG？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">三个理由。<strong>成本</strong>：每次查询都为整个语料付费，倍数约等于“语料 ÷ 检索片段总长”，查询一多，绝对金额很大。<strong>准确率</strong>：信息落在长输入中段时利用率下降，语料越长越明显；检索把相关内容放到前面。<strong>治理</strong>：检索可以按权限、版本、生效日期过滤，整库塞入做不到。反过来，语料小、查询少、没有权限要求时，长上下文更简单，也没有漏召回。</div></details></div></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>一份 300 页的产品手册（约 15 万 token），每月更新一次，每天约 200 次提问，要求答案给出页码。整本放进长上下文是否合理？<strong>答案：</strong>合理，可以作为起点。按本页教学价格，带缓存每天约 200 × $0.047 ≈ $9；窗口装得下，没有漏召回；页码在放入时逐页标注即可。该改走 RAG 的信号是：手册涨到窗口的一半以上，查询量涨两个数量级，或者要按用户权限隐藏章节。</p><p><strong>带走一句话：</strong>先按语料大小、查询量和权限需求算账，再决定要不要建检索链路。成本倍数只取决于语料与片段之比，查询量决定的是绝对金额。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/context#budget">上下文工程 · 预算分配</a><a href="/context#cache">上下文工程 · 顺序与缓存</a><a href="/memory#retrieval">记忆管理 · 召回打分</a><a href="https://misaya-academy.netlify.app/lessons/8-2.html">算法站 8-2 · RAG 流水线</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 何时检索</summary><ul><li><a href="https://arxiv.org/abs/2005.11401">Lewis et al. 2020 · Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a></li><li><a href="https://arxiv.org/abs/2307.03172">Liu et al. 2023 · Lost in the Middle: How Language Models Use Long Contexts</a></li><li><a href="https://www.anthropic.com/news/contextual-retrieval">Anthropic 2024 · Introducing Contextual Retrieval（20 万 token 分界与提示缓存建议）</a></li></ul></details>
+    </section>
+
+    <section class="chapter band-deep" id="chunking" data-spy><div class="shell">
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 02 · CHUNKING</span><h2>答案的前半句在第 41 块末尾，后半句在第 42 块开头，两块都没进前五名。</h2><p class="lede">问题是“出差住宿标准是多少”，手册写的是“一线城市每晚不超过 600 元，其他城市 400 元”。固定长度切块正好切在这句话中间：前一块只剩“一线城市每晚不超过”，后一块以“600 元”开头，单独看哪块都不像答案。先判断：把块从 512 token 加大到 1024，被切断的概率会减半吗？这样做要付出什么？</p></header>
+        <div class="spread">
+          <article class="prose" data-reveal>
+            <h3>切块是在两种损失之间取舍</h3>
+            <p>块 (chunk) 是检索的最小单位，也是放进上下文的最小单位。</p>
+            <p>块太大，一个向量要概括好几个话题，和具体问题的相似度被稀释；放进上下文时，每块还会带进大量无关文字。</p>
+            <p>块太小，答案容易被切断；代词和条款编号也会脱离上下文，“上述标准”到底指什么无从得知。</p>
+            <h3>给块补上下文</h3>
+            <p>另一种思路是不改切法，改块的内容。Anthropic 的 Contextual Retrieval 让模型为每个块写 50–100 token 的说明，例如“本段出自 2025 年差旅制度第 3 章住宿标准”，拼在块前面再做嵌入和关键词索引。</p>
+            <p>他们报告的结果：前 20 个块的检索失败率从 5.7% 降到 3.7%（−35%）；说明同时用于 BM25 后降到 2.9%（−49%）；再加重排降到 1.9%（−67%）。借助提示缓存，一次性生成说明的成本约为每百万文档 token $1.02。</p>
+          </article>
+          <ol class="kp-list" data-reveal><li data-no="01"><span><strong>固定长度 + 重叠</strong>：每 s 个 token 切一刀，相邻块共享 o 个 token。实现最简单，不看内容。</span></li><li data-no="02"><span><strong>递归分隔符</strong> (recursive splitting)：先按标题切；块仍太长，再按段落、句子、词逐级切，尽量在自然边界断开。</span></li><li data-no="03"><span><strong>结构感知</strong>：Markdown 按标题层级，代码按函数或类，表格整体保留并重复表头。</span></li><li data-no="04"><span><strong>语义切块</strong> (semantic chunking)：计算相邻句子的向量相似度，在相似度骤降处断开。</span></li><li data-no="05"><span><strong>延迟切块</strong> (late chunking)：先用长上下文嵌入模型编码整篇文档，再把 token 向量按块池化，每块的向量都带着全文语境。</span></li></ol>
+        </div>
+        <p class="formula" data-reveal>块数 N = ⌈(L − o) / (s − o)⌉　·　索引膨胀 = s / (s − o)<br>切断概率 P(split) = clamp((ℓ − o) / (s − o), 0, 1)，其中 ℓ ≤ s</p>
+        <div class="spread"><article class="prose" data-reveal><h3>切断概率怎样推出来</h3><p>记步长 t = s − o，第 i 块覆盖区间 [i·t, i·t + s)。设答案片段长 ℓ，起点在一个步长内均匀分布，离最近的块起点距离为 u ∈ [0, t)。</p><p>片段完整落在这一块里的条件是 u + ℓ ≤ s，概率为 (s − ℓ) / t。于是 P(split) = 1 − (s − ℓ)/(s − o) = (ℓ − o)/(s − o)。重叠不小于片段长度时，概率为 0；片段比块还长时，必然被切断。</p></article>
+        <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>文档 L = 100,000 token，s = 512，o = 64：步长 448，N = ⌈99,936 / 448⌉ = 224 块。不重叠时是 ⌈100,000 / 512⌉ = 196 块。</li><li>1024 维 fp32 向量每块 4 KB：224 块约 0.92 MB；索引膨胀 512 / 448 ≈ 1.14×。</li><li>答案片段 ℓ = 80：不重叠 P = 80 / 512 ≈ 15.6%；o = 64 时 P = 16 / 448 ≈ 3.6%；o = 80 时 P = 0，膨胀 1.19×。</li><li>块加大到 1024、不重叠：P = 80 / 1024 ≈ 7.8%，确实减半；但每个检索结果多带一倍文字，向量也更稀释。</li><li>真实答案多落在句子和段落边界上，按分隔符切分时实际切断率会低于这个均匀模型；它给的是方向和量级。</li></ol></div></div>
+        <figure class="sketch" data-reveal><figcaption><span class="label-mono">SKETCH</span>递归切块：优先在高层级分隔符处断开，单段过长才降一级</figcaption><pre class="code-sketch"><code><span class="k">const</span> SEPARATORS = [<span class="s">"\n## "</span>, <span class="s">"\n\n"</span>, <span class="s">"\n"</span>, <span class="s">"。"</span>, <span class="s">" "</span>];
+<span class="k">const</span> tokens = (s: string) =&gt; Math.ceil(s.length / <span class="n">1.6</span>);   <span class="c">// 粗估：中文约 1.6 字/token</span>
+
+<span class="k">function</span> hardCut(text: string, size: number): string[] {
+  <span class="k">const</span> step = Math.floor(size * <span class="n">1.6</span>);
+  <span class="k">return</span> Array.from({ length: Math.ceil(text.length / step) }, (_, i) =&gt; text.slice(i * step, (i + <span class="n">1</span>) * step));
+}
+
+<span class="k">function</span> split(text: string, size: number, seps = SEPARATORS): string[] {
+  <span class="k">if</span> (tokens(text) &lt;= size) <span class="k">return</span> [text];
+  <span class="k">const</span> [sep, ...rest] = seps;
+  <span class="k">if</span> (sep === undefined) <span class="k">return</span> hardCut(text, size);       <span class="c">// 没有分隔符可用了，只能硬切</span>
+  <span class="k">const</span> parts = text.split(sep).map((p, i) =&gt; (i ? sep + p : p));
+  <span class="k">const</span> out: string[] = [];
+  <span class="k">let</span> buf = <span class="s">""</span>;
+  <span class="k">for</span> (<span class="k">const</span> part <span class="k">of</span> parts) {
+    <span class="k">if</span> (tokens(buf + part) &lt;= size) { buf += part; <span class="k">continue</span>; }   <span class="c">// 能并进当前块就并</span>
+    <span class="k">if</span> (buf) out.push(buf);
+    buf = <span class="s">""</span>;
+    <span class="k">if</span> (tokens(part) &gt; size) out.push(...split(part, size, rest)); <span class="c">// 单段过长：降一级分隔符</span>
+    <span class="k">else</span> buf = part;
+  }
+  <span class="k">if</span> (buf) out.push(buf);
+  <span class="k">return</span> out;
+}
+
+<span class="c">// 重叠：把上一块的结尾拼到下一块开头。结构感知切分时，常改为重复章节标题。</span>
+<span class="k">const</span> withOverlap = (chunks: string[], chars: number) =&gt;
+  chunks.map((c, i) =&gt; (i ? chunks[i - <span class="n">1</span>].slice(-chars) + c : c));</code></pre></figure>
+        <p class="topic-note predict" data-reveal><strong>先猜：</strong>块大小保持 512，把重叠从 64 提到 128，切断概率和索引膨胀各变成多少？</p>
+        <div class="machine" id="rg-chunk" data-verdict="ok" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>切块参数实验</strong></span><span class="label-mono" data-status>512 / 64</span></div>
+          <div class="machine-body calc-layout">
+            <div class="calc-controls">
+              <label>文档长度（token） <span data-show="L">100k</span><input type="range" min="10" max="2000" step="10" value="100" data-var="L"></label>
+              <label>块大小 s <span data-show="s">512</span><input type="range" min="128" max="2048" step="32" value="512" data-var="s"></label>
+              <label>重叠 o <span data-show="o">64</span><input type="range" min="0" max="512" step="16" value="64" data-var="o"></label>
+              <label>答案片段长度 ℓ <span data-show="span">80</span><input type="range" min="20" max="600" step="10" value="80" data-var="span"></label>
+              <div class="calc-presets"><button class="cbtn" type="button" data-preset='{"o":0}'>不重叠</button><button class="cbtn" type="button" data-preset='{"s":1024,"o":0}'>大块 1024</button><button class="cbtn" type="button" data-preset='{"span":300,"s":256,"o":64}'>长条款 300</button><button class="cbtn" type="button" data-preset='{"L":100,"s":512,"o":64,"span":80}'>复原</button></div>
+            </div>
+            <div class="calc-view">
+              <dl class="calc-readouts"><div><dt>块数</dt><dd data-out="count">224</dd></div><div><dt>索引膨胀</dt><dd data-out="overhead">1.14×</dd></div><div class="is-key"><dt>切断概率</dt><dd data-out="split">3.6%</dd></div><div><dt>向量大小</dt><dd data-out="index">0.92 MB</dd></div></dl>
+              <div data-view><svg viewBox="0 0 520 230" role="img" aria-label="块大小 512 时，切断概率与额外索引随重叠变化"><line class="axis" x1="46" x2="506" y1="194" y2="194"/><line class="grid" x1="46" x2="506" y1="194" y2="194"/><text class="tick" x="40" y="198" text-anchor="end">0%</text><line class="grid" x1="46" x2="506" y1="148.5" y2="148.5"/><text class="tick" x="40" y="152.5" text-anchor="end">25%</text><line class="grid" x1="46" x2="506" y1="103" y2="103"/><text class="tick" x="40" y="107" text-anchor="end">50%</text><line class="grid" x1="46" x2="506" y1="57.5" y2="57.5"/><text class="tick" x="40" y="61.5" text-anchor="end">75%</text><line class="grid" x1="46" x2="506" y1="12" y2="12"/><text class="tick" x="40" y="16" text-anchor="end">100%</text><text class="tick" x="46" y="210" text-anchor="middle">0</text><text class="tick" x="161" y="210" text-anchor="middle">64</text><text class="tick" x="276" y="210" text-anchor="middle">128</text><text class="tick" x="391" y="210" text-anchor="middle">192</text><text class="tick" x="506" y="210" text-anchor="middle">256</text><polyline class="line-accent" points="46,165.6 60.4,168 74.8,170.5 89.1,173.1 103.5,175.8 117.9,178.6 132.3,181.4 146.6,184.4 161,187.5 175.4,190.7 189.8,194 204.1,194 218.5,194 232.9,194 247.3,194 261.6,194 276,194 290.4,194 304.8,194 319.1,194 333.5,194 347.9,194 362.3,194 376.6,194 391,194 405.4,194 419.8,194 434.1,194 448.5,194 462.9,194 477.3,194 491.6,194 506,194"/><polyline class="line-mute" points="46,194 60.4,191.1 74.8,188.1 89.1,185 103.5,181.9 117.9,178.6 132.3,175.2 146.6,171.6 161,168 175.4,164.2 189.8,160.3 204.1,156.2 218.5,152 232.9,147.6 247.3,143 261.6,138.3 276,133.3 290.4,128.2 304.8,122.8 319.1,117.2 333.5,111.3 347.9,105.1 362.3,98.7 376.6,91.9 391,84.8 405.4,77.3 419.8,69.5 434.1,61.2 448.5,52.4 462.9,43.2 477.3,33.4 491.6,23 506,12"/><circle class="mark-accent" cx="161" cy="187.5" r="5"/><text class="label" x="506" y="226" text-anchor="end">重叠 token 数（实线：切断概率；虚线：额外索引）</text></svg></div>
+              <p class="stage-note" data-note>每 100 个长 80 token 的答案约有 3.6 个被切到两块。把重叠加到 80 可降到 0，索引会多出 19%。</p>
+            </div>
+          </div>
+        </div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>合同条款平均 300 token，问题常引用条款里的定义（“本合同所称关联方……”），而定义集中在第 1 章。用 256 token 固定切块、64 token 重叠合适吗？<strong>答案：</strong>不合适。ℓ = 300 &gt; s = 256，条款必然被切断（P = 1）；重叠也没法把第 1 章的定义带到第 40 页。应按条款编号做结构感知切块，每条整体成块，并为每块补上下文头（合同名、条款号、所在章节）。依赖远处定义的问题，交给查询改写或多跳检索（第 6、8 章）。</p><p><strong>带走一句话：</strong>重叠只能修补“答案跨块”，修补不了“块脱离语境”；后者要靠按结构切分和给块补上下文。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/memory#representation">记忆管理 · 存储形态</a><a href="/context#retrieval">上下文工程 · 按需加载</a><a href="https://misaya-academy.netlify.app/lessons/8-2.html">算法站 8-2 · RAG 流水线</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 切块</summary><ul><li><a href="https://www.anthropic.com/news/contextual-retrieval">Anthropic 2024 · Introducing Contextual Retrieval（失败率 5.7% → 3.7% / 2.9% / 1.9%）</a></li><li><a href="https://arxiv.org/abs/2409.04701">Günther et al. 2024 · Late Chunking: Contextual Chunk Embeddings Using Long-Context Embedding Models</a></li></ul></details>
+    </div></section>
+
+    <section class="chapter shell" id="embedding" data-spy>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · VECTORS &amp; INDEX</span><h2>用户搜“怎么退款”，关键词检索一条也没找到：文档里写的是“退货与返还政策”。</h2><p class="lede">关键词检索只认字面相同的词，“退款”和“退货”在它眼里毫无关系。向量检索把句子映射到一个高维空间，意思相近的句子彼此靠近，正好补上这个缺口。可它带来了新的工程问题：1,000 万个片段、每个 1,024 维，放在哪里，怎样在几毫秒内找到最近的 50 个？先估一下：用 fp32 存储，光向量本身要多少 GB？</p></header>
+        <div class="spread">
+          <article class="prose" data-reveal>
+            <h3>双编码器：查询和文档各编码一次</h3>
+            <p>双编码器 (bi-encoder) 把查询 q 和文档 d 分别压成一个固定维度的向量 E(q)、E(d)。文档向量离线算好存进索引；查询时只需编码一次查询。Sentence-BERT 和 DPR 都是这种结构。</p>
+            <p>比较两个向量，最常用余弦相似度。把向量先归一化到单位长度，点积、余弦和欧氏距离会给出同一个排序，索引只需实现点积。没有归一化时，长度更大的向量在点积下会系统性地占便宜。</p>
+            <h3>向量的盲区</h3>
+            <p>编码器把整段文字压成一个点。罕见记号（错误码、型号）对这个点的影响很小；训练时没见过的领域术语，可能被放进错误的邻域。</p>
+            <p>部分模型还要求查询和文档使用不同的前缀，用错会明显降低效果，应按模型说明使用。这些盲区留给第 4 章的混合检索处理。</p>
+          </article>
+          <article class="lesson-brief" data-reveal><span class="label-mono">WHY APPROXIMATE</span><h3>暴力检索慢在读内存</h3><p>和每个向量算一次点积：1,000 万 × 1,024 维约 10¹⁰ 次乘加。真正的瓶颈是把 41 GB 向量从内存读一遍；按 20 GB/s 的教学带宽，一次查询约 2 秒。</p><p>近似最近邻 (approximate nearest neighbor, ANN) 索引只看其中很小一部分向量，用少量召回损失换几个数量级的速度。</p></article>
+        </div>
+        <p class="formula" data-reveal>cos(q, d) = E(q)·E(d) / (‖E(q)‖·‖E(d)‖)　·　单位向量下 ‖q − d‖² = 2 − 2·cos(q, d)<br>向量内存 = N × d × 每维字节数　·　HNSW 第 0 层邻接表 ≈ N × 2M × 4 B</p>
+        <div class="spread">
+          <article class="prose" data-reveal>
+            <h3>HNSW：分层的近邻图</h3>
+            <p>HNSW（Malkov 与 Yashunin）把向量组织成多层图：上层节点稀疏，用来远距离跳转；底层包含全部节点，用来精细搜索。</p>
+            <p>每个节点在每层连 M 条边，第 0 层通常是 2M 条。查询从顶层入口贪心下降；到了底层，维护一个大小为 efSearch 的候选队列。M 和 efSearch 越大，召回越高，内存和延迟也越高。</p>
+            <h3>IVF 与 PQ：先分桶，再压缩</h3>
+            <p>IVF 先用 k-means 把向量分到 nlist 个桶，查询时只扫离查询最近的 nprobe 个桶。</p>
+            <p>乘积量化 (product quantization, PQ) 把向量切成 m 段，每段用 256 个聚类中心之一的编号（1 字节）表示。1,024 维 fp32 向量占 4,096 字节，m = 64 时压到 64 字节。Faiss 库实现了这些索引以及它们的组合。</p>
+            <p>维度本身也可以调。用 Matryoshka 表征学习训练的嵌入模型，截取前 256 或 512 维仍然可用。</p>
+          </article>
+          <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>10,000,000 × 1,024 × 4 B = 40.96 GB ≈ 41 GB（fp32）。</li><li>fp16 减半为 20.5 GB；int8 为 10.2 GB；二值化（每维 1 bit）为 1.28 GB。</li><li>HNSW 第 0 层每节点 2M 条边、每条存 4 字节编号。M = 16 时 10M × 32 × 4 B ≈ 1.28 GB；上层节点按层指数减少，这里忽略。</li><li>合计约 42 GB：需要大内存机器或分片。常见折中是用压缩向量粗召回 100–200 个候选，再用全精度向量或重排模型重新打分。</li></ol></div>
+        </div>
+        <p class="topic-note predict" data-reveal><strong>先猜：</strong>把精度从 fp32 换成 int8，同时把维度从 1,024 降到 768，总内存会降到原来的几分之一？</p>
+        <div class="machine" id="rg-index" data-verdict="warn" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>向量索引内存计算器</strong></span><span class="label-mono" data-status>10M × 1024</span></div>
+          <div class="machine-body calc-layout">
+            <div class="calc-controls">
+              <label>向量数（百万） <span data-show="n">10M</span><input type="range" min="0.1" max="100" step="0.1" value="10" data-var="n"></label>
+              <label>维度 d<select data-var="d"><option value="384">384</option><option value="768">768</option><option value="1024" selected>1024</option><option value="1536">1536</option><option value="3072">3072</option></select></label>
+              <fieldset><legend>每维精度</legend><div class="radio-row"><label><input type="radio" name="rg-bits" value="32" data-var="bits" checked> fp32</label><label><input type="radio" name="rg-bits" value="16" data-var="bits"> fp16</label><label><input type="radio" name="rg-bits" value="8" data-var="bits"> int8</label><label><input type="radio" name="rg-bits" value="1" data-var="bits"> binary</label></div></fieldset>
+              <label>HNSW 每层边数 M <span data-show="m">16</span><input type="range" min="4" max="64" step="4" value="16" data-var="m"></label>
+              <div class="calc-presets"><button class="cbtn" type="button" data-preset='{"n":1}'>百万级</button><button class="cbtn" type="button" data-preset='{"n":100}'>一亿</button><button class="cbtn" type="button" data-preset='{"bits":8,"d":768}'>int8 + 768 维</button><button class="cbtn" type="button" data-preset='{"n":10,"d":1024,"bits":32,"m":16}'>复原</button></div>
+            </div>
+            <div class="calc-view">
+              <dl class="calc-readouts"><div><dt>向量</dt><dd data-out="raw">41 GB</dd></div><div><dt>HNSW 图</dt><dd data-out="graph">1.28 GB</dd></div><div class="is-key"><dt>合计</dt><dd data-out="total">42.2 GB</dd></div><div><dt>暴力扫描一次</dt><dd data-out="scan">2.05 s</dd></div></dl>
+              <div data-view><svg class="topic-bars" viewBox="0 0 360 200" role="img" aria-label="fp32 向量 41 GB，fp16 向量 20.5 GB，int8 向量 10.2 GB，binary 向量 1.28 GB，HNSW 图 M=16 1.28 GB"><g transform="translate(0 0)"><text class="bar-label" x="0" y="13">fp32 向量</text><rect class="bar bar-accent" x="0" y="19" width="297.9" height="12" rx="3"/><text class="bar-value" x="303.9" y="29.5">41 GB</text></g><g transform="translate(0 40)"><text class="bar-label" x="0" y="13">fp16 向量</text><rect class="bar bar-mute" x="0" y="19" width="149" height="12" rx="3"/><text class="bar-value" x="155" y="29.5">20.5 GB</text></g><g transform="translate(0 80)"><text class="bar-label" x="0" y="13">int8 向量</text><rect class="bar bar-mute" x="0" y="19" width="74.5" height="12" rx="3"/><text class="bar-value" x="80.5" y="29.5">10.2 GB</text></g><g transform="translate(0 120)"><text class="bar-label" x="0" y="13">binary 向量</text><rect class="bar bar-mute" x="0" y="19" width="9.3" height="12" rx="3"/><text class="bar-value" x="15.3" y="29.5">1.28 GB</text></g><g transform="translate(0 160)"><text class="bar-label" x="0" y="13">HNSW 图 M=16</text><rect class="bar bar-ok" x="0" y="19" width="9.3" height="12" rx="3"/><text class="bar-value" x="15.3" y="29.5">1.28 GB</text></g></svg></div>
+              <p class="stage-note" data-note>合计约 42.2 GB：需要大内存机器或分片。降到 int8 或二值向量再用全精度重打分，是常见的折中。</p>
+            </div>
+          </div>
+        </div>
+        <p class="topic-note" data-reveal>暴力扫描时间按 fp32 全量、20 GB/s 内存带宽估算；内存分界（16 GB、128 GB）只是教学上的参照线。</p>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>向量从 fp32 换成 int8 后，粗召回的 recall@10 从 0.95 降到 0.93，内存从 41 GB 降到 10 GB。值得换吗？<strong>答案：</strong>通常值得，但要换个比法：用 int8 粗召回前 100 个，再用全精度向量或重排模型给这 100 个重新打分，比较的是最终的 recall@10，而不是粗召回自己的 recall@10。量化损失主要发生在排名边界附近，重打分能把大部分找回来。</p><p><strong>带走一句话：</strong>先算 N × d × 字节数，再决定精度、维度和索引类型；“粗召回 + 精排”让压缩的损失可以被补回。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="https://misaya-academy.netlify.app/lessons/8-1.html">算法站 8-1 · Embedding 与向量检索</a><a href="/memory#retrieval">记忆管理 · 召回打分</a><a href="/tools#selection">工具管理 · 规模与选择</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 向量与索引</summary><ul><li><a href="https://arxiv.org/abs/1908.10084">Reimers &amp; Gurevych 2019 · Sentence-BERT</a></li><li><a href="https://arxiv.org/abs/2004.04906">Karpukhin et al. 2020 · Dense Passage Retrieval for Open-Domain Question Answering</a></li><li><a href="https://arxiv.org/abs/1603.09320">Malkov &amp; Yashunin 2016 · Hierarchical Navigable Small World graphs (HNSW)</a></li><li><a href="https://arxiv.org/abs/2401.08281">Douze et al. 2024 · The Faiss library</a></li><li><a href="https://arxiv.org/abs/2205.13147">Kusupati et al. 2022 · Matryoshka Representation Learning</a></li></ul></details>
+    </section>
+
+    <section class="chapter band-edge" id="hybrid" data-spy><div class="shell">
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · HYBRID RETRIEVAL</span><h2>用户贴来错误码“E-4012”，向量检索返回六篇讲网络和支付错误的文章，没有一篇提到 E-4012。</h2><p class="lede">第 3 章的向量在这里失灵了：E-4012、E-4013、E-5012 在嵌入空间里几乎重合，压成一个点后，记号本身的信号所剩无几。关键词检索 BM25 恰好擅长这种精确匹配。于是很多系统同时跑两路检索，再把两份排名合成一份。先猜：一篇只被 BM25 排在第 1 名、向量检索完全没找到的文档，融合后能排第几？</p></header>
+        <div class="spread">
+          <article class="prose" data-reveal>
+            <h3>BM25：词频饱和与长度归一</h3>
+            <p>BM25 给查询里的每个词打分再求和。三个因素决定一个词的分量：</p>
+            <p><strong>词频</strong> f(t, D)：词在文档里出现的次数，但有饱和，出现 10 次不比出现 3 次重要太多。饱和速度由 k₁ 控制，常取 1.2–2.0。</p>
+            <p><strong>长度</strong>：长文档里出现一次，分量比短文档里低。归一化强度由 b 控制，常取 0.75。</p>
+            <p><strong>稀有度</strong>：逆文档频率 (IDF) 让罕见词权重大。Robertson 与 Zaragoza 的综述给出了这套公式的概率推导。</p>
+          </article>
+          <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>语料 N = 100,000 块，“E-4012”只出现在 3 块：IDF = ln(99,997.5 / 3.5 + 1) ≈ 10.26。</li><li>“错误”出现在 20,000 块：IDF = ln(80,000.5 / 20,000.5 + 1) ≈ 1.61。罕见记号的权重约是常见词的 6.4 倍。</li><li>词频饱和（k₁ = 1.2，文档长度等于平均长度）：出现 1 次得 1.0，3 次得 6.6 / 4.2 ≈ 1.57，10 次得 22 / 11.2 ≈ 1.96，上限是 k₁ + 1 = 2.2。</li><li>中文要先分词或用字 n-gram。分词器若把“E-4012”拆成“E”和“4012”，精确匹配的优势会打折，上线前要检查标识符的切分结果。</li></ol></div>
+        </div>
+        <p class="formula" data-reveal>BM25(D, Q) = Σ<sub>t∈Q</sub> IDF(t) · f(t,D)·(k₁+1) / ( f(t,D) + k₁·(1 − b + b·|D|/avgdl) )<br>IDF(t) = ln( (N − n<sub>t</sub> + 0.5) / (n<sub>t</sub> + 0.5) + 1 )　·　RRF(d) = Σ<sub>i</sub> w<sub>i</sub> / (k + rank<sub>i</sub>(d))，k = 60</p>
+        <div class="table-wrap" data-reveal><table class="num-table"><caption>稠密向量与 BM25 各擅长什么</caption><thead><tr><th>查询类型</th><th>向量（稠密）</th><th>BM25（稀疏）</th></tr></thead><tbody><tr><td>同义改写（退款 / 退货）</td><td>强</td><td>弱：字面不同就找不到</td></tr><tr><td>错误码、型号、函数名</td><td>弱：记号被压进模糊邻域</td><td>强：罕见词 IDF 高</td></tr><tr><td>训练后才出现的人名、产品名</td><td>弱</td><td>强</td></tr><tr><td>长句、口语描述</td><td>强</td><td>中：依赖关键词重合</td></tr><tr><td>跨语言查询</td><td>视模型而定</td><td>弱</td></tr></tbody></table></div>
+        <div class="spread">
+          <article class="prose" data-reveal>
+            <h3>RRF：只用名次融合</h3>
+            <p>两路分数不能直接相加：BM25 没有上界，这里是 0–30；余弦相似度挤在 0.6–0.9。线性组合要先按语料校准，校准参数还会随查询变化。</p>
+            <p>倒数排名融合 (Reciprocal Rank Fusion, RRF) 绕开了这个问题：每路只贡献 w / (k + 名次)。Cormack 等人 2009 年提出时用 k = 60，发现它优于 Condorcet 融合和单个学习排序方法。</p>
+            <p>k 越大，名次之间的差距越平。k = 60 时第 1 名得 1/61 ≈ 0.0164，第 10 名得 1/70 ≈ 0.0143。结果是：被两路同时召回的文档，几乎总能胜过只被一路排第一的文档。</p>
+            <p>BEIR 在 18 个数据集上做零样本测试，结论是 BM25 是很稳健的基线；重排和后期交互模型平均最好，但计算成本高。</p>
+          </article>
+          <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>向量列表：D1、D2、D3、D4、D6、D7，没有 D5。BM25 列表：D5、D6、D3、D7、D1。D5 才是讲 E-4012 的那篇。</li><li>D1 = 1/61 + 1/65 ≈ 0.0318；D3 = 1/63 + 1/63 ≈ 0.0317；D6 = 1/65 + 1/62 ≈ 0.0315；D7 = 1/66 + 1/64 ≈ 0.0308。</li><li>D5 只在 BM25 排第 1：1/61 ≈ 0.0164，融合后排第 5。只取前 3 名时，真正回答问题的 D5 落选。</li><li>把 BM25 权重提到 2 也救不了：D5 = 2/61 ≈ 0.0328，但 D6 变成 1/65 + 2/62 ≈ 0.0476，两路都命中的文档同样受益。</li><li>要让 D5 胜出，得同时把 k 降到 1 左右并加大 BM25 权重；更稳的做法是不靠融合，查询含标识符时先做精确匹配，命中的文档固定在前面。</li></ol></div>
+        </div>
+        <figure class="sketch" data-reveal><figcaption><span class="label-mono">SKETCH</span>从零写 BM25 与 RRF：两路各取前 50，再按名次融合</figcaption><pre class="code-sketch"><code><span class="k">type</span> Doc = { id: string; terms: string[] };
+
+<span class="k">function</span> bm25Index(docs: Doc[], k1 = <span class="n">1.2</span>, b = <span class="n">0.75</span>) {
+  <span class="k">const</span> N = docs.length;
+  <span class="k">const</span> avgdl = docs.reduce((s, d) =&gt; s + d.terms.length, <span class="n">0</span>) / N;
+  <span class="k">const</span> df = <span class="k">new</span> Map&lt;string, number&gt;();
+  <span class="k">for</span> (<span class="k">const</span> d <span class="k">of</span> docs) <span class="k">for</span> (<span class="k">const</span> t <span class="k">of</span> <span class="k">new</span> Set(d.terms)) df.set(t, (df.get(t) ?? <span class="n">0</span>) + <span class="n">1</span>);
+  <span class="k">const</span> idf = (t: string) =&gt; { <span class="k">const</span> n = df.get(t) ?? <span class="n">0</span>; <span class="k">return</span> Math.log((N - n + <span class="n">0.5</span>) / (n + <span class="n">0.5</span>) + <span class="n">1</span>); };
+
+  <span class="k">return</span> (query: string[]) =&gt; docs.map((d) =&gt; {
+    <span class="k">let</span> score = <span class="n">0</span>;
+    <span class="k">for</span> (<span class="k">const</span> t <span class="k">of</span> query) {
+      <span class="k">const</span> f = d.terms.filter((x) =&gt; x === t).length;
+      <span class="k">if</span> (f) score += idf(t) * (f * (k1 + <span class="n">1</span>)) / (f + k1 * (<span class="n">1</span> - b + b * d.terms.length / avgdl));
+    }
+    <span class="k">return</span> { id: d.id, score };
+  }).filter((r) =&gt; r.score &gt; <span class="n">0</span>).sort((a, b) =&gt; b.score - a.score);
+}
+
+<span class="c">// RRF 只看名次：lists 里每一路都是按相关度排好的 id 列表。</span>
+<span class="k">function</span> rrf(lists: { ids: string[]; weight?: number }[], k = <span class="n">60</span>) {
+  <span class="k">const</span> fused = <span class="k">new</span> Map&lt;string, number&gt;();
+  <span class="k">for</span> (<span class="k">const</span> { ids, weight = <span class="n">1</span> } <span class="k">of</span> lists)
+    ids.forEach((id, i) =&gt; fused.set(id, (fused.get(id) ?? <span class="n">0</span>) + weight / (k + i + <span class="n">1</span>)));
+  <span class="k">return</span> [...fused].sort((a, b) =&gt; b[<span class="n">1</span>] - a[<span class="n">1</span>]);
+}
+
+<span class="c">// 含标识符（如 E-4012）的查询：精确命中的文档先置顶，其余再走融合。</span>
+<span class="k">const</span> pinned = (q: string, docs: Doc[]) =&gt; docs.filter((d) =&gt; d.terms.includes(q)).map((d) =&gt; d.id);</code></pre></figure>
+        <p class="topic-note predict" data-reveal><strong>先猜：</strong>只把 BM25 权重从 1 调到 2，D5 能进前 3 吗？再试试同时把 k 降到 1。</p>
+        <div class="machine" id="rg-rrf" data-verdict="deny" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>RRF 融合实验</strong></span><span class="label-mono" data-status>k = 60 · 前 3</span></div>
+          <div class="machine-body calc-layout">
+            <div class="calc-controls">
+              <label>查询场景<select data-var="sc"><option value="0" selected>错误码：E-4012 怎么解决</option><option value="1">同义：怎么退款</option><option value="2">两路一致：如何配置单点登录</option></select></label>
+              <label>平滑常数 k <span data-show="k">60</span><input type="range" min="1" max="120" step="1" value="60" data-var="k"></label>
+              <label>向量权重 <span data-show="wd">1</span><input type="range" min="0" max="2" step="0.1" value="1" data-var="wd"></label>
+              <label>BM25 权重 <span data-show="ws">1</span><input type="range" min="0" max="2" step="0.1" value="1" data-var="ws"></label>
+              <label>送进上下文的前 N 名 <span data-show="cut">3</span><input type="range" min="1" max="6" step="1" value="3" data-var="cut"></label>
+              <div class="calc-presets"><button class="cbtn" type="button" data-preset='{"ws":2}'>BM25 × 2</button><button class="cbtn" type="button" data-preset='{"k":1,"ws":2}'>k = 1 + BM25 × 2</button><button class="cbtn" type="button" data-preset='{"cut":5}'>前 5 名</button><button class="cbtn" type="button" data-preset='{"k":60,"wd":1,"ws":1,"cut":3}'>复原</button></div>
+            </div>
+            <div class="calc-view">
+              <dl class="calc-readouts"><div><dt>融合第一</dt><dd data-out="top">D1</dd></div><div class="is-key"><dt>目标名次</dt><dd data-out="target">第 5 名</dd></div><div><dt>截断后</dt><dd data-out="inTop">落选</dd></div></dl>
+              <div data-view><div class="table-wrap"><table class="mini-table"><caption class="label-mono">查询：E-4012 怎么解决 · 目标 D5</caption><thead><tr><th>融合</th><th>文档</th><th class="num">向量名次</th><th class="num">BM25 名次</th><th class="num">向量贡献</th><th class="num">BM25 贡献</th><th class="num">RRF</th></tr></thead><tbody><tr class=""><td>1</td><td>D1 网络连接失败的排查步骤</td><td class="num">1</td><td class="num">5</td><td class="num">0.0164</td><td class="num">0.0154</td><td class="num">0.0318</td></tr><tr class=""><td>2</td><td>D3 支付失败的处理流程</td><td class="num">3</td><td class="num">3</td><td class="num">0.0159</td><td class="num">0.0159</td><td class="num">0.0317</td></tr><tr class=""><td>3</td><td>D6 错误码对照表 E-4000 起</td><td class="num">5</td><td class="num">2</td><td class="num">0.0154</td><td class="num">0.0161</td><td class="num">0.0315</td></tr><tr class="is-drop"><td>4</td><td>D7 支付 SDK 发布说明</td><td class="num">6</td><td class="num">4</td><td class="num">0.0152</td><td class="num">0.0156</td><td class="num">0.0308</td></tr><tr class="is-hit"><td>5</td><td>D5 E-4012：令牌过期导致支付被拒</td><td class="num">—</td><td class="num">1</td><td class="num">0</td><td class="num">0.0164</td><td class="num">0.0164</td></tr><tr class="is-drop"><td>6</td><td>D2 常见错误汇总（无错误码）</td><td class="num">2</td><td class="num">—</td><td class="num">0.0161</td><td class="num">0</td><td class="num">0.0161</td></tr><tr class="is-drop"><td>7</td><td>D4 客户端重试与退避</td><td class="num">4</td><td class="num">—</td><td class="num">0.0156</td><td class="num">0</td><td class="num">0.0156</td></tr></tbody></table></div></div>
+              <p class="stage-note" data-note>目标 D5 排第 5，被截在前 3 之外。它只出现在一路结果里，单路贡献抵不过两路都命中的文档。只加大那一路的权重不够，两路都命中的文档同样受益；试试同时调小 k，或扩大截断。</p>
+            </div>
+          </div>
+        </div>
+        <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“为什么不直接把 BM25 分数和余弦相似度加权相加？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">两种分数的量纲和分布不同。BM25 没有上界，还随查询长度和语料统计变化；余弦挤在很窄的区间。线性组合前要做 min-max 或 z-score 归一化，而归一化参数随查询变化，调好的权重难以迁移。RRF 只用名次，不需要校准；代价是丢掉了“分数差多少”的信息，第一名大幅领先时，名次融合看不出来。</div></details></div></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>电商搜索里约 30% 的查询含型号（如“XR-220”）。上了 RRF 混合检索后，整体 nDCG 涨了，型号查询的命中率却降了。为什么？怎么修？<strong>答案：</strong>型号对应的文档常常只被 BM25 找到；在 k = 60 的 RRF 里，它抵不过两路都召回的“相关但不对”的文档，就是本章 D5 的情形。先按查询类型分段看指标；检测到型号类记号时先做精确匹配并置顶，或者对这类查询改用小 k、高稀疏权重。</p><p><strong>带走一句话：</strong>RRF 偏向两路共识；只有一路找得到的精确匹配，需要单独的通道。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/tools#selection">工具管理 · 工具多时同样要检索</a><a href="https://misaya-academy.netlify.app/lessons/8-1.html">算法站 8-1 · 向量检索</a><a href="https://misaya-academy.netlify.app/lessons/8-2.html">算法站 8-2 · RAG 流水线</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 混合检索</summary><ul><li><a href="https://www.nowpublishers.com/article/Details/INR-019">Robertson &amp; Zaragoza 2009 · The Probabilistic Relevance Framework: BM25 and Beyond</a></li><li><a href="https://doi.org/10.1145/1571941.1572114">Cormack, Clarke &amp; Büttcher 2009 · Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods</a></li><li><a href="https://arxiv.org/abs/2104.08663">Thakur et al. 2021 · BEIR: A Heterogeneous Benchmark for Zero-shot Evaluation of IR Models</a></li><li><a href="https://www.anthropic.com/news/contextual-retrieval">Anthropic 2024 · Contextual Retrieval（Contextual BM25 与嵌入结合）</a></li></ul></details>
+    </div></section>
+
+    <section class="chapter shell" id="rerank" data-spy>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 05 · RERANKING</span><h2>正确段落其实被召回了，排在第 23 名；送进模型的只有前 5 名。</h2><p class="lede">召回阶段为了速度，查询和文档各自编码，二者之间的交互只剩一次点积。这足以把正确段落捞进前 50，却不足以把它排进前 5。一个更精细、也更贵的模型可以重新排序，但它每多看一个候选，延迟就多一截。先判断：候选从 50 个加到 150 个，前 5 名的命中率会涨多少，延迟又会涨多少？</p></header>
+        <div class="spread">
+          <article class="prose" data-reveal>
+            <h3>交叉编码器：把查询和候选拼在一起读</h3>
+            <p>交叉编码器 (cross-encoder) 把“查询 + 一个候选段落”拼成一个输入，过一遍完整的 Transformer，输出一个相关度分数。查询里的每个词都能和段落里的每个词做注意力，所以能分辨“退货时限”与“退款到账时限”这类细微差别。Nogueira 与 Cho 2019 年用 BERT 做的段落重排，就是这种结构。</p>
+            <p>代价是文档表示无法预先算好：每个（查询，候选）对都要一次前向计算。于是形成两段式：便宜的召回取几十到上百个候选，贵的重排挑出前 5–20 个。Anthropic 的 Contextual Retrieval 实验用的就是先取前 150、重排后保留前 20。</p>
+            <h3>后期交互：介于两者之间</h3>
+            <p>ColBERT 为每个 token 保留一个小向量，文档的 token 向量可以离线算好。打分时，查询的每个 token 找文档里最相似的 token（MaxSim），再把这些最大值相加。它比双编码器精细，比交叉编码器便宜，代价是索引要存每个 token 的向量。</p>
+          </article>
+          <div class="table-wrap" data-reveal><table class="num-table"><caption>三种打分结构</caption><thead><tr><th>结构</th><th>文档表示</th><th>查询时计算</th><th>典型位置</th></tr></thead><tbody><tr><td>双编码器</td><td>每段 1 个向量，离线</td><td>1 次编码 + ANN</td><td>首轮召回</td></tr><tr><td>后期交互 (ColBERT)</td><td>每 token 1 个向量，离线</td><td>token 级 MaxSim</td><td>召回或重排</td></tr><tr><td>交叉编码器</td><td>无法预先计算</td><td>每对 1 次前向</td><td>只做重排</td></tr></tbody></table></div>
+        </div>
+        <p class="formula" data-reveal>重排延迟 ≈ ⌈ ⌈n / B⌉ / R ⌉ × t<sub>batch</sub>　　n 候选数 · B 批大小 · R 副本数 · t<sub>batch</sub> 每批耗时<br>预算内最多候选 = ⌊预算 / t<sub>batch</sub>⌋ × R × B</p>
+        <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>教学假设：批大小 16、每批 25 ms（一张 GPU、512 token 的输入对）。</li><li>n = 50：4 批 × 25 ms = 100 ms。n = 150：10 批 × 25 ms = 250 ms。延迟随候选数近似线性增长。</li><li>命中率却是凹的：首轮召回把正确段落放进前 n 的概率，从前 5 到前 50 涨得快，从前 50 到前 150 涨得慢；候选越多，重排面对的干扰也越多。</li><li>结论：先测自己语料上的 recall@n 曲线，在曲线变平的位置截断。命中率每涨 1 个点要付多少毫秒，要按这条曲线算。</li></ol></div>
+        <p class="topic-note predict" data-reveal><strong>先猜：</strong>预算 300 ms、每批 25 ms、批大小 16 时，最多能重排多少个候选？把副本数加到 2 又如何？</p>
+        <div class="machine" id="rg-rerank" data-verdict="ok" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>重排延迟与命中率</strong></span><span class="label-mono" data-status>50 → 5</span></div>
+          <div class="machine-body calc-layout">
+            <div class="calc-controls">
+              <label>候选数 n <span data-show="n">50</span><input type="range" min="10" max="300" step="10" value="50" data-var="n"></label>
+              <label>批大小 B <span data-show="b">16</span><input type="range" min="1" max="64" step="1" value="16" data-var="b"></label>
+              <label>每批耗时 <span data-show="tb">25 ms</span><input type="range" min="5" max="200" step="5" value="25" data-var="tb"></label>
+              <label>延迟预算 <span data-show="budget">300 ms</span><input type="range" min="50" max="2000" step="50" value="300" data-var="budget"></label>
+              <label>副本数 R <span data-show="rep">1</span><input type="range" min="1" max="8" step="1" value="1" data-var="rep"></label>
+              <div class="calc-presets"><button class="cbtn" type="button" data-preset='{"n":150,"b":16}'>150 → 20 设置</button><button class="cbtn" type="button" data-preset='{"b":1}'>不分批</button><button class="cbtn" type="button" data-preset='{"n":50,"b":16,"tb":25,"budget":300,"rep":1}'>复原</button></div>
+            </div>
+            <div class="calc-view">
+              <dl class="calc-readouts"><div class="is-key"><dt>重排延迟</dt><dd data-out="latency">100 ms</dd></div><div><dt>批数</dt><dd data-out="batches">4</dd></div><div><dt>前 5 命中（教学）</dt><dd data-out="hit">75.4%</dd></div><div><dt>预算内最多候选</dt><dd data-out="maxN">192</dd></div></dl>
+              <div data-view><svg viewBox="0 0 520 230" role="img" aria-label="教学曲线：候选数与命中率"><line class="axis" x1="46" x2="506" y1="194" y2="194"/><line class="grid" x1="46" x2="506" y1="194" y2="194"/><text class="tick" x="40" y="198" text-anchor="end">50%</text><line class="grid" x1="46" x2="506" y1="157.6" y2="157.6"/><text class="tick" x="40" y="161.6" text-anchor="end">60%</text><line class="grid" x1="46" x2="506" y1="121.2" y2="121.2"/><text class="tick" x="40" y="125.2" text-anchor="end">70%</text><line class="grid" x1="46" x2="506" y1="84.8" y2="84.8"/><text class="tick" x="40" y="88.8" text-anchor="end">80%</text><line class="grid" x1="46" x2="506" y1="48.4" y2="48.4"/><text class="tick" x="40" y="52.4" text-anchor="end">90%</text><line class="grid" x1="46" x2="506" y1="12" y2="12"/><text class="tick" x="40" y="16" text-anchor="end">100%</text><text class="tick" x="46" y="210" text-anchor="middle">10</text><text class="tick" x="109.4" y="210" text-anchor="middle">50</text><text class="tick" x="188.8" y="210" text-anchor="middle">100</text><text class="tick" x="268.1" y="210" text-anchor="middle">150</text><text class="tick" x="347.4" y="210" text-anchor="middle">200</text><text class="tick" x="426.7" y="210" text-anchor="middle">250</text><text class="tick" x="506" y="210" text-anchor="middle">300</text><line class="line-mute" x1="334.7" x2="334.7" y1="12" y2="194"/><polyline class="line-mute" points="46,126.5 61.9,102.8 77.7,88.9 93.6,79.1 109.4,71.4 125.3,65.2 141.2,59.9 157,55.3 172.9,51.3 188.8,47.7 204.6,44.5 220.5,41.5 236.3,38.7 252.2,36.2 268.1,33.8 283.9,31.6 299.8,29.6 315.7,27.6 331.5,25.8 347.4,24 363.2,22.3 379.1,20.7 395,19.2 410.8,17.8 426.7,16.4 442.6,15.6 458.4,15.6 474.3,15.6 490.1,15.6 506,15.6"/><polyline class="line-accent" points="46,139.2 61.9,122.3 77.7,113 93.6,106.5 109.4,101.6 125.3,97.7 141.2,94.4 157,91.6 172.9,89.2 188.8,87.1 204.6,85.1 220.5,83.4 236.3,81.8 252.2,80.4 268.1,79 283.9,77.8 299.8,76.6 315.7,75.5 331.5,74.5 347.4,73.5 363.2,72.6 379.1,71.7 395,70.9 410.8,70.1 426.7,69.4 442.6,69.2 458.4,69.6 474.3,70 490.1,70.3 506,70.7"/><circle class="mark-accent" cx="109.4" cy="101.6" r="5"/><text class="label" x="506" y="226" text-anchor="end">候选数 n（实线：重排后前 5 命中；虚线：首轮前 n 召回）</text></svg></div>
+              <p class="stage-note" data-note>50 个候选分 4 批，约 100 ms。教学曲线上，前 5 命中从不重排的 62% 升到 75%；候选再翻倍，收益递减。</p>
+            </div>
+          </div>
+        </div>
+        <p class="topic-note" data-reveal>命中率曲线是教学曲线：首轮召回按 0.469 + 0.094·ln n 构造，重排保留率随候选数缓慢下降。它只示意“凹、递减”的形状，具体数值必须在自己的数据上测。</p>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>加了重排后，前 5 命中从 0.71 升到 0.83，但 P95 延迟从 300 ms 涨到 900 ms，产品要求 600 ms 以内。可以动哪些杠杆？<strong>答案：</strong>按影响从大到小：减少候选数，在 recall@n 曲线变平处截断（例如 150 → 60）；增大批大小、加副本或换更快的硬件；换小一号的重排模型或蒸馏版本；首轮第一名分数遥遥领先时跳过重排；对高频重复查询缓存重排结果。每动一个杠杆，重新测命中率，不要只看延迟。</p><p><strong>带走一句话：</strong>延迟随候选数线性涨，命中率随候选数递减地涨；截断点要在两条曲线上一起找。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/context#budget">上下文工程 · 预算分配</a><a href="https://misaya-academy.netlify.app/lessons/8-2.html">算法站 8-2 · RAG 流水线</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 重排</summary><ul><li><a href="https://arxiv.org/abs/1901.04085">Nogueira &amp; Cho 2019 · Passage Re-ranking with BERT</a></li><li><a href="https://arxiv.org/abs/2004.12832">Khattab &amp; Zaharia 2020 · ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction</a></li><li><a href="https://www.anthropic.com/news/contextual-retrieval">Anthropic 2024 · Contextual Retrieval（前 150 → 重排 → 前 20）</a></li><li><a href="https://arxiv.org/abs/2104.08663">Thakur et al. 2021 · BEIR（重排与后期交互模型零样本最好，但计算成本高）</a></li></ul></details>
+    </section>
+
+    <section class="chapter band-deep" id="query" data-spy><div class="shell">
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 06 · QUERY REWRITING</span><h2>第三轮对话里用户问“那它的价格呢？”，检索器拿着这六个字去搜，找回一堆无关的价格表。</h2><p class="lede">检索器只看见这一次的查询字符串，看不见前两轮在聊哪个产品。用户的原话常常不适合直接检索：有指代，有口语，有一句话里藏着两个问题，也有问得太具体、文档里根本没有现成答案的情况。在检索前改写查询能补救，可每种改写都要多一次模型调用，也可能把意思改错。先判断：对“E-4012 怎么解决”做改写，是帮忙还是添乱？</p></header>
+        <div class="spread">
+          <article class="prose" data-reveal>
+            <h3>四类改写</h3>
+            <p><strong>对话改写</strong> (conversational rewrite)：把指代补全，变成脱离上下文也能检索的独立查询。“那它的价格呢”加上历史，改成“企业版 SSO 插件的价格”。</p>
+            <p><strong>假设文档</strong> (HyDE)：Gao 等人让模型先写一段“假设的答案文档”，再用这段文字的向量去检索。答案形状的文字比问题形状的文字更接近真实文档。论文也指出，假设文档可能包含虚构细节，要靠编码器的压缩把它们过滤掉。</p>
+            <p><strong>多查询与分解</strong>：生成几种措辞分别检索再用 RRF 融合，提高召回；或者把一个复合问题拆成几个子问题。子问题之间有依赖时，要按顺序检索，这就是第 8 章的迭代检索。</p>
+            <p><strong>退一步</strong> (step-back prompting)：Zheng 等人提出先问一个更一般的问题，取回原理或规格，再回答具体问题。论文里也把它和检索结合使用。</p>
+            <p>Ma 等人的 Rewrite-Retrieve-Read 把改写器单独训练，用下游回答质量作为反馈。改写不必和回答用同一个大模型。</p>
+          </article>
+          <div class="table-wrap" data-reveal><table class="num-table"><caption>改写的额外成本（每次查询）</caption><thead><tr><th>做法</th><th class="num">额外模型调用</th><th class="num">检索次数</th><th>主要风险</th></tr></thead><tbody><tr><td>对话改写</td><td class="num">1</td><td class="num">1</td><td>指代对象猜错</td></tr><tr><td>HyDE</td><td class="num">1</td><td class="num">1</td><td>虚构细节把向量拉偏</td></tr><tr><td>多查询 × 4</td><td class="num">1</td><td class="num">4</td><td>检索量 ×4，噪声变多</td></tr><tr><td>分解（并行）</td><td class="num">1</td><td class="num">子问题数</td><td>拆错粒度</td></tr><tr><td>分解（有依赖）</td><td class="num">每跳 1</td><td class="num">每跳 1</td><td>延迟按跳数累加</td></tr><tr><td>退一步</td><td class="num">1</td><td class="num">1–2</td><td>问得太泛，取回无关原理</td></tr></tbody></table></div>
+        </div>
+        <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>教学假设：一次改写调用约 300 ms，一次检索约 30 ms，重排 100 ms。</li><li>不改写：30 + 100 = 130 ms。对话改写：300 + 30 + 100 = 430 ms，延迟增加两倍多。</li><li>多查询 × 4（检索并行）：300 + 30 + 4 路结果合并后重排 ≈ 430 ms，检索费用 ×4。</li><li>两跳分解：每跳一次改写加一次检索，约 2 × 330 + 100 = 760 ms。</li><li>结论：改写不是越多越好。按查询类型路由：只有需要的那类查询才付这笔延迟。</li></ol></div>
+        <p class="topic-note predict" data-reveal><strong>先猜：</strong>下面六类查询，各自该用哪种改写？哪一类最不该改写？点开逐个核对。</p>
+        <div class="machine" id="rg-query" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>查询改写路由</strong></span><span class="label-mono" data-status>选择一类查询</span></div>
+          <div class="machine-body surface-layout">
+            <div class="surface-choices"><button class="cbtn" type="button" data-key="coref">那它的价格呢？</button><button class="cbtn" type="button" data-key="code">E-4012 怎么解决</button><button class="cbtn" type="button" data-key="multihop">支付网关团队现任 on-call 是谁</button><button class="cbtn" type="button" data-key="compare">2023 和 2024 年报研发占比</button><button class="cbtn" type="button" data-key="vague">开机就嘀嘀叫</button><button class="cbtn" type="button" data-key="specific">X1 Pro 2022 款能装 64GB 内存吗</button></div>
+            <div class="atlas-detail" data-detail><span class="label-mono">REWRITE</span><h3>点击一类查询</h3><p>每类查询给出改写后的检索词、用到的技巧，以及不该做什么。</p></div>
+          </div>
+        </div>
+        <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“改写后的查询要不要替换掉原查询？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">不要替换，要并用。原查询保留了用户的原始用词，对 BM25 和精确匹配最有价值；改写后的查询补全了指代和术语，对向量检索更友好。常见做法是两者分别检索再融合，或者 BM25 用原查询、向量用改写。两份查询都写进日志，答案出错时才能判断是改写错了，还是检索错了。</div></details></div></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>对“E-4012 怎么解决”做 HyDE，会更容易找到正确文档吗？<strong>答案：</strong>通常不会。假设文档会编出一段“像是”错误说明的文字，向量被拉向泛泛的错误类文章；E-4012 的信号在记号本身，HyDE 恰好稀释了它。这类查询 BM25 用原查询，向量分支最多补上“错误 原因 处理”之类的词，或者干脆不改写。</p><p><strong>带走一句话：</strong>改写是按查询类型付费的工具：指代补全、口语映射、拆分依赖值得做，带精确标识符的查询保持原样。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/context#retrieval">上下文工程 · 按需加载</a><a href="/memory#retrieval">记忆管理 · 召回打分</a><a href="https://misaya-academy.netlify.app/lessons/8-2.html">算法站 8-2 · RAG 流水线</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 查询改写</summary><ul><li><a href="https://arxiv.org/abs/2212.10496">Gao et al. 2022 · Precise Zero-Shot Dense Retrieval without Relevance Labels (HyDE)</a></li><li><a href="https://arxiv.org/abs/2310.06117">Zheng et al. 2023 · Take a Step Back: Evoking Reasoning via Abstraction in LLMs</a></li><li><a href="https://arxiv.org/abs/2305.14283">Ma et al. 2023 · Query Rewriting for Retrieval-Augmented Large Language Models</a></li></ul></details>
+    </div></section>
+
+    <section class="chapter shell" id="assembly" data-spy>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 07 · CONTEXT &amp; CITATIONS</span><h2>答案内容是对的，引用的 [S2] 却是一份已经废止的旧版政策。</h2><p class="lede">检索把新旧两版退货政策都找了回来：v3 写“15 天内可退”，已废止的 v2 写“7 天内可退”，两段相似度几乎一样。模型从 v3 取了内容，却标上了 v2 的来源号。用户点开引用，看到“7 天”，从此不再相信这个助手。先判断：这是检索的错、生成的错，还是两者之间那一步的错？</p></header>
+        <div class="spread">
+          <article class="prose" data-reveal>
+            <h3>组装阶段决定模型看到什么</h3>
+            <p>检索返回的是候选，组装 (context assembly) 决定哪些进入上下文、按什么顺序、每段带什么标记。这一步有四个决定。</p>
+            <p><strong>过滤</strong>：用元数据排除不该出现的片段。比如状态为“已废止”、生效日期晚于今天、用户无权查看。检索分数高不代表该给模型看。</p>
+            <p><strong>去重</strong>：相邻块因为重叠而内容相近，同一文档的多个版本几乎重复。重复片段占用预算，还会让模型在几个来源号之间随机选一个。</p>
+            <p><strong>装箱</strong>：按分数从高到低放入，直到用完片段预算，同时给回答留出输出空间。</p>
+            <p><strong>摆放</strong>：Liu 等人发现，相关信息在长输入的开头或结尾时模型用得最好，在中段最差。把最强的片段放在两端，比单纯降序更稳。</p>
+            <h3>来源号与“找不到”</h3>
+            <p>每个片段带一个短编号和元信息，例如 <code>[S1] 退货政策 v3 §2（2025-03 生效）</code>。指令要求每句事实后标注来源号，只依据给出的来源回答；来源里没有就说“资料中没有找到”。最后这一条必须是允许的输出，否则模型会用参数记忆补空。</p>
+          </article>
+          <article class="lesson-brief" data-reveal><span class="label-mono">POST-HOC CHECK</span><h3>生成之后再核对引用</h3><p>逐句检查：引用的来源号是否存在；被引用的片段是否支持这句话；没有引用的事实句标为“无来源”。</p><p>支持判断可以先用便宜的词面重合做初筛，再交给蕴含 (NLI) 模型或 LLM 评审。ALCE 基准就从引用召回和引用精确两个方向评估。即便是当时最好的模型，在 ELI5 数据集上也有一半的回答缺少完整的引用支持。</p></article>
+        </div>
+        <figure class="sketch" data-reveal><figcaption><span class="label-mono">SKETCH</span>组装上下文并核对引用；词面重合只是初筛，正式系统换成 NLI 或评审模型</figcaption><pre class="code-sketch"><code><span class="k">type</span> Chunk = { id: string; text: string; tokens: number; score: number; doc: string; status: <span class="s">"current"</span> | <span class="s">"superseded"</span> };
+
+<span class="k">function</span> assemble(chunks: Chunk[], budget: number) {
+  <span class="k">const</span> seen = <span class="k">new</span> Set&lt;string&gt;();
+  <span class="k">const</span> picked: Chunk[] = [];
+  <span class="k">let</span> used = <span class="n">0</span>;
+  <span class="k">for</span> (<span class="k">const</span> c <span class="k">of</span> [...chunks].sort((a, b) =&gt; b.score - a.score)) {
+    <span class="k">if</span> (c.status !== <span class="s">"current"</span>) <span class="k">continue</span>;                 <span class="c">// 过期版本不进上下文</span>
+    <span class="k">const</span> sig = c.text.slice(<span class="n">0</span>, <span class="n">80</span>);                        <span class="c">// 粗糙的近重复签名</span>
+    <span class="k">if</span> (seen.has(sig) || used + c.tokens &gt; budget) <span class="k">continue</span>;
+    seen.add(sig); picked.push(c); used += c.tokens;
+  }
+  <span class="k">const</span> head = picked.filter((_, i) =&gt; i % <span class="n">2</span> === <span class="n">0</span>);        <span class="c">// 第 1、3、5… 名放前面</span>
+  <span class="k">const</span> tail = picked.filter((_, i) =&gt; i % <span class="n">2</span> === <span class="n">1</span>).reverse(); <span class="c">// 第 2、4… 名放末尾</span>
+  <span class="k">const</span> ordered = [...head, ...tail];
+  <span class="k">const</span> ids = <span class="k">new</span> Map(ordered.map((c, i) =&gt; [<span class="s">`S${i + 1}`</span>, c]));
+  <span class="k">const</span> context = ordered.map((c, i) =&gt; <span class="s">`[S${i + 1}] ${c.doc}\n${c.text}`</span>).join(<span class="s">"\n\n"</span>);
+  <span class="k">return</span> { context, ids };
+}
+
+<span class="k">const</span> words = (s: string) =&gt; <span class="k">new</span> Set(s.toLowerCase().match(<span class="s">/[\p{L}\p{N}]+/gu</span>) ?? []);
+
+<span class="k">function</span> verifyCitations(answer: string, ids: Map&lt;string, Chunk&gt;, minOverlap = <span class="n">0.5</span>) {
+  <span class="k">return</span> answer.split(<span class="s">/(?&lt;=[。！？.!?])/</span>).filter((s) =&gt; s.trim()).map((sentence) =&gt; {
+    <span class="k">const</span> cited = [...sentence.matchAll(<span class="s">/\[(S\d+)\]/g</span>)].map((m) =&gt; m[<span class="n">1</span>]);
+    <span class="k">if</span> (!cited.length) <span class="k">return</span> { sentence, verdict: <span class="s">"no-citation"</span> };
+    <span class="k">if</span> (cited.some((id) =&gt; !ids.has(id))) <span class="k">return</span> { sentence, verdict: <span class="s">"dangling"</span> };
+    <span class="k">const</span> claim = words(sentence.replace(<span class="s">/\[S\d+\]/g</span>, <span class="s">""</span>));
+    <span class="k">const</span> source = words(cited.map((id) =&gt; ids.get(id)!.text).join(<span class="s">" "</span>));
+    <span class="k">const</span> overlap = [...claim].filter((w) =&gt; source.has(w)).length / Math.max(<span class="n">1</span>, claim.size);
+    <span class="k">return</span> { sentence, verdict: overlap &gt;= minOverlap ? <span class="s">"supported"</span> : <span class="s">"unsupported"</span>, overlap };
+  });
+}</code></pre></figure>
+        <p class="topic-note predict" data-reveal><strong>先猜：</strong>默认设置下，1,500 token 的预算能装进几段？其中有几段其实是重复或过期的？勾上两个过滤后再数一遍。</p>
+        <div class="machine" id="rg-assembly" data-verdict="deny" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>上下文组装实验</strong></span><span class="label-mono" data-status>预算 1,500</span></div>
+          <div class="machine-body calc-layout">
+            <div class="calc-controls">
+              <label>片段预算（token） <span data-show="budget">1,500</span><input type="range" min="500" max="3000" step="100" value="1500" data-var="budget"></label>
+              <label>过滤已废止版本<input type="checkbox" data-var="stale"></label>
+              <label>去掉近重复片段<input type="checkbox" data-var="dedupe"></label>
+              <fieldset><legend>摆放顺序</legend><div class="radio-row"><label><input type="radio" name="rg-order" value="0" data-var="order" checked> 分数降序</label><label><input type="radio" name="rg-order" value="1" data-var="order"> 强片段放两端</label></div></fieldset>
+              <div class="calc-presets"><button class="cbtn" type="button" data-preset='{"stale":1,"dedupe":1}'>过滤 + 去重</button><button class="cbtn" type="button" data-preset='{"stale":1,"dedupe":1,"order":1,"budget":2000}'>完整组装</button><button class="cbtn" type="button" data-preset='{"stale":0,"dedupe":0,"order":0,"budget":1500}'>复原</button></div>
+            </div>
+            <div class="calc-view">
+              <dl class="calc-readouts"><div><dt>进入上下文</dt><dd data-out="count">3 段</dd></div><div><dt>已用 token</dt><dd data-out="used">1230</dd></div><div class="is-key"><dt>过期版本</dt><dd data-out="stale">混入</dd></div><div><dt>最相关片段</dt><dd data-out="best">S1 · 头部</dd></div></dl>
+              <div data-view><div class="table-wrap"><table class="mini-table"><thead><tr><th>来源号</th><th>片段</th><th class="num">tokens</th><th class="num">分数</th><th>状态</th><th>位置</th></tr></thead><tbody><tr class="is-hit"><td>[S1]</td><td>C1 退货政策 v3（2025 生效）§2 时限</td><td class="num">420</td><td class="num">0.91</td><td>现行</td><td>头部</td></tr><tr class=""><td>[S2]</td><td>C2 退货政策 v2（已废止）§2 时限</td><td class="num">410</td><td class="num">0.9</td><td>过期</td><td>中段</td></tr><tr class=""><td>[S3]</td><td>C3 退货政策 v3 §2 相邻块（与 C1 重叠）</td><td class="num">400</td><td class="num">0.88</td><td>重复</td><td>尾部</td></tr><tr class="is-drop"><td>—</td><td>C4 FAQ：退款多久到账</td><td class="num">300</td><td class="num">0.74</td><td>超预算</td><td>未进入</td></tr><tr class="is-drop"><td>—</td><td>C5 退货政策 v3 §5 例外商品</td><td class="num">380</td><td class="num">0.69</td><td>超预算</td><td>未进入</td></tr><tr class="is-drop"><td>—</td><td>C6 门店退货流程</td><td class="num">350</td><td class="num">0.61</td><td>超预算</td><td>未进入</td></tr><tr class="is-drop"><td>—</td><td>C7 会员条款 §9 积分退还</td><td class="num">330</td><td class="num">0.55</td><td>超预算</td><td>未进入</td></tr></tbody></table></div></div>
+              <p class="stage-note" data-note>新旧两版条款同时进入上下文：模型可能用 v3 的内容、却引用 v2 的来源号；重叠块占掉约 400 token，挤走了后面不同的信息。</p>
+            </div>
+          </div>
+        </div>
+        <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“提示里写了‘不要编造’，为什么模型还会给出来源里没有的内容？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">指令只能改变倾向，不能提供缺失的信息。来源里没有答案时，模型面临两个选择：承认不知道，或者用参数记忆补上。如果提示和训练都在奖励“给出完整回答”，它会倾向后者。工程上要做三件事：明确允许并示范“资料中没有找到”；要求每句事实带来源号；生成后核对引用，没有来源支持的句子降级或删除。最后一步不依赖模型自觉。</div></details></div></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>引用校验发现 12% 的句子“引用不支持”。下一步先查检索还是先查生成？<strong>答案：</strong>先看支持这句话的内容在哪。若在上下文里的另一个片段中，是引用标错了，属于组装或生成：两版内容太像、编号格式混乱、片段太多。若不在任何片段里，却在语料中，是检索漏了。若语料里也没有，就是模型用参数记忆补了空，要强化“只依据来源”和“允许找不到”。开头的场景属于第一种，过滤掉废止版本就能消除。</p><p><strong>带走一句话：</strong>引用错误多半出在检索与生成之间的组装：过滤、去重、摆放和编号，都比改提示词更直接。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/context#budget">上下文工程 · 预算分配</a><a href="/context#failure">上下文工程 · 失败模式</a><a href="/memory#update">记忆管理 · 更新与冲突</a><a href="https://misaya-academy.netlify.app/lessons/9-3.html">算法站 9-3 · 幻觉与校准</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 组装与引用</summary><ul><li><a href="https://arxiv.org/abs/2307.03172">Liu et al. 2023 · Lost in the Middle: How Language Models Use Long Contexts</a></li><li><a href="https://arxiv.org/abs/2305.14627">Gao et al. 2023 · Enabling Large Language Models to Generate Text with Citations (ALCE)</a></li><li><a href="https://arxiv.org/abs/2309.15217">Es et al. 2023 · Ragas: Automated Evaluation of Retrieval Augmented Generation（faithfulness）</a></li></ul></details>
+    </section>
+
+    <section class="chapter band-edge" id="agentic" data-spy><div class="shell">
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 08 · AGENTIC RAG</span><h2>“负责支付网关的团队，这周谁值班？”——不先查到团队名，就没法查排班表。</h2><p class="lede">前七章的流水线只检索一次：问题进来，取回片段，生成答案。这个问题需要两跳：第一跳的结果是第二跳的查询条件，一次检索无论排得多好都答不上来。把检索做成一个工具，让模型自己决定查什么、查几次、何时停，就能处理多跳问题，也引入了新的失败方式。先判断：比起单次检索，两跳检索的输入 token 会多出几倍，是 2 倍，还是更多？</p></header>
+        <div class="spread">
+          <article class="prose" data-reveal>
+            <h3>检索作为工具</h3>
+            <p>给模型一个 <code>search(query, filters, k)</code> 工具，返回带来源号的片段。模型在推理过程中发出调用，读结果，再决定下一次查什么。这就是 ReAct 式的“推理—行动”交替；IRCoT 在多跳问答上把检索和思维链逐步交错，每写一步推理就检索一次。</p>
+            <p>Self-RAG 走得更远：训练模型输出“反思 token”，自己判断要不要检索、检索结果是否相关、生成的句子是否被支持。检索从固定步骤变成了模型的决策。</p>
+            <h3>何时停</h3>
+            <p>迭代检索最常见的失败是不停。可以检查的停止条件有：</p>
+            <p><strong>证据充分</strong>：每条需要的事实都有来源支持。<strong>预算耗尽</strong>：检索次数或 token 达到上限。<strong>没有新信息</strong>：新结果与已见片段的重合超过阈值，比如 80%。<strong>重复查询</strong>：本次查询与之前某次几乎相同。</p>
+            <p>“资料中没有找到”也是合法的停止结果。没有这个出口，模型会换着措辞一直搜下去。</p>
+          </article>
+          <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>基础上下文（系统提示 + 问题）1,000 token；每次检索返回 5 个 400 token 的片段，即 2,000 token。</li><li>单次 RAG：一次模型调用，输入 1,000 + 2,000 = 3,000 token。</li><li>两跳 Agentic RAG：第 1 次调用决定查询，输入 1,000；第 2 次读第一跳结果，3,000；第 3 次读两跳结果，5,000；第 4 次作答，仍是 5,000 加上前面的推理，约 5,500。合计约 14,500 token，是单次的 4.8 倍。</li><li>原因是每次调用都要重读之前的所有结果：输入 token 随跳数近似平方增长。每跳只保留抽取出的事实和来源号、丢掉原文，能把增长拉回接近线性。</li></ol></div>
+        </div>
+        <figure class="sketch" data-reveal><figcaption><span class="label-mono">SKETCH</span>迭代检索循环：只保留事实与来源号，四个停止条件</figcaption><pre class="code-sketch"><code><span class="k">type</span> Fact = { claim: string; source: string };
+
+<span class="k">async function</span> agenticRetrieve(question: string, maxSearches = <span class="n">5</span>) {
+  <span class="k">const</span> facts: Fact[] = [];
+  <span class="k">const</span> seenChunks = <span class="k">new</span> Set&lt;string&gt;();
+  <span class="k">const</span> pastQueries: string[] = [];
+  <span class="k">for</span> (<span class="k">let</span> i = <span class="n">0</span>; i &lt; maxSearches; i++) {                     <span class="c">// 停止条件 1：预算</span>
+    <span class="k">const</span> step = <span class="k">await</span> llm.next({ question, facts });          <span class="c">// 返回 {done} 或 {query, filters}</span>
+    <span class="k">if</span> (step.done) <span class="k">return</span> { answer: step.answer, facts };     <span class="c">// 停止条件 2：模型判断证据充分</span>
+    <span class="k">if</span> (pastQueries.some((q) =&gt; similar(q, step.query) &gt; <span class="n">0.9</span>)) <span class="k">break</span>; <span class="c">// 停止条件 3：重复查询</span>
+    pastQueries.push(step.query);
+    <span class="k">const</span> hits = <span class="k">await</span> search(step.query, step.filters, <span class="n">5</span>);
+    <span class="k">const</span> fresh = hits.filter((h) =&gt; !seenChunks.has(h.id));
+    <span class="k">if</span> (fresh.length &lt; <span class="n">1</span>) <span class="k">break</span>;                                <span class="c">// 停止条件 4：没有新信息</span>
+    fresh.forEach((h) =&gt; seenChunks.add(h.id));
+    facts.push(...(<span class="k">await</span> llm.extract(question, fresh)));        <span class="c">// 只带事实和来源号进入下一轮</span>
+  }
+  <span class="k">return</span> { answer: <span class="k">await</span> llm.answerOrNotFound(question, facts), facts };
+}</code></pre></figure>
+        <p class="topic-note predict" data-reveal><strong>先猜：</strong>在下面的两跳轨迹里，哪一步最可能产出“有出处但错误”的答案？</p>
+        <div class="machine" id="rg-hop" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led" data-led></span><strong>两跳检索轨迹</strong></span><span class="label-mono" data-phase>idle</span></div>
+          <div class="machine-body loop-layout">
+            <ol class="m-steps" data-steps><li data-no="01">plan · 团队 → 排班</li><li data-no="02">search("支付网关 负责团队")</li><li data-no="03">extract · team = Payments-Core</li><li data-no="04">search("Payments-Core on-call")</li><li data-no="05">search(…, effective ≥ 本周)</li><li data-no="06">verify · 每条事实有来源</li><li data-no="07">stop · 证据充分</li><li data-no="08">answer · [S7][S15]</li></ol>
+            <div><div class="m-controls"><button class="cbtn primary" type="button" data-run>▶ 连续</button><button class="cbtn" type="button" data-step>单步 →</button><button class="cbtn" type="button" data-reset>重置</button></div><p class="stage-note" data-note>按“单步”沿一个两跳问题查看每次检索、抽取与停止判断。</p></div>
+            <div class="loop-logwrap stream-log elog" data-log aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>一个 Agentic RAG 系统在 40% 的问题上用满 8 次检索预算才停。可能的原因是什么，怎样改？<strong>答案：</strong>先读轨迹，看最后几次查询。若措辞反复相近，缺的是重复查询检测；若结果一直是同几个片段，缺的是“没有新信息”检测；若语料里本来就没有答案，缺的是“资料中没有找到”这个出口。还要检查每跳是否把整段原文塞回上下文，噪声越多，模型越难判断证据已够。最后评估：这批问题里有多少用单次检索加查询分解就能答。</p><p><strong>带走一句话：</strong>Agentic RAG 的成本随跳数超线性增长；停止条件和“找不到”的出口，和检索质量同样重要。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/tools#selection">工具管理 · 规模与选择</a><a href="/context#retrieval">上下文工程 · 按需加载</a><a href="/harness#stop">Agent Harness · 停止与预算</a><a href="https://misaya-academy.netlify.app/lessons/8-2.html">算法站 8-2 · RAG 流水线</a><a href="https://misaya-academy.netlify.app/lessons/8-3.html">算法站 8-3 · 工具使用与 Agent 架构</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · Agentic RAG</summary><ul><li><a href="https://arxiv.org/abs/2210.03629">Yao et al. 2022 · ReAct: Synergizing Reasoning and Acting in Language Models</a></li><li><a href="https://arxiv.org/abs/2212.10509">Trivedi et al. 2022 · Interleaving Retrieval with Chain-of-Thought Reasoning (IRCoT)</a></li><li><a href="https://arxiv.org/abs/2310.11511">Asai et al. 2023 · Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection</a></li></ul></details>
+    </div></section>
+
+    <section class="chapter shell" id="practice" data-spy>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 09 · EVALUATE &amp; DEBUG</span><h2>一周内 37 条差评都说“答非所问”。先别改提示词，先查是哪一环坏了。</h2><p class="lede">端到端的满意度只能告诉你“坏了”，不能告诉你坏在哪。同一句“答非所问”，可能是语料里没有，检索没找到，排序没排上，组装放错了，也可能是模型没照着来源说，每一种的修法完全不同。这一章把前八章串成一套度量和归因方法。先猜：37 条里，哪一环的问题最多？读完本章再用指标核对。</p></header>
+        <div class="spread">
+          <article class="prose" data-reveal>
+            <h3>把检索和生成分开度量</h3>
+            <p>检索评测需要一份标注集：每条查询对应哪些相关片段，以及相关程度。有了它，检索链路的每次改动都能离线比较，不必调用生成模型。</p>
+            <p><strong>recall@k</strong> 只问相关片段有没有进前 k，适合评首轮召回。<strong>MRR</strong> 只看第一个相关结果的名次，适合“有一条对的就够”的场景。<strong>nDCG@k</strong> 用分级相关度，并对靠后的名次打折扣，适合评重排。Järvelin 与 Kekäläinen 2002 年提出了累积增益这一族指标。</p>
+            <h3>生成侧：忠实度与相关性</h3>
+            <p>RAGAS 论文提出三个不依赖人工参考答案的指标：<strong>faithfulness</strong>，答案中的陈述有多少能被检索到的上下文支持；<strong>answer relevance</strong>，答案是否回应了问题；<strong>context relevance</strong>，上下文是否聚焦。它们由模型计算，本身也需要少量人工标注来校准，方法见 Agent 评测专题。</p>
+          </article>
+          <ol class="kp-list" data-reveal><li data-no="01"><span><strong>语料里有答案吗？</strong>否 → 内容缺口：补文档，或让系统说“没有找到”。</span></li><li data-no="02"><span><strong>首轮召回（重排前，如前 100）里有支持片段吗？</strong>否 → 检索失败：切块、嵌入、混合检索、查询改写。</span></li><li data-no="03"><span><strong>最终送进上下文的片段里有吗？</strong>否 → 排序或组装失败：重排截断、过滤、预算。</span></li><li data-no="04"><span><strong>答案忠实于上下文吗？</strong>否 → 生成失败：指令、引用约束、摆放顺序。</span></li><li data-no="05"><span><strong>忠实但仍然错？</strong>→ 来源本身错误或过期：数据治理、版本元数据。</span></li></ol>
+        </div>
+        <p class="formula" data-reveal>recall@k = |前 k 名中的相关片段| / |全部相关片段|　·　RR = 1 / 第一个相关结果的名次，MRR 是 RR 的均值<br>DCG@k = Σ<sub>i=1..k</sub> (2<sup>rel<sub>i</sub></sup> − 1) / log₂(i + 1)　·　nDCG@k = DCG@k / IDCG@k</p>
+        <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>一条查询的前 5 名相关度为 [0, 2, 0, 1, 0]；语料中共有 3 个相关片段，第三个没被检索到，按 1 级计。</li><li>recall@5 = 2 / 3 ≈ 0.667；precision@5 = 2 / 5 = 0.4；RR = 1 / 2 = 0.5。</li><li>DCG@5 = (2² − 1)/log₂3 + (2¹ − 1)/log₂5 = 3 / 1.585 + 1 / 2.322 ≈ 1.893 + 0.431 = 2.323。</li><li>理想排序 [2, 1, 1, 0, 0]：IDCG@5 = 3/1 + 1/1.585 + 1/2 ≈ 4.131。</li><li>nDCG@5 = 2.323 / 4.131 ≈ 0.562。最相关的片段排在第 2 而不是第 1，又漏了一个，分数只剩一半多一点。</li></ol></div>
+        <figure class="sketch" data-reveal><figcaption><span class="label-mono">SKETCH</span>检索指标：对一个标注集逐条计算再求平均</figcaption><pre class="code-sketch"><code><span class="c">// rels：按检索名次排好的相关度（0 = 不相关）；total：该查询的相关片段总数</span>
+<span class="k">function</span> metrics(rels: number[], total: number, k: number) {
+  <span class="k">const</span> top = rels.slice(<span class="n">0</span>, k);
+  <span class="k">const</span> hits = top.filter((r) =&gt; r &gt; <span class="n">0</span>).length;
+  <span class="k">const</span> first = top.findIndex((r) =&gt; r &gt; <span class="n">0</span>);
+  <span class="k">const</span> dcg = (xs: number[]) =&gt; xs.reduce((s, r, i) =&gt; s + (<span class="n">2</span> ** r - <span class="n">1</span>) / Math.log2(i + <span class="n">2</span>), <span class="n">0</span>);
+  <span class="k">const</span> ideal = [...rels].sort((a, b) =&gt; b - a).slice(<span class="n">0</span>, k);   <span class="c">// 漏检的相关片段要补进来，见正文</span>
+  <span class="k">return</span> {
+    recall: hits / total,
+    rr: first &lt; <span class="n">0</span> ? <span class="n">0</span> : <span class="n">1</span> / (first + <span class="n">1</span>),
+    ndcg: dcg(top) / (dcg(ideal) || <span class="n">1</span>),
+  };
+}
+
+<span class="k">function</span> evaluate(dataset: { query: string; relevant: Map&lt;string, number&gt; }[], retrieve: (q: string) =&gt; string[], k = <span class="n">10</span>) {
+  <span class="k">const</span> rows = dataset.map(({ query, relevant }) =&gt; {
+    <span class="k">const</span> rels = retrieve(query).map((id) =&gt; relevant.get(id) ?? <span class="n">0</span>);
+    <span class="k">return</span> metrics(rels, relevant.size, k);
+  });
+  <span class="k">const</span> mean = (f: (r: ReturnType&lt;<span class="k">typeof</span> metrics&gt;) =&gt; number) =&gt; rows.reduce((s, r) =&gt; s + f(r), <span class="n">0</span>) / rows.length;
+  <span class="k">return</span> { recall: mean((r) =&gt; r.recall), mrr: mean((r) =&gt; r.rr), ndcg: mean((r) =&gt; r.ndcg) };
+}</code></pre></figure>
+        <p class="topic-note predict" data-reveal><strong>先猜：</strong>把第 2 名和第 1 名的相关度对调（第 1 名设为 2、第 2 名设为 0），nDCG@5 能涨到多少？recall@5 会变吗？</p>
+        <div class="machine" id="rg-metrics" data-verdict="warn" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>排序指标计算器</strong></span><span class="label-mono" data-status>k = 5</span></div>
+          <div class="machine-body calc-layout">
+            <div class="calc-controls">
+              <fieldset class="rel-grid"><legend>每个名次的相关度（0 不相关 · 1 部分 · 2 相关 · 3 完全回答）</legend>
+                <label>#1<select data-var="r1"><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+                <label>#2<select data-var="r2"><option value="0">0</option><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></label>
+                <label>#3<select data-var="r3"><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+                <label>#4<select data-var="r4"><option value="0">0</option><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option></select></label>
+                <label>#5<select data-var="r5"><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+                <label>#6<select data-var="r6"><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+                <label>#7<select data-var="r7"><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+                <label>#8<select data-var="r8"><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+                <label>#9<select data-var="r9"><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+                <label>#10<select data-var="r10"><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+              </fieldset>
+              <label>语料中的相关片段总数 <span data-show="R">3</span><input type="range" min="1" max="10" step="1" value="3" data-var="R"></label>
+              <label>截断 k <span data-show="k">5</span><input type="range" min="1" max="10" step="1" value="5" data-var="k"></label>
+              <div class="calc-presets"><button class="cbtn" type="button" data-preset='{"r1":2,"r2":0}'>对调前两名</button><button class="cbtn" type="button" data-preset='{"r1":0,"r2":0,"r3":0,"r4":0,"r5":0,"r6":0,"r7":0,"r8":2,"r9":1,"r10":0}'>相关片段排在 8–9</button><button class="cbtn" type="button" data-preset='{"r1":0,"r2":2,"r3":0,"r4":1,"r5":0,"r6":0,"r7":0,"r8":0,"r9":0,"r10":0,"R":3,"k":5}'>复原</button></div>
+            </div>
+            <div class="calc-view">
+              <dl class="calc-readouts"><div><dt>recall@k</dt><dd data-out="recall">0.667</dd></div><div><dt>precision@k</dt><dd data-out="precision">0.4</dd></div><div><dt>RR@k</dt><dd data-out="rr">0.5</dd></div><div class="is-key"><dt>nDCG@k</dt><dd data-out="ndcg">0.562</dd></div></dl>
+              <div data-view><div class="table-wrap"><table class="mini-table"><thead><tr><th>名次</th><th class="num">相关度</th><th class="num">增益 2^rel−1</th><th class="num">折扣 1/log₂(i+1)</th><th class="num">DCG 贡献</th></tr></thead><tbody><tr class=""><td>1</td><td class="num">0</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr><tr class="is-hit"><td>2</td><td class="num">2</td><td class="num">3</td><td class="num">0.631</td><td class="num">1.893</td></tr><tr class=""><td>3</td><td class="num">0</td><td class="num">0</td><td class="num">0.5</td><td class="num">0</td></tr><tr class="is-hit"><td>4</td><td class="num">1</td><td class="num">1</td><td class="num">0.431</td><td class="num">0.431</td></tr><tr class=""><td>5</td><td class="num">0</td><td class="num">0</td><td class="num">0.387</td><td class="num">0</td></tr><tr class="is-drop"><td>6</td><td class="num">0</td><td class="num">0</td><td class="num">0.356</td><td class="num">—</td></tr><tr class="is-drop"><td>7</td><td class="num">0</td><td class="num">0</td><td class="num">0.333</td><td class="num">—</td></tr><tr class="is-drop"><td>8</td><td class="num">0</td><td class="num">0</td><td class="num">0.315</td><td class="num">—</td></tr><tr class="is-drop"><td>9</td><td class="num">0</td><td class="num">0</td><td class="num">0.301</td><td class="num">—</td></tr><tr class="is-drop"><td>10</td><td class="num">0</td><td class="num">0</td><td class="num">0.289</td><td class="num">—</td></tr></tbody></table></div></div>
+              <p class="stage-note" data-note>DCG 2.323 ÷ 理想 DCG 4.131 = 0.562。第一个相关结果在第 2 名；还有 1 个相关文档不在前 5。</p>
+            </div>
+          </div>
+        </div>
+        <p class="topic-note" data-reveal>没被检索到的相关片段等级未知，计算理想排序时按 1 级补入；总数小于列表中已标注的相关片段数时，以列表为准。</p>
+        <article class="lesson-brief" data-reveal><span class="label-mono">FULL SCENARIO · 教学示例</span><h3>内部 IT 帮助台：37 条差评的归因</h3><p>两名工程师按归因树逐条过一遍，记下第一个“否”出现在哪一层。结果是：检索失败最多，其中 9 条含错误码或工单号，问题集中在只靠向量检索。</p><p>他们先加 BM25 分支和标识符精确匹配，看检索标注集上的 recall@20 能否从 0.71 上升；同时把 37 条全部写进回归集，之后每次改动都重跑。</p></article>
+        <div class="table-wrap" data-reveal><table class="num-table"><caption>37 条差评按归因树第一个“否”分类（教学示例）</caption><thead><tr><th>层</th><th class="num">条数</th><th class="num">占比</th><th>第一个修复动作</th></tr></thead><tbody><tr><td>内容缺口</td><td class="num">6</td><td class="num">16%</td><td>补齐缺失文档；允许回答“没有找到”</td></tr><tr class="is-hit"><td>检索失败</td><td class="num">14</td><td class="num">38%</td><td>加 BM25 与标识符精确匹配</td></tr><tr><td>排序 / 组装</td><td class="num">7</td><td class="num">19%</td><td>重排候选 50 → 100；过滤已废止文档</td></tr><tr><td>生成</td><td class="num">8</td><td class="num">22%</td><td>强制来源号；生成后校验引用</td></tr><tr><td>来源过期</td><td class="num">2</td><td class="num">5%</td><td>给文档加生效日期与状态元数据</td></tr></tbody></table></div>
+        <ol class="kp-list" data-reveal><li data-no="01"><span><strong>语料</strong>：每个文档有版本、生效日期、状态和权限元数据。</span></li><li data-no="02"><span><strong>切块</strong>：按结构切分并补上下文头；保存块到文档、章节的映射。</span></li><li data-no="03"><span><strong>检索</strong>：BM25 与向量双路，RRF 融合；标识符查询走精确匹配通道。</span></li><li data-no="04"><span><strong>重排</strong>：候选数按 recall@n 曲线确定，延迟预算写明。</span></li><li data-no="05"><span><strong>组装</strong>：过滤、去重、两端摆放、来源编号，给输出预留 token。</span></li><li data-no="06"><span><strong>生成</strong>：只依据来源，允许“没有找到”，生成后校验引用。</span></li><li data-no="07"><span><strong>评测</strong>：检索标注集与端到端集分开维护，改动前后都跑。</span></li><li data-no="08"><span><strong>线上</strong>：记录每次的查询、改写、候选、最终上下文与引用，坏答案可以原样回放。</span></li></ol>
+        <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“recall@20 很高，答案仍然差，说明什么？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">问题多半在检索之后。先看最终送进上下文的前 k 个里有没有相关片段（recall@最终 k），再看重排是否把它排了下去、组装是否混入冲突版本、生成是否忠实，按归因树从第 3 层往下查。另一种可能是标注集偏易：高 recall 是在措辞贴近文档的标注查询上测出来的，真实查询更口语、更含糊。</div></details></div></div>
+        <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“没有标注数据，检索评测怎样起步？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">从线上日志抽 100–200 条真实查询，让模型从候选中标出相关片段和等级，再由人工复核其中 50 条，算出模型标注与人工的一致率。也可以从片段反向生成问题，但这类问题的措辞贴近原文，会高估召回，只能作补充。数据集怎样分层、评审模型怎样校准，见 <a href="/eval#datasets">Agent 评测 · 数据集</a> 与 <a href="/eval#judge">LLM 评审</a>。</div></details></div></div>
+        <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“评重排为什么用 nDCG，而不是 recall？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">重排不改变候选集合，只改变顺序，所以重排前后的 recall@100 完全一样。nDCG 对名次敏感，还能区分“完全回答”和“部分相关”。如果只关心第一条是否正确，用 MRR。</div></details></div></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>改了切块策略后，检索标注集上的 recall@20 从 0.78 升到 0.86，端到端满意度却没变。这可能吗？<strong>答案：</strong>可能。若最终只送 5 个片段进上下文，要看 recall@5 和 nDCG@5；瓶颈也可能在生成或内容缺口，按归因树抽查 30 条失败即可判断。还要确认两点：标注集仍代表线上查询；切块变化后旧片段 id 已失效，标注需要按文本位置重新映射，否则新旧指标不可比。</p><p><strong>带走一句话：</strong>先归因，再修复。检索指标管召回和排序，忠实度管生成，每一环都要有自己的数。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/eval#datasets">Agent 评测 · 数据集</a><a href="/eval#judge">Agent 评测 · LLM 评审</a><a href="/eval#trajectory">Agent 评测 · 轨迹分析</a><a href="https://misaya-academy.netlify.app/lessons/5-4.html">算法站 5-4 · 评测与消融</a><a href="https://misaya-academy.netlify.app/lessons/9-3.html">算法站 9-3 · 幻觉与校准</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 评测与排障</summary><ul><li><a href="https://doi.org/10.1145/582415.582418">Järvelin &amp; Kekäläinen 2002 · Cumulated Gain-Based Evaluation of IR Techniques</a></li><li><a href="https://arxiv.org/abs/2309.15217">Es et al. 2023 · Ragas: Automated Evaluation of Retrieval Augmented Generation</a></li><li><a href="https://arxiv.org/abs/2104.08663">Thakur et al. 2021 · BEIR</a></li><li><a href="https://arxiv.org/abs/2305.14627">Gao et al. 2023 · ALCE: Enabling LLMs to Generate Text with Citations</a></li></ul></details>
+    </section>
+  </main>
+  <footer class="site"><div class="shell"><span>Agent 工程手册 · 技术专题 · RAG</span><div><a href="/harness">Agent Harness</a> · <a href="/tools">工具管理</a> · <a href="/context">上下文工程</a> · <a href="/memory">记忆管理</a> · <a href="/eval">Agent 评测</a> · <a href="/multi-agent">多 Agent</a> · <a href="#top">返回顶部 ↑</a></div></div></footer>
+  <script type="module" src="/src/topics/rag.ts"></script>
+</body>
+</html>

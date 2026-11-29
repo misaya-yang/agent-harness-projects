@@ -24,6 +24,8 @@ export default defineConfig(({ mode }) => {
         input: {
           app: "index.html", codex: "codex.html", grok: "grok.html", deepseek: "deepseek.html",
           pi: "pi.html", opencode: "opencode.html", openclaw: "openclaw.html", hermes: "hermes.html",
+          harness: "harness.html", tools: "tools.html", context: "context.html", memory: "memory.html",
+          rag: "rag.html", eval: "eval.html", "multi-agent": "multi-agent.html",
           ...(netlify ? {} : { "server/index": "src/worker.js" }),
         },
         output: { entryFileNames: chunk => chunk.name === "server/index" ? "server/index.js" : "assets/[name]-[hash].js" },

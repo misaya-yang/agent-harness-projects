@@ -1,0 +1,7 @@
+/* 多 Agent 专题：编排模式选择题里的小拓扑图。只用语义令牌，深浅主题共用。 */
+.topic-page .ma-topo { display: block; inline-size: 100%; max-inline-size: 440px; block-size: auto; margin-block: 4px 12px; }
+.topic-page .ma-topo rect { fill: color-mix(in oklch, var(--text-on-console) 9%, transparent); stroke: var(--line-on-console); }
+.topic-page .ma-topo text { font: 11px var(--ff-body); fill: var(--text-on-console); }
+.topic-page .ma-topo path { fill: none; stroke: var(--accent-glow); stroke-width: 1.5; }
+.topic-page .ma-topo path.dash { stroke-dasharray: 4 3; }
+.topic-page .ma-topo .dot { fill: var(--accent-glow); }

@@ -171,7 +171,7 @@ const CX_TOOL_STAGES: ToolStage[] = [
 ];
 
 const CX_TOOLS_IDLE_NOTE =
-  "逐步检查一次工作区内的离线测试。对照命令输出、客户端 Item 和模型收到的工具结果。";
+  "先猜：这次离线测试打印 214 行输出，模型能读到全部吗？逐步推进，对照命令输出、客户端 Item 和模型收到的工具结果。";
 
 function initCxToolPipeline(root: HTMLElement | null): void {
   if (!root) return;

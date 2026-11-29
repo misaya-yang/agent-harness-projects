@@ -54,7 +54,7 @@ function decodeBase64(value) {
 export default {
   async fetch(request) {
     const url = new URL(request.url);
-    const routeAliases = { "/": "/index.html", "/codex": "/codex.html", "/grok": "/grok.html", "/deepseek": "/deepseek.html", "/pi": "/pi.html", "/opencode": "/opencode.html", "/openclaw": "/openclaw.html", "/hermes": "/hermes.html" };
+    const routeAliases = { "/": "/index.html", "/codex": "/codex.html", "/grok": "/grok.html", "/deepseek": "/deepseek.html", "/pi": "/pi.html", "/opencode": "/opencode.html", "/openclaw": "/openclaw.html", "/hermes": "/hermes.html", "/harness": "/harness.html", "/tools": "/tools.html", "/context": "/context.html", "/memory": "/memory.html", "/rag": "/rag.html", "/eval": "/eval.html", "/multi-agent": "/multi-agent.html" };
     if (url.pathname.endsWith("/") && url.pathname.length > 1) {
       const clean = url.pathname.slice(0, -1);
       if (Object.hasOwn(routeAliases, clean)) {

@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="拆分决策、编排模式、任务委派、通信与共享状态、子任务生命周期、并发冲突、聚合验证与成本。" />
+  <meta property="og:type" content="website" /><meta property="og:title" content="多 Agent：什么时候拆、怎样拆、结果怎样回来" /><meta property="og:description" content="拆分决策、编排模式、任务委派、通信与共享状态、子任务生命周期、并发冲突、聚合验证与成本。" /><meta property="og:url" content="https://harness.lvy-u.chatgpt.site/multi-agent" />
+  <link rel="canonical" href="https://harness.lvy-u.chatgpt.site/multi-agent" /><meta name="twitter:card" content="summary" /><title>多 Agent：什么时候拆、怎样拆、结果怎样回来</title>
+  <link rel="icon" href="/atlas-mark.svg" type="image/svg+xml" />
+  <link href="/src/styles/course.css" rel="stylesheet" />
+  <link href="/src/styles/topic.css" rel="stylesheet" />
+  <link href="/src/styles/topic-multi-agent.css" rel="stylesheet" />
+  <script>document.documentElement.classList.add("js");try{const t=localStorage.getItem("codex-atlas-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("rm");</script>
+</head>
+<body class="topic-page" data-agent="multi-agent" data-track="topic">
+  <a class="skip-link" href="#main">跳到正文</a><div class="progress-line" aria-hidden="true"></div>
+  <header class="topbar"><button class="menu-btn" type="button" data-menu-btn aria-expanded="false" aria-controls="chapter-nav">章节</button><a class="brand" href="/"><img src="/atlas-mark.svg" width="27" height="27" alt="">Agent 工程手册</a><div class="topbar-actions"><div data-series-nav data-variant="top"><a class="series-fallback" href="/">技术专题</a></div><button class="theme-btn" type="button" data-theme-toggle aria-label="切换到深色模式"><span aria-hidden="true" data-theme-icon>◐</span><span data-theme-label>深色模式</span></button></div></header>
+  <nav class="chapter-nav" id="chapter-nav" data-menu-panel hidden aria-label="课程章节"><a href="#top" data-spy-link><span class="no">00</span>学习入口</a><a href="#when" data-spy-link><span class="no">01</span>何时拆分</a><a href="#patterns" data-spy-link><span class="no">02</span>编排模式</a><a href="#delegation" data-spy-link><span class="no">03</span>任务委派</a><a href="#communication" data-spy-link><span class="no">04</span>通信与共享</a><a href="#lifecycle" data-spy-link><span class="no">05</span>子任务生命周期</a><a href="#concurrency" data-spy-link><span class="no">06</span>并发与冲突</a><a href="#aggregation" data-spy-link><span class="no">07</span>聚合与验证</a><a href="#failure" data-spy-link><span class="no">08</span>失败与成本</a><a href="#practice" data-spy-link><span class="no">09</span>架构评审</a></nav>
+  <aside class="rail" aria-label="课程章节">
+      <p class="rail-course">多 Agent</p><a href="#top" data-spy-link><span class="no">00</span>学习入口</a><a href="#when" data-spy-link><span class="no">01</span>何时拆分</a><a href="#patterns" data-spy-link><span class="no">02</span>编排模式</a><a href="#delegation" data-spy-link><span class="no">03</span>任务委派</a><a href="#communication" data-spy-link><span class="no">04</span>通信与共享</a><a href="#lifecycle" data-spy-link><span class="no">05</span>子任务生命周期</a><a href="#concurrency" data-spy-link><span class="no">06</span>并发与冲突</a><a href="#aggregation" data-spy-link><span class="no">07</span>聚合与验证</a><a href="#failure" data-spy-link><span class="no">08</span>失败与成本</a><a href="#practice" data-spy-link><span class="no">09</span>架构评审</a><button class="theme-btn rail-theme" type="button" data-theme-toggle aria-label="切换到深色模式"><span aria-hidden="true" data-theme-icon>◐</span><span data-theme-label>深色模式</span></button></aside>
+  <main id="main">
+    <div data-series-nav data-variant="tabs"><nav class="course-tabs" aria-label="选择 Agent 课程"><a href="/">全部课程</a><a href="/harness">Agent Harness</a><a href="/tools">工具管理</a><a href="/context">上下文工程</a><a href="/memory">记忆管理</a><a href="/rag">RAG</a><a href="/eval">Agent 评测</a><a href="/multi-agent" aria-current="page">多 Agent</a></nav></div>
+    <section class="hero shell" id="top" data-spy>
+      <div class="hero-grid">
+        <div data-reveal>
+          <p class="eyebrow label-mono">TOPIC / DELEGATION · SPLIT → BRIEF → RUN → MERGE</p>
+          <h1>多 Agent：什么时候拆、<span class="alt">怎样拆、结果怎样回来。</span></h1>
+          <p class="sub">多开几个 Agent，能并行搜索、给每个子任务一个干净的上下文；也会让 token 成倍增长，让决策分散后互相冲突，让结果在一次次转述中失真。本专题先算清值不值得拆，再讲编排模式、委派简报、通信、生命周期、并发冲突、结果聚合和失败预算，最后评审一个多 Agent 研究系统。</p>
+          <ul class="hero-outcomes" aria-label="学完本专题你将能够"><li>用 token 倍数、任务价值和并行加速比，算出拆分的盈亏平衡点</li><li>为任务选择提示链、路由、并行、编排者-工作者、评估-优化或交接</li><li>写出包含目标、输出格式、工具范围、边界与预算的委派简报</li><li>设计从 accepted 到 consumed 的子任务状态机，避免“受理即完成”</li><li>估算并发写冲突的概率，在锁、工作树隔离和所有权划分之间做选择</li><li>算出投票聚合在相关错误下的真实收益，并为递归委派设置预算上限</li></ul>
+          <div class="hero-cta"><a class="btn-primary" href="#when">从第一个故障开始 <span class="arrow" aria-hidden="true">→</span></a><a class="btn-secondary" href="#practice">直接看架构评审</a></div>
+        </div>
+        <figure class="hero-loop" data-hero-loop data-reveal data-reveal-delay="120">
+          <svg viewBox="0 0 480 360" role="img" aria-labelledby="ma-hero-title ma-hero-desc">
+            <title id="ma-hero-title">多 Agent 委派闭环</title>
+            <desc id="ma-hero-desc">拆分、写简报、并行执行、回收结果与合并验证首尾相接，合并的结论决定下一轮是否再拆。</desc>
+            <circle class="ring" cx="240" cy="180" r="128"/>
+            <g class="hnode"><circle cx="240" cy="48" r="38"/><text x="240" y="44" text-anchor="middle">拆分</text><text class="hno" x="240" y="61" text-anchor="middle">SPLIT</text></g>
+            <g class="hnode"><circle cx="365" cy="140" r="38"/><text x="365" y="136" text-anchor="middle">简报</text><text class="hno" x="365" y="153" text-anchor="middle">BRIEF</text></g>
+            <g class="hnode"><circle cx="318" cy="288" r="38"/><text x="318" y="284" text-anchor="middle">执行</text><text class="hno" x="318" y="301" text-anchor="middle">RUN</text></g>
+            <g class="hnode"><circle cx="162" cy="288" r="38"/><text x="162" y="284" text-anchor="middle">回收</text><text class="hno" x="162" y="301" text-anchor="middle">RETURN</text></g>
+            <g class="hnode"><circle cx="115" cy="140" r="38"/><text x="115" y="136" text-anchor="middle">合并</text><text class="hno" x="115" y="153" text-anchor="middle">MERGE</text></g>
+            <circle class="packet" cx="240" cy="52" r="5"><animateTransform attributeName="transform" type="rotate" from="0 240 180" to="360 240 180" dur="7s" repeatCount="indefinite"/></circle>
+          </svg>
+          <figcaption><span>split · brief · run · return · merge</span><button class="pause-btn" type="button" data-loop-pause aria-pressed="false">⏸ 暂停</button></figcaption>
+        </figure>
+      </div>
+      <div class="hero-meta label-mono" aria-label="课程范围"><span>技术专题 · TOPIC / DELEGATION</span><span>9 章 · 08 个交互实验</span><span>场景 → 机制 → 推算 → 判断</span></div>
+      <div class="fact-boundary" data-reveal><span class="label-mono">教学边界</span><strong>这里归纳通用做法，不描述某个产品的内部实现。</strong><span class="prose">标明出处的数字来自论文或官方工程博客；成功率、价格、风险权重和相关性模型都是页面内计算的教学示例，用来比较数量级。具体运行时怎样实现委派与回流，见各项目课程的对应章节。</span></div>
+    </section>
+
+    <section class="chapter shell" id="when" data-spy>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 01 · WHEN TO SPLIT</span><h2>一个研究 Agent 跑了三小时，上下文里塞满 170 份网页摘录，开始反复搜索它已经搜过的问题。</h2><p class="lede">单个 Agent 只有一个上下文窗口和一条串行的时间线。任务够宽时，窗口先被塞满，时间也拖得很长。拆成多个 Agent 可以并行探索，每个子 Agent 在干净的窗口里工作；代价是 token 成倍增长，决策分散后还可能互相冲突。2025 年 6 月，两家公司几乎同时发文：一篇讲怎样做多 Agent，另一篇的标题就是“别做多 Agent”。先猜：它们的结论真的矛盾吗？</p></header>
+        <div class="spread">
+          <article class="prose" data-reveal>
+            <h3>支持拆分的证据</h3>
+            <p>Anthropic 在 <em>How we built our multi-agent research system</em> 中报告：以 Claude Opus 4 为主 Agent、Sonnet 4 为子 Agent 的系统，在内部研究评测上比单个 Opus 4 高 90.2%。</p>
+            <p>他们在 BrowseComp 上的分析是：token 用量单独解释了 80% 的表现差异，加上工具调用次数和模型选择，共解释 95%。多 Agent 的一个作用，正是让系统能花更多 token：每个子 Agent 有自己的窗口，可以并行压缩大量材料。</p>
+            <p>代价也写在文中：Agent 交互的 token 约是普通对话的 4 倍，多 Agent 系统约是 15 倍，所以任务价值要高到值得这些成本。并行让复杂查询的研究时间最多缩短 90%。</p>
+            <h3>反对拆分的证据</h3>
+            <p>Cognition 的 <em>Don't Build Multi-Agents</em> 提出两条原则：共享上下文，而且共享完整的 Agent 轨迹，不只是单条消息；行动隐含着决策，相互冲突的决策会带来坏结果。</p>
+            <p>它的例子是做一个 Flappy Bird：一个子 Agent 画出了超级马里奥风格的背景，另一个做出的小鸟既不像也不会那样飞，最后的 Agent 只能硬拼两份不一致的成果。它推荐单线程的线性 Agent，长任务再加一个专门压缩历史的模型。</p>
+            <h3>两者其实划了同一条线</h3>
+            <p>Anthropic 自己也写道：需要所有 Agent 共享同一上下文、或者 Agent 之间依赖很多的领域，目前不适合多 Agent；大多数编程任务真正可并行的部分比研究少。Cognition 也提到，当时 Claude Code 的子 Agent 通常只回答一个界定清楚的问题，不并行写代码。</p>
+            <p>共同的结论是：读多写少、宽度优先、子任务之间几乎不共享可变状态的工作，适合拆；写密集、紧耦合、需要处处一致的工作，不适合拆。</p>
+          </article>
+          <div class="table-wrap" data-reveal><table class="num-table"><caption>适合拆与不适合拆</caption><thead><tr><th>特征</th><th>适合拆</th><th>不适合拆</th></tr></thead><tbody><tr><td>工作性质</td><td>读、搜索、比较、摘要</td><td>写同一份代码、同一份设计</td></tr><tr><td>子任务关系</td><td>互相独立，可以并行</td><td>前后依赖，需要共同决定</td></tr><tr><td>上下文</td><td>单个窗口装不下全部材料</td><td>一个窗口就能装下</td></tr><tr><td>一致性</td><td>各自结论可以分别核对</td><td>风格、接口、命名必须统一</td></tr><tr><td>价值</td><td>一次成功值得多花数倍 token</td><td>低价值、高频的小任务</td></tr></tbody></table></div>
+        </div>
+        <p class="formula" data-reveal>期望净值 = V × p − C　·　盈亏平衡价值 V* = (C<sub>multi</sub> − C<sub>single</sub>) / (p<sub>multi</sub> − p<sub>single</sub>)<br>墙钟时间 ≈ T × ((1 − f) + f / n)，f 为可并行部分的比例，n 为子 Agent 数</p>
+        <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>单 Agent 一次任务 200k token，按教学价格每百万 $3，成本 $0.60，成功率 40%（教学假设）。</li><li>多 Agent 的 token 倍数取 Anthropic 两个数字的比值：15 ÷ 4 ≈ 3.75 倍，成本 $2.25；假设成功率升到 60%。</li><li>任务价值 V = $10：单 Agent 净值 4.0 − 0.6 = $3.40，多 Agent 6.0 − 2.25 = $3.75，略优。</li><li>盈亏平衡 V* = (2.25 − 0.60) / (0.60 − 0.40) = $8.25。价值低于它就亏：V = $2 时，多 Agent 净值为 1.2 − 2.25 = −$1.05。</li><li>时间：可并行部分占 80%、4 个子 Agent，60 分钟的任务约需 60 × (0.2 + 0.2) = 24 分钟。时间本身值钱时，这是另一笔收益。</li></ol></div>
+        <p class="topic-note predict" data-reveal><strong>先猜：</strong>任务价值降到 $2，多 Agent 还划算吗？要让它划算，成功率至少要比单 Agent 高出多少？</p>
+        <div class="machine" id="ma-roi" data-verdict="ok" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>拆分盈亏计算器</strong></span><span class="label-mono" data-status>3.75× token · 4 个子 Agent</span></div>
+          <div class="machine-body calc-layout">
+            <div class="calc-controls">
+              <label>单 Agent 每次 token <span data-show="tok">200k</span><input type="range" min="20" max="2000" step="10" value="200" data-var="tok"></label>
+              <label>输入价格（每百万 token） <span data-show="price">$3</span><input type="range" min="0.5" max="15" step="0.5" value="3" data-var="price"></label>
+              <label>多 Agent token 倍数 <span data-show="m">3.75×</span><input type="range" min="1" max="8" step="0.25" value="3.75" data-var="m"></label>
+              <label>单 Agent 成功率 <span data-show="ps">40%</span><input type="range" min="0" max="1" step="0.01" value="0.4" data-var="ps"></label>
+              <label>多 Agent 成功率 <span data-show="pm">60%</span><input type="range" min="0" max="1" step="0.01" value="0.6" data-var="pm"></label>
+              <label>一次成功的价值 <span data-show="value">$10</span><input type="range" min="0.5" max="100" step="0.5" value="10" data-var="value"></label>
+              <label>可并行部分 f <span data-show="f">80%</span><input type="range" min="0" max="1" step="0.05" value="0.8" data-var="f"></label>
+              <label>子 Agent 数 n <span data-show="n">4</span><input type="range" min="1" max="10" step="1" value="4" data-var="n"></label>
+              <label>单 Agent 耗时 <span data-show="t">60 分钟</span><input type="range" min="5" max="240" step="5" value="60" data-var="t"></label>
+              <div class="calc-presets"><button class="cbtn" type="button" data-preset='{"value":2}'>低价值 $2</button><button class="cbtn" type="button" data-preset='{"value":50}'>高价值 $50</button><button class="cbtn" type="button" data-preset='{"pm":0.4}'>成功率不变</button><button class="cbtn" type="button" data-preset='{"tok":200,"price":3,"m":3.75,"ps":0.4,"pm":0.6,"value":10,"f":0.8,"n":4,"t":60}'>复原</button></div>
+            </div>
+            <div class="calc-view">
+              <dl class="calc-readouts"><div><dt>单 Agent 成本</dt><dd data-out="costS">$0.6</dd></div><div><dt>多 Agent 成本</dt><dd data-out="costM">$2.25</dd></div><div><dt>单 Agent 净值</dt><dd data-out="evS">$3.4</dd></div><div><dt>多 Agent 净值</dt><dd data-out="evM">$3.75</dd></div><div class="is-key"><dt>盈亏平衡价值</dt><dd data-out="breakeven">$8.25</dd></div><div><dt>多 Agent 耗时</dt><dd data-out="time">24 分钟</dd></div></dl>
+              <div data-view><svg class="topic-bars" viewBox="0 0 360 80" role="img" aria-label="单 Agent 期望净值 $3.4，多 Agent 期望净值 $3.75"><g transform="translate(0 0)"><text class="bar-label" x="0" y="13">单 Agent 期望净值</text><rect class="bar bar-mute" x="0" y="19" width="283.6" height="12" rx="3"/><text class="bar-value" x="289.6" y="29.5">$3.4</text></g><g transform="translate(0 40)"><text class="bar-label" x="0" y="13">多 Agent 期望净值</text><rect class="bar bar-ok" x="0" y="19" width="312.8" height="12" rx="3"/><text class="bar-value" x="318.8" y="29.5">$3.75</text></g></svg><svg class="topic-bars" viewBox="0 0 360 80" role="img" aria-label="单 Agent 耗时 60 分钟，多 Agent 耗时 24 分钟"><g transform="translate(0 0)"><text class="bar-label" x="0" y="13">单 Agent 耗时</text><rect class="bar bar-mute" x="0" y="19" width="303.7" height="12" rx="3"/><text class="bar-value" x="309.7" y="29.5">60 分钟</text></g><g transform="translate(0 40)"><text class="bar-label" x="0" y="13">多 Agent 耗时</text><rect class="bar bar-accent" x="0" y="19" width="121.5" height="12" rx="3"/><text class="bar-value" x="127.5" y="29.5">24 分钟</text></g></svg></div>
+              <p class="stage-note" data-note>任务价值 $10 高于盈亏平衡点 $8.25：成功率多出的 20 个点，抵得过 3.75 倍的 token。墙钟时间从 60 分钟降到约 24 分钟。</p>
+            </div>
+          </div>
+        </div>
+        <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“一篇说多 Agent 好 90%，一篇说别做多 Agent。你怎么看？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">两篇讲的是不同形状的任务。研究是宽度优先、以读为主的工作，子 Agent 可以各查一块、各自压缩，主 Agent 只看结论；写代码、做设计是以写为主的工作，每一步都隐含决策，分散到多个 Agent 后很难保持一致。两篇都承认对方的适用面：Anthropic 说共享上下文、依赖多的领域不适合，Cognition 允许子 Agent 回答界定清楚的问题。面试里先问“这个任务能不能拆成互不写同一份状态的子任务”，再谈架构。</div></details></div></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>一个重构任务要改 30 个文件。拆成 5 个子 Agent、每个改 6 个文件并行做，合适吗？<strong>答案：</strong>写的部分不合适。30 个文件共享接口和命名，每个子 Agent 的改动都隐含着决策：函数怎样改名、参数怎样排序、错误怎样处理，并行写会产生 Cognition 说的冲突决策。读的部分可以拆：并行查找所有调用点、整理影响范围。更稳的做法是先由一个 Agent 定好接口变更，再按文件所有权分派；或者干脆单线程改完，见第 6 章。</p><p><strong>带走一句话：</strong>值不值得拆，看三件事：工作能不能并行，子任务之间共享多少可变状态，任务价值能不能覆盖数倍的 token。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/context#isolation">上下文工程 · 上下文隔离</a><a href="/codex#environments">Codex · 并行委派值不值</a><a href="/hermes#surfaces">Hermes Agent · 只带回值得保留的内容</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 何时拆分</summary><ul><li><a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic 2025 · How we built our multi-agent research system（+90.2%、4× 与 15× token、BrowseComp 80% / 95%）</a></li><li><a href="https://cognition.com/blog/dont-build-multi-agents">Cognition 2025 · Don't Build Multi-Agents（两条原则与 Flappy Bird 例子）</a></li><li><a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic 2024 · Building effective agents（从最简单的方案开始）</a></li></ul></details>
+    </section>
+
+    <section class="chapter band-deep" id="patterns" data-spy><div class="shell">
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 02 · TOPOLOGY</span><h2>同一个“写一份竞品分析”的需求，A 组用了五个互相聊天的 Agent，B 组只用了一条三步的提示链；B 组更快，也更稳。</h2><p class="lede">拓扑选的是控制流：下一步由谁决定，子任务能不能同时做，有没有可检验的评价标准。很多团队从最复杂的拓扑起步，结果花更多 token，换来更难预测的行为。先判断：一个需求的子任务事先就能列出来时，还需要一个“编排者”Agent 吗？</p></header>
+        <div class="spread">
+          <article class="prose" data-reveal>
+            <h3>工作流与 Agent</h3>
+            <p>Anthropic 的 <em>Building effective agents</em> 区分两类系统：<strong>工作流</strong> (workflow) 由预先写好的代码路径编排模型和工具；<strong>Agent</strong> 由模型自己决定流程和工具的使用。</p>
+            <p>它的建议是先找最简单可行的方案，只有能证明效果更好时才加复杂度。很多应用把单次模型调用配上检索和示例就够了。</p>
+            <h3>其他常见拓扑</h3>
+            <p><strong>交接</strong> (handoff)：控制权连同对话交给另一个 Agent，接手者直接面对用户。OpenAI Agents SDK 把交接表示成一个工具，默认把之前的历史一并交出。</p>
+            <p><strong>辩论</strong> (debate)：Du 等人让多个模型实例各自作答，再阅读彼此的答案、多轮修正，在推理和事实性任务上有提升。</p>
+            <p><strong>层级</strong> (hierarchical)：编排者下面还有编排者。每多一层，委派开销和信息失真都多一层（第 4、8 章）。</p>
+            <p><strong>黑板</strong> (blackboard)：所有 Agent 读写一块共享工作区，没有固定的调用关系。它解耦了 Agent，但需要所有权、版本和冲突规则（第 4、6 章）。</p>
+          </article>
+          <ol class="kp-list" data-reveal><li data-no="01"><span><strong>提示链</strong> (prompt chaining)：任务能干净地拆成固定步骤；用延迟换准确率。</span></li><li data-no="02"><span><strong>路由</strong> (routing)：输入类型差别大、分开处理更好，而且分类可靠。</span></li><li data-no="03"><span><strong>并行</strong> (parallelization)：分段 (sectioning) 跑独立子任务；投票 (voting) 把同一任务跑多次。</span></li><li data-no="04"><span><strong>编排者-工作者</strong> (orchestrator-workers)：子任务事先无法预测，比如要改哪些文件取决于问题本身。</span></li><li data-no="05"><span><strong>评估-优化</strong> (evaluator-optimizer)：评价标准清楚，迭代能带来可测的改进。</span></li></ol>
+        </div>
+        <div class="table-wrap" data-reveal><table class="num-table"><caption>拓扑对比（前五种来自 Building effective agents，失败方式为本页归纳）</caption><thead><tr><th>拓扑</th><th>谁决定下一步</th><th>可并行</th><th>共享可变状态</th><th>典型失败</th><th>相对成本</th></tr></thead><tbody><tr><td>提示链</td><td>代码</td><td>否</td><td>无</td><td>前一步错，后面全错</td><td>低</td></tr><tr><td>路由</td><td>分类器</td><td>否</td><td>无</td><td>分错类</td><td>低</td></tr><tr><td>并行·分段</td><td>代码</td><td>是</td><td>无</td><td>子任务重叠或遗漏</td><td>中</td></tr><tr><td>并行·投票</td><td>代码</td><td>是</td><td>无</td><td>错误相关，投票无效</td><td>中 × 次数</td></tr><tr><td>编排者-工作者</td><td>模型</td><td>是</td><td>视任务而定</td><td>拆错、重复劳动、写冲突</td><td>高</td></tr><tr><td>评估-优化</td><td>模型 + 标准</td><td>否</td><td>草稿</td><td>无限打磨</td><td>中 × 轮数</td></tr><tr><td>交接</td><td>模型</td><td>否</td><td>对话</td><td>交错人、丢上下文</td><td>低</td></tr><tr><td>辩论</td><td>模型</td><td>是</td><td>彼此的答案</td><td>趋同于一个自信的错误</td><td>高</td></tr></tbody></table></div>
+        <p class="topic-note predict" data-reveal><strong>先猜：</strong>下面八个需求，各自最简单可行的拓扑是什么？其中哪几个根本不需要让模型来编排？</p>
+        <div class="machine" id="ma-pattern" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>编排模式选择</strong></span><span class="label-mono" data-status>选择一个需求</span></div>
+          <div class="machine-body surface-layout">
+            <div class="surface-choices"><button class="cbtn" type="button" data-key="chain">写文案 → 检查格式 → 翻译 → 合规</button><button class="cbtn" type="button" data-key="route">问题分到账单 / 技术 / 销售</button><button class="cbtn" type="button" data-key="section">一份合同同时查三类风险</button><button class="cbtn" type="button" data-key="vote">三次独立审查同一段代码</button><button class="cbtn" type="button" data-key="orch">修一个跨文件的 bug</button><button class="cbtn" type="button" data-key="evalopt">按风格指南反复润色译文</button><button class="cbtn" type="button" data-key="handoff">确认退款后转给退款专员</button><button class="cbtn" type="button" data-key="research">调研一个新市场</button></div>
+            <div class="atlas-detail" data-detail><span class="label-mono">TOPOLOGY</span><h3>点击一个需求</h3><p>每个需求给出最简单可行的拓扑、一张小图，以及它适用的前提。</p></div>
+          </div>
+        </div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>“把 200 份客户访谈各自摘要，再汇总成主题报告。”用编排者-工作者合适吗？<strong>答案：</strong>没有必要。子任务事先已知，每份访谈一个，而且彼此独立；用并行分段（逐份摘要）加一次汇总即可。控制流写在代码里，可以重跑、限流、按单份重试。编排者-工作者多一次规划调用，还可能把 200 份分得不均或漏掉几份。只有当“要读哪些访谈”取决于读到的内容时，才需要模型来编排。</p><p><strong>带走一句话：</strong>先用代码能决定的控制流（链、路由、并行）；只有子任务事先不可知时，才让模型来编排。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/harness#minimal-loop">Agent Harness · 最小循环</a><a href="/opencode#subagent">OpenCode · 子任务的结果在哪</a><a href="/deepseek#extensions">DeepSeek Harness · Workflow 与 Team</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 编排模式</summary><ul><li><a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic 2024 · Building effective agents（五种工作流模式与适用条件）</a></li><li><a href="https://openai.github.io/openai-agents-python/handoffs/">OpenAI Agents SDK · Handoffs</a></li><li><a href="https://arxiv.org/abs/2305.14325">Du et al. 2023 · Improving Factuality and Reasoning in Language Models through Multiagent Debate</a></li><li><a href="https://arxiv.org/abs/2308.08155">Wu et al. 2023 · AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation</a></li></ul></details>
+    </div></section>
+
+    <section class="chapter shell" id="delegation" data-spy>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · THE BRIEF</span><h2>父 Agent 已经查过三个数据源，派出去的子 Agent 又从头查了一遍，还漏掉了用户说过的“只看 2024 年以后”。</h2><p class="lede">子 Agent 看不到父 Agent 的上下文，它知道的只有简报里写的那几句话。父 Agent 心里清楚的事，哪些来源已经查过、哪些不可信、用户在第 2 轮说过什么限制，没写进简报，对子 Agent 来说就不存在。先猜：一份写全了的简报有多长？几百 token，还是得把父上下文整个复制过去？</p></header>
+        <div class="spread">
+          <article class="prose" data-reveal>
+            <h3>简报写什么</h3>
+            <p>Anthropic 的研究系统要求每个子 Agent 的任务描述包含四项：目标 (objective)、输出格式、关于工具和来源的指引、清晰的任务边界。</p>
+            <p>他们早期的失败正出在简报太短：一句“研究半导体短缺”，结果一个子 Agent 去查 2021 年的汽车芯片危机，另外两个重复调查 2025 年的供应链。</p>
+            <p>本页把它扩成六项：目标与完成标准、输出格式、工具与来源、边界（做过什么、不做什么）、努力预算、来自对话的用户约束。后两项对应两类常见失败：子 Agent 在简单问题上用掉几十次工具调用；子 Agent 违反了它根本没见过的用户约束。</p>
+            <p>努力预算可以按任务类型给。Anthropic 的经验规则：简单事实查找用 1 个 Agent、3–10 次工具调用；直接比较用 2–4 个子 Agent，每个 10–15 次调用；复杂研究可以用 10 个以上分工明确的子 Agent。</p>
+            <h3>新上下文还是派生</h3>
+            <p><strong>新上下文</strong> (fresh context)：子 Agent 只拿到简报。便宜、干净，也把父 Agent 的试错噪声挡在外面；风险是漏掉简报没写的隐含约束，正是 Cognition 第一条原则担心的事。</p>
+            <p><strong>派生</strong> (fork)：复制父 Agent 的整段对话再继续。信息完整，但继承了全部噪声，每个子 Agent 都要为父上下文付费，前缀缓存只能降低一部分。</p>
+            <p><strong>折中</strong>：简报加上选定的工件句柄。子 Agent 需要原始材料时按句柄去读，而不是把材料塞进简报。</p>
+            <h3>权限只能收窄</h3>
+            <p>子 Agent 的工具和权限是父 Agent 的子集，再按角色裁剪：调研子 Agent 只读网页、不能发邮件；写作子 Agent 只能写草稿目录。需要审批的操作经父 Agent 回到用户，子 Agent 不能自己放行。“不要联系供应商”这类约束，最好靠移除发信工具来强制，而不只是写在简报里。</p>
+          </article>
+          <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>父 Agent 当前上下文 80,000 token，要派 4 个子 Agent。</li><li>派生：每个子 Agent 先背上 80k，合计 320k 前缀 token。即使按缓存读取价 10% 计（教学假设），也相当于 32k 全价 token。</li><li>简报：六项写全约 400 token，4 个子 Agent 合计 1,600 token，约为派生的二百分之一。</li><li>差别不只是钱。派生的子 Agent 会看到父 Agent 的全部试错过程，注意力被分散；写简报则迫使父 Agent 把“已知什么、要什么”想清楚。</li></ol></div>
+        </div>
+        <figure class="sketch" data-reveal><figcaption><span class="label-mono">SKETCH</span>带校验的 delegate()：必填字段、权限只收窄、预算从父预算里切</figcaption><pre class="code-sketch"><code><span class="k">type</span> Brief = {
+  objective: string;                 <span class="c">// 要回答的问题</span>
+  doneWhen: string;                  <span class="c">// 做到什么程度算完</span>
+  output: { schema: object; maxTokens: number };     <span class="c">// 结构化返回，而不是散文</span>
+  tools: string[];                   <span class="c">// 必须是父 Agent 工具的子集</span>
+  sources?: { prefer: string[]; avoid: string[] };
+  boundaries: { alreadyDone: string[]; outOfScope: string[] };
+  userConstraints: string[];         <span class="c">// 从对话里抄出来的限制，如“只看 2024 年以后”</span>
+  budget: { toolCalls: number; tokens: number; deadlineMs: number };
+};
+
+<span class="k">function</span> delegate(parent: AgentContext, brief: Brief) {
+  <span class="k">const</span> required = [<span class="s">"objective"</span>, <span class="s">"doneWhen"</span>, <span class="s">"output"</span>, <span class="s">"boundaries"</span>, <span class="s">"budget"</span>] <span class="k">as const</span>;
+  <span class="k">const</span> missing = required.filter((k) =&gt; !brief[k]);
+  <span class="k">if</span> (missing.length) <span class="k">throw new</span> Error(<span class="s">`brief missing: ${missing.join(", ")}`</span>);
+  <span class="k">const</span> extra = brief.tools.filter((t) =&gt; !parent.tools.includes(t));
+  <span class="k">if</span> (extra.length) <span class="k">throw new</span> Error(<span class="s">`cannot grant tools the parent lacks: ${extra.join(", ")}`</span>);
+  <span class="k">const</span> budget = {                                       <span class="c">// 从父预算里切，不凭空新增</span>
+    tokens: Math.min(brief.budget.tokens, parent.budget.remainingTokens / Math.max(<span class="n">1</span>, parent.openSlots)),
+    toolCalls: brief.budget.toolCalls,
+    deadline: Date.now() + brief.budget.deadlineMs,
+  };
+  <span class="k">const</span> task = parent.tasks.create({ brief, budget, depth: parent.depth + <span class="n">1</span>, owner: parent.id });
+  runtime.spawn(task);
+  <span class="k">return</span> task.handle;                                   <span class="c">// 只是“已受理”，结果另走回流（第 5 章）</span>
+}</code></pre></figure>
+        <p class="topic-note predict" data-reveal><strong>先猜：</strong>只写了“目标”的简报（就像“研究半导体短缺”），最容易出什么问题？补哪一项收益最大？</p>
+        <div class="machine" id="ma-brief" data-verdict="deny" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>委派简报检查</strong></span><span class="label-mono" data-status>1 / 6 字段</span></div>
+          <div class="machine-body calc-layout">
+            <div class="calc-controls">
+              <label>目标与完成标准<input type="checkbox" data-var="goal" checked></label>
+              <label>输出格式<input type="checkbox" data-var="format"></label>
+              <label>工具与来源<input type="checkbox" data-var="tools"></label>
+              <label>边界：做过什么、不做什么<input type="checkbox" data-var="bounds"></label>
+              <label>努力预算<input type="checkbox" data-var="budget"></label>
+              <label>来自对话的用户约束<input type="checkbox" data-var="constraints"></label>
+              <div class="calc-presets"><button class="cbtn" type="button" data-preset='{"goal":1,"format":1,"tools":1,"bounds":1,"budget":0,"constraints":0}'>Anthropic 四项</button><button class="cbtn" type="button" data-preset='{"goal":1,"format":1,"tools":1,"bounds":1,"budget":1,"constraints":1}'>六项齐全</button><button class="cbtn" type="button" data-preset='{"goal":1,"format":0,"tools":0,"bounds":0,"budget":0,"constraints":0}'>只有目标</button></div>
+            </div>
+            <div class="calc-view">
+              <dl class="calc-readouts"><div><dt>已写字段</dt><dd data-out="done">1 / 6</dd></div><div><dt>简报长度（token）</dt><dd data-out="tokens">140</dd></div><div class="is-key"><dt>返工概率（教学）</dt><dd data-out="rework">68%</dd></div><div><dt>最该补的一项</dt><dd data-out="worst">边界：做过什么、不做什么</dd></div></dl>
+              <div data-view><div class="table-wrap"><table class="mini-table"><thead><tr><th>字段</th><th>状态</th><th>缺失时的典型失败</th></tr></thead><tbody><tr class=""><td>目标与完成标准</td><td>已写</td><td>—</td></tr><tr class="is-hit"><td>输出格式</td><td>缺失</td><td>交回一段散文，父 Agent 还得再读一遍、再抽一遍。</td></tr><tr class="is-hit"><td>工具与来源</td><td>缺失</td><td>用了父 Agent 已经判定不可信的来源，或者用错工具。</td></tr><tr class="is-hit"><td>边界：做过什么、不做什么</td><td>缺失</td><td>重做父 Agent 已经完成的搜索，或者和另一个子 Agent 撞车。</td></tr><tr class="is-hit"><td>努力预算</td><td>缺失</td><td>简单问题查了 40 次，或者复杂问题查 2 次就交差。</td></tr><tr class="is-hit"><td>来自对话的用户约束</td><td>缺失</td><td>违反用户早先说过的限制，比如“只看 2024 年以后”。</td></tr></tbody></table></div></div>
+              <p class="stage-note" data-note>缺 5 项，按教学权重估计返工概率约 68%；补上“边界：做过什么、不做什么”收益最大。整份简报也只有约 480 token。</p>
+            </div>
+          </div>
+        </div>
+        <p class="topic-note" data-reveal>每项的风险权重和 token 数是教学假设：缺失各项的风险按相互独立合成，返工概率 = 1 − Π(1 − rᵢ)。它用来比较“缺哪一项更伤”，不是测量值。</p>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>用户在第 2 轮说“不要联系供应商本人”，第 15 轮父 Agent 派出调研子 Agent，简报里写了目标和输出格式。还缺什么？<strong>答案：</strong>缺用户约束和权限收窄。子 Agent 看不到第 2 轮，简报里必须写明“不要联系供应商”；更可靠的是不给它发邮件、打电话一类的工具，让违规根本无法发生。还要补上边界：父 Agent 已经查过哪些来源。</p><p><strong>带走一句话：</strong>子 Agent 只知道简报里写的东西。已知什么、要什么、不许做什么，都要写出来；能用权限强制的约束，就别只靠文字。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/context#isolation">上下文工程 · 上下文隔离</a><a href="/opencode#subagent">OpenCode · 子 Session 与回流</a><a href="/hermes#surfaces">Hermes Agent · 委派策略裁剪工具面</a><a href="/codex#environments">Codex · 给子任务多少上下文</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 任务委派</summary><ul><li><a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic 2025 · How we built our multi-agent research system（简报四项、芯片危机的重复劳动、努力规模规则）</a></li><li><a href="https://cognition.com/blog/dont-build-multi-agents">Cognition 2025 · Don't Build Multi-Agents（共享完整上下文）</a></li></ul></details>
+    </section>
+
+    <section class="chapter band-edge" id="communication" data-spy><div class="shell">
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · COMMUNICATION</span><h2>研究 Agent 以为写作 Agent 会出最终报告，写作 Agent 以为研究 Agent 会出；用户等了 40 分钟，什么也没收到。</h2><p class="lede">两个 Agent 都“做完了自己的部分”，谁也没做错，系统却失败了：交付的责任没写在任何地方。多个 Agent 之间传信息，要么直接发消息，要么写进共享的地方再传引用；每多转述一次，细节就丢一部分。先猜：每次转述保留 85% 的信息，转三次之后还剩多少？</p></header>
+        <div class="spread">
+          <article class="prose" data-reveal>
+            <h3>消息传递与共享黑板</h3>
+            <p><strong>消息传递</strong> (message passing)：Agent 之间点对点发消息。显式、易追踪；但 Agent 一多，通道数按 n(n−1)/2 增长，谁知道什么越来越难推断。</p>
+            <p><strong>共享黑板</strong> (shared blackboard)：所有 Agent 读写同一块工作区，比如一张任务板或一个文件目录。它解耦了 Agent，但需要约定：每条记录归谁、版本号是多少、谁能改、改了通知谁（第 6 章）。</p>
+            <h3>传句柄，而不是再转述一遍</h3>
+            <p>转述就像传话游戏：子 Agent 把 30 页材料压成一段摘要，父 Agent 再把几段摘要压成一段，写作 Agent 基于这段写报告。每一步都在丢细节，最先丢的往往是限定条件和数字。</p>
+            <p>Anthropic 在研究系统一文的附录里建议：子 Agent 把产出存到外部，只把轻量的引用交回协调者，以避免传话游戏。下游需要原文时按句柄去读，读到的是一手内容。</p>
+            <h3>结构化结果与交付责任</h3>
+            <p>返回值用固定结构，不用散文：状态、摘要、发现（每条带证据引用和置信度）、未解决的问题、工件句柄。结构让父 Agent 可以逐条合并和核对（第 7 章）。</p>
+            <p>交付责任写进任务定义：谁负责产出最终结果，谁负责回复用户。默认只有一个 Agent 面对用户。</p>
+          </article>
+          <article class="lesson-brief" data-reveal><span class="label-mono">PROTOCOL</span><h3>A2A：跨系统的 Agent 通信</h3><p>Google 在 2025 年 4 月发布了 Agent2Agent (A2A) 协议，定位是补充 MCP：MCP 让 Agent 接入工具和上下文，A2A 让不同厂商、不同框架的 Agent 互相协作。</p><p>核心对象有四个：描述身份、技能和认证方式的 <strong>Agent Card</strong>；作为工作单位、带状态的 <strong>Task</strong>；由若干 Part 组成的 <strong>Message</strong>；任务产出的 <strong>Artifact</strong>。</p><p>1.0.0 规范定义了 JSON-RPC、gRPC 和 HTTP+JSON 三种绑定，支持 SSE 流式更新和 webhook 推送。任务状态包括 SUBMITTED、WORKING、INPUT_REQUIRED、COMPLETED、FAILED、CANCELED、REJECTED、AUTH_REQUIRED，可以和下一章的状态机对照。</p></article>
+        </div>
+        <p class="formula" data-reveal>逐跳转述后的保留率 = r<sup>h</sup>（r 为每次转述的保留率，h 为转述次数）　·　工件交接 ≈ a（只读一次原件，与跳数无关）</p>
+        <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>子 Agent 读完材料，整理出 40 条事实。每次转述平均保留 85%（教学假设）。</li><li>子 → 父 → 写作，共 3 次转述：40 × 0.85³ ≈ 40 × 0.614 ≈ 24.6 条。</li><li>写作 Agent 直接读子 Agent 存下的工件，读取保真度 0.95：40 × 0.95 = 38 条。</li><li>一条关键限定（“只适用于 2024 年以后的数据”）活到最终报告的概率：转述 61%，工件 95%。</li><li>层级每加一层，r<sup>h</sup> 就再乘一次 r。这就是第 2 章“层级每多一层，失真多一层”的数量含义。</li></ol></div>
+        <figure class="sketch" data-reveal><figcaption><span class="label-mono">SKETCH</span>子 Agent 的结构化返回：原始材料留在工件里，交回的是句柄和带证据的发现</figcaption><pre class="code-sketch"><code><span class="k">type</span> Finding = { claim: string; evidence: string[]; confidence: <span class="s">"high"</span> | <span class="s">"medium"</span> | <span class="s">"low"</span> };
+<span class="k">type</span> SubResult = {
+  task: string;                                 <span class="c">// 任务编号，例如 T-17</span>
+  status: <span class="s">"completed"</span> | <span class="s">"partial"</span> | <span class="s">"failed"</span>;
+  summary: string;                              <span class="c">// 给父 Agent 看的三五句</span>
+  findings: Finding[];                          <span class="c">// 每条论断带证据：工件内的位置或来源链接</span>
+  openQuestions: string[];                      <span class="c">// 没查清的，明确说出来</span>
+  artifacts: { id: string; kind: <span class="s">"notes"</span> | <span class="s">"table"</span> | <span class="s">"draft"</span>; bytes: number }[];
+};
+
+<span class="k">async function</span> finish(task: Task, notes: string, findings: Finding[]): Promise&lt;SubResult&gt; {
+  <span class="k">const</span> artifact = <span class="k">await</span> store.put(<span class="s">`task/${task.id}/notes`</span>, notes);  <span class="c">// 原始材料留在外面</span>
+  <span class="k">return</span> {
+    task: task.id,
+    status: task.unresolved().length ? <span class="s">"partial"</span> : <span class="s">"completed"</span>,
+    summary: summarize(findings, <span class="n">5</span>),
+    findings: findings.map((f) =&gt; ({ ...f, evidence: f.evidence.map((e) =&gt; <span class="s">`${artifact.id}#${e}`</span>) })),
+    openQuestions: task.unresolved(),
+    artifacts: [{ id: artifact.id, kind: <span class="s">"notes"</span>, bytes: notes.length }],
+  };                                            <span class="c">// 父 Agent 拿到句柄和结构，而不是 30 页的转述</span>
+}</code></pre></figure>
+        <p class="topic-note predict" data-reveal><strong>先猜：</strong>每次转述保留 85%，转三次之后还剩多少？转五次呢？</p>
+        <div class="machine" id="ma-relay" data-verdict="deny" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>转述衰减 vs 工件交接</strong></span><span class="label-mono" data-status>r = 0.85 · 3 跳</span></div>
+          <div class="machine-body calc-layout">
+            <div class="calc-controls">
+              <label>每次转述的保留率 r <span data-show="r">0.85</span><input type="range" min="0.5" max="0.99" step="0.01" value="0.85" data-var="r"></label>
+              <label>转述次数 <span data-show="h">3</span><input type="range" min="1" max="8" step="1" value="3" data-var="h"></label>
+              <label>事实条数 <span data-show="facts">40</span><input type="range" min="5" max="100" step="5" value="40" data-var="facts"></label>
+              <label>读工件的保真度 a <span data-show="a">0.95</span><input type="range" min="0.8" max="1" step="0.01" value="0.95" data-var="a"></label>
+              <div class="calc-presets"><button class="cbtn" type="button" data-preset='{"h":5}'>5 跳</button><button class="cbtn" type="button" data-preset='{"r":0.95}'>转述更好 r = 0.95</button><button class="cbtn" type="button" data-preset='{"r":0.85,"h":3,"facts":40,"a":0.95}'>复原</button></div>
+            </div>
+            <div class="calc-view">
+              <dl class="calc-readouts"><div><dt>转述后剩余</dt><dd data-out="relay">24.6</dd></div><div><dt>工件交接剩余</dt><dd data-out="artifact">38</dd></div><div class="is-key"><dt>关键细节存活</dt><dd data-out="keep">61.4%</dd></div><div><dt>差距</dt><dd data-out="gap">13.4 条</dd></div></dl>
+              <div data-view><svg viewBox="0 0 520 230" role="img" aria-label="信息保留率随转述次数变化"><line class="axis" x1="46" x2="506" y1="194" y2="194"/><line class="grid" x1="46" x2="506" y1="194" y2="194"/><text class="tick" x="40" y="198" text-anchor="end">0%</text><line class="grid" x1="46" x2="506" y1="148.5" y2="148.5"/><text class="tick" x="40" y="152.5" text-anchor="end">25%</text><line class="grid" x1="46" x2="506" y1="103" y2="103"/><text class="tick" x="40" y="107" text-anchor="end">50%</text><line class="grid" x1="46" x2="506" y1="57.5" y2="57.5"/><text class="tick" x="40" y="61.5" text-anchor="end">75%</text><line class="grid" x1="46" x2="506" y1="12" y2="12"/><text class="tick" x="40" y="16" text-anchor="end">100%</text><text class="tick" x="46" y="210" text-anchor="middle">1</text><text class="tick" x="111.7" y="210" text-anchor="middle">2</text><text class="tick" x="177.4" y="210" text-anchor="middle">3</text><text class="tick" x="243.1" y="210" text-anchor="middle">4</text><text class="tick" x="308.9" y="210" text-anchor="middle">5</text><text class="tick" x="374.6" y="210" text-anchor="middle">6</text><text class="tick" x="440.3" y="210" text-anchor="middle">7</text><text class="tick" x="506" y="210" text-anchor="middle">8</text><polyline class="line-mute" points="46,21.1 111.7,21.1 177.4,21.1 243.1,21.1 308.9,21.1 374.6,21.1 440.3,21.1 506,21.1"/><polyline class="line-accent" points="46,39.3 111.7,62.5 177.4,82.2 243.1,99 308.9,113.2 374.6,125.4 440.3,135.7 506,144.4"/><circle class="mark-accent" cx="177.4" cy="82.2" r="5"/><text class="label" x="506" y="226" text-anchor="end">转述次数（实线：逐跳转述；虚线：读原始工件）</text></svg></div>
+              <p class="stage-note" data-note>40 条事实经过 3 次转述，平均剩 24.6 条；下游直接读原始工件，剩 38 条。某一条关键细节（比如“只看 2024 年以后”）活到最后的概率是 61%。</p>
+            </div>
+          </div>
+        </div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>为什么“让子 Agent 返回一段 200 字摘要”往往不够？什么时候又恰好合适？<strong>答案：</strong>不够的情形：父 Agent 要合并、核对多份结果时，摘要丢掉了证据和限定条件，无法判断两份结论为什么矛盾（第 7 章）；写作 Agent 需要原始数据时只能凭摘要去编。合适的情形：父 Agent 只要一个界定清楚的答案，比如“这个函数在哪些地方被调用”，子 Agent 的主要作用是把大量探索挡在父上下文之外。即使这样，也应附上工件句柄，供需要时核查。</p><p><strong>带走一句话：</strong>转述一次丢一次。结果写进工件、只传句柄，下游读到的才是一手内容；谁交付最终结果，要写进任务定义。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/tools#results">工具管理 · 结果回注</a><a href="/context#isolation">上下文工程 · 上下文隔离</a><a href="/hermes#surfaces">Hermes Agent · 任务句柄与结果摘要</a><a href="/deepseek#extensions">DeepSeek Harness · Team 共享任务板</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 通信与共享</summary><ul><li><a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic 2025 · How we built our multi-agent research system（附录：工件与轻量引用，避免传话游戏）</a></li><li><a href="https://a2a-protocol.org/latest/specification/">A2A Protocol Specification（Agent Card、Task、Message、Artifact 与任务状态）</a></li><li><a href="https://developers.googleblog.com/en/a2a-a-new-era-of-agent-interoperability/">Google Developers Blog 2025 · Announcing the Agent2Agent Protocol (A2A)</a></li></ul></details>
+    </div></section>
+
+    <section class="chapter shell" id="lifecycle" data-spy>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 05 · LIFECYCLE</span><h2>父 Agent 收到“accepted”就告诉用户“已完成”；十分钟后子任务失败，再也没有人去接这个结果。</h2><p class="lede">spawn 返回时，任务只是“被接住了”。从受理到结果真正被父 Agent 用上，中间还有运行、结束、送达、消费几步，每一步都可能卡住：子 Agent 悄无声息地死掉，结果到达时父 Agent 正在说话，同一条结果被投递了两次。先判断：父 Agent 在什么时刻，才可以告诉用户“完成了”？</p></header>
+        <div class="spread">
+          <article class="prose" data-reveal>
+            <h3>把“子任务结束”和“结果被用上”分开</h3>
+            <p>子任务到达终态（完成、失败、取消、超时），只是子任务的终点。结果送到父 Agent 的收件箱，是 delivered；父 Agent 读取并在推理或回复里用上了它，才是 consumed，委派到这一步才闭环。</p>
+            <p>失败也要送达、也要消费。父 Agent 必须知道子任务失败了，才能决定重试、换路，还是如实告诉用户。</p>
+            <h3>异步回流</h3>
+            <p>子任务完成时，父 Agent 可能正在生成一条回复，结果不能硬插进正在进行的消息序列。常见做法是先进父 Agent 的收件箱，等父 Agent 这一轮结束、空闲时，再由这条通知触发新的一轮。</p>
+            <p>本站几门项目课程都有这条路径的真实实现：OpenCode 用带稳定通知 ID 的合成输入写入父 Inbox；OpenClaw 靠异步 announce 把结果送回；Grok Build 把后台完成当作带“已消费”状态的事件；Hermes 让完成通知排队，等父会话空闲时再触发新回合。</p>
+            <p>同步等待也是一种选择。Anthropic 的研究系统里，主 Agent 等一批子 Agent 全部结束才继续：实现简单，但最慢的子 Agent 决定整体延迟，主 Agent 也没法中途调整方向。文中把它列为当时的瓶颈。</p>
+            <h3>超时、心跳与幂等投递</h3>
+            <p><strong>心跳</strong> (heartbeat)：子 Agent 每隔 T 秒写一次“我还活着”，连续 k 次没收到就判定失联。另设一个绝对超时，兜住“活着但不干活”的情况。</p>
+            <p><strong>至少一次投递 + 幂等消费</strong>：网络和进程都会出错，“恰好一次”很难保证。投递方没收到确认就重投，接收方按通知 ID 去重。重试子任务本身之前，要先确认上一次有没有产生副作用。</p>
+          </article>
+          <div class="table-wrap" data-reveal><table class="num-table"><caption>子任务状态</caption><thead><tr><th>状态</th><th>含义</th><th>可核对的证据</th></tr></thead><tbody><tr><td>created</td><td>父 Agent 写下任务记录</td><td>任务编号、简报、预算</td></tr><tr><td>accepted</td><td>运行时受理，返回句柄</td><td>句柄；不代表做成了什么</td></tr><tr><td>running</td><td>子 Agent 在工作</td><td>最近一次心跳时间</td></tr><tr><td>completed / failed / cancelled / timed_out</td><td>子任务的终态</td><td>结构化结果或失败原因</td></tr><tr><td>delivered</td><td>结果送到父 Agent 的收件箱</td><td>通知 ID 与投递时间</td></tr><tr class="is-hit"><td>consumed</td><td>父 Agent 用上了结果</td><td>推理或回复里引用了任务编号</td></tr></tbody></table></div>
+        </div>
+        <p class="formula" data-reveal>发现失联的延迟 ≈ k·T 到 (k + 1)·T　·　健康时被误判的概率 ≈ q<sup>k</sup>（q 为单次心跳丢失的概率，假设各次独立）</p>
+        <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>心跳间隔 T = 30 秒，连续 k = 3 次未收到判定失联：子 Agent 崩溃后约 90–120 秒被发现。</li><li>健康时单次心跳丢失的概率 q = 1%（教学假设）：连续 3 次都丢的概率为 10⁻⁶。1,000 个子任务各跑 1 小时、每 30 秒检查一次，共 12 万个检查窗口，误判期望约 0.12 次。</li><li>把 k 降到 2：发现更快（60–90 秒），误判期望升到约 12 次。</li><li>绝对超时（例如 20 分钟）兜底：心跳正常、却一直没有进展的子任务，由它终止。</li></ol></div>
+        <p class="topic-note predict" data-reveal><strong>先猜：</strong>下面九步里，走到哪一步之后父 Agent 才能告诉用户“完成了”？哪两步最容易让结果“丢失”？</p>
+        <div class="machine" id="ma-life" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led" data-led></span><strong>子任务生命周期</strong></span><span class="label-mono" data-phase>idle</span></div>
+          <div class="machine-body loop-layout">
+            <ol class="m-steps" data-steps><li data-no="01">created · T-17</li><li data-no="02">accepted · handle</li><li data-no="03">running · heartbeat 30 s</li><li data-no="04">completed · artifact + result</li><li data-no="05">deliver #1 → inbox</li><li data-no="06">parent idle → wake</li><li data-no="07">deliver #2 → dedupe</li><li data-no="08">consumed · cites T-17</li><li data-no="09">report to user</li></ol>
+            <div><div class="m-controls"><button class="cbtn primary" type="button" data-run>▶ 连续</button><button class="cbtn" type="button" data-step>单步 →</button><button class="cbtn" type="button" data-reset>重置</button></div><p class="stage-note" data-note>按“单步”跟踪一个子任务，从创建一直走到结果被父 Agent 用上。</p></div>
+            <div class="loop-logwrap stream-log elog" data-log aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“子任务失败了，也要‘送达’吗？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">要。失败是父 Agent 做决策需要的信息：重试，换一个来源，缩小范围，或者如实告诉用户这部分没查到。失败被静默丢弃，父 Agent 会把“没有消息”当成“没有发现”，在报告里漏掉一整块。失败的返回同样要结构化：失败原因、已完成的部分、产生过的副作用。</div></details></div></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>子任务的结果投递成功了，但父 Agent 下一轮压缩上下文时把它摘要掉了，最终答复没用上。这算 delivered 还是 consumed？怎样验收？<strong>答案：</strong>算 delivered，不算 consumed。consumed 要定义成可检查的事件：父 Agent 在推理或回复里引用了结果编号或工件句柄。验收做法：最终回复必须引用所有已完成子任务的编号，缺一个就告警；压缩时，把未消费的结果句柄放进必须保留的部分。</p><p><strong>带走一句话：</strong>委派的终点是“结果被用上”，不是“子任务结束”，更不是“已受理”；每个状态都要有一条可核对的事件。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/openclaw#soul">OpenClaw · accepted 不等于完成</a><a href="/opencode#subagent">OpenCode · 结果写入父 Inbox</a><a href="/grok#agents">Grok Build · 完成是带“已消费”的事件</a><a href="/hermes#cron">Hermes Agent · 父会话空闲时再投递</a><a href="/harness#state">Agent Harness · 状态与恢复</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 子任务生命周期</summary><ul><li><a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic 2025 · How we built our multi-agent research system（同步等待子 Agent 的瓶颈）</a></li><li><a href="https://a2a-protocol.org/latest/specification/">A2A Protocol Specification（任务状态、流式更新与推送通知）</a></li></ul></details>
+    </section>
+
+    <section class="chapter band-deep" id="concurrency" data-spy><div class="shell">
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 06 · CONCURRENCY</span><h2>两个子 Agent 同时给 package.json 加依赖，后写的覆盖了先写的，构建在一小时后才失败。</h2><p class="lede">两个 Agent 读到同一个版本的文件，各自加了一行，各自写回。没有报错，没有冲突提示，第一个 Agent 的改动就这样消失了。多个 Agent 写同一份状态时，这类“丢失更新”迟早会发生。先猜：4 个 Agent 各改 5 个文件，项目共 200 个文件，至少两个 Agent 改到同一个文件的概率是多少？</p></header>
+        <div class="spread">
+          <article class="prose" data-reveal>
+            <h3>丢失更新</h3>
+            <p>读-改-写 (read-modify-write) 的竞争：A 读到 v1，B 也读到 v1；A 写回 v2a，B 写回 v2b，A 的改动被覆盖。工具层面每次写都“成功”了，所以谁也没有察觉。</p>
+            <h3>冲突为什么比直觉多</h3>
+            <p>这和生日问题一样：任意两个 Agent 撞上的概率不大，但两两配对的数量随 n² 增长。现实里还有热点文件，比如 package.json、锁文件、路由表、总的类型定义，几乎每个任务都要改。</p>
+            <h3>工作树隔离</h3>
+            <p>git worktree 让同一个仓库同时检出多个工作目录，每个目录有自己的分支，互不干扰。它解决的是“改的时候互相覆盖”，冲突被推迟到合并时才出现；不在同一行的语义冲突，git 根本发现不了。Codex 课程讲过怎样判断子任务能否避开写冲突、要不要给它独立的工作目录。</p>
+          </article>
+          <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>m = 200 个文件，每个 Agent 随机改 k = 5 个。第 2 个 Agent 避开第 1 个的概率 = C(195,5)/C(200,5) ≈ 0.880。</li><li>第 3 个要避开前两个的 10 个文件：C(190,5)/C(200,5) ≈ 0.772；第 4 个避开 15 个：C(185,5)/C(200,5) ≈ 0.674。</li><li>4 个两两不冲突：0.880 × 0.772 × 0.674 ≈ 0.458，冲突概率约 54%。只有两个 Agent 时也有约 12%。</li><li>再加一个热点文件，每个任务有一半概率要改它（h = 0.5）：4 个 Agent 里至多一个改它的概率 = 0.5⁴ + 4 × 0.5 × 0.5³ = 0.3125。总冲突概率 ≈ 1 − 0.458 × 0.3125 ≈ 86%。</li><li>要让 4 个 Agent 的冲突概率低于 10%，项目得有约 1,450 个文件、而且改动均匀分散。真实项目的改动往往更集中。</li></ol></div>
+        </div>
+        <p class="formula" data-reveal>两个 Agent 不冲突 = C(m − k, k) / C(m, k)　·　n 个两两不冲突 = Π<sub>i=1..n−1</sub> C(m − i·k, k) / C(m, k)<br>热点文件不冲突 = (1 − h)<sup>n</sup> + n·h·(1 − h)<sup>n−1</sup>，h 为单个任务要改热点文件的概率</p>
+        <div class="table-wrap" data-reveal><table class="num-table"><caption>五种对策</caption><thead><tr><th>对策</th><th>做法</th><th>优点</th><th>代价</th></tr></thead><tbody><tr><td>读并行、写串行</td><td>读可以同时做，所有写进一个队列，由单一写者执行</td><td>简单可靠</td><td>写多时排队变慢</td></tr><tr><td>悲观锁</td><td>写之前拿锁（文件锁、带过期时间的租约）</td><td>不会丢更新</td><td>死锁；持锁的 Agent 崩溃后要等锁过期</td></tr><tr><td>工作树隔离 + 合并</td><td>每个 Agent 在自己的 worktree 里改，最后合并</td><td>改的时候互不干扰</td><td>冲突推迟到合并；语义冲突发现不了</td></tr><tr><td>乐观并发</td><td>写时带上读到的版本号，版本变了就拒绝、重来</td><td>无锁，冲突时才付代价</td><td>冲突多时反复重试</td></tr><tr class="is-hit"><td>所有权划分</td><td>事先把文件或模块分给不同 Agent，共享文件只归协调者</td><td>冲突根本不发生</td><td>需要事先知道谁改什么</td></tr></tbody></table></div>
+        <figure class="sketch" data-reveal><figcaption><span class="label-mono">SKETCH</span>乐观并发：带版本写入，版本变了就在新内容上重算</figcaption><pre class="code-sketch"><code><span class="k">type</span> Versioned&lt;T&gt; = { value: T; version: string };     <span class="c">// version 可以是内容哈希或递增号</span>
+
+<span class="k">async function</span> updateWithRetry&lt;T&gt;(key: string, change: (current: T) =&gt; T, attempts = <span class="n">3</span>) {
+  <span class="k">for</span> (<span class="k">let</span> i = <span class="n">0</span>; i &lt; attempts; i++) {
+    <span class="k">const</span> { value, version }: Versioned&lt;T&gt; = <span class="k">await</span> store.read(key);
+    <span class="k">const</span> next = change(value);                         <span class="c">// 在最新内容上重新计算，不复用旧结果</span>
+    <span class="k">const</span> ok = <span class="k">await</span> store.writeIf(key, next, version); <span class="c">// compare-and-swap：版本没变才写</span>
+    <span class="k">if</span> (ok) <span class="k">return</span> next;
+    <span class="k">await</span> sleep(<span class="n">50</span> * <span class="n">2</span> ** i + Math.random() * <span class="n">50</span>);      <span class="c">// 有人抢先写了：退避后重来</span>
+  }
+  <span class="k">throw new</span> Error(<span class="s">`conflict on ${key}: escalate to the owner`</span>); <span class="c">// 反复冲突：该划分所有权了</span>
+}
+
+<span class="c">// 两个 Agent 都给 package.json 加依赖：后到的那个在新版本上重新加，而不是覆盖</span>
+<span class="k">await</span> updateWithRetry&lt;PackageJson&gt;(<span class="s">"package.json"</span>, (pkg) =&gt; ({
+  ...pkg,
+  dependencies: { ...pkg.dependencies, zod: <span class="s">"^3.23.0"</span> },
+}));</code></pre></figure>
+        <p class="topic-note predict" data-reveal><strong>先猜：</strong>每个 Agent 仍改 5 个文件，项目要有多少个文件，4 个 Agent 并行的冲突概率才能降到 10% 以下？再加上热点文件试试。</p>
+        <div class="machine" id="ma-conflict" data-verdict="deny" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>并发写冲突概率</strong></span><span class="label-mono" data-status>n = 4 · k = 5 · m = 200</span></div>
+          <div class="machine-body calc-layout">
+            <div class="calc-controls">
+              <label>并行 Agent 数 n <span data-show="n">4</span><input type="range" min="2" max="12" step="1" value="4" data-var="n"></label>
+              <label>每个 Agent 改的文件数 k <span data-show="k">5</span><input type="range" min="1" max="30" step="1" value="5" data-var="k"></label>
+              <label>项目文件数 m <span data-show="m">200</span><input type="range" min="20" max="2000" step="10" value="200" data-var="m"></label>
+              <label>每个任务要改热点文件的概率 h <span data-show="h">0%</span><input type="range" min="0" max="1" step="0.05" value="0" data-var="h"></label>
+              <div class="calc-presets"><button class="cbtn" type="button" data-preset='{"n":2}'>两个 Agent</button><button class="cbtn" type="button" data-preset='{"h":0.5}'>热点文件 h = 50%</button><button class="cbtn" type="button" data-preset='{"m":1450}'>1,450 个文件</button><button class="cbtn" type="button" data-preset='{"n":4,"k":5,"m":200,"h":0}'>复原</button></div>
+            </div>
+            <div class="calc-view">
+              <dl class="calc-readouts"><div class="is-key"><dt>冲突概率</dt><dd data-out="p">54.2%</dd></div><div><dt>只算均匀改动</dt><dd data-out="uniform">54.2%</dd></div><div><dt>热点文件</dt><dd data-out="hot">0%</dd></div><div><dt>期望冲突对数</dt><dd data-out="pairs">0.72</dd></div><div><dt>10% 以内最多并行</dt><dd data-out="maxN">不到 2</dd></div></dl>
+              <div data-view><svg viewBox="0 0 520 230" role="img" aria-label="写冲突概率随 Agent 数变化"><line class="axis" x1="46" x2="506" y1="194" y2="194"/><line class="grid" x1="46" x2="506" y1="194" y2="194"/><text class="tick" x="40" y="198" text-anchor="end">0%</text><line class="grid" x1="46" x2="506" y1="148.5" y2="148.5"/><text class="tick" x="40" y="152.5" text-anchor="end">25%</text><line class="grid" x1="46" x2="506" y1="103" y2="103"/><text class="tick" x="40" y="107" text-anchor="end">50%</text><line class="grid" x1="46" x2="506" y1="57.5" y2="57.5"/><text class="tick" x="40" y="61.5" text-anchor="end">75%</text><line class="grid" x1="46" x2="506" y1="12" y2="12"/><text class="tick" x="40" y="16" text-anchor="end">100%</text><text class="tick" x="46" y="210" text-anchor="middle">2</text><text class="tick" x="138" y="210" text-anchor="middle">4</text><text class="tick" x="230" y="210" text-anchor="middle">6</text><text class="tick" x="322" y="210" text-anchor="middle">8</text><text class="tick" x="414" y="210" text-anchor="middle">10</text><text class="tick" x="506" y="210" text-anchor="middle">12</text><polyline class="line-mute" points="46,172.2 92,135.6 138,95.4 184,60.9 230,36.9 276,23 322,16.1 368,13.3 414,12.4 460,12.1 506,12"/><polyline class="line-accent" points="46,172.2 92,135.6 138,95.4 184,60.9 230,36.9 276,23 322,16.1 368,13.3 414,12.4 460,12.1 506,12"/><circle class="mark-accent" cx="138" cy="95.4" r="5"/><text class="label" x="506" y="226" text-anchor="end">并行 Agent 数（实线：含热点文件；虚线：只算均匀分布）</text></svg></div>
+              <p class="stage-note" data-note>4 个 Agent 各改 5 个文件（共 200 个）：至少两个改到同一文件的概率 54.2%。文件被均匀选中时就已如此；现实里 package.json、路由表这类热点文件会让它更高。连两个 Agent 并行都超过 10%。</p>
+            </div>
+          </div>
+        </div>
+        <p class="topic-note" data-reveal>模型假设每个 Agent 从 m 个文件里均匀随机挑 k 个，热点文件与其他文件相互独立。它描述的是下限：真实改动越集中，冲突越多。</p>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>4 个 Agent 各在自己的 worktree 里改代码，git 合并时没有任何冲突，合并后测试却失败了。为什么？怎么防？<strong>答案：</strong>语义冲突。比如 A 把函数 parse 改名为 parseConfig，B 在另一个文件里新增了对 parse 的调用；两处改动不在同一行，git 的文本合并发现不了。防法：按顺序合并，每合一个就跑完整测试；接口变更由一个 Agent 先完成并合并，其他 Agent 在它之上开始；按模块划分所有权，跨模块的接口只归协调者改。</p><p><strong>带走一句话：</strong>读可以并行，写必须有序：排队、加锁、带版本写，或者事先划分所有权；worktree 只是把冲突推迟到合并时。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/codex#environments">Codex · 避开文件写入冲突</a><a href="/hermes#tools">Hermes Agent · 按路径判断能否并行</a><a href="/grok#workspace">Grok Build · 文件到底改没改</a><a href="/tools#execution">工具管理 · 执行编排</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 并发与冲突</summary><ul><li><a href="https://git-scm.com/docs/git-worktree">Git documentation · git-worktree</a></li><li><a href="https://cognition.com/blog/dont-build-multi-agents">Cognition 2025 · Don't Build Multi-Agents（行动隐含决策，冲突的决策带来坏结果）</a></li><li><a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic 2025 · How we built our multi-agent research system（编程任务可并行的部分较少）</a></li></ul></details>
+    </div></section>
+
+    <section class="chapter shell" id="aggregation" data-spy>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 07 · AGGREGATION</span><h2>三个子 Agent 查同一个问题，带回三个互相矛盾的结论：A 说 2023 年上市，B 说 2024 年，C 说“未公开”。</h2><p class="lede">把三份结果拼在一起交给用户，等于把矛盾原样转交；取多数，又可能三个里有两个错在同一个地方。合并之前要先弄清三件事：它们回答的是同一个问题吗？各自的证据是什么？错误之间独立吗？先猜：5 个准确率各 70% 的子 Agent 投票，多数正确的概率是多少？如果它们用的是同一批搜索结果呢？</p></header>
+        <div class="spread">
+          <article class="prose" data-reveal>
+            <h3>先对齐，再合并</h3>
+            <p>矛盾常常不是真矛盾。“2023 年上市”可能指发布会，“2024 年”指正式发货，“未公开”可能说的是某个国家的情况。</p>
+            <p>合并的第一步，是把每条论断规范成同一形状：实体、属性、取值、时间与范围、证据。规范之后，很多“矛盾”就变成了范围不同的两个事实。</p>
+            <h3>投票什么时候有效</h3>
+            <p>孔多塞陪审团定理 (Condorcet jury theorem)：n 个彼此独立、各自正确概率 p &gt; 0.5 的投票者，多数正确的概率随 n 增大趋向 1；p &lt; 0.5 时则趋向 0。</p>
+            <p>关键前提是独立。同一个模型、同一套提示、同一批搜索结果，错误往往一起出现：搜索结果里只有一篇错误的报道，五个子 Agent 都会引用它。</p>
+            <p>本页用一个简单的混合模型说明相关性的影响（教学模型）：以概率 ρ，所有投票者共享同一个结果，也就是同一个盲点；否则各自独立。每个投票者单独的准确率仍然是 p。</p>
+          </article>
+          <ol class="kp-list" data-reveal><li data-no="01"><span><strong>去重</strong> (dedupe)：同一事实只留一条，保留全部证据来源。</span></li><li data-no="02"><span><strong>投票</strong> (voting)：多个独立结果取多数。自洽性 (self-consistency) 对同一问题采样多条推理、取多数答案；<em>More Agents Is All You Need</em> 报告，简单的采样加投票，效果随实例数增长，提升幅度与任务难度有关。</span></li><li data-no="03"><span><strong>验证者</strong> (verifier)：另起一个上下文干净的 Agent，逐条拿论断对照它引用的原始来源。Anthropic 的研究系统最后有一个 CitationAgent，负责为报告里的论断找到出处。</span></li><li data-no="04"><span><strong>证据加权</strong>：官方文件高于主流媒体，主流媒体高于论坛；新的高于旧的；数独立来源，而不是数引用同一篇通稿的次数。</span></li></ol>
+        </div>
+        <p class="formula" data-reveal>独立多数正确 P<sub>ind</sub> = Σ<sub>i &gt; n/2</sub> C(n, i)·p<sup>i</sup>·(1 − p)<sup>n−i</sup>　·　教学相关模型 P = ρ·p + (1 − ρ)·P<sub>ind</sub></p>
+        <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>p = 0.7、n = 3：P = 0.7³ + 3 × 0.7² × 0.3 = 0.343 + 0.441 = 0.784。</li><li>n = 5：P = C(5,3)·0.7³·0.3² + C(5,4)·0.7⁴·0.3 + 0.7⁵ ≈ 0.309 + 0.360 + 0.168 ≈ 0.837，比单个 Agent 高 13.7 个点。</li><li>ρ = 0.5：P = 0.5 × 0.7 + 0.5 × 0.837 ≈ 0.768，增益只剩 6.8 个点，大约相当于 3 个独立投票者。</li><li>ρ = 1：P = 0.7。五个 Agent 和一个没有区别，却花了五倍的钱。</li><li>p = 0.4，子 Agent 比瞎猜还差：n = 5 时 P ≈ 0.317，投票让结果更差。</li></ol></div>
+        <figure class="sketch" data-reveal><figcaption><span class="label-mono">SKETCH</span>合并论断：先按实体、属性、范围对齐，再按独立出处加权；有争议的交给验证者</figcaption><pre class="code-sketch"><code><span class="k">type</span> Source = { url: string; kind: <span class="s">"official"</span> | <span class="s">"press"</span> | <span class="s">"forum"</span>; origin: string };  <span class="c">// origin：最初出处</span>
+<span class="k">type</span> Claim = { entity: string; attribute: string; scope: string; value: string; sources: Source[] };
+<span class="k">const</span> weight = { official: <span class="n">3</span>, press: <span class="n">2</span>, forum: <span class="n">1</span> } <span class="k">as const</span>;
+
+<span class="k">function</span> merge(claims: Claim[]) {
+  <span class="k">const</span> groups = <span class="k">new</span> Map&lt;string, Claim[]&gt;();
+  <span class="k">for</span> (<span class="k">const</span> c <span class="k">of</span> claims) {                                   <span class="c">// 对齐：同一实体、属性、范围才可比较</span>
+    <span class="k">const</span> key = <span class="s">`${c.entity}|${c.attribute}|${c.scope}`</span>;
+    groups.set(key, [...(groups.get(key) ?? []), c]);
+  }
+  <span class="k">return</span> [...groups].map(([key, group]) =&gt; {
+    <span class="k">const</span> byValue = <span class="k">new</span> Map&lt;string, Map&lt;string, number&gt;&gt;();   <span class="c">// 取值 → (最初出处 → 最高权重)</span>
+    <span class="k">for</span> (<span class="k">const</span> c <span class="k">of</span> group) {
+      <span class="k">const</span> origins = byValue.get(c.value) ?? <span class="k">new</span> Map&lt;string, number&gt;();
+      <span class="k">for</span> (<span class="k">const</span> s <span class="k">of</span> c.sources) origins.set(s.origin, Math.max(origins.get(s.origin) ?? <span class="n">0</span>, weight[s.kind]));
+      byValue.set(c.value, origins);                         <span class="c">// 五个 Agent 引用同一篇通稿，只算一次</span>
+    }
+    <span class="k">const</span> ranked = [...byValue]
+      .map(([value, o]) =&gt; [value, [...o.values()].reduce((a, b) =&gt; a + b, <span class="n">0</span>)] <span class="k">as const</span>)
+      .sort((a, b) =&gt; b[<span class="n">1</span>] - a[<span class="n">1</span>]);
+    <span class="k">const</span> contested = ranked.length &gt; <span class="n">1</span> &amp;&amp; ranked[<span class="n">1</span>][<span class="n">1</span>] &gt;= ranked[<span class="n">0</span>][<span class="n">1</span>] * <span class="n">0.5</span>;
+    <span class="k">return</span> { key, value: ranked[<span class="n">0</span>][<span class="n">0</span>], contested, alternatives: ranked.slice(<span class="n">1</span>) };
+  });
+}</code></pre></figure>
+        <p class="topic-note predict" data-reveal><strong>先猜：</strong>5 个准确率 70% 的子 Agent，完全独立时多数正确率是多少？相关度调到 0.5，又剩多少？</p>
+        <div class="machine" id="ma-vote" data-verdict="ok" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>投票与相关错误</strong></span><span class="label-mono" data-status>n = 5 · ρ = 0</span></div>
+          <div class="machine-body calc-layout">
+            <div class="calc-controls">
+              <label>投票者数 n <span data-show="n">5</span><input type="range" min="1" max="15" step="2" value="5" data-var="n"></label>
+              <label>单个准确率 p <span data-show="p">70%</span><input type="range" min="0.3" max="0.95" step="0.01" value="0.7" data-var="p"></label>
+              <label>错误相关度 ρ <span data-show="rho">0</span><input type="range" min="0" max="1" step="0.05" value="0" data-var="rho"></label>
+              <div class="calc-presets"><button class="cbtn" type="button" data-preset='{"rho":0.5}'>相关 0.5</button><button class="cbtn" type="button" data-preset='{"rho":1}'>完全相关</button><button class="cbtn" type="button" data-preset='{"p":0.4,"rho":0}'>p = 40%</button><button class="cbtn" type="button" data-preset='{"n":5,"p":0.7,"rho":0}'>复原</button></div>
+            </div>
+            <div class="calc-view">
+              <dl class="calc-readouts"><div><dt>单个准确率</dt><dd data-out="single">70%</dd></div><div><dt>完全独立</dt><dd data-out="ind">83.7%</dd></div><div class="is-key"><dt>考虑相关后</dt><dd data-out="corr">83.7%</dd></div><div><dt>增益</dt><dd data-out="gain">+13.7 点</dd></div><div><dt>等效独立票数</dt><dd data-out="neff">5</dd></div></dl>
+              <div data-view><svg viewBox="0 0 520 230" role="img" aria-label="多数投票准确率随投票者数变化"><line class="axis" x1="46" x2="506" y1="194" y2="194"/><line class="grid" x1="46" x2="506" y1="194" y2="194"/><text class="tick" x="40" y="198" text-anchor="end">0%</text><line class="grid" x1="46" x2="506" y1="148.5" y2="148.5"/><text class="tick" x="40" y="152.5" text-anchor="end">25%</text><line class="grid" x1="46" x2="506" y1="103" y2="103"/><text class="tick" x="40" y="107" text-anchor="end">50%</text><line class="grid" x1="46" x2="506" y1="57.5" y2="57.5"/><text class="tick" x="40" y="61.5" text-anchor="end">75%</text><line class="grid" x1="46" x2="506" y1="12" y2="12"/><text class="tick" x="40" y="16" text-anchor="end">100%</text><text class="tick" x="46" y="210" text-anchor="middle">1</text><text class="tick" x="111.7" y="210" text-anchor="middle">3</text><text class="tick" x="177.4" y="210" text-anchor="middle">5</text><text class="tick" x="243.1" y="210" text-anchor="middle">7</text><text class="tick" x="308.9" y="210" text-anchor="middle">9</text><text class="tick" x="374.6" y="210" text-anchor="middle">11</text><text class="tick" x="440.3" y="210" text-anchor="middle">13</text><text class="tick" x="506" y="210" text-anchor="middle">15</text><polyline class="line-mute" points="46,66.6 111.7,51.3 177.4,41.7 243.1,34.9 308.9,30 374.6,26.2 440.3,23.4 506,21.1"/><polyline class="line-accent" points="46,66.6 111.7,51.3 177.4,41.7 243.1,34.9 308.9,30 374.6,26.2 440.3,23.4 506,21.1"/><circle class="mark-accent" cx="177.4" cy="41.7" r="5"/><text class="label" x="506" y="226" text-anchor="end">投票者数（虚线：完全独立；实线：当前相关度）</text></svg></div>
+              <p class="stage-note" data-note>5 个彼此独立的投票者、单个准确率 70%：多数正确率 83.7%，比单个高 13.7 个点。把相关度调上去，看这份增益还剩多少。</p>
+            </div>
+          </div>
+        </div>
+        <p class="topic-note" data-reveal>相关模型是教学模型：真实系统的错误结构更复杂（部分子 Agent 共享来源、部分不共享），但“相关性吃掉投票增益”的方向不变。</p>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>5 个同模型、同提示的子 Agent 投票，准确率只比单个高 1 个点。加到 15 个会怎样？更好的投入是什么？<strong>答案：</strong>几乎不会更好。只高 1 个点，说明错误高度相关（教学模型里 ρ 接近 1），再加 10 个相同的 Agent 主要是在花钱。更好的投入是增加多样性：不同的检索来源、不同的模型或提示、不同的分工；或者把预算花在一个验证者上，让它逐条对照原始来源核查，而不是再多投一次票。</p><p><strong>带走一句话：</strong>投票只在错误相互独立时有效。先对齐论断，按独立出处加权，再让上下文干净的验证者核对原文。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/eval#judge">Agent 评测 · 验证者也要校准</a><a href="/eval#stats">Agent 评测 · 统计与方差</a><a href="/rag#assembly">RAG · 引用校验</a><a href="https://misaya-academy.netlify.app/lessons/9-3.html">算法站 9-3 · 幻觉与校准</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 聚合与验证</summary><ul><li><a href="https://arxiv.org/abs/2203.11171">Wang et al. 2022 · Self-Consistency Improves Chain of Thought Reasoning in Language Models</a></li><li><a href="https://arxiv.org/abs/2402.05120">Li et al. 2024 · More Agents Is All You Need</a></li><li><a href="https://arxiv.org/abs/2305.14325">Du et al. 2023 · Multiagent Debate</a></li><li><a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic 2025 · How we built our multi-agent research system（CitationAgent）</a></li></ul></details>
+    </section>
+
+    <section class="chapter band-edge" id="failure" data-spy><div class="shell">
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 08 · FAILURE &amp; COST</span><h2>一个子 Agent 嫌任务太大，又派出 3 个孙 Agent；孙 Agent 也这么想。20 分钟后，token 账单是预算的 6 倍多。</h2><p class="lede">多 Agent 系统有两种失败。一种是做错：结论在层层转交里走样，或者没人检查就交给了用户。另一种是做多：Agent 一个派一个，谁也不知道整棵树一共花了多少。前一种要靠失败分类和多层验证，后一种要把预算写进“派生”这个动作本身。先猜：每个 Agent 都派 3 个下级，递归 6 层，一共会有多少个 Agent？其中多少是最底层的叶子？</p></header>
+        <div class="spread">
+          <article class="prose" data-reveal>
+            <h3>先给失败分类：MAST</h3>
+            <p>“多 Agent 不好用”是一句没法改进的话。Cemri 等人做的 MAST（多 Agent 系统失败分类，Multi-Agent System Failure Taxonomy）把它拆开：先由 6 位专家细读 5 个框架的 150 条执行轨迹，标注一致性 κ = 0.88；归纳出 14 种失败模式，分成 3 大类；再用 LLM 评审把标注扩展到 7 个框架、1,642 条轨迹。</p>
+            <p>三大类按出错的环节划分：系统设计 (system design issues)，比如角色和终止条件没写清；Agent 之间失配 (inter-agent misalignment)，比如该传的信息没传、偏离了任务；任务验证 (task verification)，比如过早结束、验证只做了表面。</p>
+            <p>论文的结论值得记住：很多失败来自组织方式，而不是单个 Agent 不够聪明。同一个底层模型，只改工作流和提示，最大提升 15.6%：做法是给 ChatDev 加一个检查高层任务目标的验证步骤。</p>
+            <h3>错误怎样放大</h3>
+            <p>纵向看，一条子结论要经过 d 次交接才能进入最终报告。每次交接独立出错的概率是 e 时，它完好到达的概率是 (1 − e)<sup>d</sup>。这就是第 4 章转述损耗的另一面。</p>
+            <p>横向看，N 个叶子各自有 q 的概率出错，全部正确的概率是 (1 − q)<sup>N</sup>。N 一大，“至少错一处”几乎是必然的。所以验证不能只放在最后一步：每一层合并时都要查。</p>
+            <h3>预算要写进派生规则</h3>
+            <p>Anthropic 讲过他们研究系统早期的问题：为一个简单查询派出 50 个子 Agent，为不存在的来源没完没了地搜索。他们的对策是把投入规模写进提示词：简单的事实查询 1 个 Agent、3–10 次工具调用；直接比较 2–4 个子 Agent、各 10–15 次；复杂研究才用 10 个以上，而且分工要清楚。</p>
+            <p>提示词管的是“倾向”，代码要管“上限”。只给每个 Agent 设 token 上限挡不住失控：单个 Agent 再省，总数也由树的形状决定。可靠的做法是让子 Agent 的预算从父 Agent 剩余的预算里切出来。这样无论树长成什么样，总花费都不会超过根预算。</p>
+          </article>
+          <ol class="kp-list" data-reveal><li data-no="01"><span><strong>深度上限</strong> (max depth)：叶子 Agent 的工具集里没有“派生”。不许再派要靠权限做到，不能只写在提示词里。</span></li><li data-no="02"><span><strong>扇出上限</strong> (max fan-out)：单个父 Agent 同时派出的子 Agent 数有上限，提示词里同时写明投入规模的规则。</span></li><li data-no="03"><span><strong>总预算</strong>：token、工具调用次数、金额。子预算从父剩余预算里切，结束时把没用完的退回。</span></li><li data-no="04"><span><strong>墙钟时间</strong> (wall clock)：子任务的截止时间不晚于父任务的截止时间，超时按第 5 章的规则回收。</span></li><li data-no="05"><span><strong>成本归因</strong>：每次模型调用都记下 Agent id、父 id、深度、角色和 token 数，沿父链汇总到根，才能回答“钱花在哪一层、哪类任务上”。</span></li></ol>
+        </div>
+        <p class="formula" data-reveal>Agent 总数 A(f, d) = 1 + f + f² + … + f<sup>d</sup> = (f<sup>d+1</sup> − 1) / (f − 1)　·　叶子 f<sup>d</sup>，占比约 (f − 1) / f<br>总 token ≈ A × t（t 为每个 Agent 的平均用量）　·　叶子全部正确 = (1 − q)<sup>f<sup>d</sup></sup></p>
+        <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>扇出 f = 3、深度 d = 6：A = (3⁷ − 1) / 2 = (2,187 − 1) / 2 = 1,093 个 Agent。叶子 3⁶ = 729 个，占 67%。</li><li>每个 Agent 平均 30k token：1,093 × 30k ≈ 32.8M token，按教学价格每百万 $3 约 $98，是 5M 预算的 6.6 倍。</li><li>5M 预算能撑几层：深度 4 是 121 个 Agent、3.63M token；深度 5 是 364 个、10.92M，超了。扇出为 3 时最多 4 层。</li><li>每加一层，总数约乘以 f。所以“每个 Agent 最多 50k”这种单体上限无效：1,093 × 50k 照样是 54.65M。</li><li>正确率：f = 3、d = 3 时有 27 个叶子，各自出错概率 2%，全部正确的概率 0.98²⁷ ≈ 58%。没有中间层的验证，最终报告里大概率至少有一处错。</li></ol></div>
+        <figure class="sketch" data-reveal><figcaption><span class="label-mono">SKETCH</span>按剩余预算派生：子预算从父预算里切，叶子没有派生权限</figcaption><pre class="code-sketch"><code><span class="k">type</span> Budget = { tokens: number; depth: number; fanout: number; deadline: number };
+
+<span class="k">class</span> AgentNode {
+  spent = <span class="n">0</span>;       <span class="c">// 自己已经花掉的</span>
+  reserved = <span class="n">0</span>;    <span class="c">// 已经切给子 Agent 的</span>
+  <span class="k">constructor</span>(<span class="k">readonly</span> id: string, <span class="k">readonly</span> parent: AgentNode | <span class="k">null</span>, <span class="k">readonly</span> budget: Budget) {}
+  remaining() { <span class="k">return</span> <span class="k">this</span>.budget.tokens - <span class="k">this</span>.spent - <span class="k">this</span>.reserved; }
+  record(tokens: number) {                       <span class="c">// 每次模型调用后上报，沿父链汇总用于成本归因</span>
+    <span class="k">this</span>.spent += tokens;
+    <span class="k">if</span> (<span class="k">this</span>.spent &gt; <span class="k">this</span>.budget.tokens) <span class="k">throw new</span> BudgetExceeded(<span class="k">this</span>.id);
+    ledger.add({ agent: <span class="k">this</span>.id, parent: <span class="k">this</span>.parent?.id, depth: <span class="k">this</span>.budget.depth, tokens });
+  }
+}
+
+<span class="k">const</span> MIN_USEFUL = <span class="n">40_000</span>;                      <span class="c">// 低于这个数，子 Agent 做不完一件像样的事</span>
+
+<span class="k">function</span> spawnChildren(parent: AgentNode, tasks: string[], keep = <span class="n">0.2</span>): AgentNode[] {
+  <span class="k">if</span> (parent.budget.depth === <span class="n">0</span>) <span class="k">return</span> [];       <span class="c">// 叶子：工具集里本来就没有 spawn</span>
+  <span class="k">const</span> n = Math.min(tasks.length, parent.budget.fanout);
+  <span class="k">const</span> share = Math.floor((parent.remaining() * (<span class="n">1</span> - keep)) / n);   <span class="c">// 留 20% 给自己综合</span>
+  <span class="k">if</span> (share &lt; MIN_USEFUL) <span class="k">return</span> [];            <span class="c">// 切得太碎：不派了，自己做或缩小范围</span>
+  parent.reserved += share * n;                  <span class="c">// 先扣下；子 Agent 结束时把没用完的退回</span>
+  <span class="k">return</span> tasks.slice(<span class="n">0</span>, n).map((task, i) =&gt; <span class="k">new</span> AgentNode(<span class="s">`${parent.id}.${i}`</span>, parent, {
+    tokens: share,
+    depth: parent.budget.depth - <span class="n">1</span>,
+    fanout: parent.budget.fanout,
+    deadline: Math.min(parent.budget.deadline, Date.now() + CHILD_TIMEOUT_MS),
+  }));
+}
+<span class="c">// 不变量：任何时刻，整棵树的 spent 之和 ≤ 根预算。树再深，也只是每个节点分得更少。</span></code></pre></figure>
+        <div class="table-wrap" data-reveal><table class="num-table"><caption>MAST 的 14 种失败模式（占比为论文给出的各模式在全部失败标注中的比例；对策列是本页的工程建议）</caption><thead><tr><th>类别</th><th>失败模式</th><th class="num">占比</th><th>对策</th></tr></thead><tbody><tr><td rowspan="5">系统设计</td><td>FM-1.1 违背任务规格 (disobey task specification)</td><td class="num">11.8%</td><td>简报写明目标和完成标准（第 3 章）</td></tr><tr><td>FM-1.2 违背角色规格 (disobey role specification)</td><td class="num">1.5%</td><td>角色落实到工具和权限，不只写在提示词里</td></tr><tr class="is-hit"><td>FM-1.3 步骤重复 (step repetition)</td><td class="num">15.7%</td><td>记录已完成的步骤；同一调用重复多次就停</td></tr><tr><td>FM-1.4 丢失对话历史 (loss of conversation history)</td><td class="num">2.8%</td><td>计划写进持久存储；压缩时保留决策</td></tr><tr><td>FM-1.5 不知道何时终止 (unaware of termination conditions)</td><td class="num">12.4%</td><td>完成标准可检查；harness 有硬上限</td></tr><tr><td rowspan="6">Agent 间失配</td><td>FM-2.1 对话重置 (conversation reset)</td><td class="num">2.2%</td><td>状态放在外部，重启从检查点恢复</td></tr><tr><td>FM-2.2 不澄清就按假设往下做 (fail to ask for clarification)</td><td class="num">6.8%</td><td>允许子 Agent 返回“需要澄清”，而不是硬猜</td></tr><tr><td>FM-2.3 任务偏离 (task derailment)</td><td class="num">7.4%</td><td>简报写边界；父 Agent 核对返回是否回答了原问题</td></tr><tr><td>FM-2.4 该传的信息没传 (information withholding)</td><td class="num">0.85%</td><td>结构化返回里必须列出局限和没查到的部分</td></tr><tr><td>FM-2.5 忽视其他 Agent 的输入 (ignored other agent's input)</td><td class="num">1.9%</td><td>合并时逐条对齐论断（第 7 章）</td></tr><tr class="is-hit"><td>FM-2.6 推理与行动不一致 (reasoning-action mismatch)</td><td class="num">13.2%</td><td>对照轨迹：声称做了的事，工具调用里有没有</td></tr><tr><td rowspan="3">任务验证</td><td>FM-3.1 过早终止 (premature termination)</td><td class="num">6.2%</td><td>没完成的部分显式报告，不许静默结束</td></tr><tr><td>FM-3.2 没有或不完整的验证 (no or incomplete verification)</td><td class="num">8.2%</td><td>分层验证：子任务一层，任务目标一层</td></tr><tr><td>FM-3.3 错误的验证 (incorrect verification)</td><td class="num">9.1%</td><td>验证者先在人工标注上校准</td></tr></tbody></table></div>
+        <p class="topic-note" data-reveal>三类合计约 44%、32%、24%。占比最高的两项是步骤重复和推理与行动不一致，都要读轨迹才能发现，只看最终报告看不出来。论文也提醒：同样的表面现象（比如信息缺失）可能来自不同的根因，要细看轨迹才能分清。</p>
+        <p class="topic-note predict" data-reveal><strong>先猜：</strong>扇出 3、每个 Agent 30k token，5M 预算最多撑几层？把扇出降到 2，又能撑几层？</p>
+        <div class="machine" id="ma-tree" data-verdict="deny" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>递归派生的成本树</strong></span><span class="label-mono" data-status>f = 3 · d = 6</span></div>
+          <div class="machine-body calc-layout">
+            <div class="calc-controls">
+              <label>扇出 f <span data-show="f">3</span><input type="range" min="1" max="8" step="1" value="3" data-var="f"></label>
+              <label>深度 d <span data-show="d">6</span><input type="range" min="0" max="8" step="1" value="6" data-var="d"></label>
+              <label>每个 Agent 平均 token t <span data-show="t">30k</span><input type="range" min="5" max="200" step="5" value="30" data-var="t"></label>
+              <label>每百万 token 价格 <span data-show="price">$3</span><input type="range" min="0.5" max="15" step="0.5" value="3" data-var="price"></label>
+              <label>根预算 <span data-show="budget">5M</span><input type="range" min="0.5" max="50" step="0.5" value="5" data-var="budget"></label>
+              <div class="calc-presets"><button class="cbtn" type="button" data-preset='{"f":2}'>扇出 2</button><button class="cbtn" type="button" data-preset='{"f":5,"d":1}'>5 个子 Agent、1 层</button><button class="cbtn" type="button" data-preset='{"f":1,"d":8}'>链式 f = 1</button><button class="cbtn" type="button" data-preset='{"f":3,"d":6,"t":30,"price":3,"budget":5}'>复原</button></div>
+            </div>
+            <div class="calc-view">
+              <dl class="calc-readouts"><div><dt>Agent 总数</dt><dd data-out="agents">1,093</dd></div><div><dt>总 token</dt><dd data-out="tokens">32.79M</dd></div><div><dt>成本</dt><dd data-out="cost">$98.37</dd></div><div class="is-key"><dt>占预算</dt><dd data-out="share">656%</dd></div><div><dt>预算内最大深度</dt><dd data-out="maxDepth">4</dd></div></dl>
+              <div data-view><svg class="topic-bars" viewBox="0 0 360 280" role="img" aria-label="第 0 层 1 个 · 30k tok，第 1 层 3 个 · 90k tok，第 2 层 9 个 · 270k tok，第 3 层 27 个 · 810k tok，第 4 层 81 个 · 2.43M tok，第 5 层 243 个 · 7.29M tok，第 6 层 729 个 · 21.87M tok"><g transform="translate(0 0)"><text class="bar-label" x="0" y="13">第 0 层</text><rect class="bar bar-accent" x="0" y="19" width="2" height="12" rx="3"/><text class="bar-value" x="8" y="29.5">1 个 · 30k tok</text></g><g transform="translate(0 40)"><text class="bar-label" x="0" y="13">第 1 层</text><rect class="bar bar-accent" x="0" y="19" width="2" height="12" rx="3"/><text class="bar-value" x="8" y="29.5">3 个 · 90k tok</text></g><g transform="translate(0 80)"><text class="bar-label" x="0" y="13">第 2 层</text><rect class="bar bar-accent" x="0" y="19" width="2.6" height="12" rx="3"/><text class="bar-value" x="8.6" y="29.5">9 个 · 270k tok</text></g><g transform="translate(0 120)"><text class="bar-label" x="0" y="13">第 3 层</text><rect class="bar bar-accent" x="0" y="19" width="7.8" height="12" rx="3"/><text class="bar-value" x="13.8" y="29.5">27 个 · 810k tok</text></g><g transform="translate(0 160)"><text class="bar-label" x="0" y="13">第 4 层</text><rect class="bar bar-accent" x="0" y="19" width="23.5" height="12" rx="3"/><text class="bar-value" x="29.5" y="29.5">81 个 · 2.43M tok</text></g><g transform="translate(0 200)"><text class="bar-label" x="0" y="13">第 5 层</text><rect class="bar bar-deny" x="0" y="19" width="70.5" height="12" rx="3"/><text class="bar-value" x="76.5" y="29.5">243 个 · 7.29M tok</text></g><g transform="translate(0 240)"><text class="bar-label" x="0" y="13">第 6 层</text><rect class="bar bar-deny" x="0" y="19" width="211.5" height="12" rx="3"/><text class="bar-value" x="217.5" y="29.5">729 个 · 21.87M tok</text></g></svg></div>
+              <p class="stage-note" data-note>扇出 3、深度 6：共 1,093 个 Agent，其中叶子占 67%，花掉 32.79M token（约 $98.37）。是预算的 6.6 倍；这个扇出下，预算最多撑到深度 4。</p>
+            </div>
+          </div>
+        </div>
+        <p class="topic-note" data-reveal>模型假设每个 Agent 都派满 f 个下级、用量相同，是最坏情况的上界。真实的树参差不齐，但“每多一层，总数约乘以 f”的结论不变。红色的层是超出预算的部分。</p>
+        <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“上线一周后，多 Agent 功能的账单突然翻了 5 倍。怎样在一小时内找到原因？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">靠成本归因记录，而不是猜。第一步按任务看 Agent 数和 token 的分布：是所有任务都变贵了，还是少数任务出现了长尾（某些任务派出几十个子 Agent）。第二步按深度和角色汇总：钱集中在哪一层，是不是出现了以前没有的深度。第三步看重复：同一个工具、同样参数的调用是否大量重复，对应 MAST 的步骤重复。最后对照变更记录：提示词、模型、工具描述哪一项在账单变化前后改过。没有每次调用的 Agent id、父 id 和深度，这些问题一个也答不了。</div></details></div></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>根预算 2M token，深度上限 2，扇出上限 5，每个父 Agent 留 20% 给自己综合。按上面的切分规则，每个叶子能分到多少？如果叶子要 100k 才能做完一件事，会发生什么，该怎么调？<strong>答案：</strong>根留 20%，剩下 1.6M 切给 5 个子 Agent，每个 320k；子 Agent 再留 20%，256k 切给 5 个叶子，每个只有 51.2k，不够 100k。按规则，结果只有两种：叶子做到一半耗尽预算，或者子 Agent 发现切得太碎、不再派生。合理的调法是让第二层只派 2 个（每个 128k），或者干脆只用一层：5 个子 Agent 各 320k，自己做完。总花费在任何情况下都不会超过 2M，变的只是树的形状。</p><p><strong>带走一句话：</strong>失败要先分类，再到对应的环节去修；成本要从根往下切，预算一层层分下去，树再深也超不了总额。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/harness#stop">Agent Harness · 停止条件</a><a href="/harness#observability">Agent Harness · 可观测性</a><a href="/eval#trajectory">Agent 评测 · 轨迹分析</a><a href="/openclaw#budget">OpenClaw 课程 · 预算</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 失败与成本</summary><ul><li><a href="https://arxiv.org/abs/2503.13657">Cemri et al. 2025 · Why Do Multi-Agent LLM Systems Fail?（MAST）</a></li><li><a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic 2025 · How we built our multi-agent research system（投入规模规则、早期失败、可恢复执行）</a></li><li><a href="https://cognition.com/blog/dont-build-multi-agents">Cognition 2025 · Don’t Build Multi-Agents</a></li></ul></details>
+    </div></section>
+
+    <section class="chapter shell" id="practice" data-spy>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 09 · ARCHITECTURE REVIEW</span><h2>评审一个“深度研究”功能：1 个主 Agent、6 个并行搜索的子 Agent、1 个写作 Agent、1 个引用 Agent。下周要决定它能不能替换现在的单 Agent 版本。</h2><p class="lede">前八章各讲一个机制，这一章把它们放进一次真实的评审：这样拆值不值，简报和返回怎样设计，子 Agent 卡住了怎么办，结论互相矛盾怎样合并，成本有没有硬上限。最后用一张检查表逐条过。先判断：如果评审会上只能问一个问题，你会问“效果提升多少”、“成本多少”，还是“这个任务能不能拆成互不依赖的子任务”？</p></header>
+        <div class="environment-matrix" data-reveal><div class="matrix-head"><strong>组件</strong><span>职责与评审要问的问题</span><code>要看的证据</code></div><div><strong>主 Agent</strong><span>规划、派生、综合。计划是否写进持久存储？投入规模的规则写了吗？</span><code>计划记录；派生次数分布</code></div><div><strong>搜索子 Agent × 6</strong><span>各查一个子问题，只读。简报六项齐不齐？返回是不是结构化的？</span><code>深度 0；只读工具；返回模式</code></div><div><strong>写作 Agent</strong><span>根据发现写报告。读的是工件还是转述？会不会在结果没到齐时就开写？</span><code>工件句柄；送达屏障</code></div><div><strong>引用 Agent</strong><span>为每条论断找出处，上下文干净。在人工标注上校准过吗？</span><code>κ / TPR / TNR</code></div><div><strong>编排层</strong><span>心跳、超时、预算账本、成本归因。子 Agent 失败了，父 Agent 能看到什么？</span><code>账本；失败也送达</code></div></div>
+        <div class="spread">
+          <article class="lesson-brief" data-reveal><span class="label-mono">FULL SCENARIO · 教学示例</span><h3>任务、拆分与交接</h3><p><strong>任务形状</strong>：用户的典型问题是“比较三家云厂商的 GPU 实例价格和配额政策”。这是宽度优先、以读为主的工作，子任务之间不写同一份状态，符合第 1 章的适用条件。</p><p><strong>拆分</strong>：3 家厂商 × {价格, 配额}，共 6 个子问题，事先可知，用并行分段即可；主 Agent 只在结果不够时追加一轮。每份简报写明目标、输出格式、可用工具、边界（只查官方页面和公告，不查论坛）、预算（150k token、20 次工具调用、12 分钟）和约束（标注地区和日期）。</p><p><strong>返回</strong>：每个子 Agent 把原始页面存成工件，交回句柄和带证据的发现，每条约 300 token。6 个子 Agent 合计让主 Agent 的上下文只增加约 12k，而不是 900k 的原始材料。</p><p><strong>写作与引用</strong>：写作 Agent 等 6 个结果全部“送达”（成功或失败）后才开始，直接读工件；引用 Agent 逐条对照原文，把对不上的论断退回。</p></article>
+          <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>多 Agent 版本的用量（教学假设）：主 Agent 120k + 6 × 150k + 写作 80k + 引用 60k = 1.16M token，按教学价格每百万 $3 约 $3.48。</li><li>单 Agent 版本约 300k token，$0.90。多 Agent 是它的 3.9 倍，和第 1 章用 Anthropic 两个倍数算出的 3.75 倍接近。</li><li>时间：单 Agent 顺序阅读约 58 分钟。多 Agent 是规划 4 分钟 + 最慢的子 Agent 12 分钟 + 写作 4 分钟 + 引用 2 分钟，约 22 分钟。</li><li>值不值：在评测集上，合格报告的比例从 55% 升到 70%（假设）。按第 1 章的盈亏平衡公式，V* = (3.48 − 0.90) / (0.70 − 0.55) = $17.2。一份合格报告对用户的价值高于约 $17，或者省下的 36 分钟本身值钱，才划算。</li><li>上限：根预算设 1.5M token，深度上限 1（子 Agent 不能再派），扇出上限 8。即使主 Agent 判断失误，单个任务也花不到 $4.5。</li></ol></div>
+        </div>
+        <div class="table-wrap" data-reveal><table class="num-table"><caption>故障演练：三个事件</caption><thead><tr><th>事件</th><th>第一个信号</th><th>处置</th><th>对应章节</th></tr></thead><tbody><tr><td>子 Agent 4 卡在一个很慢的官网上：心跳正常，但 15 分钟没有新发现</td><td>超过 12 分钟的绝对超时；发现数不再增长</td><td>终止并回收；返回 status: timeout 和已完成的部分；主 Agent 决定缩小范围重派一次，或者在报告里写明这部分缺失</td><td>第 5 章 生命周期</td></tr><tr><td>子 Agent 2 和 5 给出的配额数字互相矛盾</td><td>合并时同一实体、同一属性出现两个取值</td><td>先对齐范围（地区、日期、实例类型）；对齐后仍矛盾，交给引用 Agent 核对原始页面；报告里标注争议，不取多数</td><td>第 7 章 聚合</td></tr><tr><td>写作 Agent 在 5 个结果到达时就开始写，第 6 个结果后来被丢掉了</td><td>报告里的厂商少一个；账本显示第 6 个结果送达在写作开始之后</td><td>加送达屏障：6 个全部送达（含失败）才开始写；缺失的部分用显式占位，由主 Agent 决定是否等待</td><td>第 4、5 章 通信与送达</td></tr></tbody></table></div>
+        <ol class="kp-list" data-reveal><li data-no="01"><span><strong>拆分依据</strong>：任务以读为主，子任务不写同一份状态；有单 Agent 基线和盈亏平衡计算。</span></li><li data-no="02"><span><strong>模式</strong>：子任务事先可知就用并行分段；只有事先不可知时才用编排者-工作者。</span></li><li data-no="03"><span><strong>简报</strong>：六项齐全；权限只收窄；预算从父预算里切。</span></li><li data-no="04"><span><strong>通信</strong>：原始材料存成工件，返回句柄和带证据的发现；写作 Agent 读工件，不读转述。</span></li><li data-no="05"><span><strong>生命周期</strong>：心跳加绝对超时；失败也送达；出错后能从检查点恢复。</span></li><li data-no="06"><span><strong>并发</strong>：写操作有所有权划分或版本检查。本例全部只读，所以可以放心并行。</span></li><li data-no="07"><span><strong>聚合</strong>：论断先对齐再合并，按独立出处加权；引用 Agent 在人工标注上校准过。</span></li><li data-no="08"><span><strong>失败与成本</strong>：深度、扇出、总预算都有硬上限；每次调用可归因；失败按 MAST 归类后再修。</span></li></ol>
+        <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“为什么不让搜索子 Agent 直接回复用户，省掉写作这一步？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">每个子 Agent 只看到局部。六段各自正确的回答拼在一起，范围可能不一致（一个按美国区，一个按欧洲区），结论可能互相矛盾，也没人做取舍。对齐、合并、标注争议，需要一个看得到全部结果的 Agent 来做。还有权限问题：回复用户是对外的动作，应该只交给一个上下文完整的 Agent。这和 Cognition 的原则一致：动作里藏着决策，做决策的 Agent 应该看到全部相关上下文。</div></details></div></div>
+        <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“现在上下文窗口那么长，把所有搜索结果都塞给一个 Agent 不就行了？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">用数据回答，不争论观点。本例的原始材料约 900k token，超过很多模型的上下文窗口；Anthropic 的研究系统也提到，上下文超过 200k 会被截断，所以主 Agent 要把计划写进外部存储。即使窗口放得下，信息越多，模型越难找到关键的那几条（见<a href="/context#budget">上下文工程 · 预算</a>）。时间上，顺序读 58 分钟，并行约 22 分钟。但也要承认反例：如果任务以写为主、步骤之间强依赖，单个长上下文 Agent 往往更好。最终用同一组评测题，对比两种架构的质量、成本和时间来决定。</div></details></div></div>
+        <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“怎样评测这个系统？只给最终报告打分够吗？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">不够。最终报告要打分：Anthropic 用一个 LLM 评审，按事实准确、引用准确、完整性、来源质量、工具效率五项打 0.0–1.0 分并给出通过与否，发现一次调用、一个提示词最稳定，和人工判断最一致。轨迹层面还要看：每个任务派了几个子 Agent，子 Agent 之间有没有重复劳动，预算用了多少，失败落在 MAST 的哪一类。一开始约 20 个真实查询就够发现大问题，之后再扩大。还要有人读：Anthropic 的测试人员发现早期 Agent 总是选 SEO 内容农场，而不是更权威的学术 PDF，这是自动评测没抓到的。</div></details></div></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>评审会上的数据：在 20 个真实查询上，多 Agent 版的评审平均分从 0.62 升到 0.74，成本是单 Agent 的 3.9 倍，耗时从 58 分钟降到 22 分钟。但有 3 份报告里出现了子 Agent 之间互相矛盾的数字，没有被标出来。能全量上线吗？<strong>答案：</strong>不能直接全量。第一，20 个查询上 0.12 的提升要先算配对区间，样本这么小，区间可能很宽。第二，20 份里有 3 份带着没标出的矛盾，即 15%，属于 MAST 的验证类失败：合并没有标出争议，引用 Agent 也没核出来。要先修合并规则和引用 Agent，把“矛盾是否标注”加进评分标准，重跑评测。第三，再进入影子模式或小流量，同时加单任务预算上限。</p><p><strong>带走一句话：</strong>多 Agent 架构评审问的不是 Agent 多不多，而是每一条边：拆分、简报、返回、超时、合并、预算。每一条都要拿得出证据。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/eval#practice">Agent 评测 · 评测体系评审</a><a href="/rag#practice">RAG · 评测与排障</a><a href="/harness#practice">Agent Harness · 设计评审</a><a href="/openclaw#practice">OpenClaw 课程 · 实践</a><a href="/codex#practice">Codex 课程 · 实践</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 架构评审</summary><ul><li><a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic 2025 · How we built our multi-agent research system（评分标准、约 20 个查询起步、人工测试）</a></li><li><a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic 2024 · Building effective agents</a></li><li><a href="https://cognition.com/blog/dont-build-multi-agents">Cognition 2025 · Don’t Build Multi-Agents</a></li><li><a href="https://arxiv.org/abs/2503.13657">Cemri et al. 2025 · Why Do Multi-Agent LLM Systems Fail?（MAST）</a></li></ul></details>
+    </section>
+  </main>
+  <footer class="site"><div class="shell"><span>Agent 工程手册 · 技术专题 · 多 Agent</span><div><a href="/harness">Agent Harness</a> · <a href="/tools">工具管理</a> · <a href="/context">上下文工程</a> · <a href="/memory">记忆管理</a> · <a href="/rag">RAG</a> · <a href="/eval">Agent 评测</a> · <a href="#top">返回顶部 ↑</a></div></div></footer>
+  <script type="module" src="/src/topics/multi-agent.ts"></script>
+</body>
+</html>

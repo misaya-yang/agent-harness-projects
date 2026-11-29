@@ -74,7 +74,7 @@ function initLoop(): void {
     led?.classList.toggle("is-run", index >= 0 && index < steps.length - 1);
     led?.classList.toggle("is-done", index === steps.length - 1);
   };
-  const reset = () => { clearInterval(timer); index = -1; if (log) log.innerHTML = ""; if (note) note.textContent = "沿一次有工具调用的通用回合，查看请求与回写。"; draw(); };
+  const reset = () => { clearInterval(timer); index = -1; if (log) log.innerHTML = ""; if (note) note.textContent = "先猜：工具结果回注之后，下一步是收尾，还是再问一次模型？"; draw(); };
   const step = () => { if (index < steps.length - 1) { index += 1; draw(); } else clearInterval(timer); };
   qs<HTMLButtonElement>(root, "[data-step]")?.addEventListener("click", step);
   qs<HTMLButtonElement>(root, "[data-run]")?.addEventListener("click", () => { clearInterval(timer); if (index === steps.length - 1) reset(); step(); timer = window.setInterval(step, 560); });

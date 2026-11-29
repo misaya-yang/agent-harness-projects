@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="从最小 Agent 循环出发，逐层加上停止条件、消息协议、持久化、错误重试、权限、插话与可观测性。" />
+  <meta property="og:type" content="website" /><meta property="og:title" content="Agent Harness：从一个 while 循环到可恢复的运行时" /><meta property="og:description" content="从最小 Agent 循环出发，逐层加上停止条件、消息协议、持久化、错误重试、权限、插话与可观测性。" /><meta property="og:url" content="https://harness.lvy-u.chatgpt.site/harness" />
+  <link rel="canonical" href="https://harness.lvy-u.chatgpt.site/harness" /><meta name="twitter:card" content="summary" /><title>Agent Harness：从一个 while 循环到可恢复的运行时</title>
+  <link rel="icon" href="/atlas-mark.svg" type="image/svg+xml" />
+  <link href="/src/styles/course.css" rel="stylesheet" />
+  <link href="/src/styles/topic.css" rel="stylesheet" />
+  <script>document.documentElement.classList.add("js");try{const t=localStorage.getItem("codex-atlas-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("rm");</script>
+</head>
+<body class="topic-page" data-agent="harness" data-track="topic">
+  <a class="skip-link" href="#main">跳到正文</a><div class="progress-line" aria-hidden="true"></div>
+  <header class="topbar"><button class="menu-btn" type="button" data-menu-btn aria-expanded="false" aria-controls="chapter-nav">章节</button><a class="brand" href="/"><img src="/atlas-mark.svg" width="27" height="27" alt="">Agent 工程手册</a><div class="topbar-actions"><div data-series-nav data-variant="top"><a class="series-fallback" href="/">技术专题</a></div><button class="theme-btn" type="button" data-theme-toggle aria-label="切换到深色模式"><span aria-hidden="true" data-theme-icon>◐</span><span data-theme-label>深色模式</span></button></div></header>
+  <nav class="chapter-nav" id="chapter-nav" data-menu-panel hidden aria-label="课程章节"><a href="#top" data-spy-link><span class="no">00</span>学习入口</a><a href="#minimal-loop" data-spy-link><span class="no">01</span>最小循环</a><a href="#stop" data-spy-link><span class="no">02</span>停止与预算</a><a href="#messages" data-spy-link><span class="no">03</span>消息协议</a><a href="#state" data-spy-link><span class="no">04</span>状态与恢复</a><a href="#errors" data-spy-link><span class="no">05</span>错误与重试</a><a href="#permissions" data-spy-link><span class="no">06</span>权限与副作用</a><a href="#steering" data-spy-link><span class="no">07</span>插话与中断</a><a href="#observability" data-spy-link><span class="no">08</span>可观测性</a><a href="#practice" data-spy-link><span class="no">09</span>设计评审</a></nav>
+  <aside class="rail" aria-label="课程章节">
+      <p class="rail-course">Agent Harness</p><a href="#top" data-spy-link><span class="no">00</span>学习入口</a><a href="#minimal-loop" data-spy-link><span class="no">01</span>最小循环</a><a href="#stop" data-spy-link><span class="no">02</span>停止与预算</a><a href="#messages" data-spy-link><span class="no">03</span>消息协议</a><a href="#state" data-spy-link><span class="no">04</span>状态与恢复</a><a href="#errors" data-spy-link><span class="no">05</span>错误与重试</a><a href="#permissions" data-spy-link><span class="no">06</span>权限与副作用</a><a href="#steering" data-spy-link><span class="no">07</span>插话与中断</a><a href="#observability" data-spy-link><span class="no">08</span>可观测性</a><a href="#practice" data-spy-link><span class="no">09</span>设计评审</a><button class="theme-btn rail-theme" type="button" data-theme-toggle aria-label="切换到深色模式"><span aria-hidden="true" data-theme-icon>◐</span><span data-theme-label>深色模式</span></button></aside>
+  <main id="main">
+    <div data-series-nav data-variant="tabs"><nav class="course-tabs" aria-label="选择 Agent 课程"><a href="/">全部课程</a><a href="/harness" aria-current="page">Agent Harness</a><a href="/tools">工具管理</a><a href="/context">上下文工程</a><a href="/memory">记忆管理</a><a href="/rag">RAG</a><a href="/eval">Agent 评测</a><a href="/multi-agent">多 Agent</a></nav></div>
+    <section class="hero shell" id="top" data-spy>
+      <div class="hero-grid">
+        <div data-reveal>
+          <p class="eyebrow label-mono">TOPIC / RUNTIME · LOOP · STATE · CONTROL</p>
+          <h1>Agent Harness：<span class="alt">从一个 while 循环到可恢复的运行时</span></h1>
+          <p class="sub">模型只决定下一步做什么。发请求、执行工具、保存进度、决定何时停下，都由包在模型外面的运行时完成，这层运行时叫 harness。本专题从一个 30 行的循环出发，每章补上一样生产环境迟早会逼你补的部件。</p>
+          <ul class="hero-outcomes" aria-label="学完本专题你将能够">
+            <li>写出最小 Agent 循环，并指出它缺的五样东西</li>
+            <li>用 Σ(base + d·i) 估算一次运行的 token 与成本，并据此设定停止预算</li>
+            <li>校验并修复消息历史，解释换 provider 后为什么会报 400</li>
+            <li>按工具是否幂等，决定崩溃后重跑、跳过还是先核对</li>
+            <li>把错误分成传输、可修复、致命三类，并算出退避时间表与成功概率</li>
+            <li>区分规则、审批与沙箱三层权限，说清“点了允许仍被拒绝”的原因</li>
+          </ul>
+          <div class="hero-cta"><a class="btn-primary" href="#minimal-loop">从 30 行循环开始 <span class="arrow" aria-hidden="true">→</span></a><a class="btn-secondary" href="#practice">先看设计评审</a></div>
+        </div>
+        <figure class="hero-loop" data-hero-loop data-reveal data-reveal-delay="120">
+          <svg viewBox="0 0 480 360" role="img" aria-labelledby="hn-hero-title hn-hero-desc">
+            <title id="hn-hero-title">Agent harness 的回合循环</title>
+            <desc id="hn-hero-desc">组装请求、模型决策、执行工具、追加事件、判断停止，五步构成一个可中断、可恢复的循环。</desc>
+            <circle class="ring" cx="240" cy="180" r="128" />
+            <g class="hnode"><circle cx="240" cy="48" r="38"/><text x="240" y="44" text-anchor="middle">组装请求</text><text class="hno" x="240" y="61" text-anchor="middle">REQUEST</text></g>
+            <g class="hnode"><circle cx="365" cy="140" r="38"/><text x="365" y="136" text-anchor="middle">模型决策</text><text class="hno" x="365" y="153" text-anchor="middle">MODEL</text></g>
+            <g class="hnode"><circle cx="318" cy="288" r="38"/><text x="318" y="284" text-anchor="middle">执行工具</text><text class="hno" x="318" y="301" text-anchor="middle">TOOLS</text></g>
+            <g class="hnode"><circle cx="162" cy="288" r="38"/><text x="162" y="284" text-anchor="middle">追加事件</text><text class="hno" x="162" y="301" text-anchor="middle">LOG</text></g>
+            <g class="hnode"><circle cx="115" cy="140" r="38"/><text x="115" y="136" text-anchor="middle">判断停止</text><text class="hno" x="115" y="153" text-anchor="middle">STOP</text></g>
+            <circle class="packet" cx="240" cy="52" r="5"><animateTransform attributeName="transform" type="rotate" from="0 240 180" to="360 240 180" dur="7s" repeatCount="indefinite" /></circle>
+          </svg>
+          <figcaption><span>model decides · harness executes</span><button class="pause-btn" type="button" data-loop-pause aria-pressed="false">⏸ 暂停</button></figcaption>
+        </figure>
+      </div>
+      <div class="hero-meta label-mono" aria-label="课程范围"><span>技术专题 · TOPIC / RUNTIME</span><span>9 章 · 08 个交互实验</span><span>场景 → 机制 → 推算 → 判断</span></div>
+      <div class="fact-boundary" data-reveal><span class="label-mono">教学边界</span><strong>这是通用归纳，不是某个产品的说明书。</strong><span>各章的机制来自公开文档、论文与本站七门项目课程。注明出处的数字来自对应来源；没有注明的价格、耗时和 token 数，都是页面内按公式计算的教学示例。具体实现请顺着每章的“对照”链接去看项目课程。</span></div>
+    </section>
+
+    <section class="chapter shell" id="minimal-loop" data-spy>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 01 · MINIMAL LOOP</span><h2>30 行的循环第一次运行，就不停地调用 ls，直到额度烧完。</h2><p class="lede">这段循环的逻辑看起来没问题：模型要工具就执行，执行完把结果交回模型。可是没人告诉它什么时候该停，调用失败怎么办，进程退出后又从哪里接着跑。先判断：一个能上线的 harness，比这 30 行至少多出哪几样东西？</p></header>
+        <div class="spread" data-reveal>
+          <article class="prose">
+            <h3>循环本身只有三步</h3>
+            <p>ReAct（Yao et al., 2022）把“推理、行动、观察”交替写进同一段上下文：模型先写下想法和要做的动作，环境执行动作并返回观察，模型读到观察后再决定下一步。今天的工具调用 API 把这个模式结构化了。模型的回复里可以带一个或多个<strong>调用请求</strong>（tool call；Anthropic 叫 <code>tool_use</code>），harness 执行后，用<strong>调用结果</strong>（tool result）把输出交回去。</p>
+            <p>Anthropic 在《Building effective agents》里给 Agent 的定义很朴素：模型在一个循环里使用工具，并根据环境反馈调整。循环只有三步：发请求，看回复里有没有调用，有就执行并回填，没有就结束。</p>
+            <h3>模型拥有什么，harness 拥有什么</h3>
+            <p>模型每次只产出一段 token：文字，或结构化的调用请求。它不能执行任何东西，也不记得上一次请求，每次请求都要把需要的历史重新发一遍。除此之外的事都归 harness：保存历史、执行工具、判断停止、写盘、检查权限、处理错误。<em>模型提议，harness 执行。</em>后面八章讨论的，都是 harness 这一侧的设计。</p>
+          </article>
+          <article class="lesson-brief">
+            <span class="label-mono">INCIDENT</span>
+            <h3>ls 死循环是怎样发生的</h3>
+            <p>工具实现把异常吞掉，返回了空字符串。模型看到空输出，认为目录可能还没准备好，于是再调一次 <code>ls</code>。每一轮的调用和空结果都追加进历史，请求越来越长，循环唯一的出口“模型不再调用工具”却一直没有出现。</p>
+            <p class="lesson-result"><strong>短 trace：</strong><code>ls → "" → ls → "" → … × 212</code>，没有错误，也没有停止。</p>
+          </article>
+        </div>
+        <figure class="sketch" data-reveal>
+          <figcaption><span class="label-mono">SKETCH</span>最小循环。能跑通一次任务，但五处地方会在生产里出事。</figcaption>
+          <pre class="code-sketch"><code><span class="c">// 最小 Agent 循环：模型提议，harness 执行</span>
+<span class="k">async function</span> runAgent(task: string) {
+  <span class="k">const</span> messages: Msg[] = [{ role: <span class="s">"user"</span>, content: task }];
+  <span class="k">while</span> (<span class="n">true</span>) {                                       <span class="c">// ① 没有任何上限</span>
+    <span class="k">const</span> reply = <span class="k">await</span> model.create({ system, tools, messages });
+    messages.push({ role: <span class="s">"assistant"</span>, content: reply.content });
+    <span class="k">const</span> calls = reply.content.filter((b) =&gt; b.type === <span class="s">"tool_use"</span>);
+    <span class="k">if</span> (calls.length === <span class="n">0</span>) <span class="k">return</span> textOf(reply);          <span class="c">// 唯一的出口</span>
+    <span class="k">const</span> results = [];
+    <span class="k">for</span> (<span class="k">const</span> call <span class="k">of</span> calls) {                              <span class="c">// ⑤ 要什么就执行什么</span>
+      <span class="k">const</span> output = <span class="k">await</span> tools[call.name](call.input);      <span class="c">// ④ 抛错就整个崩</span>
+      results.push({ type: <span class="s">"tool_result"</span>, tool_use_id: call.id, content: output });
+    }                                                       <span class="c">// ② 中途崩溃会留下没有结果的调用</span>
+    messages.push({ role: <span class="s">"user"</span>, content: results });         <span class="c">// ③ 只在内存里</span>
+  }
+}</code></pre>
+        </figure>
+        <div class="table-wrap" data-reveal>
+          <table class="num-table">
+            <caption>30 行版本缺的五样东西</caption>
+            <thead><tr><th>缺口</th><th>30 行版本的表现</th><th>生产版本要补什么</th><th>章节</th></tr></thead>
+            <tbody>
+              <tr><td>① 停止条件</td><td>只有“模型不再调用工具”一个出口</td><td>回合数、token、成本、墙钟、重复调用检测</td><td><a href="#stop">02</a></td></tr>
+              <tr><td>② 消息合法性</td><td>假设每个调用都有结果</td><td>配对校验、合成结果、跨 provider 规范化</td><td><a href="#messages">03</a></td></tr>
+              <tr><td>③ 持久化</td><td>messages 只在内存里</td><td>追加式日志、提交点、恢复决策</td><td><a href="#state">04</a></td></tr>
+              <tr><td>④ 错误策略</td><td>任何异常都让循环崩溃</td><td>分三类：退避重试、交回模型、停止</td><td><a href="#errors">05</a></td></tr>
+              <tr><td>⑤ 权限</td><td>模型要什么就执行什么</td><td>规则、审批、沙箱三层</td><td><a href="#permissions">06</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="topic-note predict"><strong>先猜：</strong>下面这个回合有两次模型调用。第二次请求比第一次多出的 token，主要是什么？</p>
+        <div class="machine" id="hn-turn" data-reveal><div class="machine-bar"><span class="title"><span class="led" data-led></span><strong>一次回合步进机</strong></span><span class="label-mono" data-phase>idle</span></div><div class="machine-body loop-layout"><ol class="m-steps" data-steps><li data-no="01">append user message</li><li data-no="02">build request #1</li><li data-no="03">model → tool_use × 2</li><li data-no="04">validate &amp; authorize</li><li data-no="05">execute c1 ‖ c2</li><li data-no="06">append results in call order</li><li data-no="07">check stop conditions</li><li data-no="08">build request #2</li><li data-no="09">model → final text</li><li data-no="10">persist &amp; return</li></ol><div><div class="m-controls"><button class="cbtn primary" type="button" data-run>▶ 连续</button><button class="cbtn" type="button" data-step>单步 →</button><button class="cbtn" type="button" data-reset>重置</button></div><p class="stage-note" data-note>单步执行一次带两个工具调用的回合，观察哪些事由模型决定、哪些由 harness 完成。</p></div><div class="loop-logwrap stream-log elog" data-log aria-live="polite"></div></div></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>模型的一次回复里既有一段文字“我先看看配置文件”，又有一个 <code>read_file</code> 调用。循环应该把这段文字当作最终答案返回吗？</p><p><strong>答案：</strong>不应该。只要回复里有调用请求（Anthropic 的 <code>stop_reason</code> 是 <code>tool_use</code>），文字就只是过程说明。harness 要执行调用、回填结果、再发一次请求。只有回复里不再有调用时，那段文字才是最终答案。</p><p><strong>带走一句话：</strong>模型只提议下一步，循环、执行与停止都是 harness 的责任。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/codex#loop">Codex · Agent Loop</a><a href="/pi#loop">Pi · 回合循环</a><a href="/hermes#loop">Hermes · 三段式回合</a><a href="https://misaya-academy.netlify.app/lessons/8-3.html">算法站 8-3 · 工具调用与 Agent 架构</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 循环的来源与协议</summary><ul>
+          <li><a href="https://arxiv.org/abs/2210.03629">Yao et al., 2022 · ReAct: Synergizing Reasoning and Acting in Language Models</a></li>
+          <li><a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic · Building effective agents（2024-12）</a></li>
+          <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">Claude API 文档 · Handle tool calls：tool_use 与 tool_result 的往返</a></li>
+        </ul></details>
+    </section>
+
+    <section class="chapter band-deep" id="stop" data-spy><div class="shell">
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 02 · STOP &amp; BUDGET</span><h2>模型把同一个文件读了 40 遍，每一遍都“看起来合理”。</h2><p class="lede">每次读取都有理由：上一次结果被截断了，模型怀疑文件刚被改过，或者它想再确认一行代码。单看任何一步都不算错，加起来却花了一小时和不少钱。先猜：第 40 步那次请求比第 1 步贵多少？总花费随步数是直线增长吗？</p></header>
+        <div class="spread" data-reveal>
+          <article class="prose">
+            <h3>六种停止条件，由不同的人决定</h3>
+            <p>循环的出口不止“模型不再调用工具”一种。按由谁决定来分：<strong>模型</strong>给出最终答复；<strong>harness</strong> 的硬上限，包括最大回合数（max turns）、token 预算、成本预算和墙钟时间（wall clock）；<strong>harness 的启发式</strong>，即无进展检测；以及<strong>用户</strong>主动中止。Anthropic 建议给 Agent 加上迭代次数上限之类的停止条件，以保持可控。</p>
+            <p>无进展检测（no-progress detection）最容易被忽略。做法是给每个调用算一个键：工具名加规范化后的参数。同一个键在最近几次里反复出现，说明模型在原地打转。第一次命中时，先在结果里提醒模型“你已第 3 次读取这个文件”；再命中就停。</p>
+            <h3>为什么成本不是直线</h3>
+            <p>模型没有记忆，每一步都要把全部历史重发一遍。设第一次请求的输入为 <code>base</code>（系统提示、工具定义、任务描述），每步新增 <code>d</code>（一次调用加一份结果）。第 i 步（从 0 数）的输入是 <code>base + d·i</code>，n 步合计：</p>
+            <p class="formula">Σᵢ₌₀ⁿ⁻¹ (base + d·i) = n·base + d·n(n−1)/2</p>
+            <p>第一项随 n 线性增长，第二项随 n² 增长。步数一多，第二项就占了大头。提示缓存（prompt caching）能把重复前缀的单价打到一折左右，但它压低的是系数，曲线照样是向上弯的。</p>
+          </article>
+          <article class="lesson-brief">
+            <span class="label-mono">WHY 40 READS</span>
+            <h3>每一步都在局部最优</h3>
+            <p>读取结果被截断后，模型的合理反应就是再读一次。harness 若在结果里写明“已截断，共 1,240 行，可用 offset 继续”，模型就能直接读后半段，不必从头再读（见<a href="/tools#results">工具专题 · 结果回注</a>）。停止条件是兜底，工具反馈才能从源头减少重复读取。</p>
+            <p class="lesson-result"><strong>判断信号：</strong>同一个调用键在 8 步内出现 3 次，或者连续 5 步历史在增长，工作区却没有任何变化。</p>
+          </article>
+        </div>
+        <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol>
+          <li>取 base = 8,000（系统提示 2k、工具定义 4k、任务与环境 2k），d = 2,500（一次调用约 150，加一份结果约 2,350），n = 40。</li>
+          <li>线性项：40 × 8,000 = 320,000；二次项：2,500 × 40 × 39 / 2 = 1,950,000。总输入 2,270,000 token，二次项占 86%。</li>
+          <li>最后一次请求的输入是 8,000 + 2,500 × 39 = 105,500，是第一次的 13.2 倍。</li>
+          <li>按每百万输入 token 3 美元、输出 15 美元的教学价格，每步输出 300 token：输入 6.81 美元，输出 0.18 美元，合计约 6.99 美元。</li>
+          <li>max_turns 从 40 放宽到 80：总输入变成 640,000 + 7,900,000 = 8,540,000，是原来的 3.76 倍。步数翻倍，花费接近翻两番。</li>
+        </ol></div>
+        <figure class="sketch" data-reveal>
+          <figcaption><span class="label-mono">SKETCH</span>每次模型回复之后、执行工具之前做停止检查。</figcaption>
+          <pre class="code-sketch"><code><span class="k">type</span> Budget = { maxTurns: <span class="n">number</span>; maxTokens: <span class="n">number</span>; maxUsd: <span class="n">number</span>; deadline: <span class="n">number</span> };
+
+<span class="k">function</span> checkStop(s: RunState, b: Budget, calls: ToolCall[]): Stop | <span class="k">null</span> {
+  <span class="k">if</span> (s.aborted) <span class="k">return</span> { reason: <span class="s">"user_abort"</span> };
+  <span class="k">if</span> (calls.length === <span class="n">0</span>) <span class="k">return</span> { reason: <span class="s">"final_answer"</span> };
+  <span class="k">if</span> (s.turn &gt;= b.maxTurns) <span class="k">return</span> { reason: <span class="s">"max_turns"</span> };
+  <span class="k">if</span> (s.inputTokens + s.outputTokens &gt;= b.maxTokens) <span class="k">return</span> { reason: <span class="s">"token_budget"</span> };
+  <span class="k">if</span> (s.usd &gt;= b.maxUsd) <span class="k">return</span> { reason: <span class="s">"cost_budget"</span> };
+  <span class="k">if</span> (Date.now() &gt;= b.deadline) <span class="k">return</span> { reason: <span class="s">"wall_clock"</span> };
+  <span class="k">for</span> (<span class="k">const</span> c <span class="k">of</span> calls) {                                  <span class="c">// 无进展：最近 8 次里同一调用出现 3 次</span>
+    <span class="k">const</span> key = c.name + <span class="s">":"</span> + stableStringify(c.input);   <span class="c">// 参数要先规范化，键序不同也算同一个</span>
+    s.recent.push(key); <span class="k">if</span> (s.recent.length &gt; <span class="n">8</span>) s.recent.shift();
+    <span class="k">const</span> seen = s.recent.filter((k) =&gt; k === key).length;
+    <span class="k">if</span> (seen === <span class="n">3</span>) s.warnings.push(<span class="s">`第 3 次调用 ${</span>c.name<span class="s">}，参数相同`</span>); <span class="c">// 先提醒模型</span>
+    <span class="k">if</span> (seen &gt;= <span class="n">4</span>) <span class="k">return</span> { reason: <span class="s">"no_progress"</span>, key };          <span class="c">// 再犯就停</span>
+  }
+  <span class="k">return null</span>;   <span class="c">// 停下时：被跳过的调用仍要补结果（见第 3 章），并写一条终态事件</span>
+}</code></pre>
+        </figure>
+        <p class="topic-note predict"><strong>先猜：</strong>把缓存命中率从 0 调到 90%，第几步会撞上 3 美元预算？曲线会变直吗？</p>
+        <div class="machine" id="hn-budget" data-verdict="warn" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>运行预算计算器</strong></span><span class="label-mono" data-status>n = 40 · 2.27M tokens</span></div>
+          <div class="machine-body calc-layout">
+            <div class="calc-controls">
+              <label>步数 n <span data-show="n">40</span><input type="range" min="1" max="100" step="1" value="40" data-var="n"></label>
+              <label>首次请求 base <span data-show="base">8k</span><input type="range" min="2000" max="40000" step="500" value="8000" data-var="base"></label>
+              <label>每步新增 d <span data-show="d">2.5k</span><input type="range" min="200" max="10000" step="100" value="2500" data-var="d"></label>
+              <label>缓存命中率 <span data-show="hit">0%</span><input type="range" min="0" max="95" step="5" value="0" data-var="hit"></label>
+              <label>成本预算 <span data-show="budget">$3</span><input type="range" min="0.5" max="20" step="0.5" value="3" data-var="budget"></label>
+              <div class="calc-presets"><button class="cbtn" type="button" data-preset='{"n":80}'>max_turns 80</button><button class="cbtn" type="button" data-preset='{"hit":90}'>缓存 90%</button><button class="cbtn" type="button" data-preset='{"d":600}'>结果截断到 600</button></div>
+            </div>
+            <div class="calc-view">
+              <dl class="calc-readouts"><div class="is-key"><dt>累计成本</dt><dd data-out="cost">$6.99</dd></div><div><dt>总输入 token</dt><dd data-out="total">2.27M</dd></div><div><dt>最后一次请求</dt><dd data-out="last">105.5k</dd></div><div><dt>预算触发</dt><dd data-out="stop">第 26 步</dd></div></dl>
+              <div data-view><svg viewBox="0 0 520 210" role="img" aria-label="累计成本随步数增长的曲线，虚线是每步成本不变时的线性参照"><text class="tick" x="40" y="188" text-anchor="end">$0</text><line class="grid" x1="46" x2="508" y1="184" y2="184"/><text class="tick" x="40" y="102" text-anchor="end">$3.77</text><line class="grid" x1="46" x2="508" y1="98" y2="98"/><text class="tick" x="40" y="16" text-anchor="end">$7.55</text><line class="grid" x1="46" x2="508" y1="12" y2="12"/><line class="axis" x1="46" x2="508" y1="184" y2="184"/><polyline class="line-mute" points="46,184 57.5,183.4 69.1,182.7 80.7,182.1 92.2,181.4 103.8,180.8 115.3,180.1 126.8,179.5 138.4,178.8 149.9,178.2 161.5,177.5 173.1,176.9 184.6,176.2 196.2,175.6 207.7,174.9 219.3,174.3 230.8,173.6 242.3,173 253.9,172.3 265.4,171.7 277,171 288.6,170.4 300.1,169.7 311.6,169.1 323.2,168.4 334.8,167.8 346.3,167.1 357.9,166.5 369.4,165.8 380.9,165.2 392.5,164.5 404.1,163.9 415.6,163.2 427.1,162.6 438.7,161.9 450.3,161.3 461.8,160.6 473.4,160 484.9,159.3 496.4,158.7 508,158"/><polyline class="line-accent" points="46,184 57.5,183.4 69.1,182.5 80.7,181.5 92.2,180.4 103.8,179 115.3,177.5 126.8,175.9 138.4,174 149.9,172 161.5,169.8 173.1,167.5 184.6,164.9 196.2,162.2 207.7,159.4 219.3,156.3 230.8,153.1 242.3,149.7 253.9,146.2 265.4,142.4 277,138.5 288.6,134.5 300.1,130.2 311.6,125.8 323.2,121.3 334.8,116.5 346.3,111.6 357.9,106.5 369.4,101.2 380.9,95.8 392.5,90.2 404.1,84.4 415.6,78.5 427.1,72.3 438.7,66.1 450.3,59.6 461.8,53 473.4,46.2 484.9,39.2 496.4,32.1 508,24.7"/><rect class="mark-deny" x="46" y="114.9" width="462" height="1.5"/><text class="tick" x="506" y="110.6" text-anchor="end">预算 $3</text><circle class="mark-deny" cx="346.3" cy="115.6" r="5"/><text class="label" x="354.3" y="107.6">第 26 步超预算</text><text class="tick" x="46" y="202">0</text><text class="tick" x="508" y="202" text-anchor="end">40 步</text></svg></div><!--/view-->
+              <p class="stage-note" data-note>最后一次请求是第一次的 13.2 倍；总输入里有 86% 来自“历史越积越长”这一项 d·n(n−1)/2。把缓存命中率调高，曲线会压低，但不会变直。</p>
+            </div>
+          </div>
+        </div>
+        <p class="topic-note">计算假设：输入 3 美元 / 百万 token，缓存读取按 0.1 倍计（Anthropic 与 OpenAI 文档给出的常见倍率），忽略缓存写入的溢价；每步输出 300 token，15 美元 / 百万 token。价格是教学示例。</p>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>一个任务平均 40 步、花 7 美元。产品经理要求把 max_turns 放宽到 80，“最多也就贵一倍”。对吗？</p><p><strong>答案：</strong>不对。按 base = 8k、d = 2.5k 计，80 步的总输入是 40 步的 3.76 倍。二次项 d·n(n−1)/2 主导了成本。更有效的做法是压低 d（截断和分页工具输出、清理旧结果），再配合成本上限和无进展检测，而不是只调回合数。</p><p><strong>带走一句话：</strong>每一步都要重发全部历史，所以 Agent 的成本随步数平方增长；预算要按公式设，不能凭感觉。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/openclaw#budget">OpenClaw · 重试与预算分账</a><a href="/hermes#compaction">Hermes · 缓存与压缩</a><a href="/context#cache">上下文专题 · 顺序与缓存</a><a href="https://misaya-academy.netlify.app/lessons/7-4.html">算法站 7-4 · 推理服务与前缀缓存</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 停止条件与成本</summary><ul>
+          <li><a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic · Building effective agents：用迭代上限等停止条件保持可控</a></li>
+          <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Claude API 文档 · Prompt caching：缓存读取 0.1 倍、5 分钟写入 1.25 倍</a></li>
+          <li><a href="https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus">Manus · Context Engineering for AI Agents：输入与输出 token 约 100 : 1</a></li>
+        </ul></details>
+    </div></section>
+
+    <section class="chapter shell" id="messages" data-spy>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · MESSAGE PROTOCOL</span><h2>换了一家模型服务，第一次请求就返回 400：tool_result 找不到对应的 tool_use。</h2><p class="lede">同一段历史，在旧 provider 上跑得好好的，换一家就报错。历史里的每条消息单独看都没错，出错的是消息之间的关系。先判断：用户在工具执行中途按了取消，下一次请求之前，harness 必须往历史里补什么？</p></header>
+        <div class="spread" data-reveal>
+          <article class="prose">
+            <h3>四条规则</h3>
+            <p><strong>配对。</strong>每个调用请求都带一个 id，结果必须引用同一个 id。Anthropic 用 <code>tool_use.id</code> 与 <code>tool_use_id</code>；OpenAI Responses API 用 <code>call_id</code>。</p>
+            <p><strong>完整。</strong>一条助手消息里有几个调用，下一条就要有几个结果。失败、被拒绝、被取消的调用也要有结果：harness 补一条<strong>合成结果</strong>（synthetic result），标成错误并写明原因。不能删掉调用本身，因为模型确实发出过它，副作用也可能已经发生。</p>
+            <p><strong>相邻。</strong>Anthropic 文档要求结果紧跟在对应调用之后，中间不能插入其他消息；在承载结果的用户消息里，<code>tool_result</code> 块要排在任何文字之前。</p>
+            <p><strong>有序。</strong>一条回复里有多个调用时（并行调用），所有结果放在同一条消息里，按调用顺序排列。API 靠 id 配对，顺序不同未必报错；但按调用顺序写回，重放结果和缓存前缀才是确定的。</p>
+            <h3>规范化层</h3>
+            <p>各家的消息形状不同（见下表）。稳妥的做法是：日志里存一份与 provider 无关的<strong>规范历史</strong>，发请求时再渲染成目标格式，发送前统一校验。修复只作用于发给模型的副本，日志里的原始事件保持不变。</p>
+          </article>
+          <article class="lesson-brief">
+            <span class="label-mono">INCIDENT</span>
+            <h3>压缩把调用删了，结果还留着</h3>
+            <p>旧 provider 对孤立结果比较宽容。上下文压缩把较早的助手消息摘要掉了，它对应的结果却留在原处。换成严格校验的 API 后，第一次请求就因为“结果没有对应调用”被拒绝。压缩必须把调用和结果当作一个整体，要么一起保留，要么一起摘要（见<a href="/context#compaction">上下文专题 · 压缩</a>）。</p>
+          </article>
+        </div>
+        <div class="table-wrap" data-reveal>
+          <table class="num-table">
+            <caption>同一次调用在三种 API 里的形状</caption>
+            <thead><tr><th></th><th>Anthropic Messages</th><th>OpenAI Responses</th><th>OpenAI Chat Completions</th></tr></thead>
+            <tbody>
+              <tr><td>调用</td><td>assistant 消息里的 <code>tool_use</code> 块，带 <code>id</code></td><td><code>function_call</code> 项，带 <code>call_id</code></td><td><code>assistant.tool_calls[]</code>，带 <code>id</code></td></tr>
+              <tr><td>结果</td><td>user 消息里的 <code>tool_result</code> 块，<code>tool_use_id</code> 对应，排在文字前</td><td><code>function_call_output</code> 项，<code>call_id</code> 对应</td><td><code>role: "tool"</code> 消息，<code>tool_call_id</code> 对应</td></tr>
+              <tr><td>失败</td><td><code>is_error: true</code></td><td>在输出字符串里写明</td><td>在消息内容里写明</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="sketch" data-reveal>
+          <figcaption><span class="label-mono">SKETCH</span>发送前校验，修复只改发给模型的副本。</figcaption>
+          <pre class="code-sketch"><code><span class="k">function</span> validateHistory(h: Msg[]): Issue[] {
+  <span class="k">const</span> issues: Issue[] = [];
+  h.forEach((m, i) =&gt; {
+    <span class="k">if</span> (m.role === <span class="s">"assistant"</span> &amp;&amp; m.calls.length) {
+      <span class="k">const</span> next = h[i + <span class="n">1</span>];
+      <span class="k">if</span> (next?.role !== <span class="s">"tool"</span>) { issues.push({ kind: <span class="s">"not_adjacent"</span>, at: i }); <span class="k">return</span>; }
+      <span class="k">for</span> (<span class="k">const</span> id <span class="k">of</span> m.calls)
+        <span class="k">if</span> (!next.results.some((r) =&gt; r.id === id)) issues.push({ kind: <span class="s">"orphan_call"</span>, id });
+    }
+    <span class="k">if</span> (m.role === <span class="s">"tool"</span>) {
+      <span class="k">const</span> owner = h[i - <span class="n">1</span>]?.role === <span class="s">"assistant"</span> ? h[i - <span class="n">1</span>].calls : [];
+      <span class="k">for</span> (<span class="k">const</span> r <span class="k">of</span> m.results)
+        <span class="k">if</span> (!owner.includes(r.id)) issues.push({ kind: <span class="s">"orphan_result"</span>, id: r.id });
+    }
+  });
+  <span class="k">return</span> issues;
+}
+
+<span class="c">// 缺结果补合成错误，并按调用顺序排列；无主结果改写成一段文字</span>
+<span class="k">const</span> repairCalls = (calls: <span class="n">string</span>[], results: Result[]) =&gt;
+  calls.map((id) =&gt; results.find((r) =&gt; r.id === id)
+    ?? { id, isError: <span class="n">true</span>, content: <span class="s">"cancelled: 调用未执行，没有输出"</span> });</code></pre>
+        </figure>
+        <p class="topic-note predict"><strong>先猜：</strong>勾上“结果顺序颠倒”，校验器会判它 400 吗？再勾上“压缩删掉了调用”，修复器会怎样处理那两条孤立结果？</p>
+        <div class="machine" id="hn-history" data-verdict="ok" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>历史校验与修复</strong></span><span class="label-mono" data-status>valid</span></div>
+          <div class="machine-body calc-layout">
+            <div class="calc-controls">
+              <fieldset><legend>往一段正常历史里注入故障</legend><div class="radio-row">
+                <label><input type="checkbox" data-var="orphanCall">进程崩溃，c3 没有结果</label>
+                <label><input type="checkbox" data-var="cancelled">用户取消，c2 未执行</label>
+                <label><input type="checkbox" data-var="interleave">调用与结果之间插入用户消息</label>
+                <label><input type="checkbox" data-var="reorder">结果按完成顺序写回</label>
+                <label><input type="checkbox" data-var="orphanResult">压缩删掉了调用、留下了结果</label>
+              </div></fieldset>
+              <div class="calc-presets"><button class="cbtn" type="button" data-preset='{"orphanCall":0,"cancelled":0,"interleave":0,"reorder":0,"orphanResult":0}'>恢复正常</button><button class="cbtn" type="button" data-preset='{"orphanCall":0,"cancelled":1,"interleave":0,"reorder":0,"orphanResult":0}'>本章场景：取消</button><button class="cbtn" type="button" data-preset='{"orphanCall":1,"cancelled":0,"interleave":1,"reorder":1,"orphanResult":1}'>全部故障</button></div>
+            </div>
+            <div class="calc-view">
+              <dl class="calc-readouts"><div class="is-key"><dt>原样发送</dt><dd data-out="verdict">可以发送</dd></div><div><dt>发现问题</dt><dd data-out="issues">0</dd></div><div><dt>修复动作</dt><dd data-out="repairs">0</dd></div></dl>
+              <div data-view><table class="mini-table"><caption>发送前的历史与校验结果</caption><thead><tr><th>#</th><th>角色</th><th>内容</th><th>问题</th></tr></thead><tbody><tr><td class="num">1</td><td>user</td><td>修复登录测试</td><td>—</td></tr><tr><td class="num">2</td><td>assistant</td><td>先看代码 → call c1, c2</td><td>—</td></tr><tr><td class="num">3</td><td>tool</td><td>result c1: auth.ts 120 行 · result c2: 3 处匹配</td><td>—</td></tr><tr><td class="num">4</td><td>assistant</td><td>运行测试 → call c3</td><td>—</td></tr><tr><td class="num">5</td><td>tool</td><td>result c3: 1 failed → fixed, 12 passed</td><td>—</td></tr><tr><td class="num">6</td><td>assistant</td><td>已修复</td><td>—</td></tr></tbody></table><table class="mini-table"><caption>repairHistory 之后</caption><thead><tr><th>#</th><th>角色</th><th>内容</th><th>修复</th></tr></thead><tbody><tr><td class="num">1</td><td>user</td><td>修复登录测试</td><td></td></tr><tr><td class="num">2</td><td>assistant</td><td>先看代码 → call c1, c2</td><td></td></tr><tr><td class="num">3</td><td>tool</td><td>result c1: auth.ts 120 行 · result c2: 3 处匹配</td><td></td></tr><tr><td class="num">4</td><td>assistant</td><td>运行测试 → call c3</td><td></td></tr><tr><td class="num">5</td><td>tool</td><td>result c3: 1 failed → fixed, 12 passed</td><td></td></tr><tr><td class="num">6</td><td>assistant</td><td>已修复</td><td></td></tr></tbody></table></div><!--/view-->
+              <p class="stage-note" data-note>历史合法：每个调用都紧跟着自己的结果，没有多余结果。勾选左侧的故障，看校验器怎样定位、修复器怎样改写。</p>
+            </div>
+          </div>
+        </div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>用户在 <code>c2</code> 执行前按了取消。为了让下一次请求能发出去，最省事的做法是把助手消息里的 <code>c2</code> 调用删掉。可以吗？</p><p><strong>答案：</strong>不可以。删掉调用等于改写模型说过的话，模型下一轮会以为自己从没打算调用 <code>c2</code>。正确做法是保留调用，补一条合成结果，比如 <code>is_error: true</code>、“cancelled by user before start”。如果调用已经开始执行，还要附上已经产生的输出，并标明副作用可能已经发生。</p><p><strong>带走一句话：</strong>每个调用都必须有且只有一个结果，取消和失败也不例外。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/pi#tools">Pi · 按调用顺序写回结果</a><a href="/openclaw#settle">OpenClaw · 中断时为跳过的调用补结果</a><a href="/codex#protocol">Codex · 协议与 Item 配对</a><a href="/grok#protocol">Grok · 协议层</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 调用与结果的格式要求</summary><ul>
+          <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">Claude API 文档 · Handle tool calls：结果必须紧跟调用，tool_result 排在文字之前</a></li>
+          <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use">Claude API 文档 · Parallel tool use</a></li>
+          <li><a href="https://developers.openai.com/api/docs/guides/function-calling">OpenAI 文档 · Function calling：function_call_output 与 call_id</a></li>
+        </ul></details>
+    </section>
+
+    <section class="chapter band-edge" id="state" data-spy><div class="shell">
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · STATE &amp; RECOVERY</span><h2>进程在 npm install 跑到一半时被杀掉。重启后，要不要再跑一遍？</h2><p class="lede">内存里的 messages 数组随进程一起没了。磁盘上留下了什么，决定了重启后你能知道什么。知道模型发出过调用，并不等于知道这个调用跑没跑完。先判断：日志里有“工具已开始”，却没有“结果已写入”，下一步该重跑、跳过，还是先问人？</p></header>
+        <div class="spread" data-reveal>
+          <article class="prose">
+            <h3>状态是事件折叠出来的</h3>
+            <p>把运行过程写成<strong>追加式事件日志</strong>（append-only event log）：每个事实追加一行，例如用户消息、模型请求开始、助手回复、工具开始、工具结束、回合结束。已经写下的行不再修改。当前状态就是把这些事件从头到尾折叠一遍的结果，也就是事件溯源（event sourcing）的思路。</p>
+            <p>同一份日志要服务三种读者，各取一种<strong>投影</strong>（projection）。界面投影追求快，可以显示半截流式文本。存储本身是唯一可信的事实。模型请求投影要经过压缩、修复和格式渲染。三者混在一起，就会出现“界面上有，模型却没看到”之类的问题。</p>
+            <h3>提交点决定能推断出什么</h3>
+            <p>顺序很关键：先把含调用的助手消息落盘，再写“工具开始”，然后才真正执行，执行完写“工具结束”和结果。这些时刻叫<strong>提交点</strong>（commit point）。重启后看日志停在哪一条，就能推断进度停在哪里。唯一推断不出的情况是：已经开始、但没有结束。</p>
+            <p>恢复还要保证只有一个进程在写同一个会话。常见做法是带过期时间的<strong>单写者租约</strong>（single-writer lease），每次续租递增一个 fencing token，存储层拒绝旧 token 的写入。否则两个进程同时恢复同一个会话，就会把同一个调用执行两遍。</p>
+          </article>
+          <article class="lesson-brief">
+            <span class="label-mono">THREE PROJECTIONS</span>
+            <h3>一份日志，三种视图</h3>
+            <p><strong>UI：</strong>流式 delta、进度条，丢了可以重算。<strong>Store：</strong>JSONL 或数据库中的事件，恢复和审计只认它。<strong>Model：</strong>从事件重建、经过压缩与修复，再渲染成 provider 格式的消息。</p>
+            <p class="lesson-result"><strong>原则：</strong>不要直接修改内存里的 messages 来“修历史”。要追加一条编辑事件，再重建投影。</p>
+          </article>
+        </div>
+        <figure class="sketch" data-reveal>
+          <figcaption><span class="label-mono">SKETCH</span>从日志找出未完成的调用，再按幂等性决定动作。</figcaption>
+          <pre class="code-sketch"><code><span class="k">type</span> Ev =
+  | { t: <span class="s">"assistant"</span>; calls: Call[] }          <span class="c">// 提交点 1：执行前先落盘</span>
+  | { t: <span class="s">"tool_started"</span>; id: <span class="n">string</span> }        <span class="c">// 提交点 2：产生副作用之前</span>
+  | { t: <span class="s">"tool_finished"</span>; id: <span class="n">string</span>; out: <span class="n">string</span> };
+
+<span class="k">function</span> pendingCalls(log: Ev[]) {
+  <span class="k">const</span> started = <span class="k">new</span> Set&lt;<span class="n">string</span>&gt;(), finished = <span class="k">new</span> Set&lt;<span class="n">string</span>&gt;();
+  <span class="k">let</span> calls: Call[] = [];
+  <span class="k">for</span> (<span class="k">const</span> e <span class="k">of</span> log) {
+    <span class="k">if</span> (e.t === <span class="s">"assistant"</span>) calls = e.calls;
+    <span class="k">if</span> (e.t === <span class="s">"tool_started"</span>) started.add(e.id);
+    <span class="k">if</span> (e.t === <span class="s">"tool_finished"</span>) finished.add(e.id);
+  }
+  <span class="k">return</span> calls.filter((c) =&gt; !finished.has(c.id)).map((c) =&gt; ({ call: c, started: started.has(c.id) }));
+}
+
+<span class="k">function</span> decide(p: { call: Call; started: <span class="n">boolean</span> }) {
+  <span class="k">if</span> (!p.started) <span class="k">return</span> <span class="s">"run"</span>;                          <span class="c">// 从未开始：直接执行</span>
+  <span class="k">const</span> meta = toolMeta(p.call.name);
+  <span class="k">if</span> (meta.readOnly || meta.idempotent) <span class="k">return</span> <span class="s">"rerun"</span>;   <span class="c">// 重复执行结果相同</span>
+  <span class="k">return</span> <span class="s">"verify_or_ask"</span>;   <span class="c">// 写一条“状态未知”结果，先核对外部状态</span>
+}</code></pre>
+        </figure>
+        <div class="table-wrap" data-reveal>
+          <table class="num-table">
+            <caption>崩溃在“已开始、未结束”时，按工具类型决定动作</caption>
+            <thead><tr><th>类型</th><th>例子</th><th>重复执行的后果</th><th>恢复动作</th></tr></thead>
+            <tbody>
+              <tr><td>只读</td><td>read_file、grep、git status</td><td>没有</td><td>重跑</td></tr>
+              <tr><td>幂等写</td><td>写入完整文件内容、mkdir -p、npm install</td><td>收敛到同一状态</td><td>重跑；npm install 通常能把写了一半的 node_modules 补齐</td></tr>
+              <tr><td>非幂等</td><td>追加写、git commit、git push、发消息、部署</td><td>重复的提交、消息或发布</td><td>不盲目重跑：先查外部状态，或者用幂等键重试</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="topic-note predict"><strong>先猜：</strong>崩溃点 C（工具执行中）和 D（执行完、结果还没写盘）留下的日志有什么区别？</p>
+        <div class="machine" id="hn-crash" data-verdict="warn" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>崩溃点模拟器</strong></span><span class="label-mono" data-status>C · 幂等写</span></div>
+          <div class="machine-body calc-layout">
+            <div class="calc-controls">
+              <fieldset><legend>进程在哪里被杀</legend><div class="radio-row">
+                <label><input type="radio" name="hn-crash-point" value="0" data-var="point">A 模型流式输出中</label>
+                <label><input type="radio" name="hn-crash-point" value="1" data-var="point">B 调用已落盘、未开始</label>
+                <label><input type="radio" name="hn-crash-point" value="2" data-var="point" checked>C 工具执行中</label>
+                <label><input type="radio" name="hn-crash-point" value="3" data-var="point">D 执行完、结果未写盘</label>
+                <label><input type="radio" name="hn-crash-point" value="4" data-var="point">E 结果已写盘</label>
+              </div></fieldset>
+              <fieldset><legend>c1 是哪类工具</legend><div class="radio-row">
+                <label><input type="radio" name="hn-crash-kind" value="0" data-var="kind">只读</label>
+                <label><input type="radio" name="hn-crash-kind" value="1" data-var="kind" checked>幂等写（npm install）</label>
+                <label><input type="radio" name="hn-crash-kind" value="2" data-var="kind">非幂等（git push）</label>
+              </div></fieldset>
+            </div>
+            <div class="calc-view">
+              <dl class="calc-readouts"><div class="is-key"><dt>恢复动作</dt><dd data-out="action">重跑：同一输入重复执行结果相同</dd></div><div><dt>日志能证明</dt><dd data-out="known">c1 已开始，结果不在日志里</dd></div><div><dt>最后一条事件</dt><dd data-out="last">tool_started c1</dd></div></dl>
+              <div data-view><table class="mini-table"><thead><tr><th>#</th><th>事件</th><th>状态</th></tr></thead><tbody><tr class=""><td class="num">e1</td><td>user_message</td><td>已落盘</td></tr><tr class=""><td class="num">e2</td><td>request_started #1</td><td>已落盘</td></tr><tr class=""><td class="num">e3</td><td>assistant_message: call c1</td><td>已落盘</td></tr><tr class=""><td class="num">e4</td><td>tool_started c1</td><td>已落盘</td></tr><tr class="is-drop"><td class="num">e5</td><td>tool_finished c1 + result</td><td>丢失 / 未发生</td></tr><tr class="is-drop"><td class="num">e6</td><td>request_started #2</td><td>丢失 / 未发生</td></tr></tbody></table></div><!--/view-->
+              <p class="stage-note" data-note>崩溃点 C 与 D 在日志里完全相同：都停在 tool_started。工具其实跑完了没有，日志回答不了，只能看工具类型或查外部状态。</p>
+            </div>
+          </div>
+        </div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>日志停在 <code>tool_started c1</code>，c1 是 <code>git push</code>。为了保险起见再 push 一次，反正 git 会拒绝重复推送。这样处理对吗？</p><p><strong>答案：</strong>这一次碰巧无害：远端已有同一提交时，git push 会报 up-to-date。但“碰巧无害”不能当恢复策略。换成发消息或创建工单，再执行一遍就是重复的副作用。正确流程是：写一条“状态未知”的合成结果，查询外部状态（比如远端分支是否已有该 SHA），再决定是否补做；能带幂等键的接口一律带上。</p><p><strong>带走一句话：</strong>日志只能证明调用开始过，证明不了它是否完成；恢复时是否重跑，要看工具是否幂等。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/hermes#state">Hermes · 转录与恢复</a><a href="/pi#sessions">Pi · 追加式会话树</a><a href="/codex#state">Codex · 持久化与恢复</a><a href="/openclaw#state">OpenClaw · 状态与接手</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 事件日志、租约与幂等</summary><ul>
+          <li><a href="https://martinfowler.com/eaaDev/EventSourcing.html">Martin Fowler · Event Sourcing</a></li>
+          <li><a href="https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html">Martin Kleppmann · How to do distributed locking：租约与 fencing token</a></li>
+          <li><a href="https://stripe.com/blog/idempotency">Stripe · Designing robust and predictable APIs with idempotency</a></li>
+          <li><a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">Anthropic · Effective harnesses for long-running agents：进度文件与 git 提交作为检查点</a></li>
+        </ul></details>
+    </div></section>
+
+    <section class="chapter shell" id="errors" data-spy>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 05 · ERRORS &amp; RETRY</span><h2>同一分钟里来了一个 429、一次断网和一个测试失败。三处都“重试一下”，账单翻了几倍。</h2><p class="lede">三个错误来自三个层次：模型服务限流、网络传输中断、工具执行失败。用同一种重试策略处理，后果却各不相同：有的重试能救回来，有的会重复副作用，有的无论重试多少次都不会成功。先猜：这三个错误里，哪一个根本不该由 harness 自动重试？</p></header>
+        <div class="spread" data-reveal>
+          <article class="prose">
+            <h3>先分类，再决定由谁处理</h3>
+            <p><strong>传输与容量错误</strong>（transient）：连接重置、超时、429 限流、5xx、529 过载。它们跟模型的决策无关，由 harness 退避重试，不写进模型上下文。Claude SDK 默认会重试连接错误、超时以及 408、409、429 和 5xx；响应里有 <code>retry-after</code> 就照它等，没有就做 0.5 到 8 秒的指数退避。</p>
+            <p><strong>模型可修复的错误</strong>：参数不合法、文件不存在、命令退出码非零、测试失败。harness 自己重试没有意义，应该把错误写成结果（<code>is_error: true</code>）交回模型，由模型改参数或换方法。本章场景里的测试失败就属于这一类。</p>
+            <p><strong>致命错误</strong>：401 认证失败、400 请求格式错误，以及额度上限。Claude API 文档特别提醒，因为月度消费上限触发的 429 不带 <code>retry-after</code>，会一直失败到额度恢复。同样是 429，重试策略可能完全不同。</p>
+            <h3>退避、抖动与重试预算</h3>
+            <p>第 k 次重试前的等待上限是 <code>min(cap, base·factor^k)</code>。抖动（jitter）让许多客户端不在同一时刻一起重试，避免把刚恢复的服务再次压垮。AWS 的分析里，全抖动（full jitter）在 <code>[0, 上限]</code> 之间均匀取值，总工作量最少。重试还会层层相乘：SDK、harness、工具各自重试 3 次，一个请求最坏会变成 27 次。每类故障只能有一层负责重试，并且整次运行共享一个重试预算。</p>
+          </article>
+          <article class="lesson-brief">
+            <span class="label-mono">SIDE EFFECTS</span>
+            <h3>请求超时，不代表请求没执行</h3>
+            <p>客户端超时只说明它没等到响应。服务端可能已经扣了款、发出了消息。所以对有副作用的调用，每次重试都要带同一个<strong>幂等键</strong>（idempotency key），服务端据此识别重复请求，只执行一次。Stripe 的 API 就用 <code>Idempotency-Key</code> 请求头做到这一点。</p>
+          </article>
+        </div>
+        <div class="table-wrap" data-reveal>
+          <table class="num-table">
+            <caption>三类错误的处理方式</caption>
+            <thead><tr><th>类别</th><th>例子</th><th>谁处理</th><th>进入模型上下文吗</th></tr></thead>
+            <tbody>
+              <tr><td>传输 / 容量</td><td>连接重置、超时、429（有 retry-after）、5xx、529</td><td>harness 退避重试</td><td>不进入，只记日志</td></tr>
+              <tr><td>模型可修复</td><td>参数校验失败、文件不存在、退出码非零、测试失败</td><td>模型</td><td>进入，作为 is_error 结果</td></tr>
+              <tr><td>致命</td><td>401、400、额度上限的 429、策略拒绝</td><td>停下，交给用户</td><td>写终态，回合结束</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="formula">P(n 次内至少成功一次) = 1 − (1 − p)ⁿ　　（假设每次独立；整体故障时各次失败相关，这个公式会高估）</p>
+        <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol>
+          <li>base = 1 s、factor = 2、cap = 30 s、最多 5 次尝试。4 次等待的上限依次是 1、2、4、8 s，最坏合计 15 s。</li>
+          <li>用全抖动时，每次等待在 <code>[0, 上限]</code> 均匀分布，期望合计 7.5 s。</li>
+          <li>单次成功率 p = 0.5 时，5 次内成功的概率是 1 − 0.5⁵ = 96.9%；只试 3 次是 87.5%。</li>
+          <li>三层各重试 3 次：最坏 3 × 3 × 3 = 27 个请求。如果每个请求带 100k 输入 token，一次故障就额外烧掉约 260 万 token。</li>
+        </ol></div>
+        <figure class="sketch" data-reveal>
+          <figcaption><span class="label-mono">SKETCH</span>只有传输类错误在这里重试；工具错误不经过这段代码。</figcaption>
+          <pre class="code-sketch"><code><span class="k">async function</span> withRetry&lt;T&gt;(fn: () =&gt; Promise&lt;T&gt;, p: Policy, signal: AbortSignal): Promise&lt;T&gt; {
+  <span class="k">for</span> (<span class="k">let</span> attempt = <span class="n">1</span>; ; attempt++) {
+    <span class="k">try</span> { <span class="k">return await</span> fn(); }
+    <span class="k">catch</span> (err) {
+      <span class="k">if</span> (classify(err) !== <span class="s">"transient"</span> || attempt &gt;= p.maxAttempts) <span class="k">throw</span> err;
+      <span class="k">if</span> (p.budget.used++ &gt;= p.budget.limit) <span class="k">throw</span> err;          <span class="c">// 整次运行共享的重试预算</span>
+      <span class="k">const</span> ceiling = Math.min(p.capMs, p.baseMs * p.factor ** (attempt - <span class="n">1</span>));
+      <span class="k">const</span> wait = Math.max(Math.random() * ceiling, retryAfterMs(err) ?? <span class="n">0</span>); <span class="c">// full jitter，且不早于服务端要求</span>
+      <span class="k">await</span> sleep(wait, signal);                                   <span class="c">// 用户中止时立刻醒来</span>
+    }
+  }
+}
+
+<span class="k">function</span> classify(e: HttpError): <span class="s">"transient"</span> | <span class="s">"fatal"</span> {
+  <span class="k">if</span> (e.network || e.timeout || e.status === <span class="n">408</span> || e.status &gt;= <span class="n">500</span>) <span class="k">return</span> <span class="s">"transient"</span>;
+  <span class="k">if</span> (e.status === <span class="n">429</span>) <span class="k">return</span> isSpendCap(e) ? <span class="s">"fatal"</span> : <span class="s">"transient"</span>;
+  <span class="k">return</span> <span class="s">"fatal"</span>;                     <span class="c">// 400 / 401 / 403：重试不会让请求变对</span>
+}</code></pre>
+        </figure>
+        <p class="topic-note predict"><strong>先猜：</strong>默认参数下最坏要等 15 秒。把尝试次数从 5 加到 8，最坏等待会变成多少？成功率又能提高多少？</p>
+        <div class="machine" id="hn-backoff" data-verdict="ok" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>退避时间表</strong></span><span class="label-mono" data-status>5 attempts · full jitter</span></div>
+          <div class="machine-body calc-layout">
+            <div class="calc-controls">
+              <label>base <span data-show="base">1,000 ms</span><input type="range" min="100" max="5000" step="100" value="1000" data-var="base"></label>
+              <label>factor <span data-show="factor">×2</span><input type="range" min="1.2" max="3" step="0.1" value="2" data-var="factor"></label>
+              <label>cap <span data-show="cap">30 s</span><input type="range" min="2" max="60" step="1" value="30" data-var="cap"></label>
+              <label>最多尝试 <span data-show="attempts">5</span><input type="range" min="1" max="10" step="1" value="5" data-var="attempts"></label>
+              <label>单次成功率 p <span data-show="p">50%</span><input type="range" min="5" max="95" step="5" value="50" data-var="p"></label>
+              <label>retry-after <span data-show="ra">无</span><input type="range" min="0" max="60" step="5" value="0" data-var="ra"></label>
+              <fieldset><legend>抖动</legend><div class="radio-row">
+                <label><input type="radio" name="hn-jitter" value="0" data-var="jitter">无</label>
+                <label><input type="radio" name="hn-jitter" value="1" data-var="jitter" checked>全抖动</label>
+                <label><input type="radio" name="hn-jitter" value="2" data-var="jitter">等抖动</label>
+              </div></fieldset>
+              <div class="calc-presets"><button class="cbtn" type="button" data-preset='{"attempts":8}'>尝试 8 次</button><button class="cbtn" type="button" data-preset='{"ra":20}'>retry-after 20 s</button><button class="cbtn" type="button" data-preset='{"p":20}'>大面积故障 p = 20%</button></div>
+            </div>
+            <div class="calc-view">
+              <dl class="calc-readouts"><div class="is-key"><dt>n 次内成功</dt><dd data-out="success">96.9%</dd></div><div><dt>最坏等待</dt><dd data-out="worst">15 s</dd></div><div><dt>期望等待</dt><dd data-out="mean">7.5 s</dd></div><div><dt>最多请求</dt><dd data-out="requests">5</dd></div></dl>
+              <div data-view><svg viewBox="0 0 520 120" role="img" aria-label="最坏情况下每次重试的发送时刻，灰条是抖动可能落入的区间"><line class="axis" x1="16" x2="504" y1="64" y2="64"/><circle class="mark-accent" cx="16" cy="64" r="6"/><text class="tick" x="16" y="88" text-anchor="middle">#1</text><rect class="mark-mute" x="16" y="56" width="32.5" height="16" rx="3"/><circle class="mark-accent" cx="48.5" cy="64" r="6"/><text class="tick" x="48.5" y="88" text-anchor="middle">#2</text><text class="tick" x="32.3" y="46" text-anchor="middle">1s</text><rect class="mark-mute" x="48.5" y="56" width="65.1" height="16" rx="3"/><circle class="mark-accent" cx="113.6" cy="64" r="6"/><text class="tick" x="113.6" y="88" text-anchor="middle">#3</text><text class="tick" x="81.1" y="46" text-anchor="middle">2s</text><rect class="mark-mute" x="113.6" y="56" width="130.1" height="16" rx="3"/><circle class="mark-accent" cx="243.7" cy="64" r="6"/><text class="tick" x="243.7" y="88" text-anchor="middle">#4</text><text class="tick" x="178.7" y="46" text-anchor="middle">4s</text><rect class="mark-mute" x="243.7" y="56" width="260.3" height="16" rx="3"/><circle class="mark-accent" cx="504" cy="64" r="6"/><text class="tick" x="504" y="88" text-anchor="middle">#5</text><text class="tick" x="373.9" y="46" text-anchor="middle">8s</text><text class="tick" x="16" y="112">0 s</text><text class="tick" x="504" y="112" text-anchor="end">最坏 15 s</text></svg></div><!--/view-->
+              <p class="stage-note" data-note>每次独立成功率 50% 时，5 次内至少成功一次的概率是 1 − (1 − 0.5)^5 = 96.9%。全抖动把等待均匀摊到 [0, d]，平均只等一半。</p>
+            </div>
+          </div>
+        </div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>回到本章场景：429（带 retry-after）、断网、测试失败。哪个不该由 harness 自动重试？</p><p><strong>答案：</strong>测试失败。它是模型可修复的错误，应该作为 <code>is_error</code> 结果交回模型，由模型读输出、改代码。429 和断网由 harness 退避重试，而且只在一层重试。至于“账单翻了几倍”，原因是三层各自重试：先确定每类错误由哪一层负责，再给整次运行设一个共享的重试预算。</p><p><strong>带走一句话：</strong>先分类再重试：传输错误退避重试，可修复错误交回模型，致命错误停下。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/openclaw#budget">OpenClaw · 重试是安全决策</a><a href="/hermes#transports">Hermes · 错误分类与回退</a><a href="/codex#loop">Codex · 采样重试与工具结果</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 错误码、退避与幂等键</summary><ul>
+          <li><a href="https://platform.claude.com/docs/en/api/errors">Claude API 文档 · Errors：SDK 重试哪些状态码、retry-after 与额度上限的 429</a></li>
+          <li><a href="https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/">AWS Architecture Blog · Exponential Backoff and Jitter</a></li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc9110#section-10.2.3">RFC 9110 §10.2.3 · Retry-After</a></li>
+          <li><a href="https://stripe.com/blog/idempotency">Stripe · Designing robust and predictable APIs with idempotency</a></li>
+        </ul></details>
+    </section>
+
+    <section class="chapter band-deep" id="permissions" data-spy><div class="shell">
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 06 · PERMISSIONS</span><h2>用户点了“允许”，curl 还是连不上网。</h2><p class="lede">审批弹窗问的是“这一次你同意吗”。可命令最终是在一个进程里运行的，这个进程能做什么，由操作系统说了算。两件事归不同的层管，失败时的报错也不一样。先判断：这次拒绝来自哪一层？把审批模式改成“全部自动允许”，curl 能连上吗？</p></header>
+        <div class="spread" data-reveal>
+          <article class="prose">
+            <h3>三层，各自回答一个问题</h3>
+            <p><strong>第一层：策略规则</strong>（policy rules）回答“这类操作原则上可以做吗”。规则按工具名和参数模式匹配，给出 allow、ask 或 deny。deny 优先，命中后不再往下走。危险命令应该在这一层拦住，而不是指望用户每次都看清弹窗。</p>
+            <p><strong>第二层：人工审批</strong>（human approval）只处理规则判为 ask 的操作，回答“这一次要不要做”。常见模式有每次询问、对工作区内的编辑自动允许、全部自动允许，以及无人值守时使用的“从不询问”。注意，“从不询问”是把需要询问的操作直接拒绝，而不是全部放行。</p>
+            <p><strong>第三层：OS 沙箱</strong>（sandbox）回答“这个进程最多能碰到什么”。harness 在启动子进程时设好可写目录和网络策略，再由内核强制执行；Linux 上常用 bubblewrap，macOS 上用 Seatbelt。Anthropic 在介绍 Claude Code 沙箱的文章里强调，文件系统隔离和网络隔离必须同时具备，并报告内部使用中权限弹窗减少了 84%。</p>
+          </article>
+          <article class="lesson-brief">
+            <span class="label-mono">ERROR SIGNATURE</span>
+            <h3>看报错就能分辨是哪一层</h3>
+            <p>规则拒绝：工具根本没有执行，结果里写的是“policy denied”。审批拒绝：结果里写的是“user denied”。沙箱拒绝：命令确实运行了，然后在 stderr 里报 <code>Operation not permitted</code>，或者 <code>Could not resolve host</code>。本章场景属于第三种。</p>
+            <p class="lesson-result"><strong>出路：</strong>有的 harness 提供单独的“在沙箱外运行”申请，它和普通审批是两个开关（见 <a href="/codex#safety">Codex · 安全边界</a>）。</p>
+          </article>
+        </div>
+        <figure class="sketch" data-reveal>
+          <figcaption><span class="label-mono">SKETCH</span>前两层在 harness 里判定；第三层在 spawn 时交给内核。</figcaption>
+          <pre class="code-sketch"><code><span class="k">function</span> authorize(a: Action, rules: Rule[], mode: Mode): Promise&lt;Verdict&gt; | Verdict {
+  <span class="k">const</span> hit = rules.filter((r) =&gt; r.match(a));
+  <span class="k">if</span> (hit.some((r) =&gt; r.effect === <span class="s">"deny"</span>)) <span class="k">return</span> { ok: <span class="n">false</span>, layer: <span class="s">"rule"</span> };  <span class="c">// deny 优先</span>
+  <span class="k">if</span> (hit.some((r) =&gt; r.effect === <span class="s">"allow"</span>)) <span class="k">return</span> { ok: <span class="n">true</span>, layer: <span class="s">"rule"</span> };
+  <span class="k">if</span> (mode === <span class="s">"never_ask"</span>) <span class="k">return</span> { ok: <span class="n">false</span>, layer: <span class="s">"mode"</span> };            <span class="c">// 无人值守：需要问的一律拒绝</span>
+  <span class="k">if</span> (mode === <span class="s">"auto"</span>) <span class="k">return</span> { ok: <span class="n">true</span>, layer: <span class="s">"mode"</span> };
+  <span class="k">if</span> (mode === <span class="s">"auto_workspace"</span> &amp;&amp; a.kind === <span class="s">"edit"</span> &amp;&amp; a.inWorkspace) <span class="k">return</span> { ok: <span class="n">true</span>, layer: <span class="s">"mode"</span> };
+  <span class="k">return</span> askUser(a);                                                    <span class="c">// 第二层：人</span>
+}
+
+<span class="c">// 第三层不在 authorize 里：越界写入返回 EPERM，联网直接失败，审批结果改变不了这一点</span>
+<span class="k">const</span> child = spawnSandboxed(cmd, { writableRoots: [workspace, tmpdir], network: <span class="s">"deny"</span> });</code></pre>
+        </figure>
+        <p class="topic-note predict"><strong>先猜：</strong>选“联网命令 curl”，审批模式选“全部自动允许”，沙箱选“工作区可写 · 禁网”。最终是哪一层拒绝的？</p>
+        <div class="machine" id="hn-perm" data-verdict="deny" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>三层权限判定</strong></span><span class="label-mono" data-status>联网命令 curl · 每次询问 · 工作区可写 · 禁网</span></div>
+          <div class="machine-body calc-layout">
+            <div class="calc-controls">
+              <fieldset><legend>操作</legend><div class="radio-row">
+                <label><input type="radio" name="hn-perm-a" value="0" data-var="action">读项目文件</label>
+                <label><input type="radio" name="hn-perm-a" value="1" data-var="action">改项目文件</label>
+                <label><input type="radio" name="hn-perm-a" value="2" data-var="action">写工作区外</label>
+                <label><input type="radio" name="hn-perm-a" value="3" data-var="action" checked>联网命令 curl</label>
+                <label><input type="radio" name="hn-perm-a" value="4" data-var="action">rm -rf build/</label>
+              </div></fieldset>
+              <fieldset><legend>审批模式</legend><div class="radio-row">
+                <label><input type="radio" name="hn-perm-m" value="0" data-var="mode" checked>每次询问</label>
+                <label><input type="radio" name="hn-perm-m" value="1" data-var="mode">工作区内自动允许</label>
+                <label><input type="radio" name="hn-perm-m" value="2" data-var="mode">全部自动允许</label>
+                <label><input type="radio" name="hn-perm-m" value="3" data-var="mode">从不询问</label>
+              </div></fieldset>
+              <fieldset><legend>OS 沙箱</legend><div class="radio-row">
+                <label><input type="radio" name="hn-perm-s" value="0" data-var="box">关闭</label>
+                <label><input type="radio" name="hn-perm-s" value="1" data-var="box" checked>工作区可写 · 禁网</label>
+                <label><input type="radio" name="hn-perm-s" value="2" data-var="box">只读</label>
+              </div></fieldset>
+            </div>
+            <div class="calc-view">
+              <dl class="calc-readouts"><div class="is-key"><dt>结果</dt><dd data-out="result">拒绝</dd></div><div><dt>决定的层</dt><dd data-out="layer">OS 沙箱</dd></div><div><dt>弹过窗吗</dt><dd data-out="prompt">是</dd></div></dl>
+              <div data-view><table class="mini-table"><thead><tr><th>层</th><th>判定</th></tr></thead><tbody><tr><td>1 策略规则</td><td>ask（没有匹配的规则）</td></tr><tr><td>2 人工审批</td><td>弹窗 → 用户点允许</td></tr><tr class="is-hit"><td>3 OS 沙箱</td><td>网络被内核拦截</td></tr></tbody></table></div><!--/view-->
+              <p class="stage-note" data-note>用户确实点了允许，但进程运行在“工作区可写 · 禁网”沙箱里，内核不认审批结果。要让它执行，得由 harness 提供单独的“沙箱外运行”申请，而不是换一种审批模式。</p>
+            </div>
+          </div>
+        </div>
+        <p class="topic-note">实验里的规则是教学设定：读文件 allow，<code>rm -rf</code> deny，其余 ask；默认用户在弹窗里总是点“允许”。真实产品的模式名称与默认规则各不相同，请对照项目课程。</p>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>沙箱设为“工作区可写 · 禁网”，审批改成“全部自动允许”，curl 能连上网吗？</p><p><strong>答案：</strong>不能。审批模式只改变第二层，网络限制是内核在进程级别执行的。要联网，只能改沙箱策略（例如把目标域名加入网络白名单），或者走 harness 提供的“在沙箱外运行”申请。反过来，关掉沙箱、只靠审批也不安全：用户点一次允许，进程就拿到了全部权限。</p><p><strong>带走一句话：</strong>审批决定“这次做不做”，沙箱决定“最多能做到哪”；两层互相不能替代。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/codex#safety">Codex · 沙箱 × 审批</a><a href="/grok#safety">Grok · 权限 × 沙箱</a><a href="/opencode#permission">OpenCode · 审批裁决</a><a href="/openclaw#approval">OpenClaw · 权限分层</a><a href="/tools#security">工具专题 · 工具安全</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 权限与沙箱</summary><ul>
+          <li><a href="https://www.anthropic.com/engineering/claude-code-sandboxing">Anthropic · Beyond permission prompts：文件系统与网络隔离缺一不可</a></li>
+          <li><a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/">OWASP · LLM01:2025 Prompt Injection：最小权限与高风险操作人工审批</a></li>
+          <li><a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools">MCP 规范 · Tools：应始终保留人工拒绝工具调用的能力</a></li>
+        </ul></details>
+    </div></section>
+
+    <section class="chapter shell" id="steering" data-spy>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 07 · STEER &amp; INTERRUPT</span><h2>模型正在改第三个文件，用户输入：“停，换个方案。”</h2><p class="lede">这句话可能在三个时刻到达：模型还在流式输出，工具正在执行，或者正好在两次请求之间。每个时刻能安全插入的位置不一样。处理不好，就会留下写了一半的文件，或者一条没有结果的调用。先猜：工具执行到一半时收到“停”，harness 应该立刻杀掉进程，还是等它跑完？</p></header>
+        <div class="spread" data-reveal>
+          <article class="prose">
+            <h3>三种动作</h3>
+            <p><strong>插话</strong>（steer）：消息不打断当前执行，排到下一个<strong>安全边界</strong>再注入。安全边界指当前工具批次的结果全部写回之后、下一次模型请求之前。适合“另外也检查一下测试”这类补充。</p>
+            <p><strong>排队</strong>（queue / follow-up）：等整个回合自然结束，再作为新回合处理。适合“做完之后再写个总结”。</p>
+            <p><strong>中断</strong>（interrupt）：取消在途的模型请求，并通知正在执行的工具停下。适合“方向错了，立刻停”。中断能改变接下来发生什么，改变不了已经发生的事：已经写出的文件、已经发出的请求，都要在结果里如实记录。</p>
+            <h3>取消要一路传下去</h3>
+            <p>回合开始时创建一个 <code>AbortController</code>，把它的 <code>signal</code> 同时传给模型流和每个工具。工具收到信号后先发 <code>SIGTERM</code>，给进程几秒钟收尾，超时再发 <code>SIGKILL</code>。在 MCP 的 stdio 传输里，客户端用 <code>notifications/cancelled</code> 通知服务端放弃某个请求。所有被取消的调用都要有合成结果：还没开始的写“cancelled before start”，执行到一半的写“interrupted”并附上部分输出。</p>
+          </article>
+          <article class="lesson-brief">
+            <span class="label-mono">WHY NOT KILL</span>
+            <h3>立刻杀掉，代价是半截状态</h3>
+            <p>一个正在重写文件的工具如果被 <code>SIGKILL</code>，文件可能只写了一半。好的文件工具先写临时文件，再原子重命名，被杀时要么是旧文件，要么是新文件。命令类工具做不到这一点，所以中断后要提醒模型先检查工作区，再规划新方案。</p>
+          </article>
+        </div>
+        <figure class="sketch" data-reveal>
+          <figcaption><span class="label-mono">SKETCH</span>一个 signal 同时控制模型流与工具，取消时补合成结果。</figcaption>
+          <pre class="code-sketch"><code><span class="k">const</span> turn = <span class="k">new</span> AbortController();
+onUserInterrupt(() =&gt; turn.abort(<span class="s">"user"</span>));
+<span class="k">const</span> stream = model.stream(request, { signal: turn.signal });      <span class="c">// 流式请求一起被取消</span>
+
+<span class="k">async function</span> runTool(call: Call, signal: AbortSignal): Promise&lt;Result&gt; {
+  <span class="k">if</span> (signal.aborted) <span class="k">return</span> { id: call.id, isError: <span class="n">true</span>, content: <span class="s">"cancelled before start"</span> };
+  <span class="k">const</span> child = spawn(call.cmd, call.args, { signal, killSignal: <span class="s">"SIGTERM"</span> });
+  signal.addEventListener(<span class="s">"abort"</span>, () =&gt; setTimeout(() =&gt; child.kill(<span class="s">"SIGKILL"</span>), <span class="n">5000</span>), { once: <span class="n">true</span> });
+  <span class="k">const</span> { code, output } = <span class="k">await</span> collect(child);                  <span class="c">// 取消时也会返回已收集的输出</span>
+  <span class="k">if</span> (signal.aborted) <span class="k">return</span> {
+    id: call.id, isError: <span class="n">true</span>,
+    content: <span class="s">`interrupted by user; partial output:\n${</span>tail(output, <span class="n">2000</span>)<span class="s">}`</span>,  <span class="c">// 副作用可能已发生</span>
+  };
+  <span class="k">return</span> { id: call.id, isError: code !== <span class="n">0</span>, content: output };
+}</code></pre>
+        </figure>
+        <p class="topic-note predict"><strong>先猜：</strong>在“工具执行中”选 interrupt，历史里要补哪种结果？换成 steer 呢？</p>
+        <div class="machine" id="hn-steer" data-verdict="deny" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>插话时机矩阵</strong></span><span class="label-mono" data-status>工具执行中 × interrupt 中断</span></div>
+          <div class="machine-body calc-layout">
+            <div class="calc-controls">
+              <fieldset><legend>消息到达的时刻</legend><div class="radio-row">
+                <label><input type="radio" name="hn-steer-t" value="0" data-var="moment">模型流式输出中</label>
+                <label><input type="radio" name="hn-steer-t" value="1" data-var="moment" checked>工具执行中</label>
+                <label><input type="radio" name="hn-steer-t" value="2" data-var="moment">两次请求之间</label>
+              </div></fieldset>
+              <fieldset><legend>用户选择</legend><div class="radio-row">
+                <label><input type="radio" name="hn-steer-a" value="0" data-var="act">steer 插话</label>
+                <label><input type="radio" name="hn-steer-a" value="1" data-var="act">queue 排队</label>
+                <label><input type="radio" name="hn-steer-a" value="2" data-var="act" checked>interrupt 中断</label>
+              </div></fieldset>
+            </div>
+            <div class="calc-view">
+              <dl class="calc-readouts"><div class="is-key"><dt>风险</dt><dd data-out="risk">高</dd></div><div><dt>何时生效</dt><dd data-out="when">向工具发取消信号，超时后强杀</dd></div><div><dt>历史要补</dt><dd data-out="patch">为在途调用写合成结果，附已产生的部分输出</dd></div></dl>
+              <div data-view><table class="mini-table"><tbody><tr><td>request</td><td>stream</td><td>tool_use</td><td class="is-hit">▼ execute ✕ 取消</td><td>tool_result</td><td>request</td></tr></tbody></table></div><!--/view-->
+              <p class="stage-note" data-note>工具执行中收到“interrupt 中断”。高：可能留下半截文件，需要核对。</p>
+            </div>
+          </div>
+        </div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>工具正在跑一个 3 分钟的测试，用户说“停，换方案”。harness 应该立刻 SIGKILL 吗？</p><p><strong>答案：</strong>不必。测试是只读操作，先发协作式取消（SIGTERM），给几秒收尾时间，超时再强杀。为这个调用写一条 interrupted 结果，附上已有的输出。之后把用户的新指令作为下一次请求的输入。如果正在跑的是写文件或部署这类操作，还要在结果里写明“副作用可能已部分发生”，让模型先核对状态。</p><p><strong>带走一句话：</strong>中断改变的是接下来做什么；已经发生的事要如实写进历史。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/pi#queues">Pi · Steer / Follow-up / Abort</a><a href="/openclaw#settle">OpenClaw · 中断不破坏历史</a><a href="/hermes#loop">Hermes · steer、redirect 与 interrupt</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 取消信号</summary><ul>
+          <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/AbortController">MDN · AbortController</a></li>
+          <li><a href="https://nodejs.org/api/child_process.html">Node.js 文档 · child_process：spawn 的 signal 与 killSignal 选项</a></li>
+          <li><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio">MCP 规范 · stdio：用 notifications/cancelled 取消在途请求</a></li>
+        </ul></details>
+    </section>
+
+    <section class="chapter band-edge" id="observability" data-spy><div class="shell">
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 08 · OBSERVABILITY</span><h2>“昨天那次运行又慢又贵”，可你手里只有最后那段回答。</h2><p class="lede">最终答案说明不了时间花在了哪里：可能是模型迟迟不出第一个 token，可能是输出太长，可能是某个工具卡了 40 秒，也可能是本该并行的调用排成了队。没有逐步记录，只能靠猜。先猜：一次 12 步、约 3 分钟的运行里，模型和工具各占多少时间？</p></header>
+        <div class="spread" data-reveal>
+          <article class="prose">
+            <h3>trace 是一棵树</h3>
+            <p>一次运行（run）包含若干回合（turn），每个回合包含若干次模型调用和工具调用，每一层都记成一个 <strong>span</strong>：有开始时间、耗时、父节点和属性。OpenTelemetry 的 GenAI 语义约定（目前状态为 Development）给这些 span 起了统一的名字，例如 <code>gen_ai.operation.name</code> 的取值 <code>chat</code>、<code>execute_tool</code>、<code>invoke_agent</code>；指标里有 <code>gen_ai.client.operation.duration</code> 和 <code>gen_ai.server.time_to_first_token</code>。用统一的名字，不同 harness 的 trace 就能放进同一个后端比较。</p>
+            <h3>一次模型调用的时间与钱</h3>
+            <p>延迟大致是 <strong>首 token 时间</strong>（TTFT，主要花在处理输入上）加上输出 token 数除以解码速度。成本要分四类 token 来记：未缓存输入、缓存写入、缓存读取、输出。Anthropic 的用量字段里，后两类分别是 <code>cache_creation_input_tokens</code> 和 <code>cache_read_input_tokens</code>。只记“总 token”，就看不出缓存是否命中。</p>
+            <p class="formula">latency ≈ Σ(TTFT + out / rate) + Σ 工具段　　cost = (uncached + 1.25·write + 0.1·read)·P_in + out·P_out</p>
+            <h3>重放</h3>
+            <p>日志里有每次调用的输入和结果，就可以<strong>重放</strong>（replay）：把记录下的工具结果按原顺序喂回去，只重跑模型，用来复现“为什么第 7 步走偏了”。这要求日志存下的是发给模型的精确内容，而不是界面上显示的摘要。</p>
+          </article>
+          <article class="lesson-brief">
+            <span class="label-mono">WHAT TO RECORD</span>
+            <h3>每次模型调用至少记 8 个字段</h3>
+            <p>模型名、输入 token（拆成未缓存、缓存写入、缓存读取）、输出 token、TTFT、总耗时、stop_reason、重试次数。每次工具调用记：调用 id、工具名、参数摘要、耗时、退出状态、输出字节数、是否截断。</p>
+            <p class="lesson-result"><strong>检验标准：</strong>拿着 trace，能在 5 分钟内说清最慢的一步和最贵的一步分别是哪一步。</p>
+          </article>
+        </div>
+        <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol>
+          <li>12 次模型调用，TTFT 平均 1.5 s，平均输出 400 token，解码 80 token/s：每次 1.5 + 5 = 6.5 s，共 78 s。</li>
+          <li>每步 2 个工具调用，平均各 4 s，串行执行：每步 8 s，共 96 s。合计 174 s，约 2.9 分钟，工具占 55%。</li>
+          <li>两个调用都是只读，改成并行：每步只等最慢的那一个，工具段降到 48 s，总时长降到 126 s，减少 28%。</li>
+          <li>只开提示缓存：TTFT 可能从 1.5 s 降到 0.8 s，总共只省 12 × 0.7 = 8.4 s，不到 5%。这次运行的瓶颈在工具和解码，不在输入。</li>
+        </ol></div>
+        <figure class="sketch" data-reveal>
+          <figcaption><span class="label-mono">SKETCH</span>每个操作一个 span；usage 字段原样记录，事后再算钱。</figcaption>
+          <pre class="code-sketch"><code><span class="k">async function</span> traced&lt;T&gt;(op: <span class="n">string</span>, parent: Span | <span class="k">null</span>, fn: (s: Span) =&gt; Promise&lt;T&gt;): Promise&lt;T&gt; {
+  <span class="k">const</span> s: Span = { id: crypto.randomUUID(), parent: parent?.id, op, t0: performance.now(), attrs: {} };
+  <span class="k">try</span> { <span class="k">return await</span> fn(s); }
+  <span class="k">catch</span> (e) { s.attrs.error = String(e); <span class="k">throw</span> e; }
+  <span class="k">finally</span> { s.ms = performance.now() - s.t0; exporter.push(s); }         <span class="c">// 失败的 span 也要导出</span>
+}
+
+<span class="k">await</span> traced(<span class="s">"chat"</span>, turnSpan, <span class="k">async</span> (s) =&gt; {
+  <span class="k">const</span> r = <span class="k">await</span> model.stream(req, { onFirstToken: () =&gt; (s.attrs.ttft_ms = performance.now() - s.t0) });
+  Object.assign(s.attrs, {
+    input: r.usage.input_tokens, cache_write: r.usage.cache_creation_input_tokens,
+    cache_read: r.usage.cache_read_input_tokens, output: r.usage.output_tokens, stop: r.stop_reason,
+  });
+});
+<span class="k">await</span> Promise.all(calls.map((c) =&gt; traced(<span class="s">"execute_tool"</span>, turnSpan, (s) =&gt; runTool(c, s))));</code></pre>
+        </figure>
+        <p class="topic-note predict"><strong>先猜：</strong>默认参数下，勾选“并行”和把 TTFT 降到 0.8 s，哪一个省的时间更多？</p>
+        <div class="machine" id="hn-waterfall" data-verdict="ok" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>延迟瀑布</strong></span><span class="label-mono" data-status>12 steps · 2.9 min</span></div>
+          <div class="machine-body calc-layout">
+            <div class="calc-controls">
+              <label>步数 <span data-show="n">12</span><input type="range" min="1" max="30" step="1" value="12" data-var="n"></label>
+              <label>TTFT <span data-show="ttft">1.5 s</span><input type="range" min="0.2" max="5" step="0.1" value="1.5" data-var="ttft"></label>
+              <label>每步输出 token <span data-show="out">400</span><input type="range" min="50" max="2000" step="50" value="400" data-var="out"></label>
+              <label>解码速度 <span data-show="rate">80 tok/s</span><input type="range" min="20" max="200" step="10" value="80" data-var="rate"></label>
+              <label>每步工具数 <span data-show="k">2</span><input type="range" min="0" max="5" step="1" value="2" data-var="k"></label>
+              <label>每个工具耗时 <span data-show="tool">4 s</span><input type="range" min="0" max="30" step="0.5" value="4" data-var="tool"></label>
+              <fieldset><legend>工具执行</legend><div class="radio-row"><label><input type="checkbox" data-var="par">同一步的调用并行</label></div></fieldset>
+              <div class="calc-presets"><button class="cbtn" type="button" data-preset='{"ttft":0.8}'>缓存后 TTFT 0.8 s</button><button class="cbtn" type="button" data-preset='{"par":1}'>并行</button><button class="cbtn" type="button" data-preset='{"out":1200}'>啰嗦的模型</button></div>
+            </div>
+            <div class="calc-view">
+              <dl class="calc-readouts"><div class="is-key"><dt>总时长</dt><dd data-out="total">2.9 min</dd></div><div><dt>模型占比</dt><dd data-out="model">45%</dd></div><div><dt>工具占比</dt><dd data-out="tool">55%</dd></div></dl>
+              <div data-view><svg class="topic-bars" viewBox="0 0 360 120" role="img" aria-label="首 token 等待 18 s，解码输出 60 s，工具执行 1.6 min"><g transform="translate(0 0)"><text class="bar-label" x="0" y="13">首 token 等待</text><rect class="bar bar-mute" x="0" y="19" width="55.9" height="12" rx="3"/><text class="bar-value" x="61.9" y="29.5">18 s</text></g><g transform="translate(0 40)"><text class="bar-label" x="0" y="13">解码输出</text><rect class="bar bar-accent" x="0" y="19" width="186.2" height="12" rx="3"/><text class="bar-value" x="192.2" y="29.5">60 s</text></g><g transform="translate(0 80)"><text class="bar-label" x="0" y="13">工具执行</text><rect class="bar bar-ok" x="0" y="19" width="297.9" height="12" rx="3"/><text class="bar-value" x="303.9" y="29.5">1.6 min</text></g></svg><svg viewBox="0 0 520 46" role="img" aria-label="整次运行的时间线：灰色是首 token 等待，强调色是解码，绿色是工具"><rect class="mark-mute" x="8" y="10" width="4.34" height="18"/><rect class="mark-accent" x="12.34" y="10" width="14.48" height="18"/><rect class="mark-ok" x="26.83" y="10" width="23.17" height="18"/><rect class="mark-mute" x="50" y="10" width="4.34" height="18"/><rect class="mark-accent" x="54.34" y="10" width="14.48" height="18"/><rect class="mark-ok" x="68.83" y="10" width="23.17" height="18"/><rect class="mark-mute" x="92" y="10" width="4.34" height="18"/><rect class="mark-accent" x="96.34" y="10" width="14.48" height="18"/><rect class="mark-ok" x="110.83" y="10" width="23.17" height="18"/><rect class="mark-mute" x="134" y="10" width="4.34" height="18"/><rect class="mark-accent" x="138.34" y="10" width="14.48" height="18"/><rect class="mark-ok" x="152.83" y="10" width="23.17" height="18"/><rect class="mark-mute" x="176" y="10" width="4.34" height="18"/><rect class="mark-accent" x="180.34" y="10" width="14.48" height="18"/><rect class="mark-ok" x="194.83" y="10" width="23.17" height="18"/><rect class="mark-mute" x="218" y="10" width="4.34" height="18"/><rect class="mark-accent" x="222.34" y="10" width="14.48" height="18"/><rect class="mark-ok" x="236.83" y="10" width="23.17" height="18"/><rect class="mark-mute" x="260" y="10" width="4.34" height="18"/><rect class="mark-accent" x="264.34" y="10" width="14.48" height="18"/><rect class="mark-ok" x="278.83" y="10" width="23.17" height="18"/><rect class="mark-mute" x="302" y="10" width="4.34" height="18"/><rect class="mark-accent" x="306.34" y="10" width="14.48" height="18"/><rect class="mark-ok" x="320.83" y="10" width="23.17" height="18"/><rect class="mark-mute" x="344" y="10" width="4.34" height="18"/><rect class="mark-accent" x="348.34" y="10" width="14.48" height="18"/><rect class="mark-ok" x="362.83" y="10" width="23.17" height="18"/><rect class="mark-mute" x="386" y="10" width="4.34" height="18"/><rect class="mark-accent" x="390.34" y="10" width="14.48" height="18"/><rect class="mark-ok" x="404.83" y="10" width="23.17" height="18"/><rect class="mark-mute" x="428" y="10" width="4.34" height="18"/><rect class="mark-accent" x="432.34" y="10" width="14.48" height="18"/><rect class="mark-ok" x="446.83" y="10" width="23.17" height="18"/><rect class="mark-mute" x="470" y="10" width="4.34" height="18"/><rect class="mark-accent" x="474.34" y="10" width="14.48" height="18"/><rect class="mark-ok" x="488.83" y="10" width="23.17" height="18"/><text class="tick" x="8" y="42">0</text><text class="tick" x="512" y="42" text-anchor="end">2.9 min</text></svg></div><!--/view-->
+              <p class="stage-note" data-note>每次模型调用 ≈ 1.5 + 400 / 80 = 6.5 s。最大的一块是工具执行。勾选并行，2 个只读调用的等待可以从 8 s 降到 4 s。缓存只能缩短首 token 等待，对解码和工具时间没有作用。</p>
+            </div>
+          </div>
+        </div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>上线提示缓存后，成本降了 70%，延迟只降了 8%。是不是缓存没生效？</p><p><strong>答案：</strong>未必。缓存降低的是输入单价，同时缩短处理输入的时间，也就是 TTFT。解码时间和工具时间不受影响。如果 trace 显示这两块占了九成以上，延迟就只会小幅下降。要确认缓存是否生效，看 <code>cache_read_input_tokens</code> 在总输入里的占比，而不是看总延迟。</p><p><strong>带走一句话：</strong>只看最终答案没法调优；按 span 拆开时间和 token，才知道该优化哪一段。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/hermes#state">Hermes · 规范转录与 API sidecar</a><a href="/pi#sessions">Pi · 从条目重建上下文</a><a href="/eval#trajectory">评测专题 · 轨迹分析</a><a href="https://misaya-academy.netlify.app/lessons/7-4.html">算法站 7-4 · 推理服务：TTFT 与解码</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · trace 约定与用量字段</summary><ul>
+          <li><a href="https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-spans.md">OpenTelemetry · GenAI spans（semantic-conventions-genai 仓库）</a></li>
+          <li><a href="https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-metrics.md">OpenTelemetry · GenAI metrics：operation.duration、time_to_first_token</a></li>
+          <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Claude API 文档 · Prompt caching：缓存写入与读取的用量字段</a></li>
+        </ul></details>
+    </div></section>
+
+    <section class="chapter shell" id="practice" data-spy>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 09 · DESIGN REVIEW</span><h2>评审一个修 CI 的机器人：它在凌晨自己推了 7 个提交。</h2><p class="lede">这个机器人在 PR 的 CI 失败时被触发，在容器里修代码、跑测试、向 PR 分支推送修复。昨晚它跑了 2 小时 14 分，推了 7 个提交，花了 32 美元，起因是一个时好时坏的测试。下面是它的设计稿。先判断：如果只能改一处，你先改哪一处？</p></header>
+        <div class="spread" data-reveal>
+          <article class="prose">
+            <h3>设计稿</h3>
+            <p><strong>循环：</strong>max_turns = 100，没有成本上限和墙钟上限。<strong>工具：</strong>read_file、edit_file、run_tests（每次跑全量，约 6 分钟）、git_commit、git_push、comment，全部由模型直接调用。<strong>状态：</strong>历史只在内存里，崩溃后从头再跑。<strong>错误：</strong>SDK 默认重试，外层再对每一步重试 3 次。<strong>权限：</strong>容器可以出网，GitHub token 对整个组织有写权限。<strong>观测：</strong>结束时在 PR 下评论一段总结。</p>
+            <h3>事故复盘</h3>
+            <p>测试 <code>test_checkout_timeout</code> 大约每 3 次失败 1 次。机器人改了超时时间、跑全量测试、通过、push；下一次 CI 又失败，机器人又被触发……每次 push 都触发新的 CI，等于自己在给自己续命。每一轮单独看都合理，问题出在缺少跨轮次的停止条件，以及 push 可以由模型随意发起。</p>
+          </article>
+          <article class="lesson-brief">
+            <span class="label-mono">NUMBERS</span>
+            <h3>32 美元是怎么来的</h3>
+            <p>7 轮，每轮约 22 步。base ≈ 14k（系统提示、6 个工具定义和 CI 日志），d ≈ 5k（测试输出很长）。每轮输入 ≈ 22 × 14k + 5k × 22 × 21 / 2 ≈ 146 万 token，7 轮约 1,020 万，按每百万 3 美元计约 30.7 美元；154 步、每步约 600 输出 token，按每百万 15 美元计约 1.4 美元。合计约 32 美元（教学价格）。</p>
+            <p class="lesson-result"><strong>最大的一项：</strong>二次项里的 d。把测试输出截断到失败部分（约 1k token），每轮输入降到约 54 万，7 轮约 11 美元；再加上跨轮次的停止条件只跑 1 轮，约 1.6 美元。</p>
+          </article>
+        </div>
+        <div class="table-wrap" data-reveal>
+          <table class="num-table">
+            <caption>设计检查表</caption>
+            <thead><tr><th>部件</th><th>设计稿的问题</th><th>修改</th><th>验收</th></tr></thead>
+            <tbody>
+              <tr><td>停止</td><td>没有成本、墙钟和跨轮次上限</td><td>单次运行 5 美元、30 分钟；同一 PR 每天最多 2 次运行；同一失败签名重复出现就停止</td><td>预算公式可以算出上限</td></tr>
+              <tr><td>副作用</td><td>模型可以随时 push</td><td>模型只产出补丁；测试通过后由 harness 提交并 push，每次运行最多 1 次</td><td>trace 里 push 只出现在终态之前</td></tr>
+              <tr><td>不稳定测试</td><td>把 flaky 当真失败</td><td>失败签名 = 测试名 + 错误首行的哈希；先对失败测试原样重跑 1 次，过了就标 flaky 并评论，不改代码</td><td>flaky 测试不再产生提交</td></tr>
+              <tr><td>恢复</td><td>崩溃后从头再跑</td><td>追加日志 + 提交点；push 前写 intent 事件，恢复时对比远端分支是否已有该 SHA</td><td>崩溃注入测试不产生重复提交</td></tr>
+              <tr><td>重试</td><td>SDK 与外层两层重试</td><td>只保留 SDK 一层，整次运行共享 10 次重试预算；测试失败交回模型</td><td>重试次数在 trace 里可见</td></tr>
+              <tr><td>权限</td><td>出网不受限，token 范围过大</td><td>网络白名单只放 git 远端与包镜像；token 只对该仓库有 contents 写权限</td><td>沙箱外请求一律失败</td></tr>
+              <tr><td>成本 d</td><td>每次全量测试，日志全量回注</td><td>先跑失败的测试；结果只保留失败用例和末尾 50 行，全文写文件、返回路径</td><td>d 从约 4k 降到 1k 以内</td></tr>
+              <tr><td>观测</td><td>只有一段总结</td><td>span 树 + 每步 token 与耗时；评论里附 trace 链接</td><td>5 分钟内定位最贵的一步</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>为什么不能让模型自己调用 git_push，而要交给 harness？</h4><div class="qa"><details><summary>展开参考答案</summary><div class="ans"><p>push 是不可撤回、而且会触发外部系统（CI）的副作用。交给模型，push 的时机就取决于模型当时的判断，没法统一加前置条件。由 harness 执行时，可以先检查“测试已通过、本次运行还没 push 过、补丁只改了允许的路径”，再执行，并写好 intent 事件以便恢复。模型负责生成补丁，harness 负责提交，职责边界和第 1 章一致。</p></div></details></div></div>
+        <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>进程在 git push 之后、写入结果之前崩溃。恢复时怎么知道 push 有没有成功？</h4><div class="qa"><details><summary>展开参考答案</summary><div class="ans"><p>日志停在 <code>tool_started push</code>，单靠日志判断不了。push 之前要先写 intent 事件，记下本地提交的 SHA 和目标分支。恢复时用 <code>git ls-remote</code> 查远端分支：已经是这个 SHA，就补写“已完成”的结果；是旧 SHA，就重新 push；是别的 SHA，说明有人也推过，停下来交给人处理。这就是“先核对外部状态，再决定是否补做”。</p></div></details></div></div>
+        <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>怎样证明这个机器人单次运行的成本有上限？</h4><div class="qa"><details><summary>展开参考答案</summary><div class="ans"><p>有三重保证。一是公式：给定 base、d 的上限和 max_turns，总输入不超过 n·base + d·n(n−1)/2，乘以单价就是理论上限。二是硬上限：运行中累计 usage，超过美元预算立即停止，并为被跳过的调用补结果。三是控制 d：工具输出有截断上限，d 才有界，公式才成立。再加上“同一 PR 每天最多 2 次运行”，就把跨轮次的放大也封住了。</p></div></details></div></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>如果只能改一处，先改哪一处？</p><p><strong>答案：</strong>先改停止条件，具体是“同一失败签名重复出现就停止”和“同一 PR 每天最多 2 次运行”。正是这两条的缺失，让一个不稳定的测试变成了 2 小时的循环。第二步把 push 收回 harness，第三步截断测试输出、压低 d。权限收紧同样必要，但它防的是另一类事故。</p><p><strong>带走一句话：</strong>评审 harness 时，先问四件事：它怎样停，谁执行副作用，崩溃后从哪里继续，每一步花了多少。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/codex#environments">Codex · 执行环境</a><a href="/openclaw#budget">OpenClaw · 预算分账</a><a href="/hermes#practice">Hermes · 综合判断</a><a href="/eval#environments">评测专题 · 评测环境</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 长时运行的 harness</summary><ul>
+          <li><a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">Anthropic · Effective harnesses for long-running agents</a></li>
+          <li><a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic · Building effective agents</a></li>
+          <li><a href="https://stripe.com/blog/idempotency">Stripe · Idempotency keys</a></li>
+        </ul></details>
+    </section>
+  </main>
+  <footer class="site"><div class="shell"><span>Agent 工程手册 · 技术专题 · Agent Harness</span><div><a href="/tools">工具管理</a> · <a href="/context">上下文工程</a> · <a href="/memory">记忆管理</a> · <a href="/rag">RAG</a> · <a href="/eval">Agent 评测</a> · <a href="/multi-agent">多 Agent</a> · <a href="#top">返回顶部 ↑</a></div></div></footer>
+  <script type="module" src="/src/topics/harness.ts"></script>
+</body>
+</html>

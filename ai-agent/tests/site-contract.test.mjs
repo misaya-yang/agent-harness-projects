@@ -178,3 +178,64 @@ describe("reviewed teaching paths", () => {
     assert.equal((await worker.fetch(new Request("https://example.org/unknown/"))).status, 404);
   });
 });
+
+describe("technique topic track", () => {
+  const catalog = read("src/topic-catalog.ts");
+  const topics = [...catalog.matchAll(/id: "([a-z-]+)",\n\s+name: "([^"]+)"/g)].map(([, id, name]) => ({ id, name }));
+  const chaptersOf = (id) => {
+    const block = catalog.slice(catalog.indexOf(`id: "${id}"`));
+    const list = block.match(/chapters: \[(.*?)\],\n/s)?.[1] ?? "";
+    return [...list.matchAll(/\["([a-z-]+)", "[^"]+"\]/g)].map((match) => match[1]);
+  };
+
+  it("lists seven topics in the catalog, routes and home page", () => {
+    assert.equal(topics.length, 7);
+    const worker = read("scripts/embed-worker.mjs");
+    const vite = read("vite.config.ts");
+    const home = read("index.html");
+    for (const { id } of topics) {
+      assert.match(worker, new RegExp(`"/${id}": "/${id}\\.html"`), `worker alias for ${id}`);
+      assert.match(vite, new RegExp(`"${id}\\.html"`), `vite input for ${id}`);
+      assert.match(home, new RegExp(`class="topic-card" href="/${id}"`), `home card for ${id}`);
+    }
+    for (const [, route, hash] of home.matchAll(/href="\/(harness|tools|context|memory|rag|eval|multi-agent)#([^"]+)"/g)) {
+      assert.match(read(`${route}.html`), new RegExp(`id="${hash}"`), `broken home link to ${route}#${hash}`);
+    }
+  });
+
+  for (const { id } of [...read("src/topic-catalog.ts").matchAll(/id: "([a-z-]+)",\n\s+name:/g)].map(([, id]) => ({ id }))) {
+    it(`${id}.html teaches every catalog chapter with labs, worked numbers and checks`, () => {
+      const html = read(`${id}.html`);
+      const text = html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ");
+      const sections = [...html.matchAll(/<section class="chapter\b[^"]*" id="([^"]+)"/g)].map((match) => match[1]);
+      assert.deepEqual(sections, chaptersOf(id), "chapter ids follow topic-catalog.ts");
+      assert.doesNotMatch(html, /TODO/);
+      const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
+      assert.equal(new Set(ids).size, ids.length, "unique ids");
+      const hashes = [...html.matchAll(/href="#([^"]+)"/g)].map((match) => match[1]);
+      assert.deepEqual(hashes.filter((hash) => !ids.includes(hash)), []);
+      const machines = (html.match(/class="machine" id=/g) ?? []).length;
+      assert.ok(machines >= 6, `${id} needs at least six labs, has ${machines}`);
+      assert.match(html, new RegExp(`0?${machines} 个交互实验`));
+      assert.doesNotMatch(html, /<button(?![^>]*\btype="button")/);
+      const hero = html.match(/<ul class="hero-outcomes"[\s\S]*?<\/ul>/)?.[0] ?? "";
+      assert.ok((hero.match(/<li>/g) ?? []).length >= 4, "hero outcomes");
+      assert.ok((html.match(/CHAPTER CHECK/g) ?? []).length >= sections.length, "one chapter check per chapter");
+      assert.ok((html.match(/class="code-sketch"/g) ?? []).length >= 4, "code sketches");
+      assert.ok((html.match(/class="worked"/g) ?? []).length >= 3, "worked calculations");
+      assert.ok((html.match(/class="course-evidence"/g) ?? []).length >= sections.length, "references per chapter");
+      assert.ok((html.match(/class="interview"/g) ?? []).length >= 3, "self checks");
+      assert.match(html, /class="cross-links"/);
+      assert.match(html, new RegExp(`https://harness\\.lvy-u\\.chatgpt\\.site/${id}`));
+      assert.doesNotMatch(text, /白话|先解决：|SOURCE ROUTE|MINIMAL RUNNABLE/);
+      assert.doesNotMatch(text, /\b(?:codex-rs|packages|crates|src|tests|tools|agent|gateway)\/[\w./-]+\.(?:rs|ts|tsx|py|md|json|jsonl|toml)\b/i);
+      for (const [, route, hash] of html.matchAll(/href="\/(codex|grok|deepseek|pi|opencode|openclaw|hermes|harness|tools|context|memory|rag|eval|multi-agent)#([^"]+)"/g)) {
+        const page = `${route}.html`;
+        assert.match(read(page), new RegExp(`id="${hash}"`), `broken cross link to ${route}#${hash}`);
+      }
+      const entry = read(`src/topics/${id}.ts`);
+      assert.equal((entry.match(/\bbootTopic\(/g) ?? []).length, 1);
+      for (const [, key] of entry.matchAll(/^\s{2}"([a-z-]+)":/gm)) assert.ok(sections.includes(key), `${id}.ts starts lab for unknown chapter ${key}`);
+    });
+  }
+});

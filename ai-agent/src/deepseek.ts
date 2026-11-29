@@ -65,7 +65,7 @@ function initLoop(): void {
     led?.classList.toggle("is-run", index >= 0 && index < steps.length - 1);
     led?.classList.toggle("is-done", index === steps.length - 1);
   };
-  const reset = () => { clearInterval(timer); index = -1; if (log) log.innerHTML = ""; if (note) note.textContent = "观察哪些事件进入日志，哪些只发给当前连接。"; draw(); };
+  const reset = () => { clearInterval(timer); index = -1; if (log) log.innerHTML = ""; if (note) note.textContent = "先猜：哪些事件只发给当前连接、不进日志？单步走一遍。"; draw(); };
   const step = () => { if (index < steps.length - 1) { index += 1; draw(); } else clearInterval(timer); };
   qs<HTMLButtonElement>(root, "[data-step]")?.addEventListener("click", step);
   qs<HTMLButtonElement>(root, "[data-blocked]")?.addEventListener("click", () => {
@@ -332,6 +332,8 @@ function initContextProjection(): void {
   let budget = 0;
   let tailStart = -1;
   let replacements = 0;
+  let rejectedNote = "";
+  const tokens = (list: Evt[]): number => list.reduce((sum, event) => sum + event.tok, 0);
   const replacementEnd = (visible: Evt[]): number => {
     const candidate = visible.length - 2;
     return visible[candidate]?.pair === "result" ? candidate - 1 : candidate;
@@ -374,26 +376,35 @@ function initContextProjection(): void {
       trace.push("选取最早的连续稳定段。若切点落在 call 与 result 之间，两者都留在 tail。");
       if (!foldableMore) trace.push("当前没有可替换的稳定前缀。");
     }
+    if (rejectedNote) trace.push(rejectedNote);
     const list = qs<HTMLElement>(root, "[data-trace]");
     if (list) list.innerHTML = trace.map((line) => `<li>${line}</li>`).join("");
   };
   qsa<HTMLButtonElement>(root, "[data-budget] button").forEach((button) => button.addEventListener("click", () => {
     budget = Number(button.dataset.v) || 0;
+    rejectedNote = "";
     qsa<HTMLButtonElement>(root, "[data-budget] button").forEach((candidate) => candidate.setAttribute("aria-pressed", String(candidate === button)));
     render();
   }));
-  qs<HTMLButtonElement>(root, "[data-replay]")?.addEventListener("click", () => { if (replayed < events.length) replayed += 1; render(); });
+  qs<HTMLButtonElement>(root, "[data-replay]")?.addEventListener("click", () => { if (replayed < events.length) replayed += 1; rejectedNote = ""; render(); });
   qs<HTMLButtonElement>(root, "[data-compact]")?.addEventListener("click", () => {
     const visible = events.slice(0, replayed).filter((event) => event.visible);
     const next = replacementEnd(visible);
     if (next > Math.max(tailStart, 0)) {
-      tailStart = next;
-      replacements += 1;
+      const current = tailStart >= 0 ? summaryTokens + tokens(visible.slice(tailStart)) : tokens(visible);
+      const after = summaryTokens + tokens(visible.slice(next));
+      if (after < current) {
+        tailStart = next;
+        replacements += 1;
+        rejectedNote = "";
+      } else {
+        rejectedNote = `验证未通过：替换后 ${after} tok，不少于当前 ${current} tok。拒绝替换，模型视图保持不变。`;
+      }
     }
     render();
   });
   qs<HTMLButtonElement>(root, "[data-reset]")?.addEventListener("click", () => {
-    replayed = 0; budget = 0; tailStart = -1; replacements = 0;
+    replayed = 0; budget = 0; tailStart = -1; replacements = 0; rejectedNote = "";
     qsa<HTMLButtonElement>(root, "[data-budget] button").forEach((candidate) => candidate.setAttribute("aria-pressed", "false"));
     render();
     if (status) status.textContent = "选择历史压力阈值";

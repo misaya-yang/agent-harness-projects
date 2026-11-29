@@ -1,3 +1,5 @@
+import { topicCourses } from "../topic-catalog";
+
 export type CourseStats = {
   completedCount: number;
   totalCount: number;
@@ -15,9 +17,11 @@ type ProgressState = {
 };
 
 const STORAGE_KEY = "agent-learning-progress-v1";
-const COURSE_IDS = ["codex", "grok", "deepseek", "pi", "opencode", "openclaw", "hermes"];
+const PROJECT_IDS = ["codex", "grok", "deepseek", "pi", "opencode", "openclaw", "hermes"];
+const COURSE_IDS = [...topicCourses.map((course) => course.id), ...PROJECT_IDS];
 const COURSE_CHAPTER_COUNTS: Record<string, number> = {
   codex: 12, grok: 12, deepseek: 12, pi: 12, opencode: 12, openclaw: 12, hermes: 12,
+  ...Object.fromEntries(topicCourses.map((course) => [course.id, course.chapters.length])),
 };
 let storageAvailable = true;
 let memoryState = emptyState();

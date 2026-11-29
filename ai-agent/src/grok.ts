@@ -57,7 +57,7 @@ function initTurn(): void {
   const step = () => { if (index < steps.length - 1) { index += 1; draw(); } else clearInterval(timer); };
   qs<HTMLButtonElement>(root, "[data-step]")?.addEventListener("click", step);
   qs<HTMLButtonElement>(root, "[data-run]")?.addEventListener("click", () => { clearInterval(timer); if (index === steps.length - 1) reset(); step(); timer = window.setInterval(step, 650); });
-  const reset = () => { clearInterval(timer); index = -1; if (log) log.innerHTML = ""; if (note) note.textContent = "逐步观察提议、裁决、执行、证据回填与终止如何交接。"; draw(); };
+  const reset = () => { clearInterval(timer); index = -1; if (log) log.innerHTML = ""; if (note) note.textContent = "先猜：每一步是模型在做决定，还是宿主在做决定？单步走一遍。"; draw(); };
   qs<HTMLButtonElement>(root, "[data-reset]")?.addEventListener("click", reset);
 }
 

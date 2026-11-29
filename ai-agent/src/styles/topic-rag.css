@@ -1,0 +1,4 @@
+/* RAG 专题：排序指标实验的相关度网格与实验内表格标题。只用语义令牌。 */
+.topic-page .calc-controls .rel-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.topic-page .calc-controls .rel-grid label { grid-template-columns: minmax(0, 1fr); gap: 2px; font-size: 0.74rem; }
+.topic-page .calc-controls .rel-grid select { min-height: 32px; padding: 2px 6px; }

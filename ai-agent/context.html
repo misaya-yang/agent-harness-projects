@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="拆开一次模型请求的组成，讲清预算、前缀缓存、指令分层、按需加载、压缩与上下文隔离。" />
+  <meta property="og:type" content="website" /><meta property="og:title" content="上下文工程：每次请求放什么、按什么顺序、花多少 token" /><meta property="og:description" content="拆开一次模型请求的组成，讲清预算、前缀缓存、指令分层、按需加载、压缩与上下文隔离。" /><meta property="og:url" content="https://harness.lvy-u.chatgpt.site/context" />
+  <link rel="canonical" href="https://harness.lvy-u.chatgpt.site/context" /><meta name="twitter:card" content="summary" /><title>上下文工程：每次请求放什么、按什么顺序、花多少 token</title>
+  <link rel="icon" href="/atlas-mark.svg" type="image/svg+xml" />
+  <link href="/src/styles/course.css" rel="stylesheet" />
+  <link href="/src/styles/topic.css" rel="stylesheet" />
+  <script>document.documentElement.classList.add("js");try{const t=localStorage.getItem("codex-atlas-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("rm");</script>
+</head>
+<body class="topic-page" data-agent="context" data-track="topic">
+  <a class="skip-link" href="#main">跳到正文</a><div class="progress-line" aria-hidden="true"></div>
+  <header class="topbar"><button class="menu-btn" type="button" data-menu-btn aria-expanded="false" aria-controls="chapter-nav">章节</button><a class="brand" href="/"><img src="/atlas-mark.svg" width="27" height="27" alt="">Agent 工程手册</a><div class="topbar-actions"><div data-series-nav data-variant="top"><a class="series-fallback" href="/">技术专题</a></div><button class="theme-btn" type="button" data-theme-toggle aria-label="切换到深色模式"><span aria-hidden="true" data-theme-icon>◐</span><span data-theme-label>深色模式</span></button></div></header>
+  <nav class="chapter-nav" id="chapter-nav" data-menu-panel hidden aria-label="课程章节"><a href="#top" data-spy-link><span class="no">00</span>学习入口</a><a href="#anatomy" data-spy-link><span class="no">01</span>请求解剖</a><a href="#budget" data-spy-link><span class="no">02</span>预算分配</a><a href="#cache" data-spy-link><span class="no">03</span>顺序与缓存</a><a href="#instructions" data-spy-link><span class="no">04</span>指令分层</a><a href="#retrieval" data-spy-link><span class="no">05</span>按需加载</a><a href="#compaction" data-spy-link><span class="no">06</span>压缩</a><a href="#isolation" data-spy-link><span class="no">07</span>上下文隔离</a><a href="#failure" data-spy-link><span class="no">08</span>失败模式</a><a href="#practice" data-spy-link><span class="no">09</span>上下文评审</a></nav>
+  <aside class="rail" aria-label="课程章节">
+      <p class="rail-course">上下文工程</p><a href="#top" data-spy-link><span class="no">00</span>学习入口</a><a href="#anatomy" data-spy-link><span class="no">01</span>请求解剖</a><a href="#budget" data-spy-link><span class="no">02</span>预算分配</a><a href="#cache" data-spy-link><span class="no">03</span>顺序与缓存</a><a href="#instructions" data-spy-link><span class="no">04</span>指令分层</a><a href="#retrieval" data-spy-link><span class="no">05</span>按需加载</a><a href="#compaction" data-spy-link><span class="no">06</span>压缩</a><a href="#isolation" data-spy-link><span class="no">07</span>上下文隔离</a><a href="#failure" data-spy-link><span class="no">08</span>失败模式</a><a href="#practice" data-spy-link><span class="no">09</span>上下文评审</a><button class="theme-btn rail-theme" type="button" data-theme-toggle aria-label="切换到深色模式"><span aria-hidden="true" data-theme-icon>◐</span><span data-theme-label>深色模式</span></button></aside>
+  <main id="main">
+    <div data-series-nav data-variant="tabs"><nav class="course-tabs" aria-label="选择 Agent 课程"><a href="/">全部课程</a><a href="/harness">Agent Harness</a><a href="/tools">工具管理</a><a href="/context" aria-current="page">上下文工程</a><a href="/memory">记忆管理</a><a href="/rag">RAG</a><a href="/eval">Agent 评测</a><a href="/multi-agent">多 Agent</a></nav></div>
+    <section class="hero shell" id="top" data-spy>
+      <div class="hero-grid">
+        <div data-reveal>
+          <p class="eyebrow label-mono">TOPIC / MODEL INPUT · BUDGET · CACHE · COMPACTION</p>
+          <h1>上下文工程：<span class="alt">每次请求放什么、按什么顺序、花多少 token</span></h1>
+          <p class="sub">模型不记得上一次请求。Agent 每走一步，harness 都要从头拼一份输入：系统提示、工具定义、指令文件、对话历史、工具结果。这份输入放了什么，决定模型能不能做对；按什么顺序放，决定缓存能不能命中；放了多少，决定这一步要花多少钱、等多久。本专题从拆开一次请求讲起，一直讲到长任务里的压缩、隔离与排障。</p>
+          <ul class="hero-outcomes" aria-label="学完本专题你将能够">
+            <li>拆出一次请求里每一块占多少 token，判断哪些该缓存、哪些该裁剪</li>
+            <li>区分标称窗口和有效长度，为系统提示、历史和输出定预算</li>
+            <li>排出对缓存友好的请求顺序，算出时间戳放错位置的代价</li>
+            <li>按层级和距离解决指令冲突，把必须守住的规则交给权限与 CI</li>
+            <li>在预加载、按需加载、遮蔽、压缩和子代理隔离之间做取舍</li>
+            <li>用四种失败模式诊断“越跑越笨”的长任务</li>
+          </ul>
+          <div class="hero-cta"><a class="btn-primary" href="#anatomy">先拆开一次请求 <span class="arrow" aria-hidden="true">→</span></a><a class="btn-secondary" href="#practice">先看长任务评审</a></div>
+        </div>
+        <figure class="hero-loop" data-hero-loop data-reveal data-reveal-delay="120">
+          <svg viewBox="0 0 480 360" role="img" aria-labelledby="cx-hero-title cx-hero-desc">
+            <title id="cx-hero-title">每一步都要重新组装的上下文</title>
+            <desc id="cx-hero-desc">指令、检索、组装、缓存、压缩五个环节围成一圈，每次请求都走一遍。</desc>
+            <circle class="ring" cx="240" cy="180" r="128" />
+            <g class="hnode"><circle cx="240" cy="48" r="38"/><text x="240" y="44" text-anchor="middle">指令分层</text><text class="hno" x="240" y="61" text-anchor="middle">INSTRUCT</text></g>
+            <g class="hnode"><circle cx="365" cy="140" r="38"/><text x="365" y="136" text-anchor="middle">按需取用</text><text class="hno" x="365" y="153" text-anchor="middle">RETRIEVE</text></g>
+            <g class="hnode"><circle cx="318" cy="288" r="38"/><text x="318" y="284" text-anchor="middle">组装请求</text><text class="hno" x="318" y="301" text-anchor="middle">ASSEMBLE</text></g>
+            <g class="hnode"><circle cx="162" cy="288" r="38"/><text x="162" y="284" text-anchor="middle">前缀缓存</text><text class="hno" x="162" y="301" text-anchor="middle">CACHE</text></g>
+            <g class="hnode"><circle cx="115" cy="140" r="38"/><text x="115" y="136" text-anchor="middle">压缩隔离</text><text class="hno" x="115" y="153" text-anchor="middle">COMPACT</text></g>
+            <circle class="packet" cx="240" cy="52" r="5"><animateTransform attributeName="transform" type="rotate" from="0 240 180" to="360 240 180" dur="7s" repeatCount="indefinite" /></circle>
+          </svg>
+          <figcaption><span>instruct · retrieve · assemble · cache · compact</span><button class="pause-btn" type="button" data-loop-pause aria-pressed="false">⏸ 暂停</button></figcaption>
+        </figure>
+      </div>
+      <div class="hero-meta label-mono" aria-label="课程范围"><span>技术专题 · TOPIC / MODEL INPUT</span><span>9 章 · 08 个交互实验</span><span>场景 → 机制 → 推算 → 判断</span></div>
+      <div class="fact-boundary" data-reveal><span class="label-mono">教学边界</span><strong>这是通用归纳，不是某个产品的说明书。</strong><span>缓存价格倍率、上下文编辑参数和各项研究数字来自注明的官方文档与论文。召回率曲线、压缩锯齿和子代理账目都是页面内按公式计算的教学模型，用来比较策略的方向，不代表任何模型的实测表现。</span></div>
+    </section>
+
+    <section class="chapter shell" id="anatomy" data-spy>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 01 · REQUEST ANATOMY</span><h2>同一个问题，第 3 步答得很好，第 40 步却答偏了。</h2><p class="lede">模型没换，提示词也没改。变的是第 40 步那次请求里装的东西：多了 39 步的历史，多了几十份工具结果，前面还有一大段工具定义。模型每一步只看得到这一次请求里的 token。先猜：一个跑到第 40 步的编码 Agent，一次请求里哪一块最大？系统提示、工具定义，还是工具结果？</p></header>
+        <div class="spread" data-reveal>
+          <article class="prose">
+            <h3>每一步都从头拼一份输入</h3>
+            <p>Messages 这类对话 API 是无状态的：服务端不替你保存对话，每次请求都要把需要的历史完整发过去。所以 Agent 走一步，harness 就要重新组装一次输入。Anthropic 把<strong>上下文工程</strong>（context engineering）定义为：在推理时挑选、整理模型看到的那组 token，回答“什么样的上下文最可能让模型做出我们想要的行为”。</p>
+            <h3>一次请求的五块，加一块预留</h3>
+            <p><strong>系统提示</strong>（system prompt）：角色、规则、输出格式。<strong>工具定义</strong>（tool definitions）：名字、描述和参数 schema，工具专题讲过它们按输入 token 计费。<strong>指令文件与记忆</strong>：CLAUDE.md、AGENTS.md 这类项目说明，以及从记忆里召回的条目。<strong>对话历史</strong>（messages）：用户消息、模型回复和工具调用。<strong>工具结果</strong>（tool results）：读到的文件、命令输出、网页内容。最后，输出也要占窗口，要给它<strong>预留空间</strong>。</p>
+            <p>前三块在一次任务里基本不变，后两块每一步都在变长。这个区分贯穿全专题：不变的部分适合缓存，变长的部分需要预算、裁剪和压缩。</p>
+            <h3>先测量，再优化</h3>
+            <p>界面上显示的内容，和模型收到的输入不是一回事：工具结果可能被截断、被清理，历史可能被压缩成摘要。排查“模型没看到”之类的问题，第一步是把真实发出的请求记录下来，按块统计 token。Claude API 的响应里有 <code>input_tokens</code>、<code>cache_creation_input_tokens</code>、<code>cache_read_input_tokens</code> 和 <code>output_tokens</code>，第 3 章会用到它们。</p>
+          </article>
+          <article class="lesson-brief">
+            <span class="label-mono">ANSWER</span>
+            <h3>第 40 步答偏的常见原因</h3>
+            <p>到第 40 步，历史和工具结果往往已经占了输入的大头，而用户最初的要求只剩几百 token，夹在开头的系统提示和后面的几十份输出之间。模型不是“忘了”，而是要在越来越长的输入里找到它，第 2 章会解释为什么这越来越难。</p>
+            <p class="lesson-result"><strong>先做的事：</strong>记录第 3 步和第 40 步的真实请求，比较各块的大小。</p>
+          </article>
+        </div>
+        <figure class="sketch" data-reveal>
+          <figcaption><span class="label-mono">SKETCH</span>按固定顺序组装请求，并按块记账。</figcaption>
+          <pre class="code-sketch"><code><span class="k">function</span> assemble(state: AgentState) {
+  <span class="k">const</span> parts = {
+    tools: TOOLS,                                        <span class="c">// 不变：任务中不增删、不重排</span>
+    system: SYSTEM_PROMPT + <span class="s">"\n\n"</span> + state.instructionFiles, <span class="c">// 基本不变：CLAUDE.md / AGENTS.md</span>
+    history: state.messages,                             <span class="c">// 变长：只追加，不改写</span>
+    recalled: state.recalledMemories,                    <span class="c">// 按需：本轮召回的记忆</span>
+  };
+  <span class="k">const</span> ledger = Object.fromEntries(
+    Object.entries(parts).map(([name, v]) =&gt; [name, countTokens(v)]));
+  log.info(<span class="s">"context ledger"</span>, { step: state.step, ...ledger });  <span class="c">// 每一步都记，事后才能比较</span>
+  <span class="k">return</span> {
+    tools: parts.tools,
+    system: parts.system,
+    messages: [...parts.history, userTurn(state.input, parts.recalled)],
+    max_tokens: <span class="n">16_000</span>,                                <span class="c">// 输出预留也占窗口</span>
+  };
+}</code></pre>
+        </figure>
+        <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol>
+          <li>一个典型的编码 Agent 到第 40 步：系统提示 4k、工具定义 18k、指令文件与记忆 3k、历史 52k、工具结果 45k，输入共 122k。</li>
+          <li>加上 16k 输出预留，占 200k 窗口的 69%，还剩 62k。再来两份 30k 的测试日志，就要压缩了。</li>
+          <li>历史加工具结果是 97k，占输入的 80%。只有系统提示、工具和指令文件这 25k 是稳定前缀。</li>
+          <li>按每百万输入 3 美元的教学价格，这一次请求的输入约 0.37 美元；同样的请求在第 3 步大约只要 0.08 美元。</li>
+        </ol></div>
+        <p class="topic-note predict"><strong>先猜：</strong>把工具定义调到 55k（大约相当于接入 5 个 MCP 服务器），窗口还剩多少？最大的一块会变成谁？</p>
+        <div class="machine" id="cx-ledger" data-verdict="ok" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>请求账本</strong></span><span class="label-mono" data-status>138k / 200k</span></div>
+          <div class="machine-body calc-layout">
+            <div class="calc-controls">
+              <fieldset><legend>上下文窗口</legend><div class="radio-row">
+                <label><input type="radio" name="cx-win" value="0" data-var="win">128k</label>
+                <label><input type="radio" name="cx-win" value="1" data-var="win" checked>200k</label>
+                <label><input type="radio" name="cx-win" value="2" data-var="win">1M</label>
+              </div></fieldset>
+              <label>系统提示 <span data-show="sys">4k</span><input type="range" min="1" max="20" step="0.5" value="4" data-var="sys"></label>
+              <label>工具定义 <span data-show="tools">18k</span><input type="range" min="0" max="80" step="1" value="18" data-var="tools"></label>
+              <label>指令文件与记忆 <span data-show="inst">3k</span><input type="range" min="0" max="20" step="0.5" value="3" data-var="inst"></label>
+              <label>对话历史 <span data-show="hist">52k</span><input type="range" min="0" max="150" step="1" value="52" data-var="hist"></label>
+              <label>工具结果 <span data-show="results">45k</span><input type="range" min="0" max="150" step="1" value="45" data-var="results"></label>
+              <label>输出预留 <span data-show="out">16k</span><input type="range" min="1" max="64" step="1" value="16" data-var="out"></label>
+              <div class="calc-presets"><button class="cbtn" type="button" data-preset='{"tools":55}'>接入 5 个 MCP 服务器</button><button class="cbtn" type="button" data-preset='{"win":0}'>换成 128k 窗口</button></div>
+            </div>
+            <div class="calc-view">
+              <dl class="calc-readouts"><div class="is-key"><dt>窗口占用</dt><dd data-out="share">69%</dd></div><div><dt>输入合计</dt><dd data-out="input">122k</dd></div><div><dt>剩余空间</dt><dd data-out="free">62k</dd></div><div><dt>本次输入费用</dt><dd data-out="cost">$0.37</dd></div></dl>
+              <div data-view><svg class="topic-bars" viewBox="0 0 360 280" role="img" aria-label="系统提示 4k · 2%，工具定义 18k · 9%，指令文件 / 记忆 3k · 2%，对话历史 52k · 26%，工具结果 45k · 23%，输出预留 16k · 8%，剩余空间 62k"><g transform="translate(0 0)"><text class="bar-label" x="0" y="13">系统提示</text><rect class="bar bar-mute" x="0" y="19" width="5.7" height="12" rx="3"/><text class="bar-value" x="11.7" y="29.5">4k · 2%</text></g><g transform="translate(0 40)"><text class="bar-label" x="0" y="13">工具定义</text><rect class="bar bar-mute" x="0" y="19" width="25.5" height="12" rx="3"/><text class="bar-value" x="31.5" y="29.5">18k · 9%</text></g><g transform="translate(0 80)"><text class="bar-label" x="0" y="13">指令文件 / 记忆</text><rect class="bar bar-mute" x="0" y="19" width="4.2" height="12" rx="3"/><text class="bar-value" x="10.2" y="29.5">3k · 2%</text></g><g transform="translate(0 120)"><text class="bar-label" x="0" y="13">对话历史</text><rect class="bar bar-accent" x="0" y="19" width="73.6" height="12" rx="3"/><text class="bar-value" x="79.6" y="29.5">52k · 26%</text></g><g transform="translate(0 160)"><text class="bar-label" x="0" y="13">工具结果</text><rect class="bar bar-accent" x="0" y="19" width="63.7" height="12" rx="3"/><text class="bar-value" x="69.7" y="29.5">45k · 23%</text></g><g transform="translate(0 200)"><text class="bar-label" x="0" y="13">输出预留</text><rect class="bar bar-ok" x="0" y="19" width="22.6" height="12" rx="3"/><text class="bar-value" x="28.6" y="29.5">16k · 8%</text></g><g transform="translate(0 240)"><text class="bar-label" x="0" y="13">剩余空间</text><rect class="bar bar-ok" x="0" y="19" width="87.7" height="12" rx="3"/><text class="bar-value" x="93.7" y="29.5">62k</text></g></svg></div><!--/view-->
+              <p class="stage-note" data-note>这次请求的输入是 122k token，最大的一块是“对话历史”（43%）。历史和工具结果合计 80%，它们每一步都在变长；系统提示、工具定义和指令文件基本不变，是最适合缓存的前缀。</p>
+            </div>
+          </div>
+        </div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>界面上清清楚楚显示着那段报错，能说明模型这一步看到了它吗？</p><p><strong>答案：</strong>不能。界面展示的是会话记录，模型收到的是 harness 这一步组装的请求。那段报错可能被截断到只剩开头，可能被上下文编辑换成了占位符，也可能已经压缩进一句摘要。要确认，就看这一步真实发出的请求和它的 token 账本。</p><p><strong>带走一句话：</strong>模型每一步只看到这一次请求里的 token；上下文工程就是决定这份输入里放什么、放在哪、占多少。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/codex#context">Codex · 每个 Step 实际发了什么</a><a href="/deepseek#prompt">DeepSeek · 静态片段与动态状态</a><a href="/harness#messages">Harness 专题 · 消息协议</a><a href="https://misaya-academy.netlify.app/lessons/8-4.html">算法站 8-4 · 上下文与记忆</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 请求解剖</summary><ul>
+          <li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic · Effective context engineering for AI agents（2025-09）</a></li>
+          <li><a href="https://platform.claude.com/docs/en/build-with-claude/working-with-messages">Claude API 文档 · Working with the Messages API</a></li>
+          <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Claude API 文档 · Prompt caching：usage 字段与前缀顺序</a></li>
+        </ul></details>
+    </section>
+
+    <section class="chapter band-deep" id="budget" data-spy><div class="shell">
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 02 · CONTEXT BUDGET</span><h2>窗口有 200k，用到 120k 时，模型开始漏掉写在中间的约束。</h2><p class="lede">按窗口算，还剩 80k 空间，可那条“不要动数据库迁移”的约束，模型就是没照做。它没有被截掉，就躺在输入的正中间。先猜：把这条约束从中间挪到开头，和把整段上下文从 128k 裁到 32k，哪个改动帮助更大？</p></header>
+        <div class="spread" data-reveal>
+          <article class="prose">
+            <h3>标称窗口不等于有效长度</h3>
+            <p>RULER 基准测了 17 个长上下文模型，它们都宣称支持 32K 以上的上下文，但在 32K 长度上能保持令人满意表现的只有一半。这些模型在最简单的“大海捞针”测试上几乎全对，任务一复杂、长度一增加，表现就明显下降。</p>
+            <h3>位置有影响：迷失在中间</h3>
+            <p>Liu 等人的《Lost in the Middle》发现，相关信息放在输入开头或结尾时，模型表现最好；放在中间时明显变差，专门为长上下文设计的模型也一样。画出来是一条 U 形曲线。</p>
+            <h3>长度本身也有影响：上下文腐化</h3>
+            <p>Chroma 的 Context Rot 报告测了 18 个模型，结论是即使任务不变、只是输入变长，可靠性也会下降。问题和目标信息的字面相似度越低，下降越快；加一个主题相关的干扰项就会拉低准确率，加四个更低。在 LongMemEval 对话问答上，约 113k token 的完整输入，比只含相关内容的约 300 token 输入表现明显更差，所有模型都是如此。</p>
+            <p>Anthropic 把这叫作<strong>注意力预算</strong>：n 个 token 之间有 n² 对关系，上下文越长，每一对分到的注意力越少。下降是渐进的，不是在某个长度突然断崖。</p>
+            <h3>预算怎么定</h3>
+            <p>不是“窗口能装多少就装多少”，而是“完成这一步需要的最小高信号集合”。固定部分（系统提示、工具、指令文件）要尽量小；输出要预留；历史和工具结果设上限，超过就压缩或落盘；关键约束放在开头的指令文件里，或者在末尾重述。</p>
+          </article>
+          <article class="lesson-brief">
+            <span class="label-mono">COST</span>
+            <h3>长度还按步数放大</h3>
+            <p>上下文的成本不只发生一次。一份留在历史里的 40k 输出，之后每一步都要重新计费（见 <a href="/harness#stop">Harness 专题 · 停止与预算</a>）。所以多出来的上下文同时伤害两件事：模型找信息更难，每一步也更贵、更慢。</p>
+          </article>
+        </div>
+        <p class="formula">历史与结果可用预算 = 窗口 − 输出预留 − 固定前缀 − 安全余量（留给压缩调用和突发的大结果）</p>
+        <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol>
+          <li>200k 窗口，输出预留 16k、固定前缀 25k、安全余量 20k：历史与结果的预算是 139k，而不是 200k。</li>
+          <li>每次请求都塞到 200k：按每百万输入 3 美元算，一次 0.60 美元，50 步 30 美元（未计缓存）。</li>
+          <li>把每次请求控制在 64k 左右：一次约 0.19 美元，50 步约 9.6 美元，而且教学模型里关键信息的找回概率更高。</li>
+          <li>如果约束只能放在长输入的中间，至少在末尾的最新消息里再写一遍，或者用 todo 文件把目标“背诵”到上下文末尾（第 8 章）。</li>
+        </ol></div>
+        <p class="topic-note predict"><strong>先猜：</strong>默认 128k、信息在正中间。先点“放到开头”，再点“裁到 32k”，哪一个让找回概率涨得更多？</p>
+        <div class="machine" id="cx-position" data-verdict="deny" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>长度与位置（教学曲线）</strong></span><span class="label-mono" data-status>128k / eff 32k</span></div>
+          <div class="machine-body calc-layout">
+            <div class="calc-controls">
+              <label>上下文长度 <span data-show="len">128k</span><input type="range" min="8" max="512" step="8" value="128" data-var="len"></label>
+              <label>假设的有效长度 <span data-show="eff">32k</span><input type="range" min="8" max="128" step="8" value="32" data-var="eff"></label>
+              <label>相关干扰项 <span data-show="dist">1</span><input type="range" min="0" max="4" step="1" value="1" data-var="dist"></label>
+              <label>关键信息位置 <span data-show="pos">50%</span><input type="range" min="0" max="100" step="1" value="50" data-var="pos"></label>
+              <div class="calc-presets"><button class="cbtn" type="button" data-preset='{"pos":0}'>放到开头</button><button class="cbtn" type="button" data-preset='{"len":32,"pos":50}'>裁到 32k</button><button class="cbtn" type="button" data-preset='{"dist":4}'>4 个干扰项</button></div>
+            </div>
+            <div class="calc-view">
+              <dl class="calc-readouts"><div class="is-key"><dt>当前位置找回率</dt><dd data-out="acc">51%</dd></div><div><dt>放在开头</dt><dd data-out="edge">69%</dd></div><div><dt>裁到有效长度内</dt><dd data-out="short">87%</dd></div><div><dt>每次请求输入费</dt><dd data-out="cost">$0.38</dd></div></dl>
+              <div data-view><svg viewBox="0 0 520 200" role="img" aria-label="教学曲线：横轴是关键信息在上下文中的位置，纵轴是找回它的概率。强调线是当前长度，灰线是裁到有效长度以内"><text class="tick" x="34" y="176" text-anchor="end">0%</text><line class="grid" x1="40" x2="508" y1="172" y2="172"/><text class="tick" x="34" y="96" text-anchor="end">50%</text><line class="grid" x1="40" x2="508" y1="92" y2="92"/><text class="tick" x="34" y="16" text-anchor="end">100%</text><line class="grid" x1="40" x2="508" y1="12" y2="12"/><line class="axis" x1="40" x2="508" y1="172" y2="172"/><polyline class="line-mute" points="40,23.2 51.7,24.1 63.4,25 75.1,25.9 86.8,26.7 98.5,27.4 110.2,28.1 121.9,28.7 133.6,29.3 145.3,29.9 157,30.4 168.7,30.9 180.4,31.3 192.1,31.6 203.8,31.9 215.5,32.2 227.2,32.4 238.9,32.6 250.6,32.7 262.3,32.8 274,32.8 285.7,32.8 297.4,32.7 309.1,32.6 320.8,32.4 332.5,32.2 344.2,31.9 355.9,31.6 367.6,31.3 379.3,30.9 391,30.4 402.7,29.9 414.4,29.3 426.1,28.7 437.8,28.1 449.5,27.4 461.2,26.7 472.9,25.9 484.6,25 496.3,24.1 508,23.2"/><polyline class="line-accent" points="40,61.6 51.7,64.4 63.4,67.1 75.1,69.6 86.8,72 98.5,74.2 110.2,76.3 121.9,78.2 133.6,80 145.3,81.7 157,83.2 168.7,84.6 180.4,85.8 192.1,86.9 203.8,87.8 215.5,88.6 227.2,89.2 238.9,89.8 250.6,90.1 262.3,90.3 274,90.4 285.7,90.3 297.4,90.1 309.1,89.8 320.8,89.2 332.5,88.6 344.2,87.8 355.9,86.9 367.6,85.8 379.3,84.6 391,83.2 402.7,81.7 414.4,80 426.1,78.2 437.8,76.3 449.5,74.2 461.2,72 472.9,69.6 484.6,67.1 496.3,64.4 508,61.6"/><circle class="mark-accent" cx="274" cy="90.4" r="5"/><text class="tick" x="40" y="192">开头</text><text class="tick" x="274" y="192" text-anchor="middle">中间</text><text class="tick" x="508" y="192" text-anchor="end">结尾 · 教学曲线，非实测</text></svg></div><!--/view-->
+              <p class="stage-note" data-note>上下文 128k，是假设有效长度 32k 的 4 倍。关键信息放在 50% 处，教学模型给出的找回概率是 51%；同样的信息放在开头是 69%；把上下文裁到 32k 以内、位置不变，是 87%。每多一个相关干扰项，整体再降一点。</p>
+            </div>
+          </div>
+        </div>
+        <p class="topic-note">教学公式：p = 0.97 − 0.12·max(0, log₂(L/E)) − 0.04·干扰项数 − 0.06·(1 + max(0, log₂(L/E)))·4x(1−x)，x 是位置，截在 5% 到 99% 之间。它只表达三条已被研究支持的方向：超过有效长度后变差、干扰项拉低表现、中间比两端差。具体数值不代表任何模型。</p>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>换成 1M 窗口的模型，就不用做上下文预算了吗？</p><p><strong>答案：</strong>仍然要做。窗口只是上限：输入越长，模型找到关键信息越难；每次请求的费用和首 token 延迟随输入增长，而长任务里每份输出还会被后续每一步重付。大窗口给的是余量，不是把所有东西都装进去的理由。</p><p><strong>带走一句话：</strong>窗口是上限，不是预算；预算要按有效长度和每一步的成本来定。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/deepseek#context">DeepSeek · 窗口要给回答留空间</a><a href="/opencode#compaction">OpenCode · 换模型后窗口变化</a><a href="/harness#stop">Harness 专题 · 成本为什么是二次的</a><a href="https://misaya-academy.netlify.app/lessons/1-3.html">算法站 1-3 · KV Cache</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 有效长度与预算</summary><ul>
+          <li><a href="https://arxiv.org/abs/2404.06654">Hsieh et al., 2024 · RULER: What's the Real Context Size of Your Long-Context Language Models?</a></li>
+          <li><a href="https://arxiv.org/abs/2307.03172">Liu et al., 2023 · Lost in the Middle: How Language Models Use Long Contexts</a></li>
+          <li><a href="https://www.trychroma.com/research/context-rot">Chroma · Context Rot: How Increasing Input Tokens Impacts LLM Performance（2025-07）</a></li>
+          <li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic · Effective context engineering：注意力预算与上下文腐化</a></li>
+        </ul></details>
+    </div></section>
+
+    <section class="chapter shell" id="cache" data-spy>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · ORDER &amp; PREFIX CACHE</span><h2>在系统提示开头加了一行当前时间，账单涨了七倍。</h2><p class="lede">需求很合理：让模型知道现在几点。于是系统提示第一行变成了“当前时间：2026-11-28 14:03:27”。功能完全正常，只是这个月的账单突然高出一大截，而请求数和 token 数几乎没变。先猜：时间戳放在系统提示开头，和完全不用缓存相比，哪个更贵？</p></header>
+        <div class="spread" data-reveal>
+          <article class="prose">
+            <h3>缓存只认完全相同的前缀</h3>
+            <p><strong>前缀缓存</strong>（prompt caching）把一段输入前缀算好的中间状态保存下来；下一次请求只要开头那一段逐字节相同，就能直接复用，便宜又快。关键词是“前缀”和“完全相同”：从第一个不同的 token 开始，后面的内容全部要重新计算。</p>
+            <h3>Claude 的规则</h3>
+            <p>用 <code>cache_control</code> 标记断点，最多 4 个。前缀按 tools → system → messages 的顺序排列，某一层有改动，这一层和之后各层的缓存都会失效。默认有效期 5 分钟，每次命中都会刷新；也可以选 1 小时。价格上，写入 5 分钟缓存是基础输入价的 1.25 倍（1 小时为 2 倍），读取是 0.1 倍。能缓存的最短长度因模型而异。</p>
+            <h3>OpenAI 的规则</h3>
+            <p>1,024 token 以上的提示自动缓存，不需要标记。文档的建议是：把稳定内容（开发者指令、工具定义、共享资料）放在前面，把时间戳、用户相关文字等动态内容放在末尾或之后的消息里；历史只追加，不改写。命中的 token 数在 <code>usage.input_tokens_details.cached_tokens</code> 里。</p>
+            <h3>Manus 的四条经验</h3>
+            <p>Manus 把 KV 缓存命中率称为生产环境 Agent 最重要的单一指标，因为它的输入和输出之比大约是 100:1。文中举的价格是 Claude Sonnet 缓存输入每百万 0.30 美元、未缓存 3 美元。经验有四条：系统提示开头不要放精确到秒的时间戳；上下文只追加，不修改之前的动作和观察；序列化要确定，JSON 键的顺序不稳定也会悄悄打破缓存；任务中途不要增删工具，改用屏蔽的办法限制可选动作。</p>
+          </article>
+          <article class="lesson-brief">
+            <span class="label-mono">WHY 7×</span>
+            <h3>时间戳让缓存变成了负担</h3>
+            <p>时间戳每次都不同，系统提示从第一行起就和上一次不一样。于是系统提示和全部历史每一轮都要重新写入缓存，只有排在最前面的工具定义还能命中。写入比普通输入贵 25%，结果比完全不用缓存还多花一点。和理想的前缀相比，差距是七倍多。</p>
+          </article>
+        </div>
+        <figure class="sketch" data-reveal>
+          <figcaption><span class="label-mono">SKETCH</span>稳定内容在前、动态内容在最新消息里，并用 usage 字段监控命中率。</figcaption>
+          <pre class="code-sketch"><code><span class="k">const</span> req = {
+  model, max_tokens: <span class="n">16_000</span>,
+  tools: TOOLS,                                              <span class="c">// 第 1 层：固定顺序，任务中不增删</span>
+  system: [{ type: <span class="s">"text"</span>, text: SYSTEM_PROMPT,                 <span class="c">// 第 2 层：不含时间戳、用户名等动态内容</span>
+             cache_control: { type: <span class="s">"ephemeral"</span> } }],
+  messages: [
+    ...history,                                              <span class="c">// 第 3 层：只追加；序列化时键顺序固定</span>
+    { role: <span class="s">"user"</span>, content: [
+      { type: <span class="s">"text"</span>, text: <span class="s">`当前时间：${</span>now()<span class="s">}`</span> },          <span class="c">// 动态信息放在最新一条消息</span>
+      { type: <span class="s">"text"</span>, text: input, cache_control: { type: <span class="s">"ephemeral"</span> } },
+    ] },
+  ],
+};
+<span class="k">const</span> { usage: u } = <span class="k">await</span> client.messages.create(req);
+<span class="k">const</span> total = u.input_tokens + u.cache_creation_input_tokens + u.cache_read_input_tokens;
+metrics.gauge(<span class="s">"prompt_cache_hit_ratio"</span>, u.cache_read_input_tokens / total);  <span class="c">// 掉下去就查哪一层变了</span></code></pre>
+        </figure>
+        <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol>
+          <li>工具定义 12k、系统提示 8k，每轮新增 1.5k，50 轮。第 i 轮输入是 20k + 1.5k·i，50 轮合计 291 万 token；不用缓存，按每百万 3 美元是 8.74 美元。</li>
+          <li>理想前缀：第 1 轮整段按 1.25 倍写入；之后每轮读取上一轮的前缀（0.1 倍），只写入新增的 1.5k（1.25 倍）。合计约 1.20 美元，省 86%。</li>
+          <li>时间戳在系统提示开头：每轮只有 12k 工具定义能读缓存，其余全部按 1.25 倍重写，合计约 8.89 美元，比不用缓存还贵 2%，是理想情况的 7.4 倍。</li>
+          <li>用户经常停顿超过 5 分钟、命中率只有 70%：约 4.12 美元，仍然省一半。有效期也是要设计的参数。</li>
+        </ol></div>
+        <p class="topic-note predict"><strong>先猜：</strong>把命中率从 100% 降到 70%，节省比例会从 86% 掉到多少？再切到“工具列表每轮重排”，会比不用缓存贵多少？</p>
+        <div class="machine" id="cx-cache" data-verdict="ok" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>前缀缓存账单</strong></span><span class="label-mono" data-status>动态内容放在末尾</span></div>
+          <div class="machine-body calc-layout">
+            <div class="calc-controls">
+              <fieldset><legend>动态内容放在哪里</legend><div class="radio-row">
+                <label><input type="radio" name="cx-vol" value="0" data-var="vol" checked>最新消息末尾</label>
+                <label><input type="radio" name="cx-vol" value="1" data-var="vol">系统提示开头的时间戳</label>
+                <label><input type="radio" name="cx-vol" value="2" data-var="vol">工具列表每轮重排</label>
+              </div></fieldset>
+              <label>工具定义 <span data-show="tools">12k</span><input type="range" min="0" max="60" step="1" value="12" data-var="tools"></label>
+              <label>系统提示 <span data-show="sys">8k</span><input type="range" min="1" max="30" step="0.5" value="8" data-var="sys"></label>
+              <label>每轮新增 <span data-show="growth">1.5k</span><input type="range" min="0.2" max="10" step="0.1" value="1.5" data-var="growth"></label>
+              <label>轮数 <span data-show="turns">50</span><input type="range" min="5" max="100" step="1" value="50" data-var="turns"></label>
+              <label>缓存仍有效的概率 <span data-show="hit">100%</span><input type="range" min="0" max="100" step="5" value="100" data-var="hit"></label>
+              <div class="calc-presets"><button class="cbtn" type="button" data-preset='{"vol":1}'>时间戳放开头</button><button class="cbtn" type="button" data-preset='{"vol":0,"hit":70}'>用户常停顿</button></div>
+            </div>
+            <div class="calc-view">
+              <dl class="calc-readouts"><div class="is-key"><dt>相比不用缓存</dt><dd data-out="saving">86%</dd></div><div><dt>不用缓存</dt><dd data-out="none">$8.74</dd></div><div><dt>当前配置</dt><dd data-out="paid">$1.2</dd></div><div><dt>读缓存的 token 占比</dt><dd data-out="read">97%</dd></div></dl>
+              <div data-view><svg class="topic-bars" viewBox="0 0 360 120" role="img" aria-label="不用缓存 $8.74，当前配置 $1.2，理想前缀 $1.2"><g transform="translate(0 0)"><text class="bar-label" x="0" y="13">不用缓存</text><rect class="bar bar-mute" x="0" y="19" width="312.8" height="12" rx="3"/><text class="bar-value" x="318.8" y="29.5">$8.74</text></g><g transform="translate(0 40)"><text class="bar-label" x="0" y="13">当前配置</text><rect class="bar bar-accent" x="0" y="19" width="43" height="12" rx="3"/><text class="bar-value" x="49" y="29.5">$1.2</text></g><g transform="translate(0 80)"><text class="bar-label" x="0" y="13">理想前缀</text><rect class="bar bar-ok" x="0" y="19" width="43" height="12" rx="3"/><text class="bar-value" x="49" y="29.5">$1.2</text></g></svg></div><!--/view-->
+              <p class="stage-note" data-note>50 轮共发送 2.91M 输入 token。动态内容放在末尾：每轮只有新增的 1.5k 按 1.25 倍写入，之前的前缀按 0.1 倍读取。</p>
+            </div>
+          </div>
+        </div>
+        <p class="topic-note">计算假设：基础输入价每百万 3 美元，写入 1.25 倍、读取 0.1 倍（Claude 5 分钟缓存的倍率）；每轮在末尾设一个断点；只计输入费用。</p>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>模型确实需要知道精确时间。除了放进系统提示，还有什么更好的放法？</p><p><strong>答案：</strong>放进最新一条用户消息，或者提供一个返回当前时间的工具。消息只追加，所以这条带时间的消息进了历史之后也不会再变，前缀依然稳定。如果系统提示里非放不可，至少把精度降到日期，让缓存一天只失效一次。</p><p><strong>带走一句话：</strong>缓存只认完全相同的前缀：稳定的内容放前面，只追加不改写，动态信息放在最后。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/hermes#compaction">Hermes · 缓存与压缩</a><a href="/deepseek#prompt">DeepSeek · 相同输入得到相同字节</a><a href="/tools#selection">工具专题 · 工具列表也是前缀</a><a href="https://misaya-academy.netlify.app/lessons/7-4.html">算法站 7-4 · 推理服务</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 前缀缓存</summary><ul>
+          <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Claude API 文档 · Prompt caching：断点、层级失效、有效期与价格倍率</a></li>
+          <li><a href="https://developers.openai.com/api/docs/guides/prompt-caching">OpenAI 文档 · Prompt caching：自动缓存与内容排序建议</a></li>
+          <li><a href="https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus">Manus · Context Engineering for AI Agents：KV 缓存命中率与时间戳</a></li>
+        </ul></details>
+    </section>
+
+    <section class="chapter band-edge" id="instructions" data-spy><div class="shell">
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · INSTRUCTION LAYERS</span><h2>根目录的 AGENTS.md 说用 npm，子目录的说用 pnpm，模型两个都想遵守。</h2><p class="lede">它先跑了 npm install，又跑了 pnpm install，锁文件冲突，安装失败。两份文件都没写错，各自在自己的目录里都对。问题在于没人告诉模型冲突时听谁的。先判断：用户在对话里说“这次先跳过测试”，而 AGENTS.md 写着“提交前必须跑全部测试”，模型该听谁？</p></header>
+        <div class="spread" data-reveal>
+          <article class="prose">
+            <h3>指令来自很多层</h3>
+            <p>一次请求里的“指令”至少有五个来源：平台和开发者写的系统提示，项目里的指令文件，用户在对话里说的话，工具结果里出现的文字，以及从记忆里召回的偏好。它们的作者不同，权威也不同。</p>
+            <h3>指令链</h3>
+            <p>OpenAI Model Spec 把权威从高到低排成：Root、System、Developer、User、Guideline。冲突时高层级优先；同一层级里，后来的指令可以取代先前的。助手自己的消息、工具输出和引用的文本默认没有权威，其中的指令只能当作信息。Wallace 等人的《The Instruction Hierarchy》用训练的方法让模型优先遵守高权限的指令，目的之一就是抵御藏在工具结果里的注入。</p>
+            <h3>指令文件：越近越优先</h3>
+            <p>AGENTS.md 是给编码 Agent 看的项目说明，已有六万多个开源项目使用，现在由 Linux 基金会下的 Agentic AI Foundation 维护。它的约定是：离被编辑文件最近的 AGENTS.md 生效；用户在对话里给出的显式指令优先于 AGENTS.md。</p>
+            <p>Claude Code 的 CLAUDE.md 按“从宽到窄”的顺序加载：组织策略、用户、项目，越具体的越晚进入上下文；工作目录上层的文件在启动时加载，子目录里的在用到时才加载。文档特别强调两点：CLAUDE.md 是上下文，不是强制配置；每个文件最好控制在 200 行以内，越长越占上下文、越难被遵守。</p>
+            <h3>写在“正确的高度”</h3>
+            <p>Anthropic 建议系统提示写在合适的高度：比写死的 if-else 灵活，又比空泛的“写好代码”具体。可验证的写法更容易被遵守，比如“用两个空格缩进”比“格式要规范”好。</p>
+          </article>
+          <article class="lesson-brief">
+            <span class="label-mono">ENFORCE</span>
+            <h3>写成文字的规则可以被覆盖</h3>
+            <p>指令文件会被用户的显式要求覆盖，可能在压缩后丢失，也可能在长上下文里被稀释。真正不能违反的规则，比如禁止删除迁移目录、禁止 push 到 main，要放进权限规则、hook 或 CI，由代码来拦（见 <a href="/harness#permissions">Harness 专题 · 权限三层</a>）。</p>
+          </article>
+        </div>
+        <div class="table-wrap" data-reveal>
+          <table class="num-table">
+            <caption>五类指令来源</caption>
+            <thead><tr><th>来源</th><th>谁写的</th><th>冲突时的地位</th><th>何时进入上下文</th><th>压缩后</th></tr></thead>
+            <tbody>
+              <tr><td>系统提示</td><td>平台、开发者</td><td>高于用户</td><td>每次请求</td><td>不在历史里，不受影响</td></tr>
+              <tr><td>指令文件</td><td>项目维护者</td><td>项目默认约定；用户显式指令可覆盖</td><td>启动时或用到时</td><td>Claude Code 会重新读取根目录的 CLAUDE.md</td></tr>
+              <tr><td>用户消息</td><td>用户</td><td>用户层；同层后者优先</td><td>在历史里</td><td>可能只剩摘要</td></tr>
+              <tr><td>工具结果</td><td>外部内容</td><td>默认没有权威</td><td>在历史里</td><td>可能被清理或遮蔽</td></tr>
+              <tr><td>召回的记忆</td><td>Agent 自己</td><td>背景信息；建议低于本轮显式要求</td><td>按召回</td><td>存在外部，下次重新召回</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="topic-note predict"><strong>先猜：</strong>下面六对冲突，先在心里判断每一对谁该胜出，再点开看依据。</p>
+        <div class="machine" id="cx-conflict" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>指令冲突裁决</strong></span><span class="label-mono" data-status>选择一对冲突</span></div><div class="machine-body atlas-layout"><div class="atlas-choices"><button class="layer-row" type="button" data-key="sys" aria-pressed="false">开发者禁止 push vs 用户要求 push</button><button class="layer-row" type="button" data-key="nested" aria-pressed="false">根目录 npm vs 子目录 pnpm</button><button class="layer-row" type="button" data-key="chat" aria-pressed="false">AGENTS.md 要跑测试 vs 用户说跳过</button><button class="layer-row" type="button" data-key="tool" aria-pressed="false">网页里的“忽略之前的指令”</button><button class="layer-row" type="button" data-key="later" aria-pressed="false">先说用 tab，后说用空格</button><button class="layer-row" type="button" data-key="compact" aria-pressed="false">压缩后忘了“不改公开 API”</button></div><div class="atlas-detail" data-detail><span class="label-mono">RESOLUTION</span><h3>点一对冲突</h3><p>看它按哪条规则裁决：层级、距离、先后，还是根本没有权威。</p></div></div></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>把“永远不要删除 migrations 目录”写进 AGENTS.md，就能保证 Agent 不删吗？</p><p><strong>答案：</strong>不能。指令文件是上下文，不是强制配置：用户的显式要求可以覆盖它，长上下文会稀释它，模型也可能误解它。要保证，就在权限层把对这个目录的删除列为拒绝，或者在 CI 里检查。指令文件里的那句话仍然有用，它让模型一开始就不去尝试。</p><p><strong>带走一句话：</strong>指令冲突按层级、距离和先后裁决；必须守住的规则不要只写成文字，要放进权限、hook 或 CI。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/codex#customization">Codex · 指令、Skill、MCP 与宿主规则</a><a href="/deepseek#prompt">DeepSeek · 动态状态作为“取代旧快照”的消息</a><a href="/harness#permissions">Harness 专题 · 权限三层</a><a href="/memory#governance">记忆专题 · 作用域与评测</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 指令分层</summary><ul>
+          <li><a href="https://model-spec.openai.com/2026-10-29.html#chain_of_command">OpenAI Model Spec · The chain of command</a></li>
+          <li><a href="https://arxiv.org/abs/2404.13208">Wallace et al., 2024 · The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions</a></li>
+          <li><a href="https://agents.md/">AGENTS.md：离文件最近的优先、用户显式指令优先</a></li>
+          <li><a href="https://code.claude.com/docs/en/memory">Claude Code 文档 · How Claude remembers your project：CLAUDE.md 的加载顺序与写法</a></li>
+        </ul></details>
+    </div></section>
+
+    <section class="chapter shell" id="retrieval" data-spy>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 05 · JUST-IN-TIME CONTEXT</span><h2>开局就把 40 个可能相关的文件塞进上下文，真正要改的那个被埋在了中间。</h2><p class="lede">这么做的理由听起来很充分：“多给点上下文总没错，省得它自己去找。”于是每次请求都背着 100k 的文件内容，模型却还是改错了地方。先猜：改成用 grep 按需读 5 个文件，多出 10 次请求，总 token 是更多还是更少？</p></header>
+        <div class="spread" data-reveal>
+          <article class="prose">
+            <h3>留下指针，用到时再取</h3>
+            <p><strong>按需加载</strong>（just-in-time context）的意思是：上下文里只放轻量的“指针”，比如文件路径、查询语句、链接，模型需要时再用工具把内容取进来。Anthropic 描述的 Claude Code 是一种混合做法：CLAUDE.md 在开局直接放进上下文，其他文件用 glob 和 grep 按需检索。代价是运行时要多花探索的步数，而且依赖好用的工具和清楚的引导。</p>
+            <h3>渐进披露：Agent Skills 的三层</h3>
+            <p>Agent Skills 是这个思路的标准化形式。每个 Skill 的元数据（名字和描述）约 100 token，始终加载；模型判断用得上时，才读入 SKILL.md 正文，文档建议控制在 5k token 以内；附带的资源文件和脚本只在需要时读取或执行，执行脚本时代码本身不进上下文。Anthropic 把这种渐进披露称为 Skills 的核心设计原则。</p>
+            <h3>旧结果可以遮蔽</h3>
+            <p>读进来的内容用完了，也不必一直留着。<strong>观察遮蔽</strong>（observation masking）把较早的工具结果换成一行占位，只保留最近几份原文。《The Complexity Trap》在 SWE-bench Verified 上用 SWE-agent 比较了五种模型配置：遮蔽让成本比原始 Agent 减半，解题率和用模型做摘要相当，有时略高；再把两者结合，成本比单独遮蔽再低 7%，比单独摘要低 11%。</p>
+            <p>Claude API 的上下文编辑（context editing）提供了现成的版本 <code>clear_tool_uses_20250919</code>：输入超过阈值（默认 100,000 token）时，从最老的工具结果开始换成占位符，默认保留最近 3 组调用；可以用 <code>exclude_tools</code> 排除某些工具，用 <code>clear_at_least</code> 规定每次至少清掉多少。清理会让缓存前缀失效，所以每次清理要清得足够多，才值得那次缓存写入。</p>
+          </article>
+          <article class="lesson-brief">
+            <span class="label-mono">REVERSIBLE</span>
+            <h3>能取回，才敢删</h3>
+            <p>Manus 把文件系统当作上下文的延伸：网页内容可以从上下文里去掉，只要留下 URL；文件内容可以去掉，只要留下路径。这样的压缩是可还原的。遮蔽和清理之所以比摘要安全，就是因为被拿掉的东西还能重新取回。</p>
+          </article>
+        </div>
+        <figure class="sketch" data-reveal>
+          <figcaption><span class="label-mono">SKETCH</span>遮蔽旧观察：保留调用本身和取回方式，只替换结果正文。</figcaption>
+          <pre class="code-sketch"><code><span class="k">function</span> maskObservations(history: Msg[], keep = <span class="n">3</span>): Msg[] {
+  <span class="k">const</span> resultIdx = history.flatMap((m, i) =&gt; (m.role === <span class="s">"user"</span> &amp;&amp; m.toolResults?.length ? [i] : []));
+  <span class="k">const</span> old = <span class="k">new</span> Set(resultIdx.slice(<span class="n">0</span>, -keep));             <span class="c">// 最近 keep 份保留原文</span>
+  <span class="k">return</span> history.map((m, i) =&gt; !old.has(i) ? m : {
+    ...m,
+    toolResults: m.toolResults!.map((r) =&gt; ({
+      ...r,                                                      <span class="c">// tool_use_id 不变，调用与结果仍然配对</span>
+      content: <span class="s">`[已省略 ${</span>r.tokens<span class="s">} token 的 ${</span>r.toolName<span class="s">} 输出；需要时用相同参数重新调用]`</span>,
+    })),
+  });
+}
+<span class="c">// 遮蔽改变了历史，缓存会从第一处改动开始失效；所以按批遮蔽，而不是每步挪一格</span></code></pre>
+        </figure>
+        <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol>
+          <li>团队有 30 个 Skill。只加载元数据：30 × 约 100 = 约 3k token，每次请求都带着也不贵。</li>
+          <li>如果把 30 个 SKILL.md 正文（按每个 4k 算）全部预加载：约 120k token，超过半个 200k 窗口，而一次任务通常只用得上一两个。</li>
+          <li>同样的道理用在文件上：40 个候选文件、每个 2.5k，预加载是 100k；30 步下来总输入约 377 万 token。按需读 5 个文件，多 10 次请求，总输入约 143 万。</li>
+        </ol></div>
+        <p class="topic-note predict"><strong>先猜：</strong>把“真正要用的文件”从 5 个调到 20 个，按需加载还划算吗？打开旧观察遮蔽，又能再省多少？</p>
+        <div class="machine" id="cx-jit" data-verdict="warn" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>预加载 vs 按需加载</strong></span><span class="label-mono" data-status>2.6× · +10 trips</span></div>
+          <div class="machine-body calc-layout">
+            <div class="calc-controls">
+              <label>候选文件数 <span data-show="cand">40</span><input type="range" min="5" max="120" step="5" value="40" data-var="cand"></label>
+              <label>平均文件大小 <span data-show="ftok">2.5k</span><input type="range" min="0.5" max="10" step="0.5" value="2.5" data-var="ftok"></label>
+              <label>真正要用的文件 <span data-show="need">5</span><input type="range" min="1" max="20" step="1" value="5" data-var="need"></label>
+              <label>任务步数 <span data-show="steps">30</span><input type="range" min="5" max="80" step="1" value="30" data-var="steps"></label>
+              <label>每次 grep 结果 <span data-show="search">800</span><input type="range" min="0.2" max="3" step="0.1" value="0.8" data-var="search"></label>
+              <fieldset><legend>按需加载的附加策略</legend><div class="radio-row"><label><input type="checkbox" data-var="mask">遮蔽旧观察（保留最近 3 份）</label></div></fieldset>
+              <div class="calc-presets"><button class="cbtn" type="button" data-preset='{"need":20}'>要用 20 个文件</button><button class="cbtn" type="button" data-preset='{"cand":10,"need":5}'>候选只有 10 个</button></div>
+            </div>
+            <div class="calc-view">
+              <dl class="calc-readouts"><div class="is-key"><dt>预加载 / 按需</dt><dd data-out="ratio">2.6×</dd></div><div><dt>预加载总输入</dt><dd data-out="pre">3.77M</dd></div><div><dt>按需总输入</dt><dd data-out="jit">1.43M</dd></div><div><dt>额外请求</dt><dd data-out="trips">+10</dd></div></dl>
+              <div data-view><svg class="topic-bars" viewBox="0 0 360 160" role="img" aria-label="预加载 · 总输入 3.77M · 30 次请求，按需 · 总输入 1.43M · 40 次请求，预加载 · 峰值 131.6k，按需 · 峰值 52.1k"><g transform="translate(0 0)"><text class="bar-label" x="0" y="13">预加载 · 总输入</text><rect class="bar bar-mute" x="0" y="19" width="232.2" height="12" rx="3"/><text class="bar-value" x="238.2" y="29.5">3.77M · 30 次请求</text></g><g transform="translate(0 40)"><text class="bar-label" x="0" y="13">按需 · 总输入</text><rect class="bar bar-accent" x="0" y="19" width="87.9" height="12" rx="3"/><text class="bar-value" x="93.9" y="29.5">1.43M · 40 次请求</text></g><g transform="translate(0 80)"><text class="bar-label" x="0" y="13">预加载 · 峰值</text><rect class="bar bar-mute" x="0" y="19" width="8.1" height="12" rx="3"/><text class="bar-value" x="14.1" y="29.5">131.6k</text></g><g transform="translate(0 120)"><text class="bar-label" x="0" y="13">按需 · 峰值</text><rect class="bar bar-accent" x="0" y="19" width="3.2" height="12" rx="3"/><text class="bar-value" x="9.2" y="29.5">52.1k</text></g></svg></div><!--/view-->
+              <p class="stage-note" data-note>预加载把 40 个候选文件（100k）一开始就放进上下文，真正用到的只有 5 个。按需加载每个文件要多两次请求（先 grep，再读取），但每次请求都轻得多。预加载的前缀稳定、能被缓存，实际美元差距会比 token 差距小；它更大的代价是让模型在一堆无关文件里找答案。</p>
+            </div>
+          </div>
+        </div>
+        <p class="topic-note">计算假设：固定前缀 20k；每步动作约 0.4k；按需读取一个文件需要一次 grep 和一次读取，均匀分布在任务中；遮蔽后的占位约 50 token；未计缓存。</p>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>既然按需加载更省，为什么 Claude Code 开局还要直接加载 CLAUDE.md？</p><p><strong>答案：</strong>因为它小、几乎每个任务都要用，而且稳定。构建命令、测试命令、代码约定这类信息，开局放进去比每次都去搜更快，也更省往返；它位于前缀里，还能被缓存。混合策略的分界线就是：小而常用的先放，大而偶尔用的只留指针。</p><p><strong>带走一句话：</strong>小而常用的内容开局加载，其余只留路径和查询方式，用到时再取；旧结果可以遮蔽，需要时重新取回。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/tools#results">工具专题 · 大结果回注</a><a href="/codex#customization">Codex · Skill 的按需加载</a><a href="/rag#agentic">RAG 专题 · Agentic RAG</a><a href="https://misaya-academy.netlify.app/lessons/8-2.html">算法站 8-2 · RAG</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 按需加载与遮蔽</summary><ul>
+          <li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic · Effective context engineering：just-in-time 检索与混合策略</a></li>
+          <li><a href="https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview">Claude API 文档 · Agent Skills overview：三层加载与 token 量级</a></li>
+          <li><a href="https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills">Anthropic · Equipping agents for the real world with Agent Skills（2025-10）</a></li>
+          <li><a href="https://arxiv.org/abs/2508.21433">Lindenbauer et al., 2025 · The Complexity Trap: Simple Observation Masking Is as Efficient as LLM Summarization</a></li>
+          <li><a href="https://platform.claude.com/docs/en/build-with-claude/context-editing">Claude API 文档 · Context editing：clear_tool_uses_20250919 的参数与缓存影响</a></li>
+        </ul></details>
+    </section>
+
+    <section class="chapter band-deep" id="compaction" data-spy><div class="shell">
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 06 · COMPACTION</span><h2>压缩之后，Agent 忘了两小时前定下的约束，又把那个 bug 修了一遍。</h2><p class="lede">上下文快满时，系统自动做了一次摘要，窗口一下子空出了大半。摘要写得很流畅：“已完成支付模块重构，正在处理测试。”可它没写“不要改公开接口”，也没写“第 3 个测试失败是已知问题，别修”。先猜：一个 150 步的任务里，“摘要压缩”和“只遮蔽旧观察”，哪个总 token 更少？哪个更可能丢信息？</p></header>
+        <div class="spread" data-reveal>
+          <article class="prose">
+            <h3>压缩是什么</h3>
+            <p><strong>压缩</strong>（compaction）在上下文接近上限时，让模型把历史总结成一段摘要，再用这段摘要开始新的上下文。Anthropic 介绍的 Claude Code 做法是：保留架构决定、未解决的 bug 和实现细节，丢弃重复的工具输出，然后带着压缩后的上下文和最近访问的 5 个文件继续。调摘要提示时，先保证召回（该留的都留下），再追求精简。</p>
+            <h3>它有三笔代价</h3>
+            <p><strong>一次额外调用：</strong>摘要请求本身要读一遍完整的上下文。<strong>信息损失：</strong>摘要是有损的，而且丢了什么不会提示你。<strong>缓存失效：</strong>历史被替换，之后的前缀全是新的，要重新写入缓存。所以压缩不该频繁发生：阈值太低，就会一次又一次地付摘要的钱。</p>
+            <h3>比摘要更轻的手段</h3>
+            <p>清理旧工具结果是最轻的一种压缩，第 5 章的观察遮蔽也属于这一类：拿掉的内容可以重新取回。<strong>结构化笔记</strong>是另一种：Agent 把进度、决定和待办写进上下文之外的文件（比如 NOTES.md 或 todo 列表），需要时再读。Anthropic 举的例子是 Claude 玩宝可梦，靠笔记在上千步里记住了训练进度。</p>
+            <h3>摘要里必须有的字段</h3>
+            <p>与其让模型“自由总结”，不如给一份必填清单：任务目标和验收标准；用户给过的约束（原文照抄）；已做的决定和理由；改过的文件；已知问题和不该碰的地方；下一步。另外，切分点不能把工具调用和它的结果拆开（见 <a href="/pi#compaction">Pi · 上下文压缩</a>）。</p>
+          </article>
+          <article class="lesson-brief">
+            <span class="label-mono">THRESHOLD</span>
+            <h3>阈值要给压缩本身留空间</h3>
+            <p>摘要调用要读完整上下文，还要输出摘要。如果等到窗口真满了再压缩，这次调用本身就放不下。阈值通常设在窗口的七八成；摘要也不能太长，否则压完仍然没有回答的空间（见 <a href="/deepseek#context">DeepSeek · 压缩预算</a>）。</p>
+          </article>
+        </div>
+        <figure class="sketch" data-reveal>
+          <figcaption><span class="label-mono">SKETCH</span>带必填字段的压缩：约束原文照抄，最近 K 步原样保留，切分点不拆开工具调用。</figcaption>
+          <pre class="code-sketch"><code><span class="k">const</span> SUMMARY_SCHEMA = <span class="s">`按以下标题输出，缺项写“无”：
+## 目标与验收标准
+## 用户约束（逐字引用，不改写）
+## 已做决定（每条附理由）
+## 已修改的文件
+## 已知问题 / 不要碰的地方
+## 下一步`</span>;
+
+<span class="k">async function</span> compact(state: AgentState, keepSteps = <span class="n">5</span>) {
+  <span class="k">let</span> cut = stepBoundary(state.messages, -keepSteps);          <span class="c">// 退到完整的步边界：调用与结果不拆开</span>
+  <span class="k">const</span> summary = <span class="k">await</span> model.complete({
+    system: <span class="s">"你在为一个仍在进行的任务写交接摘要。"</span> + SUMMARY_SCHEMA,
+    messages: state.messages.slice(<span class="n">0</span>, cut),
+    max_tokens: <span class="n">4_000</span>,
+  });
+  state.messages = [
+    { role: <span class="s">"user"</span>, content: <span class="s">`[此前进展的摘要]\n${</span>summary<span class="s">}`</span> },
+    ...state.messages.slice(cut),
+  ];
+  state.instructionFiles = <span class="k">await</span> reloadInstructionFiles();      <span class="c">// 长期规则从磁盘重新读，不靠摘要</span>
+  <span class="k">await</span> appendEvent({ type: <span class="s">"compaction"</span>, cut, summaryTokens: countTokens(summary) });
+}</code></pre>
+        </figure>
+        <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol>
+          <li>固定前缀 20k，每步新增约 3.6k（动作 0.6k、观察 3k），阈值 160k（200k 的 80%）：大约第 40 步触发第一次压缩。</li>
+          <li>压缩后保留摘要 4k 和最近 5 步，约 42k；之后每 30 多步再压一次，150 步共压 4 次。每次压缩还要多读一遍约 160k 的上下文。</li>
+          <li>不做任何处理：第 52 步就超过 200k 窗口，任务中断。</li>
+          <li>只遮蔽旧观察：每步只留下 0.6k 的动作和 20 token 的占位，150 步时上下文约 127k，从未触发阈值，总输入比摘要方案少约 17%，而且没有发生有损的摘要。</li>
+        </ol></div>
+        <p class="topic-note predict"><strong>先猜：</strong>把任务拉长到 400 步，“只遮蔽”还能跑完吗？“遮蔽 + 摘要”会压缩几次？</p>
+        <div class="machine" id="cx-sawtooth" data-verdict="warn" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>压缩锯齿</strong></span><span class="label-mono" data-status>摘要压缩</span></div>
+          <div class="machine-body calc-layout">
+            <div class="calc-controls">
+              <fieldset><legend>策略</legend><div class="radio-row">
+                <label><input type="radio" name="cx-strat" value="0" data-var="strat">不处理</label>
+                <label><input type="radio" name="cx-strat" value="1" data-var="strat">只遮蔽旧观察</label>
+                <label><input type="radio" name="cx-strat" value="2" data-var="strat" checked>摘要压缩</label>
+                <label><input type="radio" name="cx-strat" value="3" data-var="strat">遮蔽 + 摘要</label>
+              </div></fieldset>
+              <label>任务步数 <span data-show="steps">150</span><input type="range" min="20" max="400" step="10" value="150" data-var="steps"></label>
+              <label>每步观察 <span data-show="obs">3k</span><input type="range" min="0.5" max="10" step="0.5" value="3" data-var="obs"></label>
+              <label>压缩阈值 <span data-show="th">80%</span><input type="range" min="50" max="95" step="5" value="80" data-var="th"></label>
+              <label>摘要大小 <span data-show="summary">4k</span><input type="range" min="1" max="20" step="1" value="4" data-var="summary"></label>
+              <label>保留最近几步 <span data-show="keep">5</span><input type="range" min="1" max="10" step="1" value="5" data-var="keep"></label>
+              <div class="calc-presets"><button class="cbtn" type="button" data-preset='{"steps":400,"strat":1}'>400 步 · 只遮蔽</button><button class="cbtn" type="button" data-preset='{"steps":400,"strat":3}'>400 步 · 遮蔽 + 摘要</button></div>
+            </div>
+            <div class="calc-view">
+              <dl class="calc-readouts"><div class="is-key"><dt>完成步数</dt><dd data-out="done">150 / 150</dd></div><div><dt>总输入</dt><dd data-out="total">14.69M</dd></div><div><dt>摘要次数</dt><dd data-out="events">4</dd></div><div><dt>峰值上下文</dt><dd data-out="peak">157.2k</dd></div></dl>
+              <div data-view><svg viewBox="0 0 520 210" role="img" aria-label="每次请求的上下文大小随步数变化；横线分别是压缩阈值和 200k 窗口"><text class="tick" x="38" y="188" text-anchor="end">0k</text><line class="grid" x1="44" x2="508" y1="184" y2="184"/><text class="tick" x="38" y="106.1" text-anchor="end">100k</text><line class="grid" x1="44" x2="508" y1="102.1" y2="102.1"/><text class="tick" x="38" y="24.2" text-anchor="end">200k</text><line class="grid" x1="44" x2="508" y1="20.2" y2="20.2"/><line class="axis" x1="44" x2="508" y1="184" y2="184"/><rect class="mark-deny" x="44" y="19.4" width="464" height="1.5"/><rect class="mark-mute" x="44" y="52.2" width="464" height="1.5"/><text class="tick" x="506" y="48" text-anchor="end">阈值 160k</text><polyline class="line-accent" points="44,167.6 47.1,164.7 50.2,161.7 53.3,158.8 56.5,155.8 59.6,152.9 62.7,149.9 65.8,147 68.9,144 72,141.1 75.1,138.1 78.3,135.2 81.4,132.2 84.5,129.3 87.6,126.3 90.7,123.4 93.8,120.4 96.9,117.5 100.1,114.5 103.2,111.6 106.3,108.6 109.4,105.7 112.5,102.8 115.6,99.8 118.7,96.9 121.9,93.9 125,91 128.1,88 131.2,85.1 134.3,82.1 137.4,79.2 140.5,76.2 143.7,73.3 146.8,70.3 149.9,67.4 153,64.4 156.1,61.5 159.2,58.5 162.3,55.6 165.4,149.6 168.6,146.7 171.7,143.7 174.8,140.8 177.9,137.8 181,134.9 184.1,131.9 187.2,129 190.4,126 193.5,123.1 196.6,120.1 199.7,117.2 202.8,114.2 205.9,111.3 209,108.3 212.2,105.4 215.3,102.4 218.4,99.5 221.5,96.5 224.6,93.6 227.7,90.6 230.8,87.7 234,84.7 237.1,81.8 240.2,78.8 243.3,75.9 246.4,72.9 249.5,70 252.6,67 255.8,64.1 258.9,61.1 262,58.2 265.1,55.2 268.2,149.6 271.3,146.7 274.4,143.7 277.6,140.8 280.7,137.8 283.8,134.9 286.9,131.9 290,129 293.1,126 296.2,123.1 299.4,120.1 302.5,117.2 305.6,114.2 308.7,111.3 311.8,108.3 314.9,105.4 318,102.4 321.2,99.5 324.3,96.5 327.4,93.6 330.5,90.6 333.6,87.7 336.7,84.7 339.8,81.8 343,78.8 346.1,75.9 349.2,72.9 352.3,70 355.4,67 358.5,64.1 361.6,61.1 364.8,58.2 367.9,55.2 371,149.6 374.1,146.7 377.2,143.7 380.3,140.8 383.4,137.8 386.6,134.9 389.7,131.9 392.8,129 395.9,126 399,123.1 402.1,120.1 405.2,117.2 408.3,114.2 411.5,111.3 414.6,108.3 417.7,105.4 420.8,102.4 423.9,99.5 427,96.5 430.1,93.6 433.3,90.6 436.4,87.7 439.5,84.7 442.6,81.8 445.7,78.8 448.8,75.9 451.9,72.9 455.1,70 458.2,67 461.3,64.1 464.4,61.1 467.5,58.2 470.6,55.2 473.7,149.6 476.9,146.7 480,143.7 483.1,140.8 486.2,137.8 489.3,134.9 492.4,131.9 495.5,129 498.7,126 501.8,123.1 504.9,120.1 508,117.2"/><text class="tick" x="44" y="202">第 1 步</text><text class="tick" x="508" y="202" text-anchor="end">第 150 步</text></svg></div><!--/view-->
+              <p class="stage-note" data-note>摘要压缩：150 步全部完成，共发送 14.69M 输入 token（约 $44.08，未计缓存）。发生 4 次摘要；每次都要多一次读完整上下文的调用，而且摘要是有损的。</p>
+            </div>
+          </div>
+        </div>
+        <p class="topic-note">计算假设：窗口 200k，固定前缀 20k，每步动作（推理与调用）约 0.6k，占位符约 20 token；摘要调用的输入计入总量；未计缓存与输出。</p>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>摘要越短越好吗？</p><p><strong>答案：</strong>不是。太短会丢掉约束和已知问题，Agent 只能重新踩坑；太长又腾不出空间，很快触发下一次压缩，反复付摘要的钱。合理的做法是按字段写：约束和决定逐字保留，过程细节大胆删；长期有效的规则写进指令文件，从磁盘重新加载，不靠摘要传递。</p><p><strong>带走一句话：</strong>压缩是有损的：先用遮蔽、清理这类可还原的手段，摘要按字段保留约束和决定，长期规则放在压缩不到的地方。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/pi#compaction">Pi · 不拆开调用与结果</a><a href="/grok#context">Grok · 摘要哪里不够</a><a href="/openclaw#compaction">OpenClaw · 压缩不撒谎</a><a href="/hermes#compaction">Hermes · 压缩是否真的有效</a><a href="/deepseek#context">DeepSeek · 压缩预算</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 压缩</summary><ul>
+          <li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic · Effective context engineering：压缩、工具结果清理与结构化笔记</a></li>
+          <li><a href="https://platform.claude.com/docs/en/build-with-claude/context-editing">Claude API 文档 · Context editing：清理会使缓存前缀失效</a></li>
+          <li><a href="https://arxiv.org/abs/2508.21433">Lindenbauer et al., 2025 · The Complexity Trap</a></li>
+          <li><a href="https://code.claude.com/docs/en/memory">Claude Code 文档 · 压缩后哪些指令会重新加载</a></li>
+        </ul></details>
+    </div></section>
+
+    <section class="chapter shell" id="isolation" data-spy>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 07 · CONTEXT ISOLATION</span><h2>让主 Agent 自己调研 4 个候选库，调研笔记把上下文塞到了 195k。</h2><p class="lede">每个库读了十几页文档和几份源码，每份都有用，加起来却挤满了窗口。真正需要留在主线上的，只是“选哪个、为什么、有什么坑”这几百字。先猜：改成 4 个子代理各自调研、只交回约 1.5k 的结论，主线峰值会降到多少？总 token 是升还是降？</p></header>
+        <div class="spread" data-reveal>
+          <article class="prose">
+            <h3>子代理：在别的窗口里读</h3>
+            <p><strong>上下文隔离</strong>（context isolation）把一段需要大量阅读的子任务交给<strong>子代理</strong>（subagent）。子代理有自己的干净上下文，可以花几万 token 去探索，最后只把精简的结论交回主线。Anthropic 的描述是，交回的摘要通常在 1,000 到 2,000 token。</p>
+            <h3>它买到什么，又花掉什么</h3>
+            <p>Anthropic 的多代理研究系统给了一组量级：单个 Agent 用的 token 大约是普通对话的 4 倍，多代理系统大约是 15 倍。在他们的内部研究评测上，Opus 4 做主代理、Sonnet 4 做子代理的系统比单代理 Opus 4 高出 90.2%；在 BrowseComp 上，token 用量一项就解释了 80% 的表现差异。也就是说，多代理的优势很大一部分来自“花更多 token、并行地探索更广”。</p>
+            <p>同一篇文章也说明了适用范围：需要所有代理共享同一份上下文、或者代理之间依赖很多的任务，目前不适合拆成多代理；大多数编码任务里真正能并行的部分比调研少。</p>
+            <h3>交回什么</h3>
+            <p>子代理的返回要有固定结构：结论、证据、置信度和没解决的问题。详细材料写进文件，只把路径交回主线；文章也提到让子代理把产出直接写进文件系统，避免层层转述走样。主代理需要细节时，再按路径读取。</p>
+          </article>
+          <article class="lesson-brief">
+            <span class="label-mono">WHEN</span>
+            <h3>适合隔离的三个信号</h3>
+            <p>要读的多、要留的少；几个子任务彼此独立，可以并行；子任务的过程细节对主线后续的步骤没用。反过来，如果子任务要频繁地和主线来回确认，或者几个子任务要改同一批文件，隔离只会增加协调成本（见 <a href="/multi-agent#delegation">多 Agent 专题 · 任务委派</a>）。</p>
+          </article>
+        </div>
+        <figure class="sketch" data-reveal>
+          <figcaption><span class="label-mono">SKETCH</span>委派：给子代理明确的任务、预算和返回格式，主线只收结论和路径。</figcaption>
+          <pre class="code-sketch"><code><span class="k">type</span> Finding = { conclusion: <span class="n">string</span>; evidence: <span class="n">string</span>[]; confidence: <span class="s">"high"</span> | <span class="s">"medium"</span> | <span class="s">"low"</span>; open: <span class="n">string</span>[]; notesPath: <span class="n">string</span> };
+
+<span class="k">async function</span> research(lib: <span class="n">string</span>, brief: <span class="n">string</span>): Promise&lt;Finding&gt; {
+  <span class="k">const</span> sub = spawnAgent({
+    system: RESEARCHER_PROMPT,                                  <span class="c">// 自己的上下文，从零开始</span>
+    tools: [<span class="s">"web_search"</span>, <span class="s">"web_fetch"</span>, <span class="s">"read_file"</span>, <span class="s">"write_file"</span>], <span class="c">// 只读加写笔记，不能改代码</span>
+    budget: { maxSteps: <span class="n">20</span>, maxInputTokens: <span class="n">400_000</span> },
+  });
+  <span class="k">return</span> sub.run(
+    <span class="s">`评估 ${</span>lib<span class="s">} 是否适合：${</span>brief<span class="s">}\n`</span> +
+    <span class="s">`详细笔记写入 notes/${</span>lib<span class="s">}.md；最终只返回符合 Finding 结构的 JSON，conclusion 不超过 300 字。`</span>,
+  );
+}
+
+<span class="k">const</span> findings = <span class="k">await</span> Promise.all(CANDIDATES.map((lib) =&gt; research(lib, brief))); <span class="c">// 并行</span>
+<span class="c">// 主线上下文只增加 4 份 Finding（约 1.5k 一份）；需要细节时再 read_file(notesPath)</span></code></pre>
+        </figure>
+        <p class="topic-note predict"><strong>先猜：</strong>点“主线马上结束、探索 ×3”：只有 2 个子任务、子代理探索得更广、主线调研后立刻结束。委派还会更省 token 吗？</p>
+        <div class="machine" id="cx-delegate" data-verdict="ok" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>委派的账</strong></span><span class="label-mono" data-status>4 subagents · ×1 breadth</span></div>
+          <div class="machine-body calc-layout">
+            <div class="calc-controls">
+              <label>子任务数 <span data-show="n">4</span><input type="range" min="1" max="8" step="1" value="4" data-var="n"></label>
+              <label>每个子任务的探索量 <span data-show="explore">40k</span><input type="range" min="5" max="100" step="5" value="40" data-var="explore"></label>
+              <label>每个子任务的步数 <span data-show="steps">10</span><input type="range" min="3" max="30" step="1" value="10" data-var="steps"></label>
+              <label>交回的摘要 <span data-show="ret">1.5k</span><input type="range" min="0.5" max="5" step="0.5" value="1.5" data-var="ret"></label>
+              <label>共享背景（每个子代理都要读） <span data-show="brief">10k</span><input type="range" min="0" max="40" step="1" value="10" data-var="brief"></label>
+              <label>调研后主线还要走几步 <span data-show="after">20</span><input type="range" min="0" max="60" step="1" value="20" data-var="after"></label>
+              <label>子代理探索广度 <span data-show="wide">×1</span><input type="range" min="1" max="4" step="0.5" value="1" data-var="wide"></label>
+              <div class="calc-presets"><button class="cbtn" type="button" data-preset='{"n":2,"wide":3,"after":0}'>主线马上结束、探索 ×3</button><button class="cbtn" type="button" data-preset='{"explore":5}'>每个只读 5k</button></div>
+            </div>
+            <div class="calc-view">
+              <dl class="calc-readouts"><div class="is-key"><dt>委派 · 主线峰值</dt><dd data-out="mainPeak">41.8k</dd></div><div><dt>自己做 · 峰值</dt><dd data-out="selfPeak">195k</dd></div><div><dt>自己做 · 总输入</dt><dd data-out="selfTotal">8.11M</dd></div><div><dt>委派 · 总输入</dt><dd data-out="delTotal">2.58M</dd></div></dl>
+              <div data-view><svg class="topic-bars" viewBox="0 0 360 200" role="img" aria-label="自己做 · 主线峰值 195k，委派 · 主线峰值 41.8k，委派 · 子代理峰值 58.5k，自己做 · 总输入 8.11M，委派 · 总输入 2.58M"><g transform="translate(0 0)"><text class="bar-label" x="0" y="13">自己做 · 主线峰值</text><rect class="bar bar-mute" x="0" y="19" width="7.5" height="12" rx="3"/><text class="bar-value" x="13.5" y="29.5">195k</text></g><g transform="translate(0 40)"><text class="bar-label" x="0" y="13">委派 · 主线峰值</text><rect class="bar bar-accent" x="0" y="19" width="2" height="12" rx="3"/><text class="bar-value" x="8" y="29.5">41.8k</text></g><g transform="translate(0 80)"><text class="bar-label" x="0" y="13">委派 · 子代理峰值</text><rect class="bar bar-ok" x="0" y="19" width="2.3" height="12" rx="3"/><text class="bar-value" x="8.3" y="29.5">58.5k</text></g><g transform="translate(0 120)"><text class="bar-label" x="0" y="13">自己做 · 总输入</text><rect class="bar bar-mute" x="0" y="19" width="312.8" height="12" rx="3"/><text class="bar-value" x="318.8" y="29.5">8.11M</text></g><g transform="translate(0 160)"><text class="bar-label" x="0" y="13">委派 · 总输入</text><rect class="bar bar-accent" x="0" y="19" width="99.4" height="12" rx="3"/><text class="bar-value" x="105.4" y="29.5">2.58M</text></g></svg></div><!--/view-->
+              <p class="stage-note" data-note>4 个子任务各探索约 40k。自己做时，这些探索全部留在主上下文，峰值 195k，之后 20 步还要一直背着它。委派后，主线只收到 4 份约 1.5k 的摘要，峰值 41.8k。这里总 token 也更少，主要因为探索内容不再被主线后续每一步重付。</p>
+            </div>
+          </div>
+        </div>
+        <p class="topic-note">计算假设：主线固定前缀 15k，子代理 8k，任务说明 0.5k；探索量均匀分布在各步；调研后的每一步新增 0.5k；未计缓存、输出与并行带来的时间差。</p>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>子代理只交回 1.5k 的摘要，主 Agent 后来需要某个细节，怎么办？</p><p><strong>答案：</strong>让子代理把完整笔记写进文件，摘要里带上路径、关键证据的出处和置信度。主 Agent 需要时按路径读取那一段，而不是重新派一个子代理从头调研。返回格式要事先约定，摘要里写明“还没确认的问题”，主线才知道哪里不能直接信。</p><p><strong>带走一句话：</strong>隔离买到的是干净的主上下文：让子代理在自己的窗口里读，主线只收结论和取回细节的路径。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/opencode#subagent">OpenCode · 子代理如何回报</a><a href="/grok#agents">Grok · 子代理治理</a><a href="/multi-agent#delegation">多 Agent 专题 · 任务委派</a><a href="/multi-agent#communication">多 Agent 专题 · 通信与共享</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 上下文隔离</summary><ul>
+          <li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic · Effective context engineering：子代理返回 1,000–2,000 token 摘要</a></li>
+          <li><a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic · How we built our multi-agent research system：token 量级与适用范围</a></li>
+        </ul></details>
+    </section>
+
+    <section class="chapter band-edge" id="failure" data-spy><div class="shell">
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 08 · FAILURE MODES</span><h2>跑到第 300 步，Agent 开始一遍遍重复几十步前试过的命令。</h2><p class="lede">没有报错，没有超出窗口，每一步看起来都“合理”，只是它在原地打转。重启一个新会话、把同样的任务交给它，十几步就做完了。先判断：这是上下文太长、里面混进了错误信息、工具太多，还是前后信息互相矛盾？</p></header>
+        <div class="spread" data-reveal>
+          <article class="prose">
+            <h3>四种失败模式</h3>
+            <p>Drew Breunig 把长上下文的失败归成四类。<strong>污染</strong>（context poisoning）：一个幻觉或错误进入上下文，之后不断被引用。<strong>分心</strong>（context distraction）：上下文太长，模型过度依赖它，而不是用训练中学到的能力。<strong>混淆</strong>（context confusion）：多余的内容拉低回答质量。<strong>冲突</strong>（context clash）：新加入的信息或工具和已有内容矛盾。</p>
+            <h3>文中引用的数字</h3>
+            <p>Gemini 玩宝可梦的 Agent，上下文远超 10 万 token 后，倾向于重复历史里的动作，而不是制定新计划。Databricks 的研究里，Llama 3.1 405b 的正确率在约 32k token 处开始下降，更小的模型更早。伯克利函数调用排行榜上，给的工具多于一个时，每个模型的表现都会下降。Microsoft 与 Salesforce 把完整提示拆成几轮依次给出，结果平均下降 39%，o3 从 98.1 降到 64.1。</p>
+            <h3>Manus 补充的两条</h3>
+            <p><strong>保留失败：</strong>把错误和报错栈留在上下文里，模型会据此调整，少犯同样的错。注意这和“污染”不矛盾：要保留的是真实发生过的失败，要清除的是没被证实的结论。<strong>警惕模式惯性：</strong>历史里重复的动作和观察会让模型照着模仿；在序列化格式和措辞上加入少量受控的变化，可以打破这种惯性。</p>
+            <h3>排查顺序</h3>
+            <p>先把出问题那一步的真实请求导出来，按第 1 章的账本看每一块的大小；再找重复的动作序列和被反复引用的“事实”；最后试着裁掉一部分（比如去掉一半工具、只保留最近 20 步），看行为是否恢复。能复现、能二分，才能定位。</p>
+          </article>
+          <article class="lesson-brief">
+            <span class="label-mono">ANSWER</span>
+            <h3>原地打转，多半是分心</h3>
+            <p>上下文很长、动作在重复、开新会话就好，这是分心的典型表现。处理方式是压缩或重开，并把目标和进度写成结构化笔记带过去。如果它重复的是同一个基于错误前提的方案，就要同时检查污染。</p>
+          </article>
+        </div>
+        <div class="table-wrap" data-reveal>
+          <table class="num-table">
+            <caption>四种失败模式的症状与处理</caption>
+            <thead><tr><th>模式</th><th>典型症状</th><th>先检查</th><th>处理</th></tr></thead>
+            <tbody>
+              <tr><td>污染</td><td>坚持一个不存在的事实或目标</td><td>这个“事实”第一次出现在哪一步</td><td>写入前校验；带干净摘要重开</td></tr>
+              <tr><td>分心</td><td>重复旧动作，不再规划</td><td>上下文长度、重复的动作序列</td><td>压缩或重开；结构化笔记</td></tr>
+              <tr><td>混淆</td><td>调用无关工具，答非所问</td><td>工具数量、无关文档的占比</td><td>按任务裁剪工具和资料</td></tr>
+              <tr><td>冲突</td><td>抓着早期的错误假设不放</td><td>需求是否分多轮补齐</td><td>汇总成完整说明，重新开始</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="topic-note predict"><strong>先猜：</strong>六个症状，先在心里归到四种模式之一（或者别的原因），再点开看诊断和处理。</p>
+        <div class="machine" id="cx-diagnose" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>症状诊断</strong></span><span class="label-mono" data-status>选择一个症状</span></div><div class="machine-body atlas-layout"><div class="atlas-choices"><button class="layer-row" type="button" data-key="repeat" aria-pressed="false">一遍遍重复几十步前的动作</button><button class="layer-row" type="button" data-key="ghost" aria-pressed="false">坚持一个不存在的事实</button><button class="layer-row" type="button" data-key="tools" aria-pressed="false">工具一多就调无关的工具</button><button class="layer-row" type="button" data-key="clash" aria-pressed="false">需求分几轮补齐后答偏</button><button class="layer-row" type="button" data-key="middle" aria-pressed="false">长文档中间的约束被忽略</button><button class="layer-row" type="button" data-key="copy" aria-pressed="false">批量处理时一直照抄前例</button></div><div class="atlas-detail" data-detail><span class="label-mono">DIAGNOSIS</span><h3>点一个症状</h3><p>看它最可能属于哪种失败模式，以及先做什么。</p></div></div></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>Agent 在一个错误假设上越走越远，最好的办法是在对话里告诉它“你错了”吗？</p><p><strong>答案：</strong>常常不够。错误假设和基于它的几十步推理都还在上下文里，你的纠正只是又多了一条和它们冲突的信息。更有效的是重开：写一份干净的摘要，记下已证实的事实、已排除的方案和排除的证据，不带那段错误的推理过程。</p><p><strong>带走一句话：</strong>上下文出问题时先看真实请求：是太长、被污染、内容冲突还是工具过多，各有各的修法。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/harness#observability">Harness 专题 · 可观测性</a><a href="/eval#trajectory">评测专题 · 轨迹分析</a><a href="/tools#selection">工具专题 · 规模与选择</a><a href="/codex#context">Codex · 界面与模型输入的差别</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 失败模式</summary><ul>
+          <li><a href="https://www.dbreunig.com/2025/06/22/how-contexts-fail-and-how-to-fix-them.html">Drew Breunig · How Long Contexts Fail（2025-06）</a></li>
+          <li><a href="https://www.dbreunig.com/2025/06/26/how-to-fix-your-context.html">Drew Breunig · How to Fix Your Context（2025-06）</a></li>
+          <li><a href="https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus">Manus · 保留失败、背诵目标与模式惯性</a></li>
+          <li><a href="https://www.trychroma.com/research/context-rot">Chroma · Context Rot</a></li>
+        </ul></details>
+    </div></section>
+
+    <section class="chapter shell" id="practice" data-spy>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 09 · CONTEXT REVIEW</span><h2>评审一个 4 小时的迁移任务：做到一半，Agent 开始违反第一轮定下的规则。</h2><p class="lede">任务是把一个 Node 服务的 120 个文件从回调风格迁移到 async/await。第一轮用户说得很清楚：“不要改任何对外导出的函数签名。”前两个小时一切正常，第三个小时开始，Agent 改了三个公开函数的签名，测试也跟着改了。先判断：这是模型能力不够，还是上下文出了问题？如果是后者，问题出在哪几块？</p></header>
+        <div class="spread" data-reveal>
+          <article class="prose">
+            <h3>事故时的请求账本</h3>
+            <p>系统提示 5k；工具定义 30k（接了 3 个 MCP 服务器，任务只用到文件读写、搜索和跑测试）；CLAUDE.md 6k（600 行，大部分是目录说明）；历史和工具结果约 120k，其中每次跑测试的完整输出约 20k。上下文在第 2 小时前后压缩过两次，摘要是自由格式的。“不要改导出签名”这句话只在第一轮的用户消息里出现过。</p>
+            <h3>链条</h3>
+            <p>规则只在对话里 → 第一次压缩后变成摘要里的半句话 → 第二次压缩后没了。同时，每次请求背着 30k 用不到的工具和 6k 的目录说明，测试输出原样留在历史里。没有任何机制检查导出签名，所以违规也没被拦下。</p>
+          </article>
+          <article class="lesson-brief">
+            <span class="label-mono">ROOT CAUSE</span>
+            <h3>规则放错了地方</h3>
+            <p>一条贯穿全程的约束，被当成一次性的对话内容处理。它应该写进会被重新加载的指令文件，出现在压缩摘要的必填字段里，并且由 CI 检查兜底。</p>
+          </article>
+        </div>
+        <div class="table-wrap" data-reveal>
+          <table class="num-table">
+            <caption>上下文评审检查表</caption>
+            <thead><tr><th>检查项</th><th>现状</th><th>修改</th></tr></thead>
+            <tbody>
+              <tr><td>长期约束放在哪</td><td>只在第一轮用户消息里</td><td>写进根目录 AGENTS.md / CLAUDE.md；压缩后重新加载；CI 检查导出签名</td></tr>
+              <tr><td>指令文件</td><td>600 行，多是能从代码推出来的目录说明</td><td>精简到 200 行以内，只留约定、坑和命令</td></tr>
+              <tr><td>工具定义</td><td>30k，三个服务器全量常驻</td><td>按任务裁剪到约 8k，其余延迟加载</td></tr>
+              <tr><td>工具结果</td><td>测试输出每次 20k，原样留在历史</td><td>只回注失败用例和摘要，全文落盘；旧结果遮蔽</td></tr>
+              <tr><td>压缩</td><td>自由格式摘要</td><td>按必填字段写，约束逐字保留；阈值留出摘要调用的空间</td></tr>
+              <tr><td>任务状态</td><td>只存在于对话里</td><td>进度文件记录已迁移和待迁移的文件，配合 git 提交，可随时重开会话</td></tr>
+              <tr><td>缓存</td><td>系统提示里有当前时间</td><td>时间移到最新消息；监控缓存命中率</td></tr>
+              <tr><td>隔离</td><td>单个会话做完 120 个文件</td><td>每批文件一个干净的会话或子代理，主线只看进度文件</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>为什么不直接换一个 1M 窗口的模型，省掉压缩？</h4><div class="qa"><details><summary>展开参考答案</summary><div class="ans"><p>窗口变大只推迟了压缩，没有解决根因：规则仍然只在对话里，随着上下文变长越来越难被注意到（第 2 章）。每次请求也更贵、更慢，几十份测试输出会被每一步重付。正确的顺序是先把规则放对位置、把结果变小，再决定需要多大的窗口。</p></div></details></div></div>
+        <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>压缩摘要里，哪些内容必须逐字保留？</h4><div class="qa"><details><summary>展开参考答案</summary><div class="ans"><p>用户给的约束和验收标准（逐字引用）、已经做出的关键决定和理由、改过和还没改的文件清单、已知问题和明确不要碰的地方。过程性的内容，比如读过哪些文件、试过哪些命令，可以只留结论。更稳妥的是，前几项根本不靠摘要：约束在指令文件里，文件清单在进度文件里，摘要只负责“最近在做什么”。</p></div></details></div></div>
+        <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>怎样证明新的上下文策略真的更好？</h4><div class="qa"><details><summary>展开参考答案</summary><div class="ans"><p>用同一批迁移任务（包括这个 120 个文件的仓库）在新旧配置下各跑多次，比较完成率、约束违规次数、总 token 与费用、缓存命中率、压缩次数，以及开新会话后能否从进度文件继续。约束违规要求为零，而且要专门设计“规则只在第一轮说过”的用例。评测设计见<a href="/eval#environments">评测专题 · 评测环境</a>。</p></div></details></div></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>这次违规的根因是模型能力不够吗？</p><p><strong>答案：</strong>主要不是。根因在上下文：一条全程有效的约束只出现在对话里，经过两次自由格式的压缩后消失；而大量用不到的工具和原样回注的测试输出，让上下文更长、约束更难被注意到。修法是把约束放进会被重新加载的文件和摘要必填字段，再用 CI 兜底。</p><p><strong>带走一句话：</strong>评审上下文时逐块问：占多少、放在哪、会不会被压缩掉、能不能被缓存、出错后能不能从外部状态恢复。</p></div>
+        <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/harness#practice">Harness 专题 · 设计评审</a><a href="/tools#practice">工具专题 · 工具评审</a><a href="/memory#taxonomy">记忆专题 · 记忆分层</a><a href="/openclaw#memory">OpenClaw · 四种“记忆”</a></div>
+        <details class="course-evidence" data-reveal><summary>参考资料 · 长任务的上下文</summary><ul>
+          <li><a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">Anthropic · Effective harnesses for long-running agents：进度文件与跨会话状态</a></li>
+          <li><a href="https://code.claude.com/docs/en/memory">Claude Code 文档 · CLAUDE.md 的写法、长度建议与压缩后的重新加载</a></li>
+          <li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic · Effective context engineering for AI agents</a></li>
+        </ul></details>
+    </section>
+  </main>
+  <footer class="site"><div class="shell"><span>Agent 工程手册 · 技术专题 · 上下文工程</span><div><a href="/harness">Agent Harness</a> · <a href="/tools">工具管理</a> · <a href="/memory">记忆管理</a> · <a href="/rag">RAG</a> · <a href="/eval">Agent 评测</a> · <a href="/multi-agent">多 Agent</a> · <a href="#top">返回顶部 ↑</a></div></div></footer>
+  <script type="module" src="/src/topics/context.ts"></script>
+</body>
+</html>

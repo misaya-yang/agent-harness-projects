@@ -59,7 +59,7 @@ function initLoopStepper(): void {
     led?.classList.toggle("is-run", index >= 0 && index < steps.length - 1);
     led?.classList.toggle("is-done", index === steps.length - 1);
   };
-  const reset = () => { clearInterval(timer); index = -1; if (log) log.innerHTML = ""; if (note) note.textContent = "逐步观察一条 Telegram 消息怎样穿过三层循环，并结束这轮任务。"; draw(); };
+  const reset = () => { clearInterval(timer); index = -1; if (log) log.innerHTML = ""; if (note) note.textContent = "先猜：这一轮里，哪几步是外层、中层、内层在做决定？单步走一遍。"; draw(); };
   const step = () => { if (index < steps.length - 1) { index += 1; draw(); } else clearInterval(timer); };
   qs<HTMLButtonElement>(root, "[data-step]")?.addEventListener("click", step);
   qs<HTMLButtonElement>(root, "[data-run]")?.addEventListener("click", () => { clearInterval(timer); if (index === steps.length - 1) reset(); step(); timer = window.setInterval(step, 560); });
@@ -436,7 +436,7 @@ function initApprovalGates(): void {
     cursor = 0; decided = null;
     if (log) log.innerHTML = "";
     steps.forEach((item) => item.classList.remove("is-now", "is-done"));
-    if (note) note.textContent = "本例使用 Telegram 互动审批和默认拒绝回退。推进到等待决议后，比较批准、拒绝和超时。";
+    if (note) note.textContent = "先猜：批准之后，命令就一定会执行吗？推进到等待决议，再比较批准、拒绝和超时。";
     if (status) status.textContent = "闸门 0/6 · idle";
     led?.classList.remove("is-run", "is-done", "is-halt");
     // 不碰 [data-reset]：它自己的 150ms 脉冲会被这里的同步清除杀掉

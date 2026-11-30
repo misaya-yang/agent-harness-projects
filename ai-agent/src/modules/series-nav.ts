@@ -1,5 +1,6 @@
 import { getCourseProgress } from "./learning-progress";
 import { topicCourses } from "../topic-catalog";
+import { reviewCategories } from "../review-catalog";
 
 type Track = "topic" | "project";
 type AgentCourse = {
@@ -130,7 +131,13 @@ export function initSeriesNav(): void {
             <nav aria-label="选择${trackNames[track]}">${courseItems(currentId, track)}</nav>
             <div class="series-panel-head"><span>${trackNames[other]}</span><small>${courses.filter((course) => course.track === other).length} 门</small></div>
             <nav aria-label="选择${trackNames[other]}">${courseItems(currentId, other)}</nav>
-            <p>技术专题归纳通用做法，项目课程对照真实源码</p>
+            <div class="series-panel-head"><a href="/#interview-qa">面试 QA</a></div>
+            <nav aria-label="选择面试问答">
+              ${reviewCategories.map(({ slug, title }) => `
+                <a class="series-option series-review" href="/agent-applications/${slug}">
+                  <span class="series-copy"><strong>${title}</strong></span>
+                </a>`).join("")}
+            </nav>
           </div>
         </details>`;
 

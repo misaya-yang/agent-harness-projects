@@ -23,7 +23,7 @@
     <a class="skip-link" href="#main">跳到学习路径</a>
     <header class="atlas-head">
       <a class="atlas-brand" href="/" aria-current="page"><img src="/atlas-mark.svg" width="32" height="32" alt="">Agent 工程手册</a>
-      <nav aria-label="首页导航"><a href="#topics">技术专题</a><a href="#cases">项目课程</a><a href="#path">学习路径</a></nav>
+      <nav aria-label="首页导航"><a href="#topics">技术专题</a><a href="#cases">项目课程</a><a href="#interview-qa">面试 QA</a><a href="#path">学习路径</a></nav>
       <button class="theme-btn" type="button" data-theme-toggle><span aria-hidden="true" data-theme-icon>☀</span><span data-theme-label>浅色模式</span></button>
     </header>
     <main id="main">
@@ -77,6 +77,53 @@
           <a class="project-card" href="/openclaw" data-keywords="网关、自动化、mailbox、存储"><span class="project-top"><i aria-hidden="true" class="lang-typescript"></i>TypeScript<code>3c8c7bf781</code></span><strong>OpenClaw</strong><span class="project-question">网关按会话接收不同通道的输入，每次运行都有独立的执行预算。</span><span class="project-arrow" aria-hidden="true">↗</span></a>
           <a class="project-card" href="/hermes" data-keywords="会话租约、网关、记忆、技能"><span class="project-top"><i aria-hidden="true" class="lang-python"></i>Python<code>c7a3fe245d</code></span><strong>Hermes Agent</strong><span class="project-question">持久租约标识活动回合的执行者；后台复盘可为后续会话保存经验。</span><span class="project-arrow" aria-hidden="true">↗</span></a>
         </div><p data-case-empty role="status" hidden>没有匹配的课程。可以试试「工具」或「记忆」。</p>
+      </section>
+      <section class="atlas-topics atlas-wrap" id="interview-qa" aria-labelledby="interview-qa-title">
+        <div class="atlas-section-head"><div><h2 id="interview-qa-title">面试 QA</h2><p>每页先给出几条好记的心法，再分层练每一道题：先想、一句话记住、参考答案、常见误答和追问。答完自评，下次只练没掌握的。</p></div></div>
+        <div class="atlas-topic-cards">
+          <a class="topic-card" href="/agent-applications/harness">
+            <span class="topic-card-top">27 道问答 · 8 条心法</span>
+            <strong>Harness 工程</strong>
+            <span class="topic-card-question">工具执行到一半断了，Agent 怎么判断该重试，还是先查结果？</span>
+            <span class="topic-card-chapters">工具与权限 · 上下文 · 故障恢复 · 系统设计</span>
+            <span class="project-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="topic-card" href="/agent-applications/tools">
+            <span class="topic-card-top">20 道问答 · 6 条心法</span>
+            <strong>工具管理</strong>
+            <span class="topic-card-question">工具多起来以后，怎样分清是没找到工具、选错了工具，还是执行错了？</span>
+            <span class="topic-card-chapters">接口设计 · 工具选择 · 执行与回执</span>
+            <span class="project-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="topic-card" href="/agent-applications/memory">
+            <span class="topic-card-top">20 道问答 · 6 条心法</span>
+            <strong>记忆管理</strong>
+            <span class="topic-card-question">用户说“这次用英文”，下次还该照做吗？</span>
+            <span class="topic-card-chapters">写入时机 · 召回 · 更正与遗忘</span>
+            <span class="project-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="topic-card" href="/agent-applications/multi-agent">
+            <span class="topic-card-top">20 道问答 · 6 条心法</span>
+            <strong>多代理</strong>
+            <span class="topic-card-question">六条调查线索交给六个代理，什么情况下反而更慢？</span>
+            <span class="topic-card-chapters">任务拆分 · 协作 · 汇总与验证</span>
+            <span class="project-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="topic-card" href="/agent-applications/langchain">
+            <span class="topic-card-top">20 道问答 · 6 条心法</span>
+            <strong>LangChain 框架</strong>
+            <span class="topic-card-question">等待审批的节点恢复时，为什么可能发出第二封邮件？</span>
+            <span class="topic-card-chapters">Python v1 · LangGraph · 检查点与中断</span>
+            <span class="project-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="topic-card" href="/agent-applications/frontier">
+            <span class="topic-card-top">20 道问答 · 7 条心法</span>
+            <strong>前沿资讯</strong>
+            <span class="topic-card-question">MCP 文件传输草案、工具网关公测和记忆实验，各自能说明什么？</span>
+            <span class="topic-card-chapters">2026 年 11 月 · MCP · LangSmith · Agent 记忆</span>
+            <span class="project-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
       </section>
       <section class="atlas-path atlas-wrap" id="path" aria-labelledby="path-title">
         <div class="atlas-section-head"><div><h2 id="path-title">按主题学习</h2></div><p>每个主题从一个故障现场开始。先判断系统走到了哪一步，再用下方的项目章节核对。</p></div>

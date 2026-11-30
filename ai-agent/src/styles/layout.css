@@ -120,6 +120,7 @@
   text-decoration: none;
 }
 .series-option:hover { background: var(--accent-wash); }
+.series-review .series-copy { grid-column: 2 / -1; }
 .series-option[aria-current="page"] { background: var(--accent-wash); box-shadow: inset 2px 0 var(--accent-vivid); }
 .series-index { color: var(--accent); font-family: var(--ff-mono); font-size: .69rem; }
 .series-copy { display: grid; min-width: 0; }

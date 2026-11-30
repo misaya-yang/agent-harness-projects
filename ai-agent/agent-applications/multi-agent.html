@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从一次并行调查讲到交付：怎样划分任务、交换证据，以及验证并行带来的收益。">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="多代理 · 复习问答">
+  <meta property="og:description" content="从一次并行调查讲到交付：怎样划分任务、交换证据，以及验证并行带来的收益。">
+  <meta property="og:url" content="https://harness.lvy-u.chatgpt.site/agent-applications/multi-agent">
+  <link rel="canonical" href="https://harness.lvy-u.chatgpt.site/agent-applications/multi-agent">
+  <link rel="icon" href="/atlas-mark.svg" type="image/svg+xml">
+  <title>多代理 · 复习问答 · Agent 工程手册</title>
+  <link rel="stylesheet" href="/src/styles/review.css">
+  <script>try{const t=localStorage.getItem("codex-atlas-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}</script>
+</head>
+<body class="home-page review-page">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="atlas-head">
+    <a class="atlas-brand" href="/"><img src="/atlas-mark.svg" width="32" height="32" alt="">Agent 工程手册</a>
+    <nav aria-label="返回所属栏目"><a href="/#interview-qa">面试 QA</a></nav>
+    <button class="theme-btn" type="button" data-theme-toggle aria-label="切换阅读主题"><span aria-hidden="true" data-theme-icon>◐</span><span data-theme-label>浅色模式</span></button>
+  </header>
+  <main class="atlas-wrap" id="main">
+    <div class="atlas-hero review-title">
+      <div>
+        <p class="qa-eyebrow">面试 QA · 20 道题 · 6 条心法</p>
+        <h1>多代理</h1>
+        <p class="atlas-lede">20 道面试问答。从一次并行调查讲到交付：怎样划分任务、交换证据，以及验证并行带来的收益。</p>
+        <p class="qa-hook">多开几个代理很容易，难的是证明它们真的让结果更快、更好。下面 6 条心法，每一条都对应一个“看起来在并行，其实在空转”的场景。</p>
+      </div>
+    </div>
+    <section class="qa-overview" aria-labelledby="qa-overview-title">
+      <div class="qa-overview-head">
+        <h2 id="qa-overview-title">6 条心法</h2>
+        <p>先把这 6 句读熟，再逐题练习。每题先看「先想」，自己说一遍答案，再展开核对；答完给自己打分，下次只练没掌握的。</p>
+      </div>
+      <ol class="qa-principles">
+        <li><a href="#divide"><span class="qa-no">01</span><span class="qa-principle-copy"><strong>并行只缩短独立的那一段</strong><small>拆分与控制权 · 3 题</small></span><span class="qa-meter" data-meter="divide" aria-hidden="true"></span></a></li>
+        <li><a href="#coordinate"><span class="qa-no">02</span><span class="qa-principle-copy"><strong>accepted 不是 done</strong><small>执行与交接 · 3 题</small></span><span class="qa-meter" data-meter="coordinate" aria-hidden="true"></span></a></li>
+        <li><a href="#judge"><span class="qa-no">03</span><span class="qa-principle-copy"><strong>多一票，不等于多一份证据</strong><small>汇总与验证 · 2 题</small></span><span class="qa-meter" data-meter="judge" aria-hidden="true"></span></a></li>
+        <li><a href="#topology"><span class="qa-no">04</span><span class="qa-principle-copy"><strong>共享配额看总和，不看单个</strong><small>编排与容量 · 4 题</small></span><span class="qa-meter" data-meter="topology" aria-hidden="true"></span></a></li>
+        <li><a href="#protocols-team"><span class="qa-no">05</span><span class="qa-principle-copy"><strong>每条回执都说明它属于哪一次</strong><small>协作协议 · 4 题</small></span><span class="qa-meter" data-meter="protocols-team" aria-hidden="true"></span></a></li>
+        <li><a href="#audit-team"><span class="qa-no">06</span><span class="qa-principle-copy"><strong>先独立作答，再交换意见</strong><small>汇总与责任 · 4 题</small></span><span class="qa-meter" data-meter="audit-team" aria-hidden="true"></span></a></li>
+      </ol>
+    </section>
+    <div class="atlas-learning-layout review-layout">
+      <nav class="atlas-topic-index" aria-label="选择复习主题">
+        <a href="#divide"><span>01</span>拆分与控制权</a>
+        <a href="#coordinate"><span>02</span>执行与交接</a>
+        <a href="#judge"><span>03</span>汇总与验证</a>
+        <a href="#topology"><span>04</span>编排与容量</a>
+        <a href="#protocols-team"><span>05</span>协作协议</a>
+        <a href="#audit-team"><span>06</span>汇总与责任</a>
+      </nav>
+      <div class="review-sections">
+        <section id="divide" class="review-group" aria-labelledby="divide-title">
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">01</span><div><p class="qa-kicker">心法 01 · 拆分与控制权</p><h2 id="divide-title" tabindex="-1">并行只缩短独立的那一段</h2><p class="qa-hook">4、6、8 分钟的三项调查，串行 18 分钟，并行最快 8 分钟，再加 3 分钟合并是 11 分钟。前提是它们真的互不依赖。</p></div></header>
+          <details class="atlas-topic">
+            <summary><strong>一次调查有六个方向，为什么六个代理未必比一个快？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>哪些步骤必须串行？最慢的分支和合并要多久？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">并行只缩短独立的那一段</span></p>
+                <p><strong>并行只能缩短彼此独立的部分。提出问题、等待最慢分支、解决矛盾和写最终结论，仍落在同一条交付路径上。</strong></p>
+                <p>教学算例：三项独立调查各用 4、6、8 分钟。串行调查要 18 分钟，并行调查最快也要 8 分钟，再加 3 分钟协调和合并就是 11 分钟。如果第二项必须用第一项的结论，或者服务限流让三者排同一条队，实际收益还会更小。先画依赖关系，再计算值得同时启动哪几项。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「六个代理并行，时间就是原来的六分之一。」</span>等最慢分支、协调和写结论仍在同一条路径上，依赖和限流还会吃掉收益。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>三项调查 4、6、8 分钟，合并 3 分钟。若第二项依赖第一项，最快要多久？</summary><p>第一、二项串行，4 + 6 = 10 分钟，与第三项的 8 分钟并行，取 10；再加 3 分钟合并，共 13 分钟。</p></details>
+                <div class="topic-links"><a href="/multi-agent#when">分工的收益与成本</a></div>
+              </div>
+            </div>
+          </details>
+          <details class="atlas-topic">
+            <summary><strong>主管调用子代理，和把对话移交给另一个代理，有什么区别？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>下一步由谁继续和用户对话？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">看谁拿到下一步控制权</span></p>
+                <p><strong>看谁拿到下一步控制权。把子代理当工具时，主管等结果回来后继续作答；handoff 则把后续对话交给接手者。</strong></p>
+                <p>客服只是需要查一个库存数字，可以让专家返回结果，由原客服继续处理退款。如果后面十轮都由售后专家与用户协商，移交更自然。选择之前把三件事写清楚：用户接下来和谁对话、接手者能看到多少历史、最后由谁交付。否则两个代理都可能等待对方回复。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「两者只是写法不同。」</span>控制权不同：子代理交回结果，由主管继续作答；handoff 之后，接手者直接面对用户。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>handoff 时，接手者应看到多少历史？</summary><p>足以继续服务的那部分：用户诉求、已确认的事实和进行中的操作。全部历史可能带进无关或敏感内容，太少又会让用户把话再说一遍。</p></details>
+                <div class="topic-links"><a href="/multi-agent#communication">交接与共享</a> · <a href="https://openai.github.io/openai-agents-python/handoffs/">OpenAI Agents SDK · Handoffs</a></div>
+              </div>
+            </div>
+          </details>
+          <details class="atlas-topic">
+            <summary><strong>任务拆得很细，几个研究员却都查了同一份报告。委派单少了什么？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>委派单里，每个人的范围和完成标准写清楚了吗？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">委派单要切开范围</span></p>
+                <p><strong>少了能区分工作的范围和完成标准。“研究市场规模”描述了方向，没有告诉每个人负责哪一部分、已有证据是什么、怎样算交付。</strong></p>
+                <p>比如让甲查官方出货数据，乙查独立渠道的价格，丙核对两者覆盖的地区和时间。各自带回可定位的来源、口径和缺口，主管才有条件把它们组合起来。如果希望两人独立复核同一个数字，就明确说这是有意的重叠，并让他们独立寻找证据。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「多派几个人，覆盖面自然更广。」</span>不划分范围，几个人会从同一个最显眼的来源查起，产出大量重复。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>完成标准应该怎样写？</summary><p>写清要交回什么：哪些数字、什么口径（地区、时间）、每个数字的来源，以及查不到时怎样标注缺口。有了标准，才知道何时停、交回的东西能否直接合并。</p></details>
+                <div class="topic-links"><a href="/multi-agent#delegation">委派说明</a></div>
+              </div>
+            </div>
+          </details>
+        </section>
+        <section id="coordinate" class="review-group" aria-labelledby="coordinate-title">
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">02</span><div><p class="qa-kicker">心法 02 · 执行与交接</p><h2 id="coordinate-title" tabindex="-1">accepted 不是 done</h2><p class="qa-hook">“开始做”“做完了”“父任务已经收到”是三个状态。Git 干净合并也不等于语义一致：一边把价格改成分，另一边还按元计算，结果差一百倍。</p></div></header>
+          <details class="atlas-topic">
+            <summary><strong>子任务接口返回 accepted，可以向用户报告调查完成了吗？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>accepted 说明了什么？离“用户拿到结果”还差几步？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">accepted 不是 done</span></p>
+                <p><strong>它只证明请求已受理。要等子任务进入终态、结果送达，而且父任务已经把这份结果纳入交付，才有理由宣布完成。</strong></p>
+                <p>一个搜索任务可能受理后一直排队，也可能完成后回执丢失。为每次委派保留任务标识，分开记录运行状态和消费状态。收到重复回执时，按标识只合并一次；超过期限则查询权威状态，避免把暂时没收到通知误判成失败，再派一份重复工作。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「子任务接口返回成功，就可以告诉用户做完了。」</span>它只说明请求被受理，任务可能还在排队，结果也可能还没进交付。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>子任务很久没回执，应该重新派一份吗？</summary><p>先查询权威状态：可能已完成只是通知丢了，也可能还在排队。确认失败或超时才重派，并给新尝试编号，防止旧结果迟到后覆盖新结果。</p></details>
+                <div class="topic-links"><a href="/multi-agent#lifecycle">子任务生命周期</a></div>
+              </div>
+            </div>
+          </details>
+          <details class="atlas-topic">
+            <summary><strong>两个代码代理各在自己的 worktree 里工作，为什么合并后仍可能坏？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>worktree 隔离了什么？没隔离什么？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">文本没冲突，语义可能有</span></p>
+                <p><strong>worktree 隔离了工作目录，使两个代理不容易互相覆盖未提交文件。接口、数据库结构和测试假设等语义依赖，仍要在集成时验证。</strong></p>
+                <p>甲把价格单位从元改成分，乙沿用元来计算满减。两份代码可能改的是不同文件，Git 能干净合并，业务结果却差一百倍。派工前先约定跨模块契约和写入范围；合并后用同一笔订单跑端到端用例，检查数值和单位，比只看有没有文本冲突更有意义。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「Git 合并没有冲突，代码就没问题。」</span>一边把单位改成分，另一边仍按元计算，文本不冲突，结果差一百倍。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>什么样的任务适合多个代码代理并行？</summary><p>改动范围互不重叠、不依赖对方新接口的任务，例如各修一个不相关的 bug、给不同模块补测试。共享接口的改动，更适合一个代理串行完成。</p></details>
+                <div class="topic-links"><a href="/multi-agent#concurrency">并发冲突</a></div>
+              </div>
+            </div>
+          </details>
+          <details class="atlas-topic">
+            <summary><strong>主任务取消后，子代理还在跑，怎样收住成本和副作用？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>取消信号能传到所有后代吗？“发出取消”和“动作已停”是一回事吗？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">取消要传到每一个后代</span></p>
+                <p><strong>把截止时间、预算与取消信号传给后代，并区分“发出了取消请求”和“外部动作已经停止”。</strong></p>
+                <p>假设父任务已经结束，子代理仍在等一次需付费的长查询。父任务应停止新的派发，要求执行器取消可取消的工作，并记录仍在途的请求。有些外部服务接单后无法取消，此时要登记可能产生的费用或结果，防止迟到回执又触发下一轮动作。限制派生深度和共享总预算，比只限制每个子代理的轮数更能控制整棵任务树。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「父任务结束了，子代理自然会停。」</span>不传递取消和截止时间，子代理会继续花预算，迟到的结果还可能触发新动作。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>为什么限制总预算，比限制每个子代理的轮数更有效？</summary><p>每个子代理都在自己的限额内，整棵树仍会指数增长：每层派 3 个、深 4 层，就有 3 + 9 + 27 + 81 = 120 个后代。总预算约束的是整棵树。</p></details>
+                <div class="topic-links"><a href="/multi-agent#failure">失败与成本</a></div>
+              </div>
+            </div>
+          </details>
+        </section>
+        <section id="judge" class="review-group" aria-labelledby="judge-title">
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">03</span><div><p class="qa-kicker">心法 03 · 汇总与验证</p><h2 id="judge-title" tabindex="-1">多一票，不等于多一份证据</h2><p class="qa-hook">两个代理引用同一篇转载，票数是二比一，证据只有一份。要证明多代理值得上线，得和强单代理在同样预算下比。</p></div></header>
+          <details class="atlas-topic">
+            <summary><strong>三个代理里有两个都说产品去年上市，就该相信多数吗？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>这两个结论来自独立的证据吗？“上市”指的是同一件事吗？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">多一票，不等于多一份证据</span></p>
+                <p><strong>先看两个结论是否来自独立证据，再对齐“上市”的定义。重复引用同一篇转载，票数增加了，证据并没有增加。</strong></p>
+                <p>把主张、原始来源、日期、适用地区列在一起。一个代理说的是内测开放，另一个说的是正式商用，两人可能都没查错。能核对到原始公告就拆开陈述；仍不确定就保留分歧。多数投票适合某些可重复且错误相对独立的任务，很难替代事实核验。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「二比一，信多数。」</span>两票引用的若是同一篇转载，票数增加了，证据并没有增加。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>多数投票在什么任务上有效？</summary><p>答案可验证、每次尝试的错误相互独立的任务，例如数学题多次采样后投票。事实核查里错误常有共同来源，投票帮助不大。</p></details>
+                <div class="topic-links"><a href="/multi-agent#aggregation">证据聚合</a></div>
+              </div>
+            </div>
+          </details>
+          <details class="atlas-topic">
+            <summary><strong>如何判断多代理架构值得上线，而不是刚好多用了几倍预算？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>和谁比？在相同预算或相同质量下比过吗？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">跟强单代理在同样预算下比</span></p>
+                <p><strong>把它与强单代理基线放在同一批任务上评测，同时报告质量、成本和交付时间。还应比较固定预算或固定质量时各自能做到什么。</strong></p>
+                <p>挑一组可分解调查和一组强耦合修改，分别量最终正确率、有效引用覆盖、重复搜索和最慢分支耗时。多代理也许只在第一组明显获益；这时按任务类型选择架构，比全部请求一律开多个代理更合理。预算应计入所有子代理、汇总和重试，不能只看主代理的账单。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「多代理质量更高，就值得上线。」</span>如果它多花了几倍预算，强单代理在同样预算下也许做得一样好。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>多代理只在一类任务上明显更好，怎样上线？</summary><p>按任务类型路由：可分解的调查走多代理，强耦合的修改走单代理。路由规则本身也要评测，看分错类的代价。</p></details>
+                <div class="topic-links"><a href="/multi-agent#practice">架构评审</a> · <a href="/eval#stats">评测波动</a></div>
+              </div>
+            </div>
+          </details>
+        </section>
+        <section id="topology" class="review-group" aria-labelledby="topology-title">
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">04</span><div><p class="qa-kicker">心法 04 · 编排与容量</p><h2 id="topology-title" tabindex="-1">共享配额看总和，不看单个</h2><p class="qa-hook">8 个代理每分钟各要 15 次查询，单看都远低于 60 次的上限，合起来却是 120 次，是可持续供给的两倍。</p></div></header>
+          <details class="atlas-topic">
+            <summary><strong>每张工单都要先分类、再查资料、最后生成回复，真的需要一位“主管 Agent”吗？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>下一步做什么，能事先写成规则吗？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">能写成规则，就别用主管</span></p>
+                <p><strong>当步骤固定、分支条件也能明确写出时，确定性的工作流通常更容易测试。只有下一步确实要根据未知线索重新规划时，模型调度才带来额外价值。</strong></p>
+                <p>例如订单号缺失时先询问、订单已找到时查物流，这两条边都可以直接验收。若调查途中才发现还涉及仓库盘点和跨境清关，主管才有理由提出新子任务。面试里可先给出简单基线，再举一个它无法处理的分支，说明为哪种不确定性付出调度成本。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「主管 Agent 调度更灵活、更智能。」</span>步骤固定时，确定性工作流更容易测试和排错，模型调度只增加了成本和不确定性。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>工作流和 Agent 可以混用吗？</summary><p>可以，而且很常见：整体用固定的节点和边，只在少数需要开放探索的节点里放一个 Agent 循环，并给它明确的输入、输出和预算。</p></details>
+                <div class="topic-links"><a href="/multi-agent#patterns">编排模式</a></div>
+              </div>
+            </div>
+          </details>
+          <details class="atlas-topic">
+            <summary><strong>六个研究员处理六个地区，五个很快做完，一个地区卡了半小时，怎样重新分工？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>慢的原因是工作量大，还是在等一个无法加速的资源？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">先看慢在哪，再决定加人</span></p>
+                <p><strong>检查最慢任务是否还能分解，以及拆开后的证据能否独立核验。平均每人一个地区看似公平，却未必平衡了工作量。</strong></p>
+                <p>若慢的是一个地区包含上百份互相独立的公告，可以按时间段或资料类型切开，让空闲者接手。若慢的是唯一权威数据源在等待回复，再多五个人查询同一处也不会更快。保留每个分片的覆盖边界和合并规则，避免为追求更短耗时而悄悄漏掉困难样本。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「让空闲的五个人都去帮忙。」</span>如果慢在等唯一权威数据源回复，多五个人查同一处也不会更快。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样从一开始就减少这种不均衡？</summary><p>按预估工作量分片，而不是按自然类别平均分；或者把任务拆成更小的单元放进共享队列，让空闲者自己领取（工作窃取）。</p></details>
+                <div class="topic-links"><a href="/multi-agent#when">任务拆分</a> · <a href="/multi-agent#aggregation">合并与覆盖</a></div>
+              </div>
+            </div>
+          </details>
+          <details class="atlas-topic">
+            <summary><strong>八个代理共用一个每分钟 60 次查询的服务，给每个代理都配 60 次预算会怎样？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>配额限制的是每个代理，还是所有代理的总和？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">共享配额看总和</span></p>
+                <p><strong>共享配额约束的是所有代理的总流量。每个代理单独低于上限，聚在一起仍可能持续限流，使等待和重试吞掉并行收益。</strong></p>
+                <p>假设每个代理平均每分钟需要 15 次查询，8 个同时工作共需 120 次，已是可持续供给的两倍。按服务设置共享队列或限速器，将重试也计入配额，按优先级分给任务；若能安全复用公开查询结果，再减少重复请求。看吞吐时要计入排队时间，否则每个代理的局部曲线都会显得很好看。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「每个代理都在 60 次以内，就不会被限流。」</span>8 个代理各 15 次，合计 120 次，是可持续上限的两倍。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>被限流后，各自指数退避能解决问题吗？</summary><p>只能缓解。总需求仍是供给的两倍，退避只是把排队时间摊到每个代理身上；要降低总请求量，或者按优先级分配。</p></details>
+                <div class="topic-links"><a href="/multi-agent#failure">成本与预算</a></div>
+              </div>
+            </div>
+          </details>
+          <details class="atlas-topic">
+            <summary><strong>一边由代理写上线方案，一边让另一个代理照草稿实施，算有效的流水线吗？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>草稿能拿来做什么？什么时候它才能作为执行依据？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">草稿可以准备，不能执行</span></p>
+                <p><strong>尚未确认的中间结果可以提前用于可撤销的准备，不能自动当成已批准的执行依据。要先给“草稿”和“可执行版本”不同的状态。</strong></p>
+                <p>设计者还在选数据库时，执行者可以估算两套方案的资源，或在一次性环境里生成样例。真正更新共享配置时，必须引用已确认的方案版本。若设计改了，旧版本的验证结果也要重新判断。这样既能重叠耗时，又能说清哪一步开始产生真实承诺。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「流水线越重叠越快，草稿一出就开始实施。」</span>草稿还会变，按草稿改共享配置，等于在没批准的方案上做出了真实承诺。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>哪些准备工作适合在草稿阶段提前做？</summary><p>可撤销、不影响共享环境的工作：估算资源、在一次性环境里生成样例、准备回滚脚本。改共享配置、对外承诺，要等方案确认。</p></details>
+                <div class="topic-links"><a href="/multi-agent#communication">状态交接</a> · <a href="/harness#permissions">外部动作授权</a></div>
+              </div>
+            </div>
+          </details>
+        </section>
+        <section id="protocols-team" class="review-group" aria-labelledby="protocols-team-title">
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">05</span><div><p class="qa-kicker">心法 05 · 协作协议</p><h2 id="protocols-team-title" tabindex="-1">每条回执都说明它属于哪一次</h2><p class="qa-hook">重新派发之后，上一次的结果才到。任务标识说明是哪项工作，尝试编号说明是第几次执行；少了后者，旧结果就会覆盖新决策。</p></div></header>
+          <details class="atlas-topic">
+            <summary><strong>父代理已经重新派发同一项调查，上一位研究员的结果现在才到，还能采用吗？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>这份结果对应的是哪一次委派、哪一版问题？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">每条回执带上尝试编号</span></p>
+                <p><strong>迟到本身不等于无效，关键是它对应哪一次委派、哪版问题和哪份输入。把逻辑任务标识与尝试编号分开，才能避免旧结果覆盖新决策。</strong></p>
+                <p>第一位研究员按 2024 年口径查市场规模，第二次委派已经改为 2025 年。旧回执可以另存为历史证据，却不应推进当前任务的完成状态。即便两批口径一致，也要只采纳一次完成事件；额外发现可作为补充材料交给汇总者。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「迟到的结果一律丢弃。」</span>它也许仍有价值，只是不能推进当前任务的完成状态；关键是分清它属于哪次委派。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>回执里要带什么，父代理才能判断它是否过期？</summary><p>任务标识、尝试编号、所用的问题版本和输入快照（如数据截止日期）。父代理把这些字段和当前委派一比，就知道能否采用。</p></details>
+                <div class="topic-links"><a href="/multi-agent#lifecycle">生命周期</a> · <a href="/multi-agent#aggregation">结果核验</a></div>
+              </div>
+            </div>
+          </details>
+          <details class="atlas-topic">
+            <summary><strong>把所有子代理的聊天记录放到一张共享白板上，能解决信息不一致吗？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>共享存储解决了“在哪里看”，还缺什么？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">共享存储不等于共享决定</span></p>
+                <p><strong>共享存储只解决“大家在哪里看”，没有回答“哪条算数、由谁批准”。越多代理把猜测和结论混写，越容易互相引用尚未核实的信息。</strong></p>
+                <p>可以区分原始证据、待验证假设和已经采纳的决定，并给每个正式决定设负责人。研究员追加一份来源时不必互斥；修改“统一按含税价格计算”的决定时，应记录版本并通知依赖者。与其把全部聊天复制给每个人，不如让关键决定有稳定地址和明确状态。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「大家都能看到所有聊天记录，信息就一致了。」</span>猜测和结论混在一起，代理会互相引用还没核实的信息。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>为什么不把全部聊天复制给每个代理？</summary><p>上下文会被无关内容占满，复制量随代理数的平方增长，没核实的猜测也会扩散。只同步关键决定和它们的地址更有效。</p></details>
+                <div class="topic-links"><a href="/multi-agent#communication">通信与共享</a></div>
+              </div>
+            </div>
+          </details>
+          <details class="atlas-topic">
+            <summary><strong>子代理只需统计文件数量，是否应该把父代理整套历史和权限一起交给它？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>完成这项任务，最少需要哪些输入和权限？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">只给完成任务需要的那一份</span></p>
+                <p><strong>委派应传递完成任务必需的输入、范围与能力。父任务有权读取某份材料，不能自动推出每个子任务都需要看它；给出一段文字限制也不能代替真正的权限配置。</strong></p>
+                <p>统计数量可以传允许查看的目录和只读列举能力，通常不需要原用户邮件、修改工具或账号凭据。子代理遇到超出范围的目录时，返回“哪部分未统计、需要什么授权”，由父任务决定是否扩大范围。这样结果的不完整性可见，敏感内容也不会在代理间无目的复制。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「把父代理的历史和权限都交给它，免得不够用。」</span>敏感内容被无目的复制，子代理出错时的影响范围也变大了。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>在提示词里写“不要读其他目录”，能代替权限配置吗？</summary><p>不能。提示词是建议，模型可能误判或被注入改写；真正的限制要配在工具和执行层，例如只给某个目录的只读列举能力。</p></details>
+                <div class="topic-links"><a href="/context#isolation">上下文隔离</a> · <a href="/multi-agent#delegation">委派边界</a></div>
+              </div>
+            </div>
+          </details>
+          <details class="atlas-topic">
+            <summary><strong>甲等乙给价格，乙等甲给预算，两个任务看起来都在运行。怎样发现并解开？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>两个任务分别在等谁提供什么？等待关系有没有成环？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">记录“在等谁”，而不只是“在运行”</span></p>
+                <p><strong>把“运行中”和“等待谁提供什么”分开记录。两个任务的等待关系形成环时，继续加超时时间或多开一个相同代理通常没有帮助。</strong></p>
+                <p>先查缺的是事实还是决定：价格可由报价服务独立查询，而预算需要用户或主管确认。可以让甲先提交分档报价，让负责人据此定预算，再恢复乙。对于固定工作流，在派发前检查依赖图；动态产生的等待，则要记录原因、负责人和期限，才能与普通慢查询区分。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「把超时调长，或者再多开一个代理。」</span>循环等待不会因为多等一会儿或多一个人而解开，只会一直显示“运行中”。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样让“运行中”这个状态更有信息量？</summary><p>细分为执行中、等待输入（等谁、等什么、截止何时）、等待审批等。看板上就能直接看出谁在等谁，而不是一片“运行中”。</p></details>
+                <div class="topic-links"><a href="/multi-agent#patterns">任务依赖</a> · <a href="/multi-agent#lifecycle">任务状态</a></div>
+              </div>
+            </div>
+          </details>
+        </section>
+        <section id="audit-team" class="review-group" aria-labelledby="audit-team-title">
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">06</span><div><p class="qa-kicker">心法 06 · 汇总与责任</p><h2 id="audit-team-title" tabindex="-1">先独立作答，再交换意见</h2><p class="qa-hook">先看了前一位的结论，后面的人会围着它找支持。五份报告完成也不等于 83% 可靠：缺的那一份，可能正好推翻结论。</p></div></header>
+          <details class="atlas-topic">
+            <summary><strong>投票前让每个代理先看前一位的答案，会让评审更可靠吗？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>看过前一位的结论之后，后面的人还能独立发现问题吗？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">先独立作答，再交换意见</span></p>
+                <p><strong>先看前一位的结论适合做定向复核，但会削弱独立发现问题的能力。想检验不同路径是否收敛，应先独立作答，再交换异议和证据。</strong></p>
+                <p>例如三位审查者先各自检查一份报价的税率、单位和有效期，然后公开发现并交叉核验。若第一位先说“只是四舍五入”，后两位可能围着这一解释寻找支持。记录独立阶段和讨论后的判断，才能知道共识来自新增证据，还是仅来自彼此影响。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「互相参考能减少错误。」</span>先看到前一位的解释，后两位往往围着它找支持，独立性没了，共识也就不可信了。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>什么时候“先看前一位”反而合适？</summary><p>定向复核时：第二位的任务就是检查第一位的结论是否成立，而不是独立发现新问题。这时要明确告诉他，这是一次复核。</p></details>
+                <div class="topic-links"><a href="/multi-agent#aggregation">聚合与验证</a></div>
+              </div>
+            </div>
+          </details>
+          <details class="atlas-topic">
+            <summary><strong>给生成者配一个“批评者”，为什么有时修改三轮反而答得更差？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>批评者的意见有可以核对的判据吗？什么时候该停？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">批评要有判据，修改要有终点</span></p>
+                <p><strong>批评意见需要可核对的判据。若批评者只被要求“找出不足”，即使答案已正确，它也可能继续建议改写，引入新错。</strong></p>
+                <p>评审合同摘要时，可以把每条意见绑定到原文段落、遗漏条款或与合同矛盾的数字。生成者只接受可复核且确实影响交付的修改；没有证据支持的风格偏好不触发新一轮。用同一批案例比较修改前后正确项和退化项，再决定何时停下。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「多几轮批评和修改，质量总会更好。」</span>批评者被要求“找不足”时，答案已经正确也会提出改写，反而引入新错。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>生成—批评循环何时停止？</summary><p>设可核对的停止条件：没有绑定原文证据、不影响交付的意见就停；同时在固定案例集上比较每轮的正确项和退化项，找到收益消失的那一轮。</p></details>
+                <div class="topic-links"><a href="/multi-agent#aggregation">证据验证</a> · <a href="/eval#graders">评分器设计</a></div>
+              </div>
+            </div>
+          </details>
+          <details class="atlas-topic">
+            <summary><strong>六个地区已有五份报告，剩下一个超过时限。可以先发总报告吗？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>缺的那一份会改变核心结论吗？用户要的是完整结论还是阶段结果？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">完成 5/6，不等于可靠 83%</span></p>
+                <p><strong>取决于缺失部分是否影响核心结论，以及用户接受的是阶段性交付还是完整结果。五份已完成不能简单换算成“答案可靠度 83%”。</strong></p>
+                <p>如果任务是列出各地已发布的规则，可先发五地证据并明确第六地尚未核实；如果任务是判断“所有地区都允许”，缺一地就不能给肯定结论。让汇总器输出覆盖范围、未决项和对应结论的限制，比把空白自动补成多数意见可靠。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「五份完成了，相当于 83% 可靠，可以先发。」</span>覆盖率不是可靠度；如果结论是“所有地区都允许”，缺一地就不能下肯定结论。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样在设计上减少“干等最后一份”？</summary><p>给每个分支设截止时间和降级方案（超时就交回已查到的部分并标注缺口）；提前告诉用户哪些结论依赖全部分支。</p></details>
+                <div class="topic-links"><a href="/multi-agent#aggregation">合并与覆盖</a> · <a href="/multi-agent#practice">架构评审</a></div>
+              </div>
+            </div>
+          </details>
+          <details class="atlas-topic">
+            <summary><strong>最终报告把正确数字写错了，如何判断是研究员、传递协议还是汇总者的问题？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>这个数字在哪一步第一次变了样？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">沿数字第一次变样的地方追</span></p>
+                <p><strong>固定一次失败运行，沿数字第一次发生变化的位置追踪。主代理最后说错，不代表错误源头一定在主代理。</strong></p>
+                <p>若原始来源是 2.4 百万，研究员提交的是 2.4 百万，而交接对象只保留了数值 2.4，先修缺失单位的结果契约。若交接完整、汇总仍写成 2.4 万，则用已知正确的固定输入单测汇总步骤。修复后再重跑全链路，把错误阶段的证据留成回归样本。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「最后是主代理写错的，就改主代理的提示词。」</span>错误可能出在研究员、交接协议或汇总任一环，最后说错的未必是源头。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>修好之后，怎样防止同类问题复发？</summary><p>把这次失败的输入和各阶段输出存成回归样本；给交接结果定义带单位的结构化契约，并为汇总步骤写固定输入的单元测试。</p></details>
+                <div class="topic-links"><a href="/eval#trajectory">轨迹归因</a> · <a href="/multi-agent#aggregation">聚合验证</a></div>
+              </div>
+            </div>
+          </details>
+        </section>
+      </div>
+    </div>
+    <nav class="qa-footer" aria-label="继续复习"><a href="/#interview-qa">← 返回面试 QA</a><a href="/agent-applications/langchain">下一组 · LangChain 框架 →</a></nav>
+  </main>
+  <script type="module" src="/src/review.ts"></script>
+</body>
+</html>

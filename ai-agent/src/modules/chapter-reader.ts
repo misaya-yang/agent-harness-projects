@@ -13,6 +13,7 @@ type Chapter = {
   label: string;
   title: string;
   coverage: string[];
+  maxim?: string;
   view: HTMLElement;
 };
 
@@ -94,15 +95,19 @@ function buildCourseMap(chapters: Chapter[], courseId: string): HTMLElement {
   const structure = courseId === "codex"
     ? `${chapters.length} MODULES · ${groups.length} TRACKS`
     : `${groups.length} MODULES · ${chapters.length} LESSONS`;
+  // 页面里的“心法”总览在阅读模式下并入目录：每一章的入口直接带着它的那句心法。
+  const board = document.querySelector<HTMLElement>(".maxim-board");
+  const maximLabel = board?.querySelector(".maxim-board-head .label-mono")?.textContent?.trim() ?? "";
+  const maximNote = board?.querySelector(".maxim-board-head p")?.textContent?.trim() ?? "";
   const map = document.createElement("section");
   map.className = "reader-map";
   map.id = "reader-map";
   map.setAttribute("aria-labelledby", "reader-map-title");
   map.innerHTML = `
     <header class="reader-map-head">
-      <span class="label-mono">${document.body.dataset.track === "topic" ? "TOPIC" : "PROJECT CASE"} · ${structure}</span>
+      <span class="label-mono">${document.body.dataset.track === "topic" ? "TOPIC" : "PROJECT CASE"} · ${structure}${maximLabel ? ` · ${maximLabel}` : ""}</span>
       <h2 id="reader-map-title">本课学习目录</h2>
-      <p>可以按顺序阅读，也可以从最接近当前问题的一章开始。</p>
+      <p>${maximNote || "可以按顺序阅读，也可以从最接近当前问题的一章开始。"}</p>
     </header>`;
   groups.forEach((group) => {
     const members = group.ids.map((id) => chapters.find((chapter) => chapter.id === id)).filter((chapter): chapter is Chapter => Boolean(chapter));
@@ -116,7 +121,8 @@ function buildCourseMap(chapters: Chapter[], courseId: string): HTMLElement {
       const link = document.createElement("a");
       link.href = `#${chapter.id}`;
       link.title = chapter.title;
-      link.innerHTML = `<span>${chapter.no}</span><strong>${chapter.label}</strong><small>${chapter.coverage.join(" · ")}</small>`;
+      if (chapter.maxim) link.classList.add("has-maxim");
+      link.innerHTML = `<span>${chapter.no}</span><strong>${chapter.label}</strong>${chapter.maxim ? `<em class="reader-maxim">${chapter.maxim}</em>` : ""}<small>${chapter.coverage.join(" · ")}</small>`;
       list.append(link);
     });
     phase.append(list);
@@ -160,6 +166,7 @@ export function initChapterReader(experiments: Record<string, () => void>): void
       label: chapterLabel(view.id),
       title: view.querySelector("h2")?.textContent?.trim() ?? chapterLabel(view.id),
       coverage: coverageFor(view),
+      maxim: view.querySelector(".chapter-maxim .maxim-text")?.innerHTML.trim(),
       view,
     })),
   ];

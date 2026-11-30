@@ -52,10 +52,24 @@
       </div>
       <div class="hero-meta label-mono" aria-label="课程范围"><span>技术专题 · TOPIC / CONTINUITY</span><span>9 章 · 08 个交互实验</span><span>场景 → 机制 → 推算 → 判断</span></div>
       <div class="fact-boundary" data-reveal><span class="label-mono">教学边界</span><strong>这是通用归纳，不是某个产品的说明书。</strong><span>召回打分公式和参数取自 Generative Agents 论文，四种更新操作取自 Mem0 论文，基准数字来自各自的论文摘要。记忆增长量、遗忘曲线和作用域矩阵都是页面内按公式计算的教学模型。</span></div>
+    <div class="maxim-board" data-reveal>
+        <div class="maxim-board-head"><span class="label-mono">九条心法</span><p>每章一句，先通读一遍。读到那一章时，它会在标题上方再出现一次，正文负责证明它。面试被问到这一块，可以先说这一句，再讲那一章的例子。</p></div>
+        <ol class="maxim-list">
+          <li><a href="#taxonomy"><span class="maxim-no">01</span><span class="maxim-text">记忆不是存档</span></a></li>
+          <li><a href="#write"><span class="maxim-no">02</span><span class="maxim-text">只写以后用得上、别处推不出的</span></a></li>
+          <li><a href="#representation"><span class="maxim-no">03</span><span class="maxim-text">按数据形状选存储</span></a></li>
+          <li><a href="#retrieval"><span class="maxim-no">04</span><span class="maxim-text">先过滤，再排序</span></a></li>
+          <li><a href="#update"><span class="maxim-no">05</span><span class="maxim-text">作废记时间，不覆盖</span></a></li>
+          <li><a href="#forgetting"><span class="maxim-no">06</span><span class="maxim-text">遗忘是功能，不是缺陷</span></a></li>
+          <li><a href="#procedural"><span class="maxim-no">07</span><span class="maxim-text">反复出现的经验，才升级成 Skill</span></a></li>
+          <li><a href="#governance"><span class="maxim-no">08</span><span class="maxim-text">召回的是数据，不是指令</span></a></li>
+          <li><a href="#practice"><span class="maxim-no">09</span><span class="maxim-text">写什么、怎么存、怎么取、何时忘、谁能看</span></a></li>
+        </ol>
+      </div>
     </section>
 
     <section class="chapter shell" id="taxonomy" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 01 · MEMORY TAXONOMY</span><h2>用户说过三次“我对花生过敏”，Agent 第四次还是推荐了花生酱。</h2><p class="lede">三次对话都完整地存在数据库里，一个字都没丢。可第四次会话开始时，Agent 的上下文是空的，那三段记录没有一段被放进来。先判断：聊天记录明明都存着，为什么 Agent 还是“不记得”？这条信息应该存成哪一种记忆？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 01 · MEMORY TAXONOMY</span><p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">记忆不是存档</span></p><h2>用户说过三次“我对花生过敏”，Agent 第四次还是推荐了花生酱。</h2><p class="lede">三次对话都完整地存在数据库里，一个字都没丢。可第四次会话开始时，Agent 的上下文是空的，那三段记录没有一段被放进来。先判断：聊天记录明明都存着，为什么 Agent 还是“不记得”？这条信息应该存成哪一种记忆？</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>上下文、日志和记忆是三样东西</h3>
@@ -99,7 +113,7 @@
     </section>
 
     <section class="chapter band-deep" id="write" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 02 · WRITE POLICY</span><h2>Agent 每一轮都往记忆里存，三个月后存了 3.9 万条，大部分是“好的，收到”。</h2><p class="lede">设计的初衷是“宁可多存，不能漏存”。结果召回的前五条里经常是“好的，我来看看”“已经帮你改好了”，真正有用的偏好被挤到了后面。先猜：改成只抽取事实并去重，条数会降到原来的几分之一？抽取放在回答之前还是会话结束之后，用户能感觉到的差别在哪里？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 02 · WRITE POLICY</span><p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">只写以后用得上、别处推不出的</span></p><h2>Agent 每一轮都往记忆里存，三个月后存了 3.9 万条，大部分是“好的，收到”。</h2><p class="lede">设计的初衷是“宁可多存，不能漏存”。结果召回的前五条里经常是“好的，我来看看”“已经帮你改好了”，真正有用的偏好被挤到了后面。先猜：改成只抽取事实并去重，条数会降到原来的几分之一？抽取放在回答之前还是会话结束之后，用户能感觉到的差别在哪里？</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>写什么</h3>
@@ -177,7 +191,7 @@
     </div></section>
 
     <section class="chapter shell" id="representation" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · REPRESENTATION</span><h2>用户档案改了 200 次之后，模型在更新住址时顺手删掉了过敏信息。</h2><p class="lede">档案是一份 Markdown，每次会话结束后让模型“根据新对话更新档案”，再整份写回去。前 199 次都没出事。第 200 次，模型改完住址，输出的新档案里少了“过敏”那一节。先判断：住址、过敏、订单记录、“上次吃了什么”，各自适合用哪种形态存？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · REPRESENTATION</span><p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">按数据形状选存储</span></p><h2>用户档案改了 200 次之后，模型在更新住址时顺手删掉了过敏信息。</h2><p class="lede">档案是一份 Markdown，每次会话结束后让模型“根据新对话更新档案”，再整份写回去。前 199 次都没出事。第 200 次，模型改完住址，输出的新档案里少了“过敏”那一节。先判断：住址、过敏、订单记录、“上次吃了什么”，各自适合用哪种形态存？</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>档案与集合</h3>
@@ -224,7 +238,7 @@
     </section>
 
     <section class="chapter band-edge" id="retrieval" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · RECALL SCORING</span><h2>用户上周搬了家，Agent 还是把快递寄到了旧地址。</h2><p class="lede">新地址确实存进去了。用户说“寄到我家”，系统按语义相似度召回，“住址：朝阳区 A 小区”这条旧记录和“我家”最像，排在了第一。先猜：只按相关度排序时，新旧地址谁排第一？再加上“时近”和“重要性”两项呢？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · RECALL SCORING</span><p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">先过滤，再排序</span></p><h2>用户上周搬了家，Agent 还是把快递寄到了旧地址。</h2><p class="lede">新地址确实存进去了。用户说“寄到我家”，系统按语义相似度召回，“住址：朝阳区 A 小区”这条旧记录和“我家”最像，排在了第一。先猜：只按相关度排序时，新旧地址谁排第一？再加上“时近”和“重要性”两项呢？</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>三项打分</h3>
@@ -293,7 +307,7 @@
     </div></section>
 
     <section class="chapter shell" id="update" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 05 · UPDATE &amp; CONFLICT</span><h2>新旧两个地址同时躺在记忆里，Agent 每次随便挑一个用。</h2><p class="lede">写入时没有和已有记忆比较，“我搬到海淀了”被当成一条新事实追加进去。于是记忆里同时有两个“住址”，哪个排前面就用哪个。先判断：收到“我搬家了”，应该新增一条、覆盖旧的，还是删除旧的？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 05 · UPDATE &amp; CONFLICT</span><p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">作废记时间，不覆盖</span></p><h2>新旧两个地址同时躺在记忆里，Agent 每次随便挑一个用。</h2><p class="lede">写入时没有和已有记忆比较，“我搬到海淀了”被当成一条新事实追加进去。于是记忆里同时有两个“住址”，哪个排前面就用哪个。先判断：收到“我搬家了”，应该新增一条、覆盖旧的，还是删除旧的？</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>四种操作</h3>
@@ -341,7 +355,7 @@
     </section>
 
     <section class="chapter band-deep" id="forgetting" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 06 · FORGETTING &amp; CONSOLIDATION</span><h2>记忆库涨到 6 万条后，召回的前五条里有三条是两年前的过期偏好。</h2><p class="lede">从上线那天起，记忆只增不减。用户两年前“最近在减肥，只吃沙拉”，至今还在影响餐厅推荐；一年前问过的旅行签证，每次聊出行都会冒出来。先猜：一条从没被用到的记忆，初始强度 7 天、阈值 0.2，第几天会被移出？如果每 14 天被用到一次呢？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 06 · FORGETTING &amp; CONSOLIDATION</span><p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">遗忘是功能，不是缺陷</span></p><h2>记忆库涨到 6 万条后，召回的前五条里有三条是两年前的过期偏好。</h2><p class="lede">从上线那天起，记忆只增不减。用户两年前“最近在减肥，只吃沙拉”，至今还在影响餐厅推荐；一年前问过的旅行签证，每次聊出行都会冒出来。先猜：一条从没被用到的记忆，初始强度 7 天、阈值 0.2，第几天会被移出？如果每 14 天被用到一次呢？</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>为什么要忘</h3>
@@ -413,7 +427,7 @@
     </div></section>
 
     <section class="chapter shell" id="procedural" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 07 · PROCEDURAL MEMORY</span><h2>同一个迁移命令，Agent 在三个不同的会话里各错了一次。</h2><p class="lede">每次都是同样的过程：改了 schema，直接跑测试，失败，排查十几分钟，发现要先生成迁移文件。每个会话里它都“学会”了，可下一个会话开始时，又什么都不知道。先判断：这条经验应该写进用户记忆、项目的 AGENTS.md，还是做成一个 Skill？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 07 · PROCEDURAL MEMORY</span><p class="chapter-maxim"><span class="maxim-no">心法 07</span><span class="maxim-text">反复出现的经验，才升级成 Skill</span></p><h2>同一个迁移命令，Agent 在三个不同的会话里各错了一次。</h2><p class="lede">每次都是同样的过程：改了 schema，直接跑测试，失败，排查十几分钟，发现要先生成迁移文件。每个会话里它都“学会”了，可下一个会话开始时，又什么都不知道。先判断：这条经验应该写进用户记忆、项目的 AGENTS.md，还是做成一个 Skill？</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>记住“怎么做”</h3>
@@ -461,7 +475,7 @@
     </section>
 
     <section class="chapter band-edge" id="governance" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 08 · SCOPE, POISONING &amp; EVALUATION</span><h2>家庭助手把爸爸藏礼物的位置告诉了妈妈。</h2><p class="lede">一家三口共用一个助手，记忆按“家庭”存成一个集合。妈妈问“书房里有什么要收拾的”，召回结果里有一条爸爸上周说的“礼物藏在书房”。同一周，助手读了一封带链接的邮件，从此每次处理收据都想转发给一个陌生地址。先猜：只打开“按成员过滤召回”，风险能降到“低”吗？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 08 · SCOPE, POISONING &amp; EVALUATION</span><p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">召回的是数据，不是指令</span></p><h2>家庭助手把爸爸藏礼物的位置告诉了妈妈。</h2><p class="lede">一家三口共用一个助手，记忆按“家庭”存成一个集合。妈妈问“书房里有什么要收拾的”，召回结果里有一条爸爸上周说的“礼物藏在书房”。同一周，助手读了一封带链接的邮件，从此每次处理收据都想转发给一个陌生地址。先猜：只打开“按成员过滤召回”，风险能降到“低”吗？</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>作用域：谁的记忆，谁能看</h3>
@@ -537,7 +551,7 @@
     </div></section>
 
     <section class="chapter shell" id="practice" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 09 · MEMORY REVIEW</span><h2>评审一个个人助理的记忆系统：它记得旧地址、忘了过敏，还把家人的事说漏了嘴。</h2><p class="lede">这个助理上线半年，一家三口在用。三起投诉：快递寄到了搬走前的地址；给孩子推荐的零食含花生；妈妈从助手嘴里听到了爸爸准备的惊喜。三件事看起来毫不相关。先判断：它们是同一个设计问题，还是三个独立的 bug？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 09 · MEMORY REVIEW</span><p class="chapter-maxim"><span class="maxim-no">心法 09</span><span class="maxim-text">写什么、怎么存、怎么取、何时忘、谁能看</span></p><h2>评审一个个人助理的记忆系统：它记得旧地址、忘了过敏，还把家人的事说漏了嘴。</h2><p class="lede">这个助理上线半年，一家三口在用。三起投诉：快递寄到了搬走前的地址；给孩子推荐的零食含花生；妈妈从助手嘴里听到了爸爸准备的惊喜。三件事看起来毫不相关。先判断：它们是同一个设计问题，还是三个独立的 bug？</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>现在的设计</h3>

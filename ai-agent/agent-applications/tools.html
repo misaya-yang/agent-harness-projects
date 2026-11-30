@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从一张退款工单出发，判断工具应该暴露什么、何时可以并发，以及回执能证明什么。">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="工具管理 · 复习问答">
+  <meta property="og:description" content="从一张退款工单出发，判断工具应该暴露什么、何时可以并发，以及回执能证明什么。">
+  <meta property="og:url" content="https://harness.lvy-u.chatgpt.site/agent-applications/tools">
+  <link rel="canonical" href="https://harness.lvy-u.chatgpt.site/agent-applications/tools">
+  <link rel="icon" href="/atlas-mark.svg" type="image/svg+xml">
+  <title>工具管理 · 复习问答 · Agent 工程手册</title>
+  <link rel="stylesheet" href="/src/styles/review.css">
+  <script>try{const t=localStorage.getItem("codex-atlas-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}</script>
+</head>
+<body class="home-page review-page">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="atlas-head">
+    <a class="atlas-brand" href="/"><img src="/atlas-mark.svg" width="32" height="32" alt="">Agent 工程手册</a>
+    <nav aria-label="返回所属栏目"><a href="/#interview-qa">面试 QA</a></nav>
+    <button class="theme-btn" type="button" data-theme-toggle aria-label="切换阅读主题"><span aria-hidden="true" data-theme-icon>◐</span><span data-theme-label>浅色模式</span></button>
+  </header>
+  <main class="atlas-wrap" id="main">
+    <div class="atlas-hero review-title">
+      <div>
+        <p class="qa-eyebrow">面试 QA · 20 道题 · 6 条心法</p>
+        <h1>工具管理</h1>
+        <p class="atlas-lede">20 道面试问答。从一张退款工单出发，判断工具应该暴露什么、何时可以并发，以及回执能证明什么。</p>
+        <p class="qa-hook">工具是模型伸向外部世界的手。模型只看得到工具的名称、说明和参数，却要靠它们退款、改资料、建工单。下面 6 条心法，覆盖一个工具从设计、被选中、执行，到上线回放的每一步。</p>
+      </div>
+    </div>
+    <section class="qa-overview" aria-labelledby="qa-overview-title">
+      <div class="qa-overview-head">
+        <h2 id="qa-overview-title">6 条心法</h2>
+        <p>先把这 6 句读熟，再逐题练习。每题先看「先想」，自己说一遍答案，再展开核对；答完给自己打分，下次只练没掌握的。</p>
+      </div>
+      <ol class="qa-principles">
+        <li><a href="#design"><span class="qa-no">01</span><span class="qa-principle-copy"><strong>按目标切工具，在副作用前停顿</strong><small>工具如何设计 · 3 题</small></span><span class="qa-meter" data-meter="design" aria-hidden="true"></span></a></li>
+        <li><a href="#dispatch"><span class="qa-no">02</span><span class="qa-principle-copy"><strong>先问候选里有没有，再问选得对不对</strong><small>选择与执行 · 3 题</small></span><span class="qa-meter" data-meter="dispatch" aria-hidden="true"></span></a></li>
+        <li><a href="#feedback"><span class="qa-no">03</span><span class="qa-principle-copy"><strong>回执要说清没说的部分</strong><small>结果与排障 · 2 题</small></span><span class="qa-meter" data-meter="feedback" aria-hidden="true"></span></a></li>
+        <li><a href="#contracts"><span class="qa-no">04</span><span class="qa-principle-copy"><strong>名称用来找，ID 用来写</strong><small>工具契约与演进 · 4 题</small></span><span class="qa-meter" data-meter="contracts" aria-hidden="true"></span></a></li>
+        <li><a href="#transactions"><span class="qa-no">05</span><span class="qa-principle-copy"><strong>批准绑定方案，不绑定按钮</strong><small>写操作与一致性 · 4 题</small></span><span class="qa-meter" data-meter="transactions" aria-hidden="true"></span></a></li>
+        <li><a href="#operating"><span class="qa-no">06</span><span class="qa-principle-copy"><strong>重试是乘法，不是加法</strong><small>容量与验收 · 4 题</small></span><span class="qa-meter" data-meter="operating" aria-hidden="true"></span></a></li>
+      </ol>
+    </section>
+    <div class="atlas-learning-layout review-layout">
+      <nav class="atlas-topic-index" aria-label="选择复习主题">
+        <a href="#design"><span>01</span>工具如何设计</a>
+        <a href="#dispatch"><span>02</span>选择与执行</a>
+        <a href="#feedback"><span>03</span>结果与排障</a>
+        <a href="#contracts"><span>04</span>工具契约与演进</a>
+        <a href="#transactions"><span>05</span>写操作与一致性</a>
+        <a href="#operating"><span>06</span>容量与验收</a>
+      </nav>
+      <div class="review-sections">
+        <section id="design" class="review-group" aria-labelledby="design-title">
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">01</span><div><p class="qa-kicker">心法 01 · 工具如何设计</p><h2 id="design-title" tabindex="-1">按目标切工具，在副作用前停顿</h2><p class="qa-hook">模型选工具时只看得到名称、说明和参数。两个工具都叫“搜索”，再强的模型也只能猜；把查资格和执行退款塞进一个工具，一句“能不能退”就会触发付款。</p></div></header>
+          <details class="atlas-topic">
+            <summary><strong>模型总能找到退款文档，却找不到退款代码。该换模型还是改工具？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>模型选工具时能看到什么？在它眼里，这两个工具有区别吗？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">先改工具说明，再怀疑模型</span></p>
+                <p><strong>先看工具清单里有没有足够的信息让人做出正确选择。模型在选工具时，通常只能用到名称、说明和参数定义；两个工具都叫“搜索”，答错未必是推理能力差。</strong></p>
+                <p>把“查政策文档”和“查实现代码”拆成可辨认的动作，写明各自能回答的问题以及返回值。用“退款要几天”和“退款在哪里触发”做一对近似测试。若两题仍选中同一工具，查看第一次调用：是候选清单漏掉了代码搜索，还是两个都出现了却选错？这两种故障发生在不同环节。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「模型推理不够，换个更强的。」</span>两个工具都叫“搜索”时，强模型也只能猜；先改名称和说明。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样设计测试，区分“候选里没有”和“有了却选错”？</summary><p>用成对的近似问题（“退款要几天”和“退款在哪触发”），记录每次第一次调用时候选清单里有哪些工具、选中了哪个。前者看清单，后者看选择。</p></details>
+                <div class="topic-links"><a href="/tools#anatomy">工具定义与选择</a></div>
+              </div>
+            </div>
+          </details>
+          <details class="atlas-topic">
+            <summary><strong>是把每个后端 API 都做成工具，还是给模型一个能办完整件事的工具？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>用户的一个目标要走几步？其中哪一步会改变外部状态？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">按目标合并读，按副作用拆写</span></p>
+                <p><strong>沿着用户的目标划边界，并给需要独立授权的动作留出停顿。常常一起做的读取可以合并，真正改变外部状态的步骤要能单独判断。</strong></p>
+                <p>查一张订单的退款资格，可能要读订单、政策和已退金额。一个返回依据和可退上限的查询工具，可以省去三轮拼接，也便于统一口径。但如果它顺便把款退掉，用户仅仅问“能不能退”就可能触发付款。可以把资格查询与执行退款拆成两个动作，让第二步显式接受订单、金额和授权。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「一个工具办完整件事，最省轮次。」</span>如果查资格时顺便退了款，用户只是问一句“能不能退”，就触发了付款。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>把三个读接口合并成一个查询工具，会损失什么？</summary><p>灵活性：模型没法只取其中一部分，返回值可能变大；某个底层接口失败时，还要定义整体怎样返回部分结果。通常值得合并，但返回结构要标清依据和来源。</p></details>
+                <div class="topic-links"><a href="/tools#design">工具粒度</a> · <a href="/tools#practice">客服工具集案例</a></div>
+              </div>
+            </div>
+          </details>
+          <details class="atlas-topic">
+            <summary><strong>参数符合 JSON Schema，为什么仍有可能退错钱？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>Schema 校验能证明什么，不能证明什么？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">Schema 管形状，服务端管对错</span></p>
+                <p><strong>参数通过结构校验，只说明形状满足约定。执行前仍要验证该用户能否操作这笔订单、金额是否在可退范围内，以及订单状态有没有变化。</strong></p>
+                <p>接口只写“金额为整数”，传 200 既可能表示 200 元，也可能表示 200 分。把字段命名为 <code>amount_cents</code>，清楚规定单位和取值范围，然后由服务端根据身份查订单，在提交时核验余额。即使模型完全按 schema 填写，也不能让它用自报的用户 ID 代替真实身份。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「把 schema 写严，就能防止退错钱。」</span>schema 只管形状；用户有没有权限、金额是否可退、单位是元还是分，要在服务端核对。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>用户 ID 应该作为工具参数让模型填吗？</summary><p>不应该。身份由宿主从已验证的会话注入，服务端据此授权。模型填写的 ID 可能被提示注入或幻觉改写。</p></details>
+                <div class="topic-links"><a href="/tools#schema">参数与校验</a></div>
+              </div>
+            </div>
+          </details>
+        </section>
+        <section id="dispatch" class="review-group" aria-labelledby="dispatch-title">
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">02</span><div><p class="qa-kicker">心法 02 · 选择与执行</p><h2 id="dispatch-title" tabindex="-1">先问候选里有没有，再问选得对不对</h2><p class="qa-hook">候选覆盖 90%、条件选中率 80%，最终只选对 72%。被筛掉正确工具的那 10% 任务，模型再聪明也没有机会。</p></div></header>
+          <details class="atlas-topic">
+            <summary><strong>工具从 5 个涨到 120 个，为什么只把最常用的 5 个给模型也不够？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>最终选对 = 候选里有 × 有了之后选对。你在优化哪一项？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">覆盖率 × 选中率 = 最终选对率</span></p>
+                <p><strong>筛选可以省上下文，但筛掉正确工具后，模型在这一轮再聪明也选不到。要分别衡量“候选里有没有”和“有了之后选得对不对”。</strong></p>
+                <p>教学算例：100 道任务各有一个必需工具，候选列表覆盖了 90 道，模型在这 90 道里选对 72 道。候选覆盖率是 90%，条件选中率是 80%，这条路径最终选对 72%。常规任务可给小清单；遇到缺少能力的迹象，再开放工具搜索或扩大候选。单看节省多少 token，会漏掉那 10 个根本没有机会成功的任务。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「只给最常用的 5 个，模型选得更准。」</span>条件选中率确实上去了，但被筛掉正确工具的任务，再聪明也选不到。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>覆盖 90%、选中 80% 时最终选对多少？想到 80%，改哪一项？</summary><p>0.9 × 0.8 = 72%。把覆盖率提到 100% 能到 80%；或者把选中率提到约 89%（0.9 × 0.89 ≈ 80%）。先看哪一项更便宜。</p></details>
+                <div class="topic-links"><a href="/tools#selection">大规模工具选择</a></div>
+              </div>
+            </div>
+          </details>
+          <details class="atlas-topic">
+            <summary><strong>模型要“更新配置，再检查服务”，能把两步并发执行来提速吗？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>第二步要验证的，正是第一步的结果吗？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">两个成功，不等于一次验证</span></p>
+                <p><strong>只有操作独立时并发才有意义。健康检查若要验证新配置生效，就必须等配置成功提交，并在可观测到新版本后再检查。</strong></p>
+                <p>把两个请求同时发出去，测试很可能先读到旧配置并返回绿色。此时两个调用分别都成功了，合起来却没有回答“新配置能不能工作”。可以先并行读取独立资料，再串行提交和验证；记录每个调用的 ID、目标版本与回执，让最后的判断能追溯到正确的操作。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「两个调用各自成功，任务就成功了。」</span>健康检查可能读到旧配置返回绿色，两个成功合起来却没回答“新配置能不能工作”。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样确认健康检查看到的是新版本？</summary><p>让配置提交返回版本号，健康检查也报告当前生效的版本；两者一致才算验证通过。</p></details>
+                <div class="topic-links"><a href="/tools#execution">执行编排</a></div>
+              </div>
+            </div>
+          </details>
+          <details class="atlas-topic">
+            <summary><strong>本机跑通的 MCP 工具，移到远端为什么会读到另一套数据？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>工具定义一模一样，调用时用的是谁的身份、哪个环境？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">换了身份，就是另一份数据</span></p>
+                <p><strong>同一份工具定义可以部署在不同的身份和环境下。MCP 约定客户端怎样发现和调用能力，数据源、租户及授权范围仍由宿主和服务端决定。</strong></p>
+                <p>本地子进程可能继承开发者凭据；远端服务可能使用共享服务账号。即使工具名和参数一字不差，两个调用看到的仓库也会不同。先用一个只读的已知查询，核对协商出的能力、实际调用身份和目标工作区，再查业务逻辑；别靠放宽权限把两边结果凑成一样。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「工具名和参数一样，结果就该一样。」</span>本地子进程继承开发者凭据，远端可能用共享服务账号，看到的数据本来就不同。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>排查这类问题，第一步查什么？</summary><p>用一个结果已知的只读查询，核对实际调用身份、目标工作区和协商出的能力。环境一致之后，再去查业务逻辑。</p></details>
+                <div class="topic-links"><a href="/tools#mcp">MCP 部署边界</a></div>
+              </div>
+            </div>
+          </details>
+        </section>
+        <section id="feedback" class="review-group" aria-labelledby="feedback-title">
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">03</span><div><p class="qa-kicker">心法 03 · 结果与排障</p><h2 id="feedback-title" tabindex="-1">回执要说清没说的部分</h2><p class="qa-hook">“共 3,200 处，本页展示 10 处”比那 10 条结果更重要；把“已受理”和“已到账”混成一个“成功”，模型就会提前报喜。</p></div></header>
+          <details class="atlas-topic">
+            <summary><strong>搜索返回三千行，怎样缩短结果又不让模型误以为只有十处匹配？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>截断之后，模型怎样知道还有多少没看到、怎样继续取？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">截断要看得见</span></p>
+                <p><strong>返回能推进判断的一小部分，同时明确这次查询覆盖了什么、还有多少没展示、怎样继续取。截断应该被调用方看得见。</strong></p>
+                <p>例如先返回最相关的十个文件、命中片段和稳定位置，注明“共 3,200 处，本页展示 10 处”，提供分页游标。若后端只扫完部分索引，就只能写“当前已找到”，不能把这个数字写成全库总数。读者由此知道是该缩小查询、翻下一页，还是已经有足够证据。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「只返回前 10 条，模型自然知道还有更多。」</span>不标总数和截断，模型会把“前 10 条”当成全部结果下结论。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>后端只扫了部分索引，该怎样措辞？</summary><p>写“当前已找到 N 处（尚未扫完）”，不要写成全库总数；同时给出继续扫描或缩小查询的方法。</p></details>
+                <div class="topic-links"><a href="/tools#results">工具结果的裁剪</a></div>
+              </div>
+            </div>
+          </details>
+          <details class="atlas-topic">
+            <summary><strong>工具调用显示成功，用户却投诉退款没到账。追哪条记录最有用？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>“成功”指的是传输成功、请求受理，还是退款到账？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">受理、完成、未知，别合并</span></p>
+                <p><strong>从外部业务对象的最终状态查起，再沿调用 ID 找到模型收到的那条回执。传输成功、请求受理和业务完成可以发生在三个不同时间点。</strong></p>
+                <p>如果支付服务只回“已受理”和退款单号，工具应把状态明确交为待处理。网络断线时先用原业务标识查询；确认不了，就保留未知状态。回执把“受理”写成“完成”，会导致模型提前报喜；把超时写成“没有执行”，又可能诱发重复退款。两种错误都来自丢掉状态语义。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「工具返回 200，说明退款完成了。」</span>支付服务可能只回了“已受理”；把受理写成完成，模型就会提前报喜。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>超时后，工具该返回“失败”吗？</summary><p>不该直接返回失败。超时时请求可能已经执行，应返回“状态未知”并附业务标识，先查询再决定是否重试，避免重复退款。</p></details>
+                <div class="topic-links"><a href="/tools#practice">退款案例</a> · <a href="/harness#state">外部副作用与恢复</a></div>
+              </div>
+            </div>
+          </details>
+        </section>
+        <section id="contracts" class="review-group" aria-labelledby="contracts-title">
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">04</span><div><p class="qa-kicker">心法 04 · 工具契约与演进</p><h2 id="contracts-title" tabindex="-1">名称用来找，ID 用来写</h2><p class="qa-hook">三个文件都叫《月报》，直接改搜索第一名，排序误差就变成了真实修改。缺省和 null、旧调用的默认币种，都是同一类问题：接口没说清意图。</p></div></header>
+          <details class="atlas-topic">
+            <summary><strong>一个 <code>update_customer</code> 工具里，字段缺省和显式传 null 应该有区别吗？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>“不改这个字段”和“把它清空”，在请求里怎样表达才不混淆？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">部分更新要区分保留、赋值和清空</span></p>
+                <p><strong>如果同一工具既支持保留原值又支持清空字段，就必须把两种意图区分开。否则模型只是想改手机号，序列化时补出的空值却可能抹掉地址。</strong></p>
+                <p>一种接口约定是：没有出现的字段保持原值，明确列入清空项的字段才删除。对于不允许清空的字段，在执行前拒绝。验收时准备一条同时含手机号和地址的旧记录，分别测试“只改手机号”“清空地址”和“什么都没改”，直接比较最终记录。只看响应里有没有报错，会漏掉静默覆盖。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「缺省和 null 都当“不改”。」</span>用户真想清空地址时做不到；反过来都当“清空”，只改手机号就会抹掉地址。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>JSON Merge Patch 怎样区分这两种意图？</summary><p>对对象应用补丁时，RFC 7396 约定未出现的成员保持原值，补丁中值为 null 的成员从目标对象删除。代价是无法把字段的值设成 null 本身，需要时要换别的约定。</p></details>
+                <div class="topic-links"><a href="/tools#schema">参数校验</a> · <a href="https://www.rfc-editor.org/rfc/rfc7396">JSON Merge Patch 中缺省与空值的约定</a></div>
+              </div>
+            </div>
+          </details>
+          <details class="atlas-topic">
+            <summary><strong>用户让 Agent 改“销售组的月报”，三个文件都叫《月报》，工具该收名称还是 ID？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>名称在查找和写入之间，一定唯一、一定不变吗？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">名称用来找，ID 用来写</span></p>
+                <p><strong>查找可以用名称，有副作用的操作宜绑定稳定且有作用域的标识。名称方便人表达意图，却不保证唯一，也可能在查找和写入之间改变。</strong></p>
+                <p>先返回候选文件的所属团队、路径、修改时间和 ID。两项仍难区分时，只向用户询问能消除歧义的信息。写入时传已确认的文件 ID，由服务端再核验当前身份与版本。直接挑搜索第一名，或者让模型从名称猜 ID，都会把排序误差变成真实修改。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「直接用搜索排第一的那个。」</span>排序误差会变成真实修改；名称只用来查找，写入要绑定确认过的 ID。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>候选仍然区分不了时，该问用户什么？</summary><p>只问能消除歧义的那一项，例如“是销售一组 11 月这份，还是销售二组的？”，并附上路径和修改时间供用户辨认。</p></details>
+                <div class="topic-links"><a href="/tools#design">工具粒度</a> · <a href="/tools#practice">业务对象与身份</a></div>
+              </div>
+            </div>
+          </details>
+          <details class="atlas-topic">
+            <summary><strong>退款工具增加一个“币种”参数，为什么不能随手给旧调用补上 USD？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>旧调用没有这个参数时，原来按什么币种执行？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">升级要保住旧请求的含义</span></p>
+                <p><strong>接口升级要保持旧请求的业务含义。字段是否可解析只是兼容性的一部分，金额、单位和默认行为变了，旧调用仍可能执行成功却做错事。</strong></p>
+                <p>如果旧接口从订单读取币种，兼容做法是继续按同一订单的币种处理缺省值；新调用传入的币种若与订单不符，就明确拒绝。若无法给旧请求找到可靠含义，发布新版本并显式迁移比猜默认值稳妥。用历史中的日元、美元两笔订单分别回放，检查退款结果，而不只比较两版响应长得是否相同。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「新参数给个默认值 USD，旧调用就兼容了。」</span>日元订单的旧调用会按美元退款，请求照样成功，结果却错了。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>新调用传入的币种和订单币种不一致，该怎么办？</summary><p>明确拒绝并说明原因，不要静默二选一。币种换算是另一个业务动作，需要汇率和用户确认。</p></details>
+                <div class="topic-links"><a href="/tools#schema">工具定义与约束</a></div>
+              </div>
+            </div>
+          </details>
+          <details class="atlas-topic">
+            <summary><strong>模型工具说明写着“只读”，审批器就可以自动放行吗？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>“只读”是谁声明的？谁来执行、谁来验证这个声明？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">“只读”是声明，不是权限</span></p>
+                <p><strong>“只读”描述的是一个预期属性，是否能依赖它取决于谁声明、谁执行、谁验证。读操作即使不会修改数据，仍可能暴露不该读取的内容。</strong></p>
+                <p>内部维护的查询工具可以用只读数据库账号、限定查询范围，并测试它拒绝跨租户访问。外部服务提供的同名提示，则更适合用于界面展示或风险分类。不要因为服务自己填了 <code>readOnlyHint</code> 就给它生产凭据。面试里要能指出，真正起作用的约束落在哪一层。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「标了只读就安全。」</span>读操作不改数据，却可能读出不该看的内容；外部服务自填的 <code>readOnlyHint</code> 也不能当授权依据。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>内部工具怎样让“只读”真正可靠？</summary><p>用只读的数据库账号执行，限定查询范围，并写测试证明它拒绝写入和跨租户读取。约束落在执行层，而不是写在描述里。</p></details>
+                <div class="topic-links"><a href="https://blog.modelcontextprotocol.io/posts/2026-03-16-tool-annotations/">MCP 维护者对工具注解的说明</a> · <a href="/tools#security">工具安全</a></div>
+              </div>
+            </div>
+          </details>
+        </section>
+        <section id="transactions" class="review-group" aria-labelledby="transactions-title">
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">05</span><div><p class="qa-kicker">心法 05 · 写操作与一致性</p><h2 id="transactions-title" tabindex="-1">批准绑定方案，不绑定按钮</h2><p class="qa-hook">用户批准的是“退款 80 元”。提交前金额变成 95 元，一个布尔值“已确认”会让两者拿到同一份授权。</p></div></header>
+          <details class="atlas-topic">
+            <summary><strong>用户批准的是“退款 80 元”，提交前订单重算成 95 元，怎么办？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>用户的批准，绑定的是“点了确定”，还是当时看到的那个方案？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">批准绑定方案，不绑定按钮</span></p>
+                <p><strong>批准应绑定当时看到的对象、金额和版本。提交时只要这些关键条件变化，就重新预览，让用户对变化后的方案决定。</strong></p>
+                <p>可以让预览返回一份有期限的报价引用，提交时在同一业务事务中检查引用、订单版本和可退余额。如果只把用户点过“确定”记成布尔值，那么 80 元和 95 元在程序里会得到同一份授权。金额相同但收款对象改变，也应触发同样的检查。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「用户已经批准过退款，直接提交。」</span>80 元的批准不能用在 95 元上；授权要绑定金额、对象和版本。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>金额变少了（80 变 70），也要重新确认吗？</summary><p>通常也要。批准的是一个具体方案，金额变少可能意味着规则或订单状态变了，用户可能有不同决定。可以事先约定允许自动接受的范围。</p></details>
+                <div class="topic-links"><a href="/tools#practice">退款评审</a> · <a href="/harness#permissions">权限与副作用</a></div>
+              </div>
+            </div>
+          </details>
+          <details class="atlas-topic">
+            <summary><strong>批量创建 100 个工单，第 58 个超时，这个工具该怎样返回？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>此刻这 100 个工单各在什么状态？一个状态码能表达吗？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">批次要报逐项状态</span></p>
+                <p><strong>公开批次的成功语义，并保留逐项结果。如果后端没有原子事务，整批“失败”会掩盖已经成功的写入，整批“成功”又会丢掉缺口。</strong></p>
+                <p>假设前 57 个有确定回执，第 58 个服务端是否已写入还未知，其余尚未派发。返回这三组状态和每项的业务标识。恢复时先核对第 58 个，只对需要的项继续操作。若产品真正要求全有或全无，得在底层提供事务或可验证的补偿流程，不能用一个批次状态码冒充这个保证。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「整批返回失败，让模型重来。」</span>前 57 个已经建好，重来会重复建单；整批返回成功，又会漏掉缺口。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>恢复时为什么先核对第 58 个，而不是直接重发？</summary><p>它可能已在服务端写入，只是回执丢了。先按业务标识查询，确认没建再补发；支持幂等键的，沿用原键重试。</p></details>
+                <div class="topic-links"><a href="/tools#execution">执行编排</a> · <a href="/harness#state">未知状态的恢复</a></div>
+              </div>
+            </div>
+          </details>
+          <details class="atlas-topic">
+            <summary><strong>为什么翻完搜索结果的第 1 页和第 2 页，仍可能漏掉一张订单？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>翻页期间数据变了，偏移量 20 还指向原来的位置吗？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">去重找不回漏掉的那条</span></p>
+                <p><strong>数据在翻页期间发生变化时，基于偏移量或不稳定排序的分页会移动边界。能取“下一页”与能完整重现同一次扫描，是两种保证。</strong></p>
+                <p>假设按更新时间倒序读前 20 条，随后一条旧订单更新并移到第一页。客户端再从偏移 20 开始，可能重复读到一条，却再也看不到刚移走的那条。随手浏览可以接受近似结果；审计导出应使用服务端支持的快照，或明确定义稳定排序、游标与增量补扫策略。按 ID 去重只能去掉重复，不能找回漏项。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「按 ID 去重，就不会出错。」</span>去重只能去掉读重的，找不回因为边界移动而漏掉的那条。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>换成游标分页后，哪些漏项仍可能发生？</summary><p>游标记录上一页最后一条的排序位置。用固定的创建时间加唯一 ID 排序时，在游标前插入记录不会挤动下一页的起点。但如果按更新时间排序，一条未读订单仍可能更新后跳到游标前。要完整导出扫描开始时的记录，需要固定读取快照或等效的一致性保证。</p></details>
+                <div class="topic-links"><a href="/tools#results">结果与分页</a></div>
+              </div>
+            </div>
+          </details>
+          <details class="atlas-topic">
+            <summary><strong>模型请求撤回一个已经提交的外部任务，工具可以立刻返回“已撤销”吗？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>取消接口返回成功，外部的动作真的停了吗？已经发生的能撤回吗？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">受理取消，不等于已经撤销</span></p>
+                <p><strong>撤销请求发出后，应依据外部系统的状态报告结果。能停止继续派发，不代表已经发生的动作可以逆转。</strong></p>
+                <p>例如导出任务已开始生成文件，取消接口先返回已受理。此时工具可以交回任务号和“取消处理中”，等待终态；若文件已经交付，可能只能发起另一项撤回或权限回收。把“取消成功”限定为可验证的结果，模型才不会向用户承诺实际上仍在继续的工作。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「取消接口返回 200，就是已撤销。」</span>它往往只表示取消请求已受理，任务可能还在跑，已交付的文件也收不回来。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>等待终态期间，工具该给模型什么？</summary><p>任务号、“取消处理中”的状态，以及查询终态的方法。模型据此告诉用户“正在取消”，而不是承诺已经撤销。</p></details>
+                <div class="topic-links"><a href="/harness#steering">中断操作</a> · <a href="/tools#execution">工具执行状态</a></div>
+              </div>
+            </div>
+          </details>
+        </section>
+        <section id="operating" class="review-group" aria-labelledby="operating-title">
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">06</span><div><p class="qa-kicker">心法 06 · 容量与验收</p><h2 id="operating-title" tabindex="-1">重试是乘法，不是加法</h2><p class="qa-hook">三层组件各“最多试三次”，最坏会打到后端 3 × 3 × 3 = 27 次；如果“三次”指首次之后再试三次，就是 4³ = 64 次。</p></div></header>
+          <details class="atlas-topic">
+            <summary><strong>三层组件各自都“最多试三次”，一次查询最多会到后端多少次？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>“三次”包含首次吗？三层嵌套时，次数是相加还是相乘？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">重试是乘法</span></p>
+                <p><strong>先问“三次”含不含首次，再把嵌套层算在一起。如果三层各允许总共三次尝试，每次外层尝试都耗尽内层预算，上界是 3 × 3 × 3 = 27 次后端调用。</strong></p>
+                <p>这个数是最坏情况，不是平均值。选择能判断故障性质的一层作为主要重试者，传播总截止时间，记录逻辑请求数和后端尝试数。若说的是“首次失败后再重试三次”，同样三层的上界就是 4³ = 64 次。一句“有最大重试次数”还不足以说明压力被控制住了。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「每层最多三次，总共最多九次。」</span>嵌套重试是相乘：每次外层尝试都会触发一整轮内层重试，上界是 3³ = 27。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样避免这种重试放大？</summary><p>只让一层（最了解故障性质的那层）负责重试，其余层快速失败；在整条链上传递总截止时间和重试预算。</p></details>
+                <div class="topic-links"><a href="/harness#errors">错误与重试</a> · <a href="/openclaw#budget">运行预算</a></div>
+              </div>
+            </div>
+          </details>
+          <details class="atlas-topic">
+            <summary><strong>缓存工具结果与缓存提示词前缀，是在省同一笔成本吗？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>两种缓存各自复用的是什么？过期风险各在哪里？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">前缀缓存省算力，结果缓存会过期</span></p>
+                <p><strong>前者复用一次查询的业务结果，后者复用模型处理相同输入前缀的计算。前缀命中并不能让昨天查到的库存变成今天的库存。</strong></p>
+                <p>若缓存库存查询，键至少要覆盖商品、门店和可见范围，还要界定允许陈旧多久。展示“最近一次看到有货”可以接受短时缓存，真正下单时仍须在库存系统确认。排查账单时分别看缓存省下的外部请求和模型输入费用，混在一起会把数据过期误诊成推理问题。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「都是缓存，命中率越高越省。」</span>前缀缓存省的是模型计算，不会让昨天的库存变成今天的；结果缓存过期，则会给出错误事实。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>工具结果缓存的键，至少要包含什么？</summary><p>所有影响结果的输入：业务参数、调用者的可见范围（租户、权限）、数据版本或时间窗口。漏了权限维度，就会把一个用户的结果给另一个用户。</p></details>
+                <div class="topic-links"><a href="/context#cache">前缀缓存</a> · <a href="/tools#results">结果返回</a></div>
+              </div>
+            </div>
+          </details>
+          <details class="atlas-topic">
+            <summary><strong>只跑工具的单元测试，能证明模型会正确使用新版工具吗？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>单元测试验证的是工具实现。模型怎样选、怎样填、怎样读回执，谁来验证？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">单测验实现，端到端验用法</span></p>
+                <p><strong>单元测试证明实现满足参数契约；端到端测试还要检验模型何时选它、给它什么参数、怎样解释回执。两个层次都需要。</strong></p>
+                <p>保留三种请求：“查退款规则”“查这笔订单能退多少”“明确执行已确认的退款”。第一种不该产生写入，第二种要返回依据，第三种才查外部退款状态。给新旧工具相同任务，分别记录第一次选错、参数错和结果误读。即使工具单测始终全绿，也能发现一次描述改写把查询误导成了执行。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「工具单测全绿，换上新版本就没问题。」</span>改一句工具描述，模型就可能把查询当成执行，单元测试完全测不到。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>端到端测试应该分别记录哪几类错误？</summary><p>选错工具、参数错误、误读回执。三类原因不同，分别指向工具描述、参数契约和返回格式。</p></details>
+                <div class="topic-links"><a href="/tools#practice">工具集评审</a> · <a href="/eval#trajectory">轨迹归因</a></div>
+              </div>
+            </div>
+          </details>
+          <details class="atlas-topic">
+            <summary><strong>改了工具接口，能把昨天的真实调用原样跑一遍作回归吗？</strong></summary>
+            <div class="atlas-topic-body">
+              <p class="qa-think"><span class="qa-tag">先想</span>回放时，时间、初始状态和外部写入还和昨天一样吗？</p>
+              <div class="qa-answer">
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">回放要隔离副作用</span></p>
+                <p><strong>可以复用真实输入分布，但要控制时间、初始状态与外部写入。否则回放测到的可能是今天的库存变化，甚至又生成一笔真实订单。</strong></p>
+                <p>为每条样本保留经过授权且脱敏的参数、接口版本和调用前状态。读操作可用固定快照，写操作接隔离的测试后端，比较业务效果、失败类别与回执。保留几个最难的边界样本，例如订单已结算、用户权限已撤销和一次超时后的重复请求。观察真实生产行为与重演生产副作用，应是两个不同的开关。</p>
+                <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「真实流量回放最能反映线上效果。」</span>不隔离写操作，回放会再生成一笔真实订单；不固定状态，测到的是今天的库存变化。</p>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>回放集里最值得保留的是哪类样本？</summary><p>边界样本：订单已结算、权限已撤销、超时后的重复请求。它们最容易在接口改动中被破坏，而正常样本往往怎么改都能通过。</p></details>
+                <div class="topic-links"><a href="/eval#environments">评测环境</a> · <a href="/tools#practice">工具评审</a></div>
+              </div>
+            </div>
+          </details>
+        </section>
+      </div>
+    </div>
+    <nav class="qa-footer" aria-label="继续复习"><a href="/#interview-qa">← 返回面试 QA</a><a href="/agent-applications/memory">下一组 · 记忆管理 →</a></nav>
+  </main>
+  <script type="module" src="/src/review.ts"></script>
+</body>
+</html>

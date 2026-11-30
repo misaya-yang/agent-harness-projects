@@ -52,10 +52,24 @@
       </div>
       <div class="hero-meta label-mono" aria-label="课程范围"><span>技术专题 · TOPIC / MODEL INPUT</span><span>9 章 · 08 个交互实验</span><span>场景 → 机制 → 推算 → 判断</span></div>
       <div class="fact-boundary" data-reveal><span class="label-mono">教学边界</span><strong>这是通用归纳，不是某个产品的说明书。</strong><span>缓存价格倍率、上下文编辑参数和各项研究数字来自注明的官方文档与论文。召回率曲线、压缩锯齿和子代理账目都是页面内按公式计算的教学模型，用来比较策略的方向，不代表任何模型的实测表现。</span></div>
+    <div class="maxim-board" data-reveal>
+        <div class="maxim-board-head"><span class="label-mono">九条心法</span><p>每章一句，先通读一遍。读到那一章时，它会在标题上方再出现一次，正文负责证明它。面试被问到这一块，可以先说这一句，再讲那一章的例子。</p></div>
+        <ol class="maxim-list">
+          <li><a href="#anatomy"><span class="maxim-no">01</span><span class="maxim-text">模型只看得见这一次请求</span></a></li>
+          <li><a href="#budget"><span class="maxim-no">02</span><span class="maxim-text">窗口是上限，不是预算</span></a></li>
+          <li><a href="#cache"><span class="maxim-no">03</span><span class="maxim-text">只追加，别改前缀</span></a></li>
+          <li><a href="#instructions"><span class="maxim-no">04</span><span class="maxim-text">必须守住的规则，别只写成文字</span></a></li>
+          <li><a href="#retrieval"><span class="maxim-no">05</span><span class="maxim-text">只留路径，用到再取</span></a></li>
+          <li><a href="#compaction"><span class="maxim-no">06</span><span class="maxim-text">先做可还原的，再做摘要</span></a></li>
+          <li><a href="#isolation"><span class="maxim-no">07</span><span class="maxim-text">隔离买的是干净的主上下文</span></a></li>
+          <li><a href="#failure"><span class="maxim-no">08</span><span class="maxim-text">先看真实请求，再谈修法</span></a></li>
+          <li><a href="#practice"><span class="maxim-no">09</span><span class="maxim-text">占多少、放哪、会不会被压掉</span></a></li>
+        </ol>
+      </div>
     </section>
 
     <section class="chapter shell" id="anatomy" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 01 · REQUEST ANATOMY</span><h2>同一个问题，第 3 步答得很好，第 40 步却答偏了。</h2><p class="lede">模型没换，提示词也没改。变的是第 40 步那次请求里装的东西：多了 39 步的历史，多了几十份工具结果，前面还有一大段工具定义。模型每一步只看得到这一次请求里的 token。先猜：一个跑到第 40 步的编码 Agent，一次请求里哪一块最大？系统提示、工具定义，还是工具结果？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 01 · REQUEST ANATOMY</span><p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">模型只看得见这一次请求</span></p><h2>同一个问题，第 3 步答得很好，第 40 步却答偏了。</h2><p class="lede">模型没换，提示词也没改。变的是第 40 步那次请求里装的东西：多了 39 步的历史，多了几十份工具结果，前面还有一大段工具定义。模型每一步只看得到这一次请求里的 token。先猜：一个跑到第 40 步的编码 Agent，一次请求里哪一块最大？系统提示、工具定义，还是工具结果？</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>每一步都从头拼一份输入</h3>
@@ -134,7 +148,7 @@
     </section>
 
     <section class="chapter band-deep" id="budget" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 02 · CONTEXT BUDGET</span><h2>窗口有 200k，用到 120k 时，模型开始漏掉写在中间的约束。</h2><p class="lede">按窗口算，还剩 80k 空间，可那条“不要动数据库迁移”的约束，模型就是没照做。它没有被截掉，就躺在输入的正中间。先猜：把这条约束从中间挪到开头，和把整段上下文从 128k 裁到 32k，哪个改动帮助更大？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 02 · CONTEXT BUDGET</span><p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">窗口是上限，不是预算</span></p><h2>窗口有 200k，用到 120k 时，模型开始漏掉写在中间的约束。</h2><p class="lede">按窗口算，还剩 80k 空间，可那条“不要动数据库迁移”的约束，模型就是没照做。它没有被截掉，就躺在输入的正中间。先猜：把这条约束从中间挪到开头，和把整段上下文从 128k 裁到 32k，哪个改动帮助更大？</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>标称窗口不等于有效长度</h3>
@@ -190,7 +204,7 @@
     </div></section>
 
     <section class="chapter shell" id="cache" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · ORDER &amp; PREFIX CACHE</span><h2>在系统提示开头加了一行当前时间，账单涨了七倍。</h2><p class="lede">需求很合理：让模型知道现在几点。于是系统提示第一行变成了“当前时间：2026-11-28 14:03:27”。功能完全正常，只是这个月的账单突然高出一大截，而请求数和 token 数几乎没变。先猜：时间戳放在系统提示开头，和完全不用缓存相比，哪个更贵？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · ORDER &amp; PREFIX CACHE</span><p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">只追加，别改前缀</span></p><h2>在系统提示开头加了一行当前时间，账单涨了七倍。</h2><p class="lede">需求很合理：让模型知道现在几点。于是系统提示第一行变成了“当前时间：2026-11-28 14:03:27”。功能完全正常，只是这个月的账单突然高出一大截，而请求数和 token 数几乎没变。先猜：时间戳放在系统提示开头，和完全不用缓存相比，哪个更贵？</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>缓存只认完全相同的前缀</h3>
@@ -268,7 +282,7 @@ metrics.gauge(<span class="s">"prompt_cache_hit_ratio"</span>, u.cache_read_inpu
     </section>
 
     <section class="chapter band-edge" id="instructions" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · INSTRUCTION LAYERS</span><h2>根目录的 AGENTS.md 说用 npm，子目录的说用 pnpm，模型两个都想遵守。</h2><p class="lede">它先跑了 npm install，又跑了 pnpm install，锁文件冲突，安装失败。两份文件都没写错，各自在自己的目录里都对。问题在于没人告诉模型冲突时听谁的。先判断：用户在对话里说“这次先跳过测试”，而 AGENTS.md 写着“提交前必须跑全部测试”，模型该听谁？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · INSTRUCTION LAYERS</span><p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">必须守住的规则，别只写成文字</span></p><h2>根目录的 AGENTS.md 说用 npm，子目录的说用 pnpm，模型两个都想遵守。</h2><p class="lede">它先跑了 npm install，又跑了 pnpm install，锁文件冲突，安装失败。两份文件都没写错，各自在自己的目录里都对。问题在于没人告诉模型冲突时听谁的。先判断：用户在对话里说“这次先跳过测试”，而 AGENTS.md 写着“提交前必须跑全部测试”，模型该听谁？</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>指令来自很多层</h3>
@@ -313,7 +327,7 @@ metrics.gauge(<span class="s">"prompt_cache_hit_ratio"</span>, u.cache_read_inpu
     </div></section>
 
     <section class="chapter shell" id="retrieval" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 05 · JUST-IN-TIME CONTEXT</span><h2>开局就把 40 个可能相关的文件塞进上下文，真正要改的那个被埋在了中间。</h2><p class="lede">这么做的理由听起来很充分：“多给点上下文总没错，省得它自己去找。”于是每次请求都背着 100k 的文件内容，模型却还是改错了地方。先猜：改成用 grep 按需读 5 个文件，多出 10 次请求，总 token 是更多还是更少？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 05 · JUST-IN-TIME CONTEXT</span><p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">只留路径，用到再取</span></p><h2>开局就把 40 个可能相关的文件塞进上下文，真正要改的那个被埋在了中间。</h2><p class="lede">这么做的理由听起来很充分：“多给点上下文总没错，省得它自己去找。”于是每次请求都背着 100k 的文件内容，模型却还是改错了地方。先猜：改成用 grep 按需读 5 个文件，多出 10 次请求，总 token 是更多还是更少？</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>留下指针，用到时再取</h3>
@@ -383,7 +397,7 @@ metrics.gauge(<span class="s">"prompt_cache_hit_ratio"</span>, u.cache_read_inpu
     </section>
 
     <section class="chapter band-deep" id="compaction" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 06 · COMPACTION</span><h2>压缩之后，Agent 忘了两小时前定下的约束，又把那个 bug 修了一遍。</h2><p class="lede">上下文快满时，系统自动做了一次摘要，窗口一下子空出了大半。摘要写得很流畅：“已完成支付模块重构，正在处理测试。”可它没写“不要改公开接口”，也没写“第 3 个测试失败是已知问题，别修”。先猜：一个 150 步的任务里，“摘要压缩”和“只遮蔽旧观察”，哪个总 token 更少？哪个更可能丢信息？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 06 · COMPACTION</span><p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">先做可还原的，再做摘要</span></p><h2>压缩之后，Agent 忘了两小时前定下的约束，又把那个 bug 修了一遍。</h2><p class="lede">上下文快满时，系统自动做了一次摘要，窗口一下子空出了大半。摘要写得很流畅：“已完成支付模块重构，正在处理测试。”可它没写“不要改公开接口”，也没写“第 3 个测试失败是已知问题，别修”。先猜：一个 150 步的任务里，“摘要压缩”和“只遮蔽旧观察”，哪个总 token 更少？哪个更可能丢信息？</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>压缩是什么</h3>
@@ -469,7 +483,7 @@ metrics.gauge(<span class="s">"prompt_cache_hit_ratio"</span>, u.cache_read_inpu
     </div></section>
 
     <section class="chapter shell" id="isolation" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 07 · CONTEXT ISOLATION</span><h2>让主 Agent 自己调研 4 个候选库，调研笔记把上下文塞到了 195k。</h2><p class="lede">每个库读了十几页文档和几份源码，每份都有用，加起来却挤满了窗口。真正需要留在主线上的，只是“选哪个、为什么、有什么坑”这几百字。先猜：改成 4 个子代理各自调研、只交回约 1.5k 的结论，主线峰值会降到多少？总 token 是升还是降？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 07 · CONTEXT ISOLATION</span><p class="chapter-maxim"><span class="maxim-no">心法 07</span><span class="maxim-text">隔离买的是干净的主上下文</span></p><h2>让主 Agent 自己调研 4 个候选库，调研笔记把上下文塞到了 195k。</h2><p class="lede">每个库读了十几页文档和几份源码，每份都有用，加起来却挤满了窗口。真正需要留在主线上的，只是“选哪个、为什么、有什么坑”这几百字。先猜：改成 4 个子代理各自调研、只交回约 1.5k 的结论，主线峰值会降到多少？总 token 是升还是降？</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>子代理：在别的窗口里读</h3>
@@ -536,7 +550,7 @@ metrics.gauge(<span class="s">"prompt_cache_hit_ratio"</span>, u.cache_read_inpu
     </section>
 
     <section class="chapter band-edge" id="failure" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 08 · FAILURE MODES</span><h2>跑到第 300 步，Agent 开始一遍遍重复几十步前试过的命令。</h2><p class="lede">没有报错，没有超出窗口，每一步看起来都“合理”，只是它在原地打转。重启一个新会话、把同样的任务交给它，十几步就做完了。先判断：这是上下文太长、里面混进了错误信息、工具太多，还是前后信息互相矛盾？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 08 · FAILURE MODES</span><p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">先看真实请求，再谈修法</span></p><h2>跑到第 300 步，Agent 开始一遍遍重复几十步前试过的命令。</h2><p class="lede">没有报错，没有超出窗口，每一步看起来都“合理”，只是它在原地打转。重启一个新会话、把同样的任务交给它，十几步就做完了。先判断：这是上下文太长、里面混进了错误信息、工具太多，还是前后信息互相矛盾？</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>四种失败模式</h3>
@@ -579,7 +593,7 @@ metrics.gauge(<span class="s">"prompt_cache_hit_ratio"</span>, u.cache_read_inpu
     </div></section>
 
     <section class="chapter shell" id="practice" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 09 · CONTEXT REVIEW</span><h2>评审一个 4 小时的迁移任务：做到一半，Agent 开始违反第一轮定下的规则。</h2><p class="lede">任务是把一个 Node 服务的 120 个文件从回调风格迁移到 async/await。第一轮用户说得很清楚：“不要改任何对外导出的函数签名。”前两个小时一切正常，第三个小时开始，Agent 改了三个公开函数的签名，测试也跟着改了。先判断：这是模型能力不够，还是上下文出了问题？如果是后者，问题出在哪几块？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 09 · CONTEXT REVIEW</span><p class="chapter-maxim"><span class="maxim-no">心法 09</span><span class="maxim-text">占多少、放哪、会不会被压掉</span></p><h2>评审一个 4 小时的迁移任务：做到一半，Agent 开始违反第一轮定下的规则。</h2><p class="lede">任务是把一个 Node 服务的 120 个文件从回调风格迁移到 async/await。第一轮用户说得很清楚：“不要改任何对外导出的函数签名。”前两个小时一切正常，第三个小时开始，Agent 改了三个公开函数的签名，测试也跟着改了。先判断：这是模型能力不够，还是上下文出了问题？如果是后者，问题出在哪几块？</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>事故时的请求账本</h3>

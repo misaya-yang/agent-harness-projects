@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from "vite";
 import { sites } from "@openai/sites-vite-plugin";
+import { reviewCategories } from "./src/review-catalog.ts";
 
 export default defineConfig(({ mode }) => {
   const netlify = mode === "netlify";
@@ -26,6 +27,8 @@ export default defineConfig(({ mode }) => {
           pi: "pi.html", opencode: "opencode.html", openclaw: "openclaw.html", hermes: "hermes.html",
           harness: "harness.html", tools: "tools.html", context: "context.html", memory: "memory.html",
           rag: "rag.html", eval: "eval.html", "multi-agent": "multi-agent.html",
+          reviews: "agent-applications/index.html",
+          ...Object.fromEntries(reviewCategories.map(({ slug }) => [`review-${slug}`, `agent-applications/${slug}.html`])),
           ...(netlify ? {} : { "server/index": "src/worker.js" }),
         },
         output: { entryFileNames: chunk => chunk.name === "server/index" ? "server/index.js" : "assets/[name]-[hash].js" },

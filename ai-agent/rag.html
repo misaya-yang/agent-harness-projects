@@ -46,10 +46,24 @@
       </div>
       <div class="hero-meta label-mono" aria-label="课程范围"><span>技术专题 · TOPIC / RETRIEVAL</span><span>9 章 · 09 个交互实验</span><span>场景 → 机制 → 推算 → 判断</span></div>
       <div class="fact-boundary" data-reveal><span class="label-mono">教学边界</span><strong>这里归纳通用做法，不描述某个产品的内部实现。</strong><span class="prose">标明出处的数字来自论文或官方工程博客；其余数字（价格、延迟、曲线形状）都是页面内计算的教学示例，用来比较数量级，换到自己的系统要重新测量。</span></div>
+    <div class="maxim-board" data-reveal>
+        <div class="maxim-board-head"><span class="label-mono">九条心法</span><p>每章一句，先通读一遍。读到那一章时，它会在标题上方再出现一次，正文负责证明它。面试被问到这一块，可以先说这一句，再讲那一章的例子。</p></div>
+        <ol class="maxim-list">
+          <li><a href="#why"><span class="maxim-no">01</span><span class="maxim-text">先算账，再建检索</span></a></li>
+          <li><a href="#chunking"><span class="maxim-no">02</span><span class="maxim-text">重叠补得了跨块，补不了脱离语境</span></a></li>
+          <li><a href="#embedding"><span class="maxim-no">03</span><span class="maxim-text">先算 N × d × 字节，再选索引</span></a></li>
+          <li><a href="#hybrid"><span class="maxim-no">04</span><span class="maxim-text">精确匹配要单独开通道</span></a></li>
+          <li><a href="#rerank"><span class="maxim-no">05</span><span class="maxim-text">截断点在延迟和命中率之间找</span></a></li>
+          <li><a href="#query"><span class="maxim-no">06</span><span class="maxim-text">带精确标识符的查询，别改写</span></a></li>
+          <li><a href="#assembly"><span class="maxim-no">07</span><span class="maxim-text">核对引用，先追来源号和原文</span></a></li>
+          <li><a href="#agentic"><span class="maxim-no">08</span><span class="maxim-text">给“找不到”留一个出口</span></a></li>
+          <li><a href="#practice"><span class="maxim-no">09</span><span class="maxim-text">先归因，再修复</span></a></li>
+        </ol>
+      </div>
     </section>
 
     <section class="chapter shell" id="why" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 01 · WHEN TO RETRIEVE</span><h2>员工问“试用期能休年假吗”，模型自信地引用了一条公司从未写过的制度。</h2><p class="lede">这家公司的员工手册从没进过模型的训练数据，模型却照样给出一个流畅、具体、错误的答案。要让它答对，有三条路：把手册片段检索出来放进提示，把整本手册塞进长上下文，或者用手册微调模型。先判断：手册 15 万 token、每天 1 万次提问、每月改一次，哪条路最便宜，哪条路最不容易出错？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 01 · WHEN TO RETRIEVE</span><p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">先算账，再建检索</span></p><h2>员工问“试用期能休年假吗”，模型自信地引用了一条公司从未写过的制度。</h2><p class="lede">这家公司的员工手册从没进过模型的训练数据，模型却照样给出一个流畅、具体、错误的答案。要让它答对，有三条路：把手册片段检索出来放进提示，把整本手册塞进长上下文，或者用手册微调模型。先判断：手册 15 万 token、每天 1 万次提问、每月改一次，哪条路最便宜，哪条路最不容易出错？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
             <h3>参数记忆与外部记忆</h3>
@@ -93,7 +107,7 @@
     </section>
 
     <section class="chapter band-deep" id="chunking" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 02 · CHUNKING</span><h2>答案的前半句在第 41 块末尾，后半句在第 42 块开头，两块都没进前五名。</h2><p class="lede">问题是“出差住宿标准是多少”，手册写的是“一线城市每晚不超过 600 元，其他城市 400 元”。固定长度切块正好切在这句话中间：前一块只剩“一线城市每晚不超过”，后一块以“600 元”开头，单独看哪块都不像答案。先判断：把块从 512 token 加大到 1024，被切断的概率会减半吗？这样做要付出什么？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 02 · CHUNKING</span><p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">重叠补得了跨块，补不了脱离语境</span></p><h2>答案的前半句在第 41 块末尾，后半句在第 42 块开头，两块都没进前五名。</h2><p class="lede">问题是“出差住宿标准是多少”，手册写的是“一线城市每晚不超过 600 元，其他城市 400 元”。固定长度切块正好切在这句话中间：前一块只剩“一线城市每晚不超过”，后一块以“600 元”开头，单独看哪块都不像答案。先判断：把块从 512 token 加大到 1024，被切断的概率会减半吗？这样做要付出什么？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
             <h3>切块是在两种损失之间取舍</h3>
@@ -162,7 +176,7 @@
     </div></section>
 
     <section class="chapter shell" id="embedding" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · VECTORS &amp; INDEX</span><h2>用户搜“怎么退款”，关键词检索一条也没找到：文档里写的是“退货与返还政策”。</h2><p class="lede">关键词检索只认字面相同的词，“退款”和“退货”在它眼里毫无关系。向量检索把句子映射到一个高维空间，意思相近的句子彼此靠近，正好补上这个缺口。可它带来了新的工程问题：1,000 万个片段、每个 1,024 维，放在哪里，怎样在几毫秒内找到最近的 50 个？先估一下：用 fp32 存储，光向量本身要多少 GB？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · VECTORS &amp; INDEX</span><p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">先算 N × d × 字节，再选索引</span></p><h2>用户搜“怎么退款”，关键词检索一条也没找到：文档里写的是“退货与返还政策”。</h2><p class="lede">关键词检索只认字面相同的词，“退款”和“退货”在它眼里毫无关系。向量检索把句子映射到一个高维空间，意思相近的句子彼此靠近，正好补上这个缺口。可它带来了新的工程问题：1,000 万个片段、每个 1,024 维，放在哪里，怎样在几毫秒内找到最近的 50 个？先估一下：用 fp32 存储，光向量本身要多少 GB？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
             <h3>双编码器：查询和文档各编码一次</h3>
@@ -212,7 +226,7 @@
     </section>
 
     <section class="chapter band-edge" id="hybrid" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · HYBRID RETRIEVAL</span><h2>用户贴来错误码“E-4012”，向量检索返回六篇讲网络和支付错误的文章，没有一篇提到 E-4012。</h2><p class="lede">第 3 章的向量在这里失灵了：E-4012、E-4013、E-5012 在嵌入空间里几乎重合，压成一个点后，记号本身的信号所剩无几。关键词检索 BM25 恰好擅长这种精确匹配。于是很多系统同时跑两路检索，再把两份排名合成一份。先猜：一篇只被 BM25 排在第 1 名、向量检索完全没找到的文档，融合后能排第几？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · HYBRID RETRIEVAL</span><p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">精确匹配要单独开通道</span></p><h2>用户贴来错误码“E-4012”，向量检索返回六篇讲网络和支付错误的文章，没有一篇提到 E-4012。</h2><p class="lede">第 3 章的向量在这里失灵了：E-4012、E-4013、E-5012 在嵌入空间里几乎重合，压成一个点后，记号本身的信号所剩无几。关键词检索 BM25 恰好擅长这种精确匹配。于是很多系统同时跑两路检索，再把两份排名合成一份。先猜：一篇只被 BM25 排在第 1 名、向量检索完全没找到的文档，融合后能排第几？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
             <h3>BM25：词频饱和与长度归一</h3>
@@ -290,7 +304,7 @@
     </div></section>
 
     <section class="chapter shell" id="rerank" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 05 · RERANKING</span><h2>正确段落其实被召回了，排在第 23 名；送进模型的只有前 5 名。</h2><p class="lede">召回阶段为了速度，查询和文档各自编码，二者之间的交互只剩一次点积。这足以把正确段落捞进前 50，却不足以把它排进前 5。一个更精细、也更贵的模型可以重新排序，但它每多看一个候选，延迟就多一截。先判断：候选从 50 个加到 150 个，前 5 名的命中率会涨多少，延迟又会涨多少？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 05 · RERANKING</span><p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">截断点在延迟和命中率之间找</span></p><h2>正确段落其实被召回了，排在第 23 名；送进模型的只有前 5 名。</h2><p class="lede">召回阶段为了速度，查询和文档各自编码，二者之间的交互只剩一次点积。这足以把正确段落捞进前 50，却不足以把它排进前 5。一个更精细、也更贵的模型可以重新排序，但它每多看一个候选，延迟就多一截。先判断：候选从 50 个加到 150 个，前 5 名的命中率会涨多少，延迟又会涨多少？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
             <h3>交叉编码器：把查询和候选拼在一起读</h3>
@@ -329,7 +343,7 @@
     </section>
 
     <section class="chapter band-deep" id="query" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 06 · QUERY REWRITING</span><h2>第三轮对话里用户问“那它的价格呢？”，检索器拿着这六个字去搜，找回一堆无关的价格表。</h2><p class="lede">检索器只看见这一次的查询字符串，看不见前两轮在聊哪个产品。用户的原话常常不适合直接检索：有指代，有口语，有一句话里藏着两个问题，也有问得太具体、文档里根本没有现成答案的情况。在检索前改写查询能补救，可每种改写都要多一次模型调用，也可能把意思改错。先判断：对“E-4012 怎么解决”做改写，是帮忙还是添乱？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 06 · QUERY REWRITING</span><p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">带精确标识符的查询，别改写</span></p><h2>第三轮对话里用户问“那它的价格呢？”，检索器拿着这六个字去搜，找回一堆无关的价格表。</h2><p class="lede">检索器只看见这一次的查询字符串，看不见前两轮在聊哪个产品。用户的原话常常不适合直接检索：有指代，有口语，有一句话里藏着两个问题，也有问得太具体、文档里根本没有现成答案的情况。在检索前改写查询能补救，可每种改写都要多一次模型调用，也可能把意思改错。先判断：对“E-4012 怎么解决”做改写，是帮忙还是添乱？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
             <h3>四类改写</h3>
@@ -357,7 +371,7 @@
     </div></section>
 
     <section class="chapter shell" id="assembly" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 07 · CONTEXT &amp; CITATIONS</span><h2>答案内容是对的，引用的 [S2] 却是一份已经废止的旧版政策。</h2><p class="lede">检索把新旧两版退货政策都找了回来：v3 写“15 天内可退”，已废止的 v2 写“7 天内可退”，两段相似度几乎一样。模型从 v3 取了内容，却标上了 v2 的来源号。用户点开引用，看到“7 天”，从此不再相信这个助手。先判断：这是检索的错、生成的错，还是两者之间那一步的错？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 07 · CONTEXT &amp; CITATIONS</span><p class="chapter-maxim"><span class="maxim-no">心法 07</span><span class="maxim-text">核对引用，先追来源号和原文</span></p><h2>答案内容是对的，引用的 [S2] 却是一份已经废止的旧版政策。</h2><p class="lede">检索把新旧两版退货政策都找了回来：v3 写“15 天内可退”，已废止的 v2 写“7 天内可退”，两段相似度几乎一样。模型从 v3 取了内容，却标上了 v2 的来源号。用户点开引用，看到“7 天”，从此不再相信这个助手。先判断：这是检索的错、生成的错，还是两者之间那一步的错？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
             <h3>组装阶段决定模型看到什么</h3>
@@ -429,7 +443,7 @@
     </section>
 
     <section class="chapter band-edge" id="agentic" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 08 · AGENTIC RAG</span><h2>“负责支付网关的团队，这周谁值班？”——不先查到团队名，就没法查排班表。</h2><p class="lede">前七章的流水线只检索一次：问题进来，取回片段，生成答案。这个问题需要两跳：第一跳的结果是第二跳的查询条件，一次检索无论排得多好都答不上来。把检索做成一个工具，让模型自己决定查什么、查几次、何时停，就能处理多跳问题，也引入了新的失败方式。先判断：比起单次检索，两跳检索的输入 token 会多出几倍，是 2 倍，还是更多？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 08 · AGENTIC RAG</span><p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">给“找不到”留一个出口</span></p><h2>“负责支付网关的团队，这周谁值班？”——不先查到团队名，就没法查排班表。</h2><p class="lede">前七章的流水线只检索一次：问题进来，取回片段，生成答案。这个问题需要两跳：第一跳的结果是第二跳的查询条件，一次检索无论排得多好都答不上来。把检索做成一个工具，让模型自己决定查什么、查几次、何时停，就能处理多跳问题，也引入了新的失败方式。先判断：比起单次检索，两跳检索的输入 token 会多出几倍，是 2 倍，还是更多？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
             <h3>检索作为工具</h3>
@@ -476,7 +490,7 @@
     </div></section>
 
     <section class="chapter shell" id="practice" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 09 · EVALUATE &amp; DEBUG</span><h2>一周内 37 条差评都说“答非所问”。先别改提示词，先查是哪一环坏了。</h2><p class="lede">端到端的满意度只能告诉你“坏了”，不能告诉你坏在哪。同一句“答非所问”，可能是语料里没有，检索没找到，排序没排上，组装放错了，也可能是模型没照着来源说，每一种的修法完全不同。这一章把前八章串成一套度量和归因方法。先猜：37 条里，哪一环的问题最多？读完本章再用指标核对。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 09 · EVALUATE &amp; DEBUG</span><p class="chapter-maxim"><span class="maxim-no">心法 09</span><span class="maxim-text">先归因，再修复</span></p><h2>一周内 37 条差评都说“答非所问”。先别改提示词，先查是哪一环坏了。</h2><p class="lede">端到端的满意度只能告诉你“坏了”，不能告诉你坏在哪。同一句“答非所问”，可能是语料里没有，检索没找到，排序没排上，组装放错了，也可能是模型没照着来源说，每一种的修法完全不同。这一章把前八章串成一套度量和归因方法。先猜：37 条里，哪一环的问题最多？读完本章再用指标核对。</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
             <h3>把检索和生成分开度量</h3>

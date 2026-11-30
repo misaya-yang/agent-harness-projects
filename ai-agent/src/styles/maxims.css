@@ -1,0 +1,74 @@
+/* 心法：每章标题上方的一句（分），hero 里的总览（总）。
+   阅读模式下总览并入课程目录，由 chapter-reader 读取同一份文本，静态总览只在没有脚本时显示。 */
+.chapter-maxim {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+  max-width: 40em;
+  margin-block: 0 var(--s-3);
+}
+.chapter-maxim .maxim-no {
+  flex: none;
+  padding: 1px 9px;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  background: var(--accent-wash);
+  color: var(--accent);
+  font: 500 .7rem/1.7 var(--ff-mono);
+  letter-spacing: .04em;
+}
+.chapter-maxim .maxim-text {
+  min-width: 0;
+  color: var(--accent);
+  font: 600 clamp(1.06rem, .95rem + .45vw, 1.3rem)/1.5 var(--ff-display);
+}
+
+.maxim-board {
+  margin-block-start: var(--s-6);
+  padding: var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-surface);
+  background: var(--paper-panel);
+}
+.maxim-board-head { display: grid; gap: var(--s-2); max-width: 46em; }
+.maxim-board-head .label-mono { color: var(--accent); }
+.maxim-board-head p { color: var(--text-2); font-size: var(--step-small); line-height: 1.75; }
+.maxim-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 4px 18px;
+  margin: var(--s-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.maxim-list a {
+  display: grid;
+  grid-template-columns: 2.2em minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+  min-height: 44px;
+  padding: 9px 10px;
+  border-radius: var(--r-control);
+  color: var(--text);
+  text-decoration: none;
+}
+.maxim-list a:hover { background: var(--accent-wash); }
+.maxim-list .maxim-no { color: var(--accent); font: 500 .74rem/1 var(--ff-mono); }
+.maxim-list .maxim-text { font: 600 1rem/1.5 var(--ff-display); }
+.reader-mode .maxim-board { display: none; }
+
+/* 阅读模式的课程目录：每个入口 = 编号 + 章名 + 心法 + 覆盖内容。 */
+.reader-phase-list a.has-maxim > span { grid-row: 1 / 4; }
+.reader-phase-list a.has-maxim > strong { color: var(--text-3); font-size: .74rem; font-weight: 500; }
+.reader-phase-list .reader-maxim {
+  color: var(--text);
+  font: 600 .98rem/1.5 var(--ff-display);
+  font-style: normal;
+}
+.reader-phase-list a.is-completed.has-maxim > strong { padding-inline-end: 18px; }
+
+@media (max-width: 760px) {
+  .maxim-board { padding: var(--s-4); }
+  .chapter-maxim .maxim-text { font-size: 1.05rem; }
+}

@@ -10,6 +10,41 @@ const root = path.resolve(import.meta.dirname, "..");
 const pages = ["codex.html", "grok.html", "deepseek.html", "pi.html", "opencode.html", "openclaw.html", "hermes.html"];
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 
+it("keeps the interview QA cards, build catalogue and question counts in sync", () => {
+  const section = read("index.html").match(/<section[^>]* id="interview-qa"[\s\S]*?<\/section>/)?.[0] ?? "";
+  const cards = [...section.matchAll(/<a class="topic-card" href="\/agent-applications\/([^"]+)">([\s\S]*?)<\/a>/g)];
+  const slugs = [...read("src/review-catalog.ts").matchAll(/slug: "([^"]+)"/g)].map((match) => match[1]);
+  assert.ok(slugs.length > 0);
+  assert.deepEqual(cards.map((match) => match[1]), slugs);
+  for (const [, slug, card] of cards) {
+    const page = read(`agent-applications/${slug}.html`);
+    const count = (page.match(/<details class="atlas-topic">/g) ?? []).length;
+    const title = page.match(/<h1>([^<]+)<\/h1>/)?.[1];
+    assert.ok(title && card.includes(`<strong>${title}</strong>`), slug);
+    const questions = [...page.matchAll(/<summary><strong>(.*?)<\/strong><\/summary>/g)]
+      .map(([, heading]) => heading.replace(/<[^>]+>/g, "").trim());
+    assert.ok(count >= 20, `${slug} needs at least 20 interview questions`);
+    assert.equal(questions.length, count, slug);
+    assert.equal(new Set(questions).size, count, `duplicate question in ${slug}`);
+    assert.equal(Number(card.match(/(\d+) 道问答/)?.[1]), count, slug);
+    assert.equal(Number(page.match(/class="atlas-lede">(\d+) 道/)?.[1]), count, slug);
+    assert.ok(page.includes('href="/#interview-qa"'), slug);
+
+    // 教学层：每题都有先想、一句话记住、常见误答和追问；心法总览与分组一一对应。
+    const bodies = [...page.matchAll(/<details class="atlas-topic">([\s\S]*?)<\/details>\s*(?=<details class="atlas-topic">|<\/section>)/g)].map((match) => match[1]);
+    assert.equal(bodies.length, count, `${slug} question bodies`);
+    for (const body of bodies) {
+      for (const layer of ["qa-think", "qa-anchor", "qa-trap", "qa-follow", "qa-answer"]) assert.ok(body.includes(`class="${layer}"`), `${slug} missing ${layer}`);
+    }
+    const groups = [...page.matchAll(/<section id="([^"]+)" class="review-group"/g)].map((match) => match[1]);
+    const overview = [...page.matchAll(/<li><a href="#([^"]+)"><span class="qa-no">/g)].map((match) => match[1]);
+    assert.deepEqual(overview, groups, `${slug} overview matches principles`);
+    assert.equal(Number(card.match(/(\d+) 条心法/)?.[1]), groups.length, `${slug} principle count on card`);
+    assert.equal((page.match(/class="qa-principle-head"/g) ?? []).length, groups.length, `${slug} principle headers`);
+    assert.ok(!/原回答|沿用对话|对话里提到|对话里的|对话中将|学习对话|<strong>校订<\/strong>/.test(page), `${slug} still refers to the source conversation`);
+  }
+});
+
 describe("published course contract", () => {
   for (const page of pages) {
     it(`${page} keeps modules, unique ids, and resolved hashes`, () => {
@@ -236,6 +271,29 @@ describe("technique topic track", () => {
       const entry = read(`src/topics/${id}.ts`);
       assert.equal((entry.match(/\bbootTopic\(/g) ?? []).length, 1);
       for (const [, key] of entry.matchAll(/^\s{2}"([a-z-]+)":/gm)) assert.ok(sections.includes(key), `${id}.ts starts lab for unknown chapter ${key}`);
+    });
+  }
+});
+
+describe("chapter maxims", () => {
+  const topicPages = [...read("src/topic-catalog.ts").matchAll(/id: "([a-z-]+)",\n\s+name:/g)].map(([, id]) => `${id}.html`);
+  for (const file of [...topicPages, ...pages]) {
+    it(`${file} opens each chapter with a numbered maxim and lists them all in the hero`, () => {
+      const html = read(file);
+      const chapters = [...html.matchAll(/<section class="chapter\b[^"]*" id="([^"]+)"/g)].map((match) => match[1]);
+      const heads = [...html.matchAll(/<header class="chapter-head[^"]*"[^>]*>([\s\S]*?)<\/header>/g)].map((match) => match[1]);
+      assert.equal(heads.length, chapters.length, "one chapter head per chapter");
+      heads.forEach((head, index) => {
+        const no = String(index + 1).padStart(2, "0");
+        assert.match(head, new RegExp(`<p class="chapter-maxim"><span class="maxim-no">心法 ${no}</span><span class="maxim-text">[^<]{4,}</span></p><h2`), `${chapters[index]} maxim`);
+      });
+      const heroStart = html.search(/<section class="hero\b/);
+      const hero = html.slice(heroStart, html.search(/<section class="chapter\b/));
+      const board = [...hero.matchAll(/<li><a href="#([^"]+)"><span class="maxim-no">(\d+)<\/span><span class="maxim-text">([^<]+)<\/span><\/a><\/li>/g)];
+      assert.deepEqual(board.map((match) => match[1]), chapters, "hero overview links every chapter in order");
+      const inline = heads.map((head) => head.match(/<span class="maxim-text">([^<]+)<\/span>/)?.[1]);
+      assert.deepEqual(board.map((match) => match[3]), inline, "overview and chapter maxims match");
+      assert.ok(new Set(inline).size === inline.length, "maxims are distinct");
     });
   }
 });

@@ -27,6 +27,11 @@ async function collect(directory) {
 
 await collect(dist);
 
+// Vite keeps the review collection's directory layout in its static output.
+const reviewRoutes = Object.fromEntries(Object.keys(textAssets)
+  .filter((path) => path.startsWith("/agent-applications/") && path.endsWith(".html"))
+  .map((path) => [path.replace(/\/index\.html$/, "/").replace(/\.html$/, ""), path]));
+
 const source = `
 const textAssets = ${JSON.stringify(textAssets)};
 const binaryAssets = ${JSON.stringify(binaryAssets)};
@@ -55,6 +60,11 @@ export default {
   async fetch(request) {
     const url = new URL(request.url);
     const routeAliases = { "/": "/index.html", "/codex": "/codex.html", "/grok": "/grok.html", "/deepseek": "/deepseek.html", "/pi": "/pi.html", "/opencode": "/opencode.html", "/openclaw": "/openclaw.html", "/hermes": "/hermes.html", "/harness": "/harness.html", "/tools": "/tools.html", "/context": "/context.html", "/memory": "/memory.html", "/rag": "/rag.html", "/eval": "/eval.html", "/multi-agent": "/multi-agent.html" };
+    Object.assign(routeAliases, ${JSON.stringify(reviewRoutes)});
+    if (Object.hasOwn(routeAliases, url.pathname + "/")) {
+      url.pathname += "/";
+      return Response.redirect(url.toString(), 308);
+    }
     if (url.pathname.endsWith("/") && url.pathname.length > 1) {
       const clean = url.pathname.slice(0, -1);
       if (Object.hasOwn(routeAliases, clean)) {

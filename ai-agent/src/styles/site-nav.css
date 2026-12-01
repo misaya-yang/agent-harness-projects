@@ -110,6 +110,10 @@
 @media (max-width: 760px) {
   .series-nav .site-nav { display: none; }
   .series-nav .series-menu-compact { display: block; }
+  /* The production Netlify badge occupies the bottom 64px on narrow screens. */
+  body:has(> #nl-badge-frame) .series-menu-compact > .series-panel {
+    max-height: calc(100dvh - 148px - env(safe-area-inset-bottom, 0px));
+  }
 }
 
 @media (max-width: 520px) {

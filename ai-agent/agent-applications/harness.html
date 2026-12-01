@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="从一次文件编辑到一份可审核的 PR，按工程现场复习工具调用、权限边界、上下文、委派和恢复。">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Harness 工程 · 复习问答">
+  <meta property="og:title" content="Harness 工程 · 面试 QA">
   <meta property="og:description" content="从一次文件编辑到一份可审核的 PR，按工程现场复习工具调用、权限边界、上下文、委派和恢复。">
   <meta property="og:url" content="https://harness.lvy-u.chatgpt.site/agent-applications/harness">
   <link rel="canonical" href="https://harness.lvy-u.chatgpt.site/agent-applications/harness">
   <link rel="icon" href="/atlas-mark.svg" type="image/svg+xml">
-  <title>Harness 工程 · 复习问答 · Agent 工程手册</title>
+  <title>Harness 工程 · 面试 QA · Agent 工程手册</title>
   <link rel="stylesheet" href="/src/styles/review.css">
   <script>try{const t=localStorage.getItem("codex-atlas-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}</script>
 </head>
@@ -18,7 +18,7 @@
   <a class="skip-link" href="#main">跳到正文</a>
   <header class="atlas-head">
     <a class="atlas-brand" href="/"><img src="/atlas-mark.svg" width="32" height="32" alt="">Agent 工程手册</a>
-    <nav aria-label="返回所属栏目"><a href="/#interview-qa">面试 QA</a></nav>
+    <div data-series-nav data-variant="top"><a class="series-fallback" href="/#interview-qa">面试 QA</a></div>
     <button class="theme-btn" type="button" data-theme-toggle aria-label="切换阅读主题"><span aria-hidden="true" data-theme-icon>◐</span><span data-theme-label>浅色模式</span></button>
   </header>
   <main class="atlas-wrap" id="main">
@@ -33,7 +33,7 @@
     <section class="qa-overview" aria-labelledby="qa-overview-title">
       <div class="qa-overview-head">
         <h2 id="qa-overview-title">8 条心法</h2>
-        <p>先把这 8 句读熟，再逐题练习。每题先看「先想」，自己说一遍答案，再展开核对；答完给自己打分，下次只练没掌握的。</p>
+        <p>先把这 8 句读熟，再逐题读。每题开头是一个「先想」问题和一句话结论，后面是解释、常见误答和追问。想自测时，打开题目列表前的「自测」开关，答案会先收起来；答完给自己打分，下次只练没掌握的。</p>
       </div>
       <ol class="qa-principles">
         <li><a href="#editing"><span class="qa-no">01</span><span class="qa-principle-copy"><strong>引用旧文本，别报行号</strong><small>编辑文件 · 3 题</small></span><span class="qa-meter" data-meter="editing" aria-hidden="true"></span></a></li>
@@ -59,7 +59,7 @@
       </nav>
       <div class="review-sections">
         <section id="editing" class="review-group" aria-labelledby="editing-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">01</span><div><p class="qa-kicker">心法 01 · 编辑文件</p><h2 id="editing-title" tabindex="-1">引用旧文本，别报行号</h2><p class="qa-hook">在目标代码前插入文本会改变它的行号。旧文本仍能唯一匹配时，工具可以据此找到目标。在第 10 行插入五行，原来的第 50 行就成了第 55 行，而工具照样会“成功”写进错的那一句。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">01</span><div><p class="qa-kicker">编辑文件</p><h2 id="editing-title" tabindex="-1">引用旧文本，别报行号</h2><p class="qa-hook">在目标代码前插入文本会改变它的行号。旧文本仍能唯一匹配时，工具可以据此找到目标。在第 10 行插入五行，原来的第 50 行就成了第 55 行，而工具照样会“成功”写进错的那一句。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>修一个函数，为什么不直接把整个文件重写一遍？</strong></summary>
             <div class="atlas-topic-body">
@@ -106,7 +106,7 @@
           </details>
         </section>
         <section id="scheduling" class="review-group" aria-labelledby="scheduling-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">02</span><div><p class="qa-kicker">心法 02 · 工具调度</p><h2 id="scheduling-title" tabindex="-1">按依赖排队，按 ID 配对</h2><p class="qa-hook">两读一写同时到达，谁先跑看数据依赖；三个结果乱序回来，靠调用 ID 对回原处。按到达顺序做这两件事，是最常见的调度 bug。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">02</span><div><p class="qa-kicker">工具调度</p><h2 id="scheduling-title" tabindex="-1">按依赖排队，按 ID 配对</h2><p class="qa-hook">两读一写同时到达，谁先跑看数据依赖；三个结果乱序回来，靠调用 ID 对回原处。按到达顺序做这两件事，是最常见的调度 bug。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>两次读文件和一次写文件同时到达，谁可以先跑？</strong></summary>
             <div class="atlas-topic-body">
@@ -154,7 +154,7 @@
           </details>
         </section>
         <section id="safety" class="review-group" aria-labelledby="safety-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">03</span><div><p class="qa-kicker">心法 03 · 权限与沙箱</p><h2 id="safety-title" tabindex="-1">审批管放不放，沙箱管坏到哪</h2><p class="qa-hook">命令黑名单永远拦不全，分类器总会误判。Anthropic 报告启用沙箱后权限弹窗减少约 84%：不是更信任模型，而是边界之外的事根本做不到。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">03</span><div><p class="qa-kicker">权限与沙箱</p><h2 id="safety-title" tabindex="-1">审批管放不放，沙箱管坏到哪</h2><p class="qa-hook">命令黑名单永远拦不全，分类器总会误判。Anthropic 报告启用沙箱后权限弹窗减少约 84%：不是更信任模型，而是边界之外的事根本做不到。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>已经拦了危险命令，也有小模型做审核，为什么还需要沙箱？</strong></summary>
             <div class="atlas-topic-body">
@@ -217,7 +217,7 @@
           </details>
         </section>
         <section id="context" class="review-group" aria-labelledby="context-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">04</span><div><p class="qa-kicker">心法 04 · 上下文与缓存</p><h2 id="context-title" tabindex="-1">只追加，别动前缀</h2><p class="qa-hook">缓存命中约按 0.1 倍计费，重新写入按 1.25 倍。在前缀早处删掉几千 token，后面整段的单价可能变成原来的 12.5 倍：输入变短了，账单却更贵。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">04</span><div><p class="qa-kicker">上下文与缓存</p><h2 id="context-title" tabindex="-1">只追加，别动前缀</h2><p class="qa-hook">缓存命中约按 0.1 倍计费，重新写入按 1.25 倍。在前缀早处删掉几千 token，后面整段的单价可能变成原来的 12.5 倍：输入变短了，账单却更贵。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>200K 的窗口已经用了 180K，该先删什么？</strong></summary>
             <div class="atlas-topic-body">
@@ -280,7 +280,7 @@
           </details>
         </section>
         <section id="delegation" class="review-group" aria-labelledby="delegation-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">05</span><div><p class="qa-kicker">心法 05 · 子代理与委派</p><h2 id="delegation-title" tabindex="-1">噪声留在外面，证据带回来</h2><p class="qa-hook">子代理真正的价值不是并行，而是让几十次搜索的中间结果留在另一个上下文里。主代理只收结论，和能复查的位置。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">05</span><div><p class="qa-kicker">子代理与委派</p><h2 id="delegation-title" tabindex="-1">噪声留在外面，证据带回来</h2><p class="qa-hook">子代理真正的价值不是并行，而是让几十次搜索的中间结果留在另一个上下文里。主代理只收结论，和能复查的位置。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>搜索 auth() 的所有调用点，自己 grep 和派子代理，差别在哪里？</strong></summary>
             <div class="atlas-topic-body">
@@ -327,7 +327,7 @@
           </details>
         </section>
         <section id="recovery" class="review-group" aria-labelledby="recovery-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">06</span><div><p class="qa-kicker">心法 06 · 故障恢复</p><h2 id="recovery-title" tabindex="-1">说不清，就记“未知”</h2><p class="qa-hook">崩溃之后最危险的推理是“回执没写盘，所以邮件没发出”。恢复要回答三个问题：模型想到哪，运行时做到哪，外部世界变了什么。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">06</span><div><p class="qa-kicker">故障恢复</p><h2 id="recovery-title" tabindex="-1">说不清，就记“未知”</h2><p class="qa-hook">崩溃之后最危险的推理是“回执没写盘，所以邮件没发出”。恢复要回答三个问题：模型想到哪，运行时做到哪，外部世界变了什么。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>连续六轮都在修同一个失败测试，怎样区分坚持调试和原地打转？</strong></summary>
             <div class="atlas-topic-body">
@@ -388,7 +388,7 @@
           </details>
         </section>
         <section id="evaluation" class="review-group" aria-labelledby="evaluation-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">07</span><div><p class="qa-kicker">心法 07 · 压缩效果评测</p><h2 id="evaluation-title" tabindex="-1">埋一条约束，压缩后去找它</h2><p class="qa-hook">同样是每次 0.8 的成功率，pass@3 是 99.2%，pass^3 只有 51.2%。评测压缩，先保证题目真的触发了压缩，而且压缩后还要用到压缩前的信息。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">07</span><div><p class="qa-kicker">压缩效果评测</p><h2 id="evaluation-title" tabindex="-1">埋一条约束，压缩后去找它</h2><p class="qa-hook">同样是每次 0.8 的成功率，pass@3 是 99.2%，pass^3 只有 51.2%。评测压缩，先保证题目真的触发了压缩，而且压缩后还要用到压缩前的信息。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>想验证新的压缩提示词，为什么挑一道很长的编程题还不够？</strong></summary>
             <div class="atlas-topic-body">
@@ -436,7 +436,7 @@
           </details>
         </section>
         <section id="delivery" class="review-group" aria-labelledby="delivery-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">08</span><div><p class="qa-kicker">心法 08 · 从 issue 到 PR</p><h2 id="delivery-title" tabindex="-1">issue 是输入，PR 是交付</h2><p class="qa-hook">从“登录按钮没反应”到一份可合并的 PR，最有说服力的证据是一个测试：修复前失败，修复后通过。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">08</span><div><p class="qa-kicker">从 issue 到 PR</p><h2 id="delivery-title" tabindex="-1">issue 是输入，PR 是交付</h2><p class="qa-hook">从“登录按钮没反应”到一份可合并的 PR，最有说服力的证据是一个测试：修复前失败，修复后通过。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>issue 是 bug 吗？修复 Agent 接到任务时，应该先等一个 PR 吗？</strong></summary>
             <div class="atlas-topic-body">

@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="从一次并行调查讲到交付：怎样划分任务、交换证据，以及验证并行带来的收益。">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="多代理 · 复习问答">
+  <meta property="og:title" content="多代理 · 面试 QA">
   <meta property="og:description" content="从一次并行调查讲到交付：怎样划分任务、交换证据，以及验证并行带来的收益。">
   <meta property="og:url" content="https://harness.lvy-u.chatgpt.site/agent-applications/multi-agent">
   <link rel="canonical" href="https://harness.lvy-u.chatgpt.site/agent-applications/multi-agent">
   <link rel="icon" href="/atlas-mark.svg" type="image/svg+xml">
-  <title>多代理 · 复习问答 · Agent 工程手册</title>
+  <title>多代理 · 面试 QA · Agent 工程手册</title>
   <link rel="stylesheet" href="/src/styles/review.css">
   <script>try{const t=localStorage.getItem("codex-atlas-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}</script>
 </head>
@@ -18,7 +18,7 @@
   <a class="skip-link" href="#main">跳到正文</a>
   <header class="atlas-head">
     <a class="atlas-brand" href="/"><img src="/atlas-mark.svg" width="32" height="32" alt="">Agent 工程手册</a>
-    <nav aria-label="返回所属栏目"><a href="/#interview-qa">面试 QA</a></nav>
+    <div data-series-nav data-variant="top"><a class="series-fallback" href="/#interview-qa">面试 QA</a></div>
     <button class="theme-btn" type="button" data-theme-toggle aria-label="切换阅读主题"><span aria-hidden="true" data-theme-icon>◐</span><span data-theme-label>浅色模式</span></button>
   </header>
   <main class="atlas-wrap" id="main">
@@ -33,7 +33,7 @@
     <section class="qa-overview" aria-labelledby="qa-overview-title">
       <div class="qa-overview-head">
         <h2 id="qa-overview-title">6 条心法</h2>
-        <p>先把这 6 句读熟，再逐题练习。每题先看「先想」，自己说一遍答案，再展开核对；答完给自己打分，下次只练没掌握的。</p>
+        <p>先把这 6 句读熟，再逐题读。每题开头是一个「先想」问题和一句话结论，后面是解释、常见误答和追问。想自测时，打开题目列表前的「自测」开关，答案会先收起来；答完给自己打分，下次只练没掌握的。</p>
       </div>
       <ol class="qa-principles">
         <li><a href="#divide"><span class="qa-no">01</span><span class="qa-principle-copy"><strong>并行只缩短独立的那一段</strong><small>拆分与控制权 · 3 题</small></span><span class="qa-meter" data-meter="divide" aria-hidden="true"></span></a></li>
@@ -55,7 +55,7 @@
       </nav>
       <div class="review-sections">
         <section id="divide" class="review-group" aria-labelledby="divide-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">01</span><div><p class="qa-kicker">心法 01 · 拆分与控制权</p><h2 id="divide-title" tabindex="-1">并行只缩短独立的那一段</h2><p class="qa-hook">4、6、8 分钟的三项调查，串行 18 分钟，并行最快 8 分钟，再加 3 分钟合并是 11 分钟。前提是它们真的互不依赖。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">01</span><div><p class="qa-kicker">拆分与控制权</p><h2 id="divide-title" tabindex="-1">并行只缩短独立的那一段</h2><p class="qa-hook">4、6、8 分钟的三项调查，串行 18 分钟，并行最快 8 分钟，再加 3 分钟合并是 11 分钟。前提是它们真的互不依赖。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>一次调查有六个方向，为什么六个代理未必比一个快？</strong></summary>
             <div class="atlas-topic-body">
@@ -100,7 +100,7 @@
           </details>
         </section>
         <section id="coordinate" class="review-group" aria-labelledby="coordinate-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">02</span><div><p class="qa-kicker">心法 02 · 执行与交接</p><h2 id="coordinate-title" tabindex="-1">accepted 不是 done</h2><p class="qa-hook">“开始做”“做完了”“父任务已经收到”是三个状态。Git 干净合并也不等于语义一致：一边把价格改成分，另一边还按元计算，结果差一百倍。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">02</span><div><p class="qa-kicker">执行与交接</p><h2 id="coordinate-title" tabindex="-1">accepted 不是 done</h2><p class="qa-hook">“开始做”“做完了”“父任务已经收到”是三个状态。Git 干净合并也不等于语义一致：一边把价格改成分，另一边还按元计算，结果差一百倍。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>子任务接口返回 accepted，可以向用户报告调查完成了吗？</strong></summary>
             <div class="atlas-topic-body">
@@ -145,7 +145,7 @@
           </details>
         </section>
         <section id="judge" class="review-group" aria-labelledby="judge-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">03</span><div><p class="qa-kicker">心法 03 · 汇总与验证</p><h2 id="judge-title" tabindex="-1">多一票，不等于多一份证据</h2><p class="qa-hook">两个代理引用同一篇转载，票数是二比一，证据只有一份。要证明多代理值得上线，得和强单代理在同样预算下比。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">03</span><div><p class="qa-kicker">汇总与验证</p><h2 id="judge-title" tabindex="-1">多一票，不等于多一份证据</h2><p class="qa-hook">两个代理引用同一篇转载，票数是二比一，证据只有一份。要证明多代理值得上线，得和强单代理在同样预算下比。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>三个代理里有两个都说产品去年上市，就该相信多数吗？</strong></summary>
             <div class="atlas-topic-body">
@@ -176,7 +176,7 @@
           </details>
         </section>
         <section id="topology" class="review-group" aria-labelledby="topology-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">04</span><div><p class="qa-kicker">心法 04 · 编排与容量</p><h2 id="topology-title" tabindex="-1">共享配额看总和，不看单个</h2><p class="qa-hook">8 个代理每分钟各要 15 次查询，单看都远低于 60 次的上限，合起来却是 120 次，是可持续供给的两倍。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">04</span><div><p class="qa-kicker">编排与容量</p><h2 id="topology-title" tabindex="-1">共享配额看总和，不看单个</h2><p class="qa-hook">8 个代理每分钟各要 15 次查询，单看都远低于 60 次的上限，合起来却是 120 次，是可持续供给的两倍。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>每张工单都要先分类、再查资料、最后生成回复，真的需要一位“主管 Agent”吗？</strong></summary>
             <div class="atlas-topic-body">
@@ -235,7 +235,7 @@
           </details>
         </section>
         <section id="protocols-team" class="review-group" aria-labelledby="protocols-team-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">05</span><div><p class="qa-kicker">心法 05 · 协作协议</p><h2 id="protocols-team-title" tabindex="-1">每条回执都说明它属于哪一次</h2><p class="qa-hook">重新派发之后，上一次的结果才到。任务标识说明是哪项工作，尝试编号说明是第几次执行；少了后者，旧结果就会覆盖新决策。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">05</span><div><p class="qa-kicker">协作协议</p><h2 id="protocols-team-title" tabindex="-1">每条回执都说明它属于哪一次</h2><p class="qa-hook">重新派发之后，上一次的结果才到。任务标识说明是哪项工作，尝试编号说明是第几次执行；少了后者，旧结果就会覆盖新决策。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>父代理已经重新派发同一项调查，上一位研究员的结果现在才到，还能采用吗？</strong></summary>
             <div class="atlas-topic-body">
@@ -294,7 +294,7 @@
           </details>
         </section>
         <section id="audit-team" class="review-group" aria-labelledby="audit-team-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">06</span><div><p class="qa-kicker">心法 06 · 汇总与责任</p><h2 id="audit-team-title" tabindex="-1">先独立作答，再交换意见</h2><p class="qa-hook">先看了前一位的结论，后面的人会围着它找支持。五份报告完成也不等于 83% 可靠：缺的那一份，可能正好推翻结论。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">06</span><div><p class="qa-kicker">汇总与责任</p><h2 id="audit-team-title" tabindex="-1">先独立作答，再交换意见</h2><p class="qa-hook">先看了前一位的结论，后面的人会围着它找支持。五份报告完成也不等于 83% 可靠：缺的那一份，可能正好推翻结论。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>投票前让每个代理先看前一位的答案，会让评审更可靠吗？</strong></summary>
             <div class="atlas-topic-body">

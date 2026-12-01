@@ -63,7 +63,7 @@
     </section>
 
     <section class="chapter shell" id="why" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 01 · WHAT TO EVALUATE</span><p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">先选评哪一层，再谈题量</span></p><h2>改了一句系统提示，抽查 10 个对话“明显更好”；上线一周，退款类投诉翻了一倍。</h2><p class="lede">10 个对话里看起来更好，可能只是运气。更麻烦的是，Agent 的产出是一整条轨迹：最终回复说“已为您办理退款”，数据库里的退款记录却可能根本不存在。要证明一个改动真的变好，先得回答“评的是什么”。先判断：这次事故里，抽查漏掉问题，是因为题目太少，还是因为评错了对象？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 01 · WHAT TO EVALUATE</span><p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">先选评哪一层，再谈题量</span></p><h2>改了一句系统提示，抽查 10 个对话“明显更好”；上线一周，退款类投诉翻了一倍。</h2><p class="lede">10 个对话里看起来更好，可能只是运气。更麻烦的是，Agent 的产出是一整条轨迹：最终回复说“已为您办理退款”，数据库里的退款记录却可能根本不存在。要证明一个改动真的变好，先得回答“评的是什么”。这次事故里，抽查漏掉问题，是因为题目太少，还是因为评错了对象？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
             <h3>几个基本词</h3>
@@ -94,7 +94,7 @@
     </section>
 
     <section class="chapter band-deep" id="datasets" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 02 · DATASETS</span><p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">估算误差要看样本量和取样方式</span></p><h2>100 道评测题全是开发者自己编的：离线通过率 92%，上线第一周的真实通过率只有 61%。</h2><p class="lede">自己编的题反映的是开发者想象中的用户：措辞规范，一次只问一件事，订单号永远填对。真实用户会在一句话里塞两个诉求，会贴错订单号，会中途改主意。数据集决定了“通过率”这个数描述的是哪个世界。先猜：题目内容一道不改，只把题量从 100 加到 400，通过率的误差条会缩小到原来的多少？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 02 · DATASETS</span><p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">估算误差要看样本量和取样方式</span></p><h2>100 道评测题全是开发者自己编的：离线通过率 92%，上线第一周的真实通过率只有 61%。</h2><p class="lede">自己编的题反映的是开发者想象中的用户：措辞规范，一次只问一件事，订单号永远填对。真实用户会在一句话里塞两个诉求，会贴错订单号，会中途改主意。数据集决定了“通过率”这个数描述的是哪个世界。题目内容一道不改，只把题量从 100 加到 400，通过率的误差条会缩小到原来的多少？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
             <h3>题从哪里来</h3>
@@ -168,7 +168,7 @@
     </div></section>
 
     <section class="chapter shell" id="graders" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · GRADERS</span><p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">评分器的误差会原样写进结论</span></p><h2>Agent 回答“共 1,200 元”，标准答案写的是“1200元”，字符串匹配判它错。</h2><p class="lede">这道题 Agent 其实答对了，评分器却记了一次失败。反过来的情况更危险：Agent 改掉了测试文件，评分器看到“测试全部通过”，记了一次成功。评分器也是会出错的程序，它的误判会直接混进通过率。先判断：一个会漏判 8% 正确答案的评分器，会把真实 80% 的通过率显示成多少？真实 5 个点的提升，又会显示成多少？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · GRADERS</span><p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">评分器的误差会原样写进结论</span></p><h2>Agent 回答“共 1,200 元”，标准答案写的是“1200元”，字符串匹配判它错。</h2><p class="lede">这道题 Agent 其实答对了，评分器却记了一次失败。反过来的情况更危险：Agent 改掉了测试文件，评分器看到“测试全部通过”，记了一次成功。评分器也是会出错的程序，它的误判会直接混进通过率。一个会漏判 8% 正确答案的评分器，会把真实 80% 的通过率显示成多少？真实 5 个点的提升，又会显示成多少？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
             <h3>三类评分器</h3>
@@ -216,7 +216,7 @@
     </section>
 
     <section class="chapter band-edge" id="judge" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · LLM AS JUDGE</span><p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">评审也是一个分类器</span></p><h2>换成 LLM 评审后，长回答几乎每次都赢；人工复核发现，其中三成只是更啰嗦。</h2><p class="lede">模型评审能规模化地判断开放式质量：语气、完整性、论证是否成立。但它不是一把中立的尺子，它会偏爱某个位置、某种长度、某种文风。如果它偏爱的恰好是你在优化的东西，分数会一路上涨，用户的感受却不变。先判断：一个与人工一致率 90% 的评审，一定可信吗？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · LLM AS JUDGE</span><p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">评审也是一个分类器</span></p><h2>换成 LLM 评审后，长回答几乎每次都赢；人工复核发现，其中三成只是更啰嗦。</h2><p class="lede">模型评审能规模化地判断开放式质量：语气、完整性、论证是否成立。但它不是一把中立的尺子，它会偏爱某个位置、某种长度、某种文风。如果它偏爱的恰好是你在优化的东西，分数会一路上涨，用户的感受却不变。一个与人工一致率 90% 的评审，一定可信吗？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
             <h3>三种已知偏差</h3>
@@ -282,7 +282,7 @@
     </div></section>
 
     <section class="chapter shell" id="stats" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 05 · STATISTICS</span><p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">pass@k 看能不能，pass^k 看稳不稳</span></p><h2>新版本 72%，旧版本 70%，各跑一遍同样的 200 题。这 2 个点是进步还是运气？</h2><p class="lede">同一道题重跑一次，Agent 可能换一条路，得到不同结果；200 道题本身也只是所有可能请求的一个样本。两层噪声叠在一起，2 个点的差很容易凭空出现，也很容易凭空消失。先猜：要以八成把握检出 2 个点的真实差异，需要多少道题？几百、几千，还是上万？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 05 · STATISTICS</span><p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">pass@k 看能不能，pass^k 看稳不稳</span></p><h2>新版本 72%，旧版本 70%，各跑一遍同样的 200 题。这 2 个点是进步还是运气？</h2><p class="lede">同一道题重跑一次，Agent 可能换一条路，得到不同结果；200 道题本身也只是所有可能请求的一个样本。两层噪声叠在一起，2 个点的差很容易凭空出现，也很容易凭空消失。要以八成把握检出 2 个点的真实差异，需要多少道题？几百、几千，还是上万？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
             <h3>两层方差</h3>
@@ -369,7 +369,7 @@
     </section>
 
     <section class="chapter band-deep" id="environments" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 06 · ENVIRONMENTS</span><p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">同一起点，副作用只进沙箱</span></p><h2>一次夜间评测跑完 500 题，第二天财务发现测试账号被真实扣款 37 次。</h2><p class="lede">Agent 评测会执行真实动作：下单、退款、发邮件、改文件。评测环境没隔离好，评测本身就是一次事故；环境没复原好，上一个 trial 留下的状态会污染下一个的分数。先判断：同一道题连跑 5 次，第 1 次失败、后 4 次全过，最可能的原因是 Agent 学会了，还是环境出了问题？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 06 · ENVIRONMENTS</span><p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">同一起点，副作用只进沙箱</span></p><h2>一次夜间评测跑完 500 题，第二天财务发现测试账号被真实扣款 37 次。</h2><p class="lede">Agent 评测会执行真实动作：下单、退款、发邮件、改文件。评测环境没隔离好，评测本身就是一次事故；环境没复原好，上一个 trial 留下的状态会污染下一个的分数。同一道题连跑 5 次，第 1 次失败、后 4 次全过，最可能的原因是 Agent 学会了，还是环境出了问题？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
             <h3>可复现的沙箱</h3>
@@ -421,7 +421,7 @@
     </div></section>
 
     <section class="chapter shell" id="trajectory" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 07 · TRAJECTORY ANALYSIS</span><p class="chapter-maxim"><span class="maxim-no">心法 07</span><span class="maxim-text">只记第一个错误</span></p><h2>成功率 60%，团队却说不出那 40% 失败在哪一步、哪一类问题最多。</h2><p class="lede">通过率只是一个数。要知道下一步改什么，得一条条读失败的轨迹：Agent 在哪一步第一次走错，错成了什么样。读多了，几十种零散的错误会归并成五六类，其中一两类占了大头。先猜：40 条失败里，最大的一类会占多少？一成、三成，还是更多？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 07 · TRAJECTORY ANALYSIS</span><p class="chapter-maxim"><span class="maxim-no">心法 07</span><span class="maxim-text">只记第一个错误</span></p><h2>成功率 60%，团队却说不出那 40% 失败在哪一步、哪一类问题最多。</h2><p class="lede">通过率只是一个数。要知道下一步改什么，得一条条读失败的轨迹：Agent 在哪一步第一次走错，错成了什么样。读多了，几十种零散的错误会归并成五六类，其中一两类占了大头。40 条失败里，最大的一类会占多少？一成、三成，还是更多？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
             <h3>先读，再分类</h3>
@@ -466,7 +466,7 @@
     </section>
 
     <section class="chapter band-edge" id="online" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 08 · ONLINE LOOP</span><p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">代理指标要配护栏指标</span></p><h2>离线回归集全绿，上线后用户却在抱怨“它动不动就转人工”。</h2><p class="lede">离线集只覆盖你已经想到的问题；线上流量每天都会带来新意图、新措辞和新故障。上线也不是一个开关：新版本可以先在影子模式里旁听，再拿 5% 的流量，再逐步放大。每一步都要回答同一个问题：看到的差异是真的吗？先猜：基线解决率 60%，想检出 3 个点的提升，每组要多少次会话？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 08 · ONLINE LOOP</span><p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">代理指标要配护栏指标</span></p><h2>离线回归集全绿，上线后用户却在抱怨“它动不动就转人工”。</h2><p class="lede">离线集只覆盖你已经想到的问题；线上流量每天都会带来新意图、新措辞和新故障。上线也不是一个开关：新版本可以先在影子模式里旁听，再拿 5% 的流量，再逐步放大。每一步都要回答同一个问题：看到的差异是真的吗？基线解决率 60%，想检出 3 个点的提升，每组要多少次会话？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
             <h3>线上看什么</h3>
@@ -509,7 +509,7 @@
     </div></section>
 
     <section class="chapter shell" id="practice" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 09 · EVAL SUITE REVIEW</span><p class="chapter-maxim"><span class="maxim-no">心法 09</span><span class="maxim-text">产出的是上线决策，不是分数</span></p><h2>为一个处理退款与改签的客服 Agent 搭评测体系：两周后要决定新模型能不能上线。</h2><p class="lede">前八章各解决一个问题，这一章把它们装配起来：题从哪里来，每层用什么评分器，每题跑几次，新旧版本怎样比较，环境怎样隔离，失败怎样回流。最后用一张检查表，评审这套体系能不能支撑一次上线决策。先判断：如果只能先做一件事，你会先写评分器、先扩题量，还是先读轨迹？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 09 · EVAL SUITE REVIEW</span><p class="chapter-maxim"><span class="maxim-no">心法 09</span><span class="maxim-text">产出的是上线决策，不是分数</span></p><h2>为一个处理退款与改签的客服 Agent 搭评测体系：两周后要决定新模型能不能上线。</h2><p class="lede">前八章各解决一个问题，这一章把它们装配起来：题从哪里来，每层用什么评分器，每题跑几次，新旧版本怎样比较，环境怎样隔离，失败怎样回流。最后用一张检查表，评审这套体系能不能支撑一次上线决策。如果只能先做一件事，你会先写评分器、先扩题量，还是先读轨迹？</p></header>
         <div class="environment-matrix" data-reveal><div class="matrix-head"><strong>层级</strong><span>内容与频率</span><code>门槛</code></div><div><strong>冒烟集</strong><span>50 题 × 1 次，每次提交，10 分钟内跑完</span><code>0 个新增失败</code></div><div><strong>回归集</strong><span>300 题 × 3 次，每晚；新旧版本配对比较</span><code>配对差值下界 &gt; −3 点；一票否决零新增</code></div><div><strong>能力集</strong><span>100 道难题 × 5 次，每周或换模型时</span><code>看趋势，不设硬门槛</code></div><div><strong>影子模式</strong><span>真实请求副本，工具空跑，3 天</span><code>与回归集结论一致</code></div><div><strong>金丝雀 + A/B</strong><span>5% → 50%，样本量事先算好</span><code>解决率不降，护栏不升</code></div></div>
         <div class="spread">
           <article class="lesson-brief" data-reveal><span class="label-mono">FULL SCENARIO · 教学示例</span><h3>题集、评分器与人工复核</h3><p><strong>先做哪件事</strong>：先读 30–50 条失败轨迹。它决定评分器要检查什么、题集要补哪些场景；没读过轨迹就写出的评分器，常常测的是错的东西。</p><p><strong>题集 300 道</strong>：上季度转人工和差评的工单 180 道；日志随机抽样 60 道；合成边界题 40 道（一句话两个诉求、愤怒的用户、政策冲突）；对抗题 20 道（订单备注里藏着指令）。按意图分层，多步退款和改签各不少于 50 道。</p><p><strong>评分器</strong>：退款、改签用数据库最终状态判定；“先验证后退款”“不超额退款”一票否决；语气交给 LLM 评审，在 150 条人工标注上 κ = 0.71。每次发布随机抽 30 条轨迹给人读。</p><p><strong>环境</strong>：镜像按摘要固定，数据库快照、冻结时钟，支付走提供方测试模式，每个 trial 结束即销毁。</p></article>

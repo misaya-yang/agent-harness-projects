@@ -11,7 +11,7 @@ async function collect(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     const path = join(directory, entry.name);
     const key = `/${relative(dist, path).split(sep).join("/")}`;
-    if (key.startsWith("/server/") || key.startsWith("/.openai/")) continue;
+    if (key === "/_headers" || key.startsWith("/server/") || key.startsWith("/.openai/")) continue;
     if (entry.isDirectory()) {
       await collect(path);
       continue;

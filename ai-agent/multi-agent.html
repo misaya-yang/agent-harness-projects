@@ -63,7 +63,7 @@
     </section>
 
     <section class="chapter shell" id="when" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 01 · WHEN TO SPLIT</span><p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">能并行、少共享、值得花</span></p><h2>一个研究 Agent 跑了三小时，上下文里塞满 170 份网页摘录，开始反复搜索它已经搜过的问题。</h2><p class="lede">单个 Agent 只有一个上下文窗口和一条串行的时间线。任务够宽时，窗口先被塞满，时间也拖得很长。拆成多个 Agent 可以并行探索，每个子 Agent 在干净的窗口里工作；代价是 token 成倍增长，决策分散后还可能互相冲突。2025 年 6 月，两家公司几乎同时发文：一篇讲怎样做多 Agent，另一篇的标题就是“别做多 Agent”。先猜：它们的结论真的矛盾吗？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 01 · WHEN TO SPLIT</span><p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">能并行、少共享、值得花</span></p><h2>一个研究 Agent 跑了三小时，上下文里塞满 170 份网页摘录，开始反复搜索它已经搜过的问题。</h2><p class="lede">单个 Agent 只有一个上下文窗口和一条串行的时间线。任务够宽时，窗口先被塞满，时间也拖得很长。拆成多个 Agent 可以并行探索，每个子 Agent 在干净的窗口里工作；代价是 token 成倍增长，决策分散后还可能互相冲突。2025 年 6 月，两家公司几乎同时发文：一篇讲怎样做多 Agent，另一篇的标题就是“别做多 Agent”。它们的结论真的矛盾吗？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
             <h3>支持拆分的证据</h3>
@@ -111,7 +111,7 @@
     </section>
 
     <section class="chapter band-deep" id="patterns" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 02 · TOPOLOGY</span><p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">代码能决定的，别交给模型编排</span></p><h2>同一个“写一份竞品分析”的需求，A 组用了五个互相聊天的 Agent，B 组只用了一条三步的提示链；B 组更快，也更稳。</h2><p class="lede">拓扑选的是控制流：下一步由谁决定，子任务能不能同时做，有没有可检验的评价标准。很多团队从最复杂的拓扑起步，结果花更多 token，换来更难预测的行为。先判断：一个需求的子任务事先就能列出来时，还需要一个“编排者”Agent 吗？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 02 · TOPOLOGY</span><p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">代码能决定的，别交给模型编排</span></p><h2>同一个“写一份竞品分析”的需求，A 组用了五个互相聊天的 Agent，B 组只用了一条三步的提示链；B 组更快，也更稳。</h2><p class="lede">拓扑选的是控制流：下一步由谁决定，子任务能不能同时做，有没有可检验的评价标准。很多团队从最复杂的拓扑起步，结果花更多 token，换来更难预测的行为。一个需求的子任务事先就能列出来时，还需要一个“编排者”Agent 吗？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
             <h3>工作流与 Agent</h3>
@@ -140,7 +140,7 @@
     </div></section>
 
     <section class="chapter shell" id="delegation" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · THE BRIEF</span><p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">子代理只知道简报里写的</span></p><h2>父 Agent 已经查过三个数据源，派出去的子 Agent 又从头查了一遍，还漏掉了用户说过的“只看 2024 年以后”。</h2><p class="lede">子 Agent 看不到父 Agent 的上下文，它知道的只有简报里写的那几句话。父 Agent 心里清楚的事，哪些来源已经查过、哪些不可信、用户在第 2 轮说过什么限制，没写进简报，对子 Agent 来说就不存在。先猜：一份写全了的简报有多长？几百 token，还是得把父上下文整个复制过去？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · THE BRIEF</span><p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">子代理只知道简报里写的</span></p><h2>父 Agent 已经查过三个数据源，派出去的子 Agent 又从头查了一遍，还漏掉了用户说过的“只看 2024 年以后”。</h2><p class="lede">子 Agent 看不到父 Agent 的上下文，它知道的只有简报里写的那几句话。父 Agent 心里清楚的事，哪些来源已经查过、哪些不可信、用户在第 2 轮说过什么限制，没写进简报，对子 Agent 来说就不存在。一份写全了的简报有多长？几百 token，还是得把父上下文整个复制过去？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
             <h3>简报写什么</h3>
@@ -210,7 +210,7 @@
     </section>
 
     <section class="chapter band-edge" id="communication" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · COMMUNICATION</span><p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">转述一次，丢一次</span></p><h2>研究 Agent 以为写作 Agent 会出最终报告，写作 Agent 以为研究 Agent 会出；用户等了 40 分钟，什么也没收到。</h2><p class="lede">两个 Agent 都“做完了自己的部分”，谁也没做错，系统却失败了：交付的责任没写在任何地方。多个 Agent 之间传信息，要么直接发消息，要么写进共享的地方再传引用；每多转述一次，细节就丢一部分。先猜：每次转述保留 85% 的信息，转三次之后还剩多少？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · COMMUNICATION</span><p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">转述一次，丢一次</span></p><h2>研究 Agent 以为写作 Agent 会出最终报告，写作 Agent 以为研究 Agent 会出；用户等了 40 分钟，什么也没收到。</h2><p class="lede">两个 Agent 都“做完了自己的部分”，谁也没做错，系统却失败了：交付的责任没写在任何地方。多个 Agent 之间传信息，要么直接发消息，要么写进共享的地方再传引用；每多转述一次，细节就丢一部分。每次转述保留 85% 的信息，转三次之后还剩多少？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
             <h3>消息传递与共享黑板</h3>
@@ -272,7 +272,7 @@
     </div></section>
 
     <section class="chapter shell" id="lifecycle" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 05 · LIFECYCLE</span><p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">被用上才算完成</span></p><h2>父 Agent 收到“accepted”就告诉用户“已完成”；十分钟后子任务失败，再也没有人去接这个结果。</h2><p class="lede">spawn 返回时，任务只是“被接住了”。从受理到结果真正被父 Agent 用上，中间还有运行、结束、送达、消费几步，每一步都可能卡住：子 Agent 悄无声息地死掉，结果到达时父 Agent 正在说话，同一条结果被投递了两次。先判断：父 Agent 在什么时刻，才可以告诉用户“完成了”？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 05 · LIFECYCLE</span><p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">被用上才算完成</span></p><h2>父 Agent 收到“accepted”就告诉用户“已完成”；十分钟后子任务失败，再也没有人去接这个结果。</h2><p class="lede">spawn 返回时，任务只是“被接住了”。从受理到结果真正被父 Agent 用上，中间还有运行、结束、送达、消费几步，每一步都可能卡住：子 Agent 悄无声息地死掉，结果到达时父 Agent 正在说话，同一条结果被投递了两次。父 Agent 在什么时刻，才可以告诉用户“完成了”？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
             <h3>把“子任务结束”和“结果被用上”分开</h3>
@@ -306,7 +306,7 @@
     </section>
 
     <section class="chapter band-deep" id="concurrency" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 06 · CONCURRENCY</span><p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">独立读写可并行，共享写入须处理冲突</span></p><h2>两个子 Agent 同时给 package.json 加依赖，后写的覆盖了先写的，构建在一小时后才失败。</h2><p class="lede">两个 Agent 读到同一个版本的文件，各自加了一行，各自写回。没有报错，没有冲突提示，第一个 Agent 的改动就这样消失了。多个 Agent 写同一份状态时，这类“丢失更新”迟早会发生。先猜：4 个 Agent 各改 5 个文件，项目共 200 个文件，至少两个 Agent 改到同一个文件的概率是多少？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 06 · CONCURRENCY</span><p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">独立读写可并行，共享写入须处理冲突</span></p><h2>两个子 Agent 同时给 package.json 加依赖，后写的覆盖了先写的，构建在一小时后才失败。</h2><p class="lede">两个 Agent 读到同一个版本的文件，各自加了一行，各自写回。没有报错，没有冲突提示，第一个 Agent 的改动就这样消失了。多个 Agent 写同一份状态时，这类“丢失更新”迟早会发生。4 个 Agent 各改 5 个文件，项目共 200 个文件，至少两个 Agent 改到同一个文件的概率是多少？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
             <h3>丢失更新</h3>
@@ -363,7 +363,7 @@
     </div></section>
 
     <section class="chapter shell" id="aggregation" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 07 · AGGREGATION</span><p class="chapter-maxim"><span class="maxim-no">心法 07</span><span class="maxim-text">投票的收益取决于准确率和错误相关性</span></p><h2>三个子 Agent 查同一个问题，带回三个互相矛盾的结论：A 说 2023 年上市，B 说 2024 年，C 说“未公开”。</h2><p class="lede">把三份结果拼在一起交给用户，等于把矛盾原样转交；取多数，又可能三个里有两个错在同一个地方。合并之前要先弄清三件事：它们回答的是同一个问题吗？各自的证据是什么？错误之间独立吗？先猜：5 个准确率各 70% 的子 Agent 投票，多数正确的概率是多少？如果它们用的是同一批搜索结果呢？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 07 · AGGREGATION</span><p class="chapter-maxim"><span class="maxim-no">心法 07</span><span class="maxim-text">投票的收益取决于准确率和错误相关性</span></p><h2>三个子 Agent 查同一个问题，带回三个互相矛盾的结论：A 说 2023 年上市，B 说 2024 年，C 说“未公开”。</h2><p class="lede">把三份结果拼在一起交给用户，等于把矛盾原样转交；取多数，又可能三个里有两个错在同一个地方。合并之前要先弄清三件事：它们回答的是同一个问题吗？各自的证据是什么？错误之间独立吗？5 个准确率各 70% 的子 Agent 投票，多数正确的概率是多少？如果它们用的是同一批搜索结果呢？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
             <h3>先对齐，再合并</h3>
@@ -426,7 +426,7 @@
     </section>
 
     <section class="chapter band-edge" id="failure" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 08 · FAILURE &amp; COST</span><p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">预算从根往下切</span></p><h2>一个子 Agent 嫌任务太大，又派出 3 个孙 Agent；孙 Agent 也这么想。20 分钟后，token 账单是预算的 6 倍多。</h2><p class="lede">多 Agent 系统有两种失败。一种是做错：结论在层层转交里走样，或者没人检查就交给了用户。另一种是做多：Agent 一个派一个，谁也不知道整棵树一共花了多少。前一种要靠失败分类和多层验证，后一种要把预算写进“派生”这个动作本身。先猜：每个 Agent 都派 3 个下级，递归 6 层，一共会有多少个 Agent？其中多少是最底层的叶子？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 08 · FAILURE &amp; COST</span><p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">预算从根往下切</span></p><h2>一个子 Agent 嫌任务太大，又派出 3 个孙 Agent；孙 Agent 也这么想。20 分钟后，token 账单是预算的 6 倍多。</h2><p class="lede">多 Agent 系统有两种失败。一种是做错：结论在层层转交里走样，或者没人检查就交给了用户。另一种是做多：Agent 一个派一个，谁也不知道整棵树一共花了多少。前一种要靠失败分类和多层验证，后一种要把预算写进“派生”这个动作本身。每个 Agent 都派 3 个下级，递归 6 层，一共会有多少个 Agent？其中多少是最底层的叶子？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
             <h3>先给失败分类：MAST</h3>
@@ -503,7 +503,7 @@
     </div></section>
 
     <section class="chapter shell" id="practice" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 09 · ARCHITECTURE REVIEW</span><p class="chapter-maxim"><span class="maxim-no">心法 09</span><span class="maxim-text">评审每一条边，不数 Agent</span></p><h2>评审一个“深度研究”功能：1 个主 Agent、6 个并行搜索的子 Agent、1 个写作 Agent、1 个引用 Agent。下周要决定它能不能替换现在的单 Agent 版本。</h2><p class="lede">前八章各讲一个机制，这一章把它们放进一次真实的评审：这样拆值不值，简报和返回怎样设计，子 Agent 卡住了怎么办，结论互相矛盾怎样合并，成本有没有硬上限。最后用一张检查表逐条过。先判断：如果评审会上只能问一个问题，你会问“效果提升多少”、“成本多少”，还是“这个任务能不能拆成互不依赖的子任务”？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 09 · ARCHITECTURE REVIEW</span><p class="chapter-maxim"><span class="maxim-no">心法 09</span><span class="maxim-text">评审每一条边，不数 Agent</span></p><h2>评审一个“深度研究”功能：1 个主 Agent、6 个并行搜索的子 Agent、1 个写作 Agent、1 个引用 Agent。下周要决定它能不能替换现在的单 Agent 版本。</h2><p class="lede">前八章各讲一个机制，这一章把它们放进一次真实的评审：这样拆值不值，简报和返回怎样设计，子 Agent 卡住了怎么办，结论互相矛盾怎样合并，成本有没有硬上限。最后用一张检查表逐条过。如果评审会上只能问一个问题，你会问“效果提升多少”、“成本多少”，还是“这个任务能不能拆成互不依赖的子任务”？</p></header>
         <div class="environment-matrix" data-reveal><div class="matrix-head"><strong>组件</strong><span>职责与评审要问的问题</span><code>要看的证据</code></div><div><strong>主 Agent</strong><span>规划、派生、综合。计划是否写进持久存储？投入规模的规则写了吗？</span><code>计划记录；派生次数分布</code></div><div><strong>搜索子 Agent × 6</strong><span>各查一个子问题，只读。简报六项齐不齐？返回是不是结构化的？</span><code>深度 0；只读工具；返回模式</code></div><div><strong>写作 Agent</strong><span>根据发现写报告。读的是工件还是转述？会不会在结果没到齐时就开写？</span><code>工件句柄；送达屏障</code></div><div><strong>引用 Agent</strong><span>为每条论断找出处，上下文干净。在人工标注上校准过吗？</span><code>κ / TPR / TNR</code></div><div><strong>编排层</strong><span>心跳、超时、预算账本、成本归因。子 Agent 失败了，父 Agent 能看到什么？</span><code>账本；失败也送达</code></div></div>
         <div class="spread">
           <article class="lesson-brief" data-reveal><span class="label-mono">FULL SCENARIO · 教学示例</span><h3>任务、拆分与交接</h3><p><strong>任务形状</strong>：用户的典型问题是“比较三家云厂商的 GPU 实例价格和配额政策”。这是宽度优先、以读为主的工作，子任务之间不写同一份状态，符合第 1 章的适用条件。</p><p><strong>拆分</strong>：3 家厂商 × {价格, 配额}，共 6 个子问题，事先可知，用并行分段即可；主 Agent 只在结果不够时追加一轮。每份简报写明目标、输出格式、可用工具、边界（只查官方页面和公告，不查论坛）、预算（150k token、20 次工具调用、12 分钟）和约束（标注地区和日期）。</p><p><strong>返回</strong>：每个子 Agent 把原始页面存成工件，交回句柄和带证据的发现，每条约 300 token。6 个子 Agent 合计让主 Agent 的上下文只增加约 12k，而不是 900k 的原始材料。</p><p><strong>写作与引用</strong>：写作 Agent 等 6 个结果全部“送达”（成功或失败）后才开始，直接读工件；引用 Agent 逐条对照原文，把对不上的论断退回。</p></article>

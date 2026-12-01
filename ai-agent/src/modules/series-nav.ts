@@ -102,11 +102,46 @@ function courseTabs(currentId: string, track: Track): string {
     </a>`).join("");
 }
 
+type Section = Track | "qa";
+const sectionNames: Record<Section, string> = { topic: "技术专题", project: "项目课程", qa: "面试 QA" };
+const sectionHome: Record<Section, string> = { topic: "/#topics", project: "/#cases", qa: "/#interview-qa" };
+// 与首页顶栏同序：技术专题 → 项目课程 → 面试 QA。
+const sectionOrder: Section[] = ["topic", "project", "qa"];
+
+function qaItems(currentSlug: string): string {
+  return reviewCategories.map(({ slug, title, questions, principles }, index) => `
+    <a class="series-option series-review" href="/agent-applications/${slug}" ${slug === currentSlug ? 'aria-current="page"' : ""}>
+      <span class="series-index">${String(index + 1).padStart(2, "0")}</span>
+      <span class="series-copy"><strong>${title}</strong><small>${questions} 道题 · ${principles} 条心法</small></span>
+    </a>`).join("");
+}
+
+function sectionItems(section: Section, currentId: string): string {
+  return section === "qa" ? qaItems(currentId) : courseItems(currentId, section);
+}
+
+function sectionCount(section: Section): string {
+  return section === "qa" ? `${reviewCategories.length} 组` : `${courses.filter((course) => course.track === section).length} 门`;
+}
+
+// 当前所在栏目：QA 页按路径识别，课程页按 body[data-agent]。
+function locate(): { section?: Section; id: string } {
+  const qa = window.location.pathname.replace(/\.html$/, "").replace(/\/$/, "").match(/\/agent-applications\/([^/]+)$/);
+  if (qa) return { section: "qa", id: qa[1] };
+  const id = document.body.dataset.agent ?? "";
+  return { section: courses.find((course) => course.id === id)?.track, id };
+}
+
 export function initSeriesNav(): void {
-  const currentId = document.body.dataset.agent ?? "codex";
+  const { section: currentSection, id: currentId } = locate();
   const current = courses.find((course) => course.id === currentId);
   const track: Track = current?.track ?? "project";
-  const other: Track = track === "topic" ? "project" : "topic";
+  const ordered = currentSection ? [currentSection, ...sectionOrder.filter((s) => s !== currentSection)] : sectionOrder;
+
+  // QA 的 slug 和技术专题的 id 有重名（memory、tools、multi-agent），只在当前栏目里标记“当前页”。
+  const panel = (section: Section) => `
+            <div class="series-panel-head"><a href="${sectionHome[section]}">${sectionNames[section]}</a><small>${sectionCount(section)}</small></div>
+            <nav aria-label="选择${sectionNames[section]}">${sectionItems(section, section === currentSection ? currentId : "")}</nav>`;
 
   const renderNav = () => {
     document.querySelectorAll<HTMLElement>("[data-series-nav]").forEach((root) => {
@@ -119,33 +154,32 @@ export function initSeriesNav(): void {
         return;
       }
 
+      // 宽屏：三个栏目各一个下拉，任何页面都能一步跳到别的栏目。窄屏：合成一个“目录”。
+      const menus = sectionOrder.map((section) => `
+        <details class="series-menu site-menu" ${section === currentSection ? "data-current" : ""}>
+          <summary aria-label="${sectionNames[section]}${section === currentSection ? "（当前栏目）" : ""}"><span class="site-menu-label">${sectionNames[section]}</span><span class="series-chevron" aria-hidden="true">⌄</span></summary>
+          <div class="series-panel">${panel(section)}
+          </div>
+        </details>`).join("");
+      const currentName = currentSection === "qa" ? reviewCategories.find(({ slug }) => slug === currentId)?.title : current?.name;
       root.innerHTML = `
-        <details class="series-menu">
-          <summary aria-label="选择 Agent 课程">
-            <span class="series-summary-label">${current ? trackNames[track] : "Agent 系列"}</span>
-            <strong>${current?.name ?? "学习路径"}</strong>
+        <nav class="site-nav" aria-label="全站栏目">${menus}</nav>
+        <details class="series-menu series-menu-compact">
+          <summary aria-label="打开全站目录">
+            <span class="series-summary-label">${currentSection ? sectionNames[currentSection] : "目录"}</span>
+            <strong>${currentName ?? "全部栏目"}</strong>
             <span class="series-chevron" aria-hidden="true">⌄</span>
           </summary>
-          <div class="series-panel">
-            <div class="series-panel-head"><span>${trackNames[track]}</span><small>${courses.filter((course) => course.track === track).length} 门已上线</small></div>
-            <nav aria-label="选择${trackNames[track]}">${courseItems(currentId, track)}</nav>
-            <div class="series-panel-head"><span>${trackNames[other]}</span><small>${courses.filter((course) => course.track === other).length} 门</small></div>
-            <nav aria-label="选择${trackNames[other]}">${courseItems(currentId, other)}</nav>
-            <div class="series-panel-head"><a href="/#interview-qa">面试 QA</a></div>
-            <nav aria-label="选择面试问答">
-              ${reviewCategories.map(({ slug, title }) => `
-                <a class="series-option series-review" href="/agent-applications/${slug}">
-                  <span class="series-copy"><strong>${title}</strong></span>
-                </a>`).join("")}
-            </nav>
+          <div class="series-panel">${ordered.map(panel).join("")}
           </div>
         </details>`;
 
-      const details = root.querySelector<HTMLDetailsElement>("details");
-      details?.addEventListener("toggle", () => {
-        if (!details.open) return;
-        document.querySelectorAll<HTMLDetailsElement>(".series-menu[open]").forEach((other) => {
-          if (other !== details) other.open = false;
+      root.querySelectorAll<HTMLDetailsElement>("details").forEach((details) => {
+        details.addEventListener("toggle", () => {
+          if (!details.open) return;
+          document.querySelectorAll<HTMLDetailsElement>(".series-menu[open]").forEach((other) => {
+            if (other !== details) other.open = false;
+          });
         });
       });
     });
@@ -158,6 +192,14 @@ export function initSeriesNav(): void {
     if (!(target instanceof Node)) return;
     document.querySelectorAll<HTMLDetailsElement>(".series-menu[open]").forEach((details) => {
       if (!details.contains(target)) details.open = false;
+    });
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    document.querySelectorAll<HTMLDetailsElement>(".series-menu[open]").forEach((details) => {
+      details.open = false;
+      details.querySelector<HTMLElement>("summary")?.focus();
     });
   });
 

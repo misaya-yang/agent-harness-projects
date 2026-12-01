@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="基于 LangChain Python v1 和 LangGraph 的官方文档，沿一次带审批的任务追踪控制流、状态和恢复。">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="LangChain 框架 · 复习问答">
+  <meta property="og:title" content="LangChain 框架 · 面试 QA">
   <meta property="og:description" content="基于 LangChain Python v1 和 LangGraph 的官方文档，沿一次带审批的任务追踪控制流、状态和恢复。">
   <meta property="og:url" content="https://harness.lvy-u.chatgpt.site/agent-applications/langchain">
   <link rel="canonical" href="https://harness.lvy-u.chatgpt.site/agent-applications/langchain">
   <link rel="icon" href="/atlas-mark.svg" type="image/svg+xml">
-  <title>LangChain 框架 · 复习问答 · Agent 工程手册</title>
+  <title>LangChain 框架 · 面试 QA · Agent 工程手册</title>
   <link rel="stylesheet" href="/src/styles/review.css">
   <script>try{const t=localStorage.getItem("codex-atlas-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}</script>
 </head>
@@ -18,7 +18,7 @@
   <a class="skip-link" href="#main">跳到正文</a>
   <header class="atlas-head">
     <a class="atlas-brand" href="/"><img src="/atlas-mark.svg" width="32" height="32" alt="">Agent 工程手册</a>
-    <nav aria-label="返回所属栏目"><a href="/#interview-qa">面试 QA</a></nav>
+    <div data-series-nav data-variant="top"><a class="series-fallback" href="/#interview-qa">面试 QA</a></div>
     <button class="theme-btn" type="button" data-theme-toggle aria-label="切换阅读主题"><span aria-hidden="true" data-theme-icon>◐</span><span data-theme-label>浅色模式</span></button>
   </header>
   <main class="atlas-wrap" id="main">
@@ -33,7 +33,7 @@
     <section class="qa-overview" aria-labelledby="qa-overview-title">
       <div class="qa-overview-head">
         <h2 id="qa-overview-title">6 条心法</h2>
-        <p>先把这 6 句读熟，再逐题练习。每题先看「先想」，自己说一遍答案，再展开核对；答完给自己打分，下次只练没掌握的。</p>
+        <p>先把这 6 句读熟，再逐题读。每题开头是一个「先想」问题和一句话结论，后面是解释、常见误答和追问。想自测时，打开题目列表前的「自测」开关，答案会先收起来；答完给自己打分，下次只练没掌握的。</p>
       </div>
       <ol class="qa-principles">
         <li><a href="#runtime"><span class="qa-no">01</span><span class="qa-principle-copy"><strong>提示词是建议，图上的边才是保证</strong><small>框架与运行时 · 3 题</small></span><span class="qa-meter" data-meter="runtime" aria-hidden="true"></span></a></li>
@@ -55,7 +55,7 @@
       </nav>
       <div class="review-sections">
         <section id="runtime" class="review-group" aria-labelledby="runtime-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">01</span><div><p class="qa-kicker">心法 01 · 框架与运行时</p><h2 id="runtime-title" tabindex="-1">提示词是建议，图上的边才是保证</h2><p class="qa-hook">LangChain 负责搭，LangGraph 负责跑，LangSmith 负责看。“超额必须人审”写在提示词里，模型大多会照做；画成一条边，审查者才能证明没有绕过它的路径。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">01</span><div><p class="qa-kicker">框架与运行时</p><h2 id="runtime-title" tabindex="-1">提示词是建议，图上的边才是保证</h2><p class="qa-hook">LangChain 负责搭，LangGraph 负责跑，LangSmith 负责看。“超额必须人审”写在提示词里，模型大多会照做；画成一条边，审查者才能证明没有绕过它的路径。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>LangChain、LangGraph、LangSmith 在一次请求里分别负责什么？</strong></summary>
             <div class="atlas-topic-body">
@@ -100,7 +100,7 @@
           </details>
         </section>
         <section id="state" class="review-group" aria-labelledby="state-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">02</span><div><p class="qa-kicker">心法 02 · 状态与恢复</p><h2 id="state-title" tabindex="-1">恢复时，整个节点重跑</h2><p class="qa-hook">节点里先发邮件、再请求审批，恢复时就可能发出第二封。<code>thread_id</code> 只是钥匙，内存 checkpointer 一重启，保险箱就空了。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">02</span><div><p class="qa-kicker">状态与恢复</p><h2 id="state-title" tabindex="-1">恢复时，整个节点重跑</h2><p class="qa-hook">节点里先发邮件、再请求审批，恢复时就可能发出第二封。<code>thread_id</code> 只是钥匙，内存 checkpointer 一重启，保险箱就空了。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>两个并行节点分别返回一个来源列表，最终状态一定有两份来源吗？</strong></summary>
             <div class="atlas-topic-body">
@@ -145,7 +145,7 @@
           </details>
         </section>
         <section id="operate" class="review-group" aria-labelledby="operate-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">03</span><div><p class="qa-kicker">心法 03 · 输出与排障</p><h2 id="operate-title" tabindex="-1">类型合法，不等于内容正确</h2><p class="qa-hook">Pydantic 能保证“金额是数字、币种是三个字母”，保证不了票据上写的是欧元还是美元。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">03</span><div><p class="qa-kicker">输出与排障</p><h2 id="operate-title" tabindex="-1">类型合法，不等于内容正确</h2><p class="qa-hook">Pydantic 能保证“金额是数字、币种是三个字母”，保证不了票据上写的是欧元还是美元。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>把输出约束成 Pydantic 对象，就能直接拿它入账了吗？</strong></summary>
             <div class="atlas-topic-body">
@@ -176,7 +176,7 @@
           </details>
         </section>
         <section id="routing" class="review-group" aria-labelledby="routing-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">04</span><div><p class="qa-kicker">心法 04 · 图的路由与消息</p><h2 id="routing-title" tabindex="-1">怎样合并和去哪里，是两件事</h2><p class="qa-hook"><code>Command(goto="approval")</code> 不会删掉建图时连好的静态边；消息用新 ID 追加，模型就会同时看到新旧两个订单号。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">04</span><div><p class="qa-kicker">图的路由与消息</p><h2 id="routing-title" tabindex="-1">怎样合并和去哪里，是两件事</h2><p class="qa-hook"><code>Command(goto="approval")</code> 不会删掉建图时连好的静态边；消息用新 ID 追加，模型就会同时看到新旧两个订单号。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>合同页数运行时才知道，LangGraph 怎样为每一页启动同一种核对工作？</strong></summary>
             <div class="atlas-topic-body">
@@ -235,7 +235,7 @@
           </details>
         </section>
         <section id="isolation" class="review-group" aria-labelledby="isolation-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">05</span><div><p class="qa-kicker">心法 05 · 运行隔离与复用</p><h2 id="isolation-title" tabindex="-1">身份由宿主注入，缓存键带上租户</h2><p class="qa-hook">让模型填 <code>user_id</code>，一段提示注入就能换掉“代表谁”；缓存键漏掉客户维度，命中率越高，串用的折扣就越多。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">05</span><div><p class="qa-kicker">运行隔离与复用</p><h2 id="isolation-title" tabindex="-1">身份由宿主注入，缓存键带上租户</h2><p class="qa-hook">让模型填 <code>user_id</code>，一段提示注入就能换掉“代表谁”；缓存键漏掉客户维度，命中率越高，串用的折扣就越多。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>工具查询必须按当前用户隔离，user_id 应让模型填写，还是在运行时注入？</strong></summary>
             <div class="atlas-topic-body">
@@ -294,7 +294,7 @@
           </details>
         </section>
         <section id="debugging" class="review-group" aria-labelledby="debugging-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">06</span><div><p class="qa-kicker">心法 06 · 流式调试与测试</p><h2 id="debugging-title" tabindex="-1">updates 是增量，values 是全量</h2><p class="qa-hook">把增量当全量替换，页面会自己清掉字段；<code>GraphRecursionError</code> 数的是图的执行步数，不是 Python 栈深，调大上限只会推迟失败。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">06</span><div><p class="qa-kicker">流式调试与测试</p><h2 id="debugging-title" tabindex="-1">updates 是增量，values 是全量</h2><p class="qa-hook">把增量当全量替换，页面会自己清掉字段；<code>GraphRecursionError</code> 数的是图的执行步数，不是 Python 栈深，调大上限只会推迟失败。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>前端订阅 <code>stream_mode="updates"</code>，为什么第二个事件没有第一步提取的全部字段？</strong></summary>
             <div class="atlas-topic-body">

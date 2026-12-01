@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="选读 2026 年 11 月的发布公告、工程实验和作者观点，整理于 11 月 30 日。每题附原文与发布日期。">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="前沿资讯 · 复习问答">
+  <meta property="og:title" content="前沿资讯 · 面试 QA">
   <meta property="og:description" content="选读 2026 年 11 月的发布公告、工程实验和作者观点，整理于 11 月 30 日。每题附原文与发布日期。">
   <meta property="og:url" content="https://harness.lvy-u.chatgpt.site/agent-applications/frontier">
   <link rel="canonical" href="https://harness.lvy-u.chatgpt.site/agent-applications/frontier">
   <link rel="icon" href="/atlas-mark.svg" type="image/svg+xml">
-  <title>前沿资讯 · 复习问答 · Agent 工程手册</title>
+  <title>前沿资讯 · 面试 QA · Agent 工程手册</title>
   <link rel="stylesheet" href="/src/styles/review.css">
   <script>try{const t=localStorage.getItem("codex-atlas-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}</script>
 </head>
@@ -18,7 +18,7 @@
   <a class="skip-link" href="#main">跳到正文</a>
   <header class="atlas-head">
     <a class="atlas-brand" href="/"><img src="/atlas-mark.svg" width="32" height="32" alt="">Agent 工程手册</a>
-    <nav aria-label="返回所属栏目"><a href="/#interview-qa">面试 QA</a></nav>
+    <div data-series-nav data-variant="top"><a class="series-fallback" href="/#interview-qa">面试 QA</a></div>
     <button class="theme-btn" type="button" data-theme-toggle aria-label="切换阅读主题"><span aria-hidden="true" data-theme-icon>◐</span><span data-theme-label>浅色模式</span></button>
   </header>
   <main class="atlas-wrap" id="main">
@@ -33,7 +33,7 @@
     <section class="qa-overview" aria-labelledby="qa-overview-title">
       <div class="qa-overview-head">
         <h2 id="qa-overview-title">7 条心法</h2>
-        <p>先把这 7 句读熟，再逐题练习。每题先看「先想」，自己说一遍答案，再展开核对；答完给自己打分，下次只练没掌握的。</p>
+        <p>先把这 7 句读熟，再逐题读。每题开头是一个「先想」问题和一句话结论，后面是解释、常见误答和追问。想自测时，打开题目列表前的「自测」开关，答案会先收起来；答完给自己打分，下次只练没掌握的。</p>
       </div>
       <ol class="qa-principles">
         <li><a href="#operations"><span class="qa-no">01</span><span class="qa-principle-copy"><strong>轨迹说做了什么，结果说办成没有</strong><small>工具与观测 · 2 题</small></span><span class="qa-meter" data-meter="operations" aria-hidden="true"></span></a></li>
@@ -57,7 +57,7 @@
       </nav>
       <div class="review-sections">
         <section id="operations" class="review-group" aria-labelledby="operations-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">01</span><div><p class="qa-kicker">心法 01 · 工具与观测</p><h2 id="operations-title" tabindex="-1">轨迹说做了什么，结果说办成没有</h2><p class="qa-hook">一次“创建 PR”成功，不能说明问题解决了。代表用户执行和以服务身份执行，即使走同一个网关，也不该共用一个账号。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">01</span><div><p class="qa-kicker">工具与观测</p><h2 id="operations-title" tabindex="-1">轨迹说做了什么，结果说办成没有</h2><p class="qa-hook">一次“创建 PR”成功，不能说明问题解决了。代表用户执行和以服务身份执行，即使走同一个网关，也不该共用一个账号。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>一条轨迹显示 Agent 一直在正常调用工具，为什么还要单独收集业务结果？</strong></summary>
             <div class="atlas-topic-body">
@@ -88,7 +88,7 @@
           </details>
         </section>
         <section id="protocols" class="review-group" aria-labelledby="protocols-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">02</span><div><p class="qa-kicker">心法 02 · 协议进展</p><h2 id="protocols-title" tabindex="-1">节奏、规范、草案，分开看</h2><p class="qa-hook">MCP 宣布半年一版，不改消息格式；文件传输草案发表时还没有参考实现。目标日期不是“已经支持”的证据。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">02</span><div><p class="qa-kicker">协议进展</p><h2 id="protocols-title" tabindex="-1">节奏、规范、草案，分开看</h2><p class="qa-hook">MCP 宣布半年一版，不改消息格式；文件传输草案发表时还没有参考实现。目标日期不是“已经支持”的证据。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>MCP 宣布每半年发布一次规范，现有服务器要立刻改协议消息吗？</strong></summary>
             <div class="atlas-topic-body">
@@ -119,7 +119,7 @@
           </details>
         </section>
         <section id="research" class="review-group" aria-labelledby="research-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">03</span><div><p class="qa-kicker">心法 03 · 记忆研究</p><h2 id="research-title" tabindex="-1">整理改的是材料，不是模型</h2><p class="qa-hook">Anthropic 的实验里，单用搜索 53%，单用 wiki 最好 48%，两者结合升到 61%。“wiki 可以替代搜索”这个结论，报告给不出来。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">03</span><div><p class="qa-kicker">记忆研究</p><h2 id="research-title" tabindex="-1">整理改的是材料，不是模型</h2><p class="qa-hook">Anthropic 的实验里，单用搜索 53%，单用 wiki 最好 48%，两者结合升到 61%。“wiki 可以替代搜索”这个结论，报告给不出来。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>Anthropic 所说的记忆“做梦”，究竟更新了什么？</strong></summary>
             <div class="atlas-topic-body">
@@ -150,7 +150,7 @@
           </details>
         </section>
         <section id="interfaces" class="review-group" aria-labelledby="interfaces-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">04</span><div><p class="qa-kicker">心法 04 · 界面、检索与语音</p><h2 id="interfaces-title" tabindex="-1">能显示、能定位，都不等于说得对</h2><p class="qa-hook">A2UI 让 Agent 描述界面、宿主来画；SearchDocuments 给出页码，数字仍可能抄错行。每一层只证明它自己那一段。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">04</span><div><p class="qa-kicker">界面、检索与语音</p><h2 id="interfaces-title" tabindex="-1">能显示、能定位，都不等于说得对</h2><p class="qa-hook">A2UI 让 Agent 描述界面、宿主来画；SearchDocuments 给出页码，数字仍可能抄错行。每一层只证明它自己那一段。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>A2UI 1.0 能让 Agent 返回表单，样式和按钮行为由谁决定？</strong></summary>
             <div class="atlas-topic-body">
@@ -209,7 +209,7 @@
           </details>
         </section>
         <section id="background" class="review-group" aria-labelledby="background-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">05</span><div><p class="qa-kicker">心法 05 · 后台任务与持续目标</p><h2 id="background-title" tabindex="-1">后台让人不必等，不让计算变快</h2><p class="qa-hook">异步子代理改善的是“用户插话多久得到回应”；委托一个长期结果，要先定义什么算进展、什么时候停。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">05</span><div><p class="qa-kicker">后台任务与持续目标</p><h2 id="background-title" tabindex="-1">后台让人不必等，不让计算变快</h2><p class="qa-hook">异步子代理改善的是“用户插话多久得到回应”；委托一个长期结果，要先定义什么算进展、什么时候停。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>异步子代理最大的产品收益，是让同一段计算跑得更快吗？</strong></summary>
             <div class="atlas-topic-body">
@@ -268,7 +268,7 @@
           </details>
         </section>
         <section id="governance" class="review-group" aria-labelledby="governance-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">06</span><div><p class="qa-kicker">心法 06 · 意图、数据与评测</p><h2 id="governance-title" tabindex="-1">先问分母，再看百分比</h2><p class="qa-hook">同一个检测器，办公任务里误报 2%–4%，AgentHarm 良性对照里是 16%。每天一万次正常会话，就是 200 次和 1,600 次告警的差别。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">06</span><div><p class="qa-kicker">意图、数据与评测</p><h2 id="governance-title" tabindex="-1">先问分母，再看百分比</h2><p class="qa-hook">同一个检测器，办公任务里误报 2%–4%，AgentHarm 良性对照里是 16%。每天一万次正常会话，就是 200 次和 1,600 次告警的差别。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>一个操作在权限清单里合法，但与用户这次的要求无关，怎样识别这类问题？</strong></summary>
             <div class="atlas-topic-body">
@@ -327,7 +327,7 @@
           </details>
         </section>
         <section id="learning" class="review-group" aria-labelledby="learning-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">07</span><div><p class="qa-kicker">心法 07 · 组织知识与学习信号</p><h2 id="learning-title" tabindex="-1">每步都对，不等于整段对</h2><p class="qa-hook">知识按变化来源拆开维护：政策、数据位置、操作技能各有负责人。训练多轮工具使用，奖励看整段轨迹，而不是每步的工具名。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">07</span><div><p class="qa-kicker">组织知识与学习信号</p><h2 id="learning-title" tabindex="-1">每步都对，不等于整段对</h2><p class="qa-hook">知识按变化来源拆开维护：政策、数据位置、操作技能各有负责人。训练多轮工具使用，奖励看整段轨迹，而不是每步的工具名。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>“知识工厂”为什么要把业务事实、数据位置和操作技能分开维护？</strong></summary>
             <div class="atlas-topic-body">

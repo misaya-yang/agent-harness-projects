@@ -14,6 +14,21 @@ export default defineConfig(({ mode }) => {
           return html.replaceAll("https://harness.lvy-u.chatgpt.site", origin);
         },
       },
+      {
+        // 支持此规则的浏览器可在悬停或触摸链接时预渲染；是否执行由浏览器决定。
+        // 不支持的浏览器忽略这段 JSON。
+        name: "atlas-speculation-rules",
+        transformIndexHtml(html: string) {
+          if (html.includes('type="speculationrules"')) return html;
+          const rules = {
+            prerender: [{
+              where: { and: [{ href_matches: "/*" }, { not: { selector_matches: "[href^='#'], [download], [target='_blank']" } }] },
+              eagerness: "moderate",
+            }],
+          };
+          return html.replace("</head>", `  <script type="speculationrules">${JSON.stringify(rules)}</script>\n</head>`);
+        },
+      },
     ],
     server: { port: 5173, strictPort: true, host: "127.0.0.1" },
     build: {

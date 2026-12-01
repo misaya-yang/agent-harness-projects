@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="从一张退款工单出发，判断工具应该暴露什么、何时可以并发，以及回执能证明什么。">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="工具管理 · 复习问答">
+  <meta property="og:title" content="工具管理 · 面试 QA">
   <meta property="og:description" content="从一张退款工单出发，判断工具应该暴露什么、何时可以并发，以及回执能证明什么。">
   <meta property="og:url" content="https://harness.lvy-u.chatgpt.site/agent-applications/tools">
   <link rel="canonical" href="https://harness.lvy-u.chatgpt.site/agent-applications/tools">
   <link rel="icon" href="/atlas-mark.svg" type="image/svg+xml">
-  <title>工具管理 · 复习问答 · Agent 工程手册</title>
+  <title>工具管理 · 面试 QA · Agent 工程手册</title>
   <link rel="stylesheet" href="/src/styles/review.css">
   <script>try{const t=localStorage.getItem("codex-atlas-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}</script>
 </head>
@@ -18,7 +18,7 @@
   <a class="skip-link" href="#main">跳到正文</a>
   <header class="atlas-head">
     <a class="atlas-brand" href="/"><img src="/atlas-mark.svg" width="32" height="32" alt="">Agent 工程手册</a>
-    <nav aria-label="返回所属栏目"><a href="/#interview-qa">面试 QA</a></nav>
+    <div data-series-nav data-variant="top"><a class="series-fallback" href="/#interview-qa">面试 QA</a></div>
     <button class="theme-btn" type="button" data-theme-toggle aria-label="切换阅读主题"><span aria-hidden="true" data-theme-icon>◐</span><span data-theme-label>浅色模式</span></button>
   </header>
   <main class="atlas-wrap" id="main">
@@ -33,7 +33,7 @@
     <section class="qa-overview" aria-labelledby="qa-overview-title">
       <div class="qa-overview-head">
         <h2 id="qa-overview-title">6 条心法</h2>
-        <p>先把这 6 句读熟，再逐题练习。每题先看「先想」，自己说一遍答案，再展开核对；答完给自己打分，下次只练没掌握的。</p>
+        <p>先把这 6 句读熟，再逐题读。每题开头是一个「先想」问题和一句话结论，后面是解释、常见误答和追问。想自测时，打开题目列表前的「自测」开关，答案会先收起来；答完给自己打分，下次只练没掌握的。</p>
       </div>
       <ol class="qa-principles">
         <li><a href="#design"><span class="qa-no">01</span><span class="qa-principle-copy"><strong>按目标切工具，在副作用前停顿</strong><small>工具如何设计 · 3 题</small></span><span class="qa-meter" data-meter="design" aria-hidden="true"></span></a></li>
@@ -55,7 +55,7 @@
       </nav>
       <div class="review-sections">
         <section id="design" class="review-group" aria-labelledby="design-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">01</span><div><p class="qa-kicker">心法 01 · 工具如何设计</p><h2 id="design-title" tabindex="-1">按目标切工具，在副作用前停顿</h2><p class="qa-hook">模型选工具时只看得到名称、说明和参数。两个工具都叫“搜索”，再强的模型也只能猜；把查资格和执行退款塞进一个工具，一句“能不能退”就会触发付款。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">01</span><div><p class="qa-kicker">工具如何设计</p><h2 id="design-title" tabindex="-1">按目标切工具，在副作用前停顿</h2><p class="qa-hook">模型选工具时只看得到名称、说明和参数。两个工具都叫“搜索”，再强的模型也只能猜；把查资格和执行退款塞进一个工具，一句“能不能退”就会触发付款。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>模型总能找到退款文档，却找不到退款代码。该换模型还是改工具？</strong></summary>
             <div class="atlas-topic-body">
@@ -100,7 +100,7 @@
           </details>
         </section>
         <section id="dispatch" class="review-group" aria-labelledby="dispatch-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">02</span><div><p class="qa-kicker">心法 02 · 选择与执行</p><h2 id="dispatch-title" tabindex="-1">先问候选里有没有，再问选得对不对</h2><p class="qa-hook">候选覆盖 90%、条件选中率 80%，最终只选对 72%。被筛掉正确工具的那 10% 任务，模型再聪明也没有机会。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">02</span><div><p class="qa-kicker">选择与执行</p><h2 id="dispatch-title" tabindex="-1">先问候选里有没有，再问选得对不对</h2><p class="qa-hook">候选覆盖 90%、条件选中率 80%，最终只选对 72%。被筛掉正确工具的那 10% 任务，模型再聪明也没有机会。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>工具从 5 个涨到 120 个，为什么只把最常用的 5 个给模型也不够？</strong></summary>
             <div class="atlas-topic-body">
@@ -145,7 +145,7 @@
           </details>
         </section>
         <section id="feedback" class="review-group" aria-labelledby="feedback-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">03</span><div><p class="qa-kicker">心法 03 · 结果与排障</p><h2 id="feedback-title" tabindex="-1">回执要说清没说的部分</h2><p class="qa-hook">“共 3,200 处，本页展示 10 处”比那 10 条结果更重要；把“已受理”和“已到账”混成一个“成功”，模型就会提前报喜。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">03</span><div><p class="qa-kicker">结果与排障</p><h2 id="feedback-title" tabindex="-1">回执要说清没说的部分</h2><p class="qa-hook">“共 3,200 处，本页展示 10 处”比那 10 条结果更重要；把“已受理”和“已到账”混成一个“成功”，模型就会提前报喜。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>搜索返回三千行，怎样缩短结果又不让模型误以为只有十处匹配？</strong></summary>
             <div class="atlas-topic-body">
@@ -176,7 +176,7 @@
           </details>
         </section>
         <section id="contracts" class="review-group" aria-labelledby="contracts-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">04</span><div><p class="qa-kicker">心法 04 · 工具契约与演进</p><h2 id="contracts-title" tabindex="-1">名称用来找，ID 用来写</h2><p class="qa-hook">三个文件都叫《月报》，直接改搜索第一名，排序误差就变成了真实修改。缺省和 null、旧调用的默认币种，都是同一类问题：接口没说清意图。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">04</span><div><p class="qa-kicker">工具契约与演进</p><h2 id="contracts-title" tabindex="-1">名称用来找，ID 用来写</h2><p class="qa-hook">三个文件都叫《月报》，直接改搜索第一名，排序误差就变成了真实修改。缺省和 null、旧调用的默认币种，都是同一类问题：接口没说清意图。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>一个 <code>update_customer</code> 工具里，字段缺省和显式传 null 应该有区别吗？</strong></summary>
             <div class="atlas-topic-body">
@@ -235,7 +235,7 @@
           </details>
         </section>
         <section id="transactions" class="review-group" aria-labelledby="transactions-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">05</span><div><p class="qa-kicker">心法 05 · 写操作与一致性</p><h2 id="transactions-title" tabindex="-1">批准绑定方案，不绑定按钮</h2><p class="qa-hook">用户批准的是“退款 80 元”。提交前金额变成 95 元，一个布尔值“已确认”会让两者拿到同一份授权。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">05</span><div><p class="qa-kicker">写操作与一致性</p><h2 id="transactions-title" tabindex="-1">批准绑定方案，不绑定按钮</h2><p class="qa-hook">用户批准的是“退款 80 元”。提交前金额变成 95 元，一个布尔值“已确认”会让两者拿到同一份授权。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>用户批准的是“退款 80 元”，提交前订单重算成 95 元，怎么办？</strong></summary>
             <div class="atlas-topic-body">
@@ -294,7 +294,7 @@
           </details>
         </section>
         <section id="operating" class="review-group" aria-labelledby="operating-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">06</span><div><p class="qa-kicker">心法 06 · 容量与验收</p><h2 id="operating-title" tabindex="-1">重试是乘法，不是加法</h2><p class="qa-hook">三层组件各“最多试三次”，最坏会打到后端 3 × 3 × 3 = 27 次；如果“三次”指首次之后再试三次，就是 4³ = 64 次。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">06</span><div><p class="qa-kicker">容量与验收</p><h2 id="operating-title" tabindex="-1">重试是乘法，不是加法</h2><p class="qa-hook">三层组件各“最多试三次”，最坏会打到后端 3 × 3 × 3 = 27 次；如果“三次”指首次之后再试三次，就是 4³ = 64 次。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>三层组件各自都“最多试三次”，一次查询最多会到后端多少次？</strong></summary>
             <div class="atlas-topic-body">

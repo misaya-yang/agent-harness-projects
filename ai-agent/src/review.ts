@@ -1,7 +1,9 @@
 import { initTheme } from "./modules/theme";
+import { initSeriesNav } from "./modules/series-nav";
 
-// 面试 QA：先想再看、自评、只练没掌握的题。没有 JS 时页面照常显示全部答案。
+// 面试 QA：默认直接读答案；打开“自测”后先想再看。自评后可以只练没掌握的题。没有 JS 时页面照常显示全部答案。
 initTheme();
+initSeriesNav();
 
 type Rating = "got" | "partial" | "miss";
 const RATINGS: Array<[Rating, string]> = [["got", "答出来了"], ["partial", "说了一半"], ["miss", "没想到"]];
@@ -38,7 +40,7 @@ function readRatings(fallback: unknown): Record<string, Rating> {
     RATINGS.some(([value]) => value === entry[1])));
 }
 let ratings = readRatings(previous);
-let recall = readJson<boolean>(RECALL_KEY, true);
+let recall = readJson<boolean>(RECALL_KEY, false);
 let hideMastered = false;
 
 type Card = { el: HTMLDetailsElement; key: string; group: HTMLElement; answer: HTMLElement | null; reveal: HTMLButtonElement | null; badge: HTMLElement };
@@ -118,7 +120,7 @@ toolbar.innerHTML = `
     <p aria-live="polite"><b data-count="got">0</b> 答出来了 · <b data-count="partial">0</b> 说了一半 · <b data-count="miss">0</b> 没想到 · <b data-count="left">0</b> 还没练</p>
   </div>
   <div class="qa-switches">
-    <label class="qa-switch"><input type="checkbox" data-qa-recall> 先想再看答案</label>
+    <label class="qa-switch"><input type="checkbox" data-qa-recall> 自测：先想再看答案</label>
     <label class="qa-switch"><input type="checkbox" data-qa-hide> 隐藏已答出的题</label>
     <button type="button" class="qa-reset" data-qa-reset>清空自评</button>
   </div>`;
@@ -129,7 +131,14 @@ const recallInput = toolbar.querySelector<HTMLInputElement>("[data-qa-recall]");
 const hideInput = toolbar.querySelector<HTMLInputElement>("[data-qa-hide]");
 if (recallInput) {
   recallInput.checked = recall;
-  recallInput.addEventListener("change", () => { recall = recallInput.checked; writeJson(RECALL_KEY, recall); cards.forEach(applyRecall); });
+  recallInput.addEventListener("change", () => {
+    recall = recallInput.checked;
+    writeJson(RECALL_KEY, recall);
+    for (const card of cards) {
+      if (recall) delete card.el.dataset.revealed;
+      applyRecall(card);
+    }
+  });
 }
 hideInput?.addEventListener("change", () => { hideMastered = hideInput.checked; applyFilter(); });
 toolbar.querySelector("[data-qa-reset]")?.addEventListener("click", () => {

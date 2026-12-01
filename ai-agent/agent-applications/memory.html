@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="一条偏好从写入到被更正，沿途每一步都有可能把它用错。">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="记忆管理 · 复习问答">
+  <meta property="og:title" content="记忆管理 · 面试 QA">
   <meta property="og:description" content="一条偏好从写入到被更正，沿途每一步都有可能把它用错。">
   <meta property="og:url" content="https://harness.lvy-u.chatgpt.site/agent-applications/memory">
   <link rel="canonical" href="https://harness.lvy-u.chatgpt.site/agent-applications/memory">
   <link rel="icon" href="/atlas-mark.svg" type="image/svg+xml">
-  <title>记忆管理 · 复习问答 · Agent 工程手册</title>
+  <title>记忆管理 · 面试 QA · Agent 工程手册</title>
   <link rel="stylesheet" href="/src/styles/review.css">
   <script>try{const t=localStorage.getItem("codex-atlas-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}</script>
 </head>
@@ -18,7 +18,7 @@
   <a class="skip-link" href="#main">跳到正文</a>
   <header class="atlas-head">
     <a class="atlas-brand" href="/"><img src="/atlas-mark.svg" width="32" height="32" alt="">Agent 工程手册</a>
-    <nav aria-label="返回所属栏目"><a href="/#interview-qa">面试 QA</a></nav>
+    <div data-series-nav data-variant="top"><a class="series-fallback" href="/#interview-qa">面试 QA</a></div>
     <button class="theme-btn" type="button" data-theme-toggle aria-label="切换阅读主题"><span aria-hidden="true" data-theme-icon>◐</span><span data-theme-label>浅色模式</span></button>
   </header>
   <main class="atlas-wrap" id="main">
@@ -33,7 +33,7 @@
     <section class="qa-overview" aria-labelledby="qa-overview-title">
       <div class="qa-overview-head">
         <h2 id="qa-overview-title">6 条心法</h2>
-        <p>先把这 6 句读熟，再逐题练习。每题先看「先想」，自己说一遍答案，再展开核对；答完给自己打分，下次只练没掌握的。</p>
+        <p>先把这 6 句读熟，再逐题读。每题开头是一个「先想」问题和一句话结论，后面是解释、常见误答和追问。想自测时，打开题目列表前的「自测」开关，答案会先收起来；答完给自己打分，下次只练没掌握的。</p>
       </div>
       <ol class="qa-principles">
         <li><a href="#write"><span class="qa-no">01</span><span class="qa-principle-copy"><strong>范围词决定写到哪一层</strong><small>记什么、何时写 · 3 题</small></span><span class="qa-meter" data-meter="write" aria-hidden="true"></span></a></li>
@@ -55,7 +55,7 @@
       </nav>
       <div class="review-sections">
         <section id="write" class="review-group" aria-labelledby="write-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">01</span><div><p class="qa-kicker">心法 01 · 记什么、何时写</p><h2 id="write-title" tabindex="-1">范围词决定写到哪一层</h2><p class="qa-hook">“这次请用英文”和“以后给伦敦团队的周报都用英文”只差几个字，一个属于会话状态，一个才是长期记忆。记得牢却用错，比忘了更糟。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">01</span><div><p class="qa-kicker">记什么、何时写</p><h2 id="write-title" tabindex="-1">范围词决定写到哪一层</h2><p class="qa-hook">“这次请用英文”和“以后给伦敦团队的周报都用英文”只差几个字，一个属于会话状态，一个才是长期记忆。记得牢却用错，比忘了更糟。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>用户说“这次请用英文”。下次默认用英文，算记性好吗？</strong></summary>
             <div class="atlas-topic-body">
@@ -100,7 +100,7 @@
           </details>
         </section>
         <section id="read" class="review-group" aria-labelledby="read-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">02</span><div><p class="qa-kicker">心法 02 · 召回与更新</p><h2 id="read-title" tabindex="-1">先限定范围，再算相似度</h2><p class="qa-hook">相关性得分回答不了授权问题。B 项目的记录措辞再像本次提问，也不能决定 A 项目的上线时间。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">02</span><div><p class="qa-kicker">召回与更新</p><h2 id="read-title" tabindex="-1">先限定范围，再算相似度</h2><p class="qa-hook">相关性得分回答不了授权问题。B 项目的记录措辞再像本次提问，也不能决定 A 项目的上线时间。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>两条记忆语义上都很像，怎样避免拿错项目的约定？</strong></summary>
             <div class="atlas-topic-body">
@@ -145,7 +145,7 @@
           </details>
         </section>
         <section id="verify" class="review-group" aria-labelledby="verify-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">03</span><div><p class="qa-kicker">心法 03 · 遗忘与验收</p><h2 id="verify-title" tabindex="-1">删除要沿派生链删干净</h2><p class="qa-hook">向量库里删掉一行，摘要、索引和缓存里的副本还能把它读回来，后台整理任务甚至会把它写回去。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">03</span><div><p class="qa-kicker">遗忘与验收</p><h2 id="verify-title" tabindex="-1">删除要沿派生链删干净</h2><p class="qa-hook">向量库里删掉一行，摘要、索引和缓存里的副本还能把它读回来，后台整理任务甚至会把它写回去。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>用户要求删除一条偏好，只删向量库里的那一行够不够？</strong></summary>
             <div class="atlas-topic-body">
@@ -176,7 +176,7 @@
           </details>
         </section>
         <section id="evidence" class="review-group" aria-labelledby="evidence-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">04</span><div><p class="qa-kicker">心法 04 · 从经历到知识</p><h2 id="evidence-title" tabindex="-1">计划、自述、事实，不能合并</h2><p class="qa-hook">“准备开票”“Agent 说已开”“后台有发票号”，只有最后一句能证明发票开了。三条摘要转述同一封邮件，仍然只算一份证据。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">04</span><div><p class="qa-kicker">从经历到知识</p><h2 id="evidence-title" tabindex="-1">计划、自述、事实，不能合并</h2><p class="qa-hook">“准备开票”“Agent 说已开”“后台有发票号”，只有最后一句能证明发票开了。三条摘要转述同一封邮件，仍然只算一份证据。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>“准备开票”“Agent 说已开票”“开票系统确认已开具”，能合并成同一条记忆吗？</strong></summary>
             <div class="atlas-topic-body">
@@ -235,7 +235,7 @@
           </details>
         </section>
         <section id="retrieval" class="review-group" aria-labelledby="retrieval-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">05</span><div><p class="qa-kicker">心法 05 · 检索与证据选择</p><h2 id="retrieval-title" tabindex="-1">编号走精确，描述走语义</h2><p class="qa-hook">INC-2041 和 INC-2140 在向量空间里几乎重合。召回率很好、回答却差时，先查正确证据有没有真的进入模型的输入。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">05</span><div><p class="qa-kicker">检索与证据选择</p><h2 id="retrieval-title" tabindex="-1">编号走精确，描述走语义</h2><p class="qa-hook">INC-2041 和 INC-2140 在向量空间里几乎重合。召回率很好、回答却差时，先查正确证据有没有真的进入模型的输入。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>明明完整记下了故障编号，为什么搜同一个编号还会失败？</strong></summary>
             <div class="atlas-topic-body">
@@ -294,7 +294,7 @@
           </details>
         </section>
         <section id="maintenance" class="review-group" aria-labelledby="maintenance-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">06</span><div><p class="qa-kicker">心法 06 · 多会话与治理</p><h2 id="maintenance-title" tabindex="-1">写入时间不是生效时间</h2><p class="qa-hook">夜间导入上个月的档案，“最近写入优先”会让它覆盖昨天刚确认的新地址。被召回得多也不等于有用：曝光会自我强化。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">06</span><div><p class="qa-kicker">多会话与治理</p><h2 id="maintenance-title" tabindex="-1">写入时间不是生效时间</h2><p class="qa-hook">夜间导入上个月的档案，“最近写入优先”会让它覆盖昨天刚确认的新地址。被召回得多也不等于有用：曝光会自我强化。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>夜间导入上个月的档案，为什么可能把今天的新地址覆盖掉？</strong></summary>
             <div class="atlas-topic-body">

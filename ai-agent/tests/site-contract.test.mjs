@@ -42,6 +42,18 @@ it("keeps the interview QA cards, build catalogue and question counts in sync", 
     assert.equal(Number(card.match(/(\d+) 条心法/)?.[1]), groups.length, `${slug} principle count on card`);
     assert.equal((page.match(/class="qa-principle-head"/g) ?? []).length, groups.length, `${slug} principle headers`);
     assert.ok(!/原回答|沿用对话|对话里提到|对话里的|对话中将|学习对话|<strong>校订<\/strong>/.test(page), `${slug} still refers to the source conversation`);
+    // 顶栏下拉里的题数与心法数来自 review-catalog.ts，必须和页面一致；页头要挂全站导航。
+    const entry = read("src/review-catalog.ts").match(new RegExp(`slug: "${slug}"[^}]*questions: (\\d+), principles: (\\d+)`));
+    assert.equal(Number(entry?.[1]), count, `${slug} catalog question count`);
+    assert.equal(Number(entry?.[2]), groups.length, `${slug} catalog principle count`);
+    assert.match(page, /<header class="atlas-head">[\s\S]*?data-series-nav[\s\S]*?<\/header>/, `${slug} site navigation`);
+  }
+});
+
+it("opens chapters with a scene and a plain question, not a fixed prompt label", () => {
+  for (const file of [...pages, ...[...read("src/topic-catalog.ts").matchAll(/id: "([a-z-]+)",\n\s+name:/g)].map(([, id]) => `${id}.html`)]) {
+    const ledes = [...read(file).matchAll(/<p class="lede">([\s\S]*?)<\/p>/g)].map((match) => match[1]);
+    assert.deepEqual(ledes.filter((lede) => /先(?:猜一猜|猜|判断)：/.test(lede)), [], file);
   }
 });
 

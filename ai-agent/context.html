@@ -404,6 +404,8 @@ metrics.gauge(<span class="s">"prompt_cache_hit_ratio"</span>, u.cache_read_inpu
             <p><strong>压缩</strong>（compaction）在上下文接近上限时，让模型把历史总结成一段摘要，再用这段摘要开始新的上下文。Anthropic 介绍的 Claude Code 做法是：保留架构决定、未解决的 bug 和实现细节，丢弃重复的工具输出，然后带着压缩后的上下文和最近访问的 5 个文件继续。调摘要提示时，先保证召回（该留的都留下），再追求精简。</p>
             <h3>它有三笔代价</h3>
             <p><strong>一次额外调用：</strong>摘要请求本身要读一遍完整的上下文。<strong>信息损失：</strong>摘要是有损的，而且丢了什么不会提示你。<strong>缓存失效：</strong>历史被替换，之后的前缀全是新的，要重新写入缓存。所以压缩不该频繁发生：阈值太低，就会一次又一次地付摘要的钱。</p>
+            <h3>也可以交给 API 做</h3>
+            <p>到 2026 年，Claude API 已经把压缩做进了服务端（仍是 beta）：摘要由服务端写，不用自己写总结代码。触发方式有两种：<strong>按需</strong>，你在需要时发一个请求要摘要，可以只总结较早的轮次、让最近几轮原样保留，也可以放在后台跑，不打断任务；<strong>按阈值</strong>，输入 token 到了你设的值，API 在那次请求里自动摘要。上下文编辑的文档也写明，多数长对话以服务端压缩为主，按规则清理工具结果用于更细的控制。三笔代价并没有因此消失：摘要照样有损，前缀照样要重写缓存；下面那份必填字段的清单也照样有用，默认摘要漏掉了后面要用的东西时，可以换上自己的摘要提示。</p>
             <h3>比摘要更轻的手段</h3>
             <p>清理旧工具结果是最轻的一种压缩，第 5 章的观察遮蔽也属于这一类：拿掉的内容可以重新取回。<strong>结构化笔记</strong>是另一种：Agent 把进度、决定和待办写进上下文之外的文件（比如 NOTES.md 或 todo 列表），需要时再读。Anthropic 举的例子是 Claude 玩宝可梦，靠笔记在上千步里记住了训练进度。</p>
             <h3>摘要里必须有的字段</h3>
@@ -479,6 +481,7 @@ metrics.gauge(<span class="s">"prompt_cache_hit_ratio"</span>, u.cache_read_inpu
           <li><a href="https://platform.claude.com/docs/en/build-with-claude/context-editing">Claude API 文档 · Context editing：清理会使缓存前缀失效</a></li>
           <li><a href="https://arxiv.org/abs/2508.21433">Lindenbauer et al., 2025 · The Complexity Trap</a></li>
           <li><a href="https://code.claude.com/docs/en/memory">Claude Code 文档 · 压缩后哪些指令会重新加载</a></li>
+          <li><a href="https://platform.claude.com/docs/en/build-with-claude/compaction">Claude API 文档 · Compaction overview：按需压缩与按阈值压缩（beta，2026 年 12 月查阅）</a></li>
         </ul></details>
     </div></section>
 

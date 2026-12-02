@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { lessonTopics } from "./lesson-topics.mjs";
 import { labAnchor, labDefinitions } from "./lesson-labs.mjs";
 import { lessonSources, sourceSection } from "./lesson-sources.mjs";
+import { atlasLinks, atlasOrigin, atlasSection } from "./atlas-links.mjs";
 import { available, lessons, modules, learningOrder, stages } from "./curriculum.mjs";
 import { techMapSection } from "./tech-map.mjs";
 
@@ -30,7 +31,7 @@ function courseLinks(activeModule, showResume) {
 function studyNav(current) {
   return [["/roadmap.html", "route", "学习路线"], ["/review.html", "layers", "复习卡"], ["/progress.html", "chart-no-axes-column", "我的学习"]].map(([url, glyph, label]) =>
     `<a class="nav-link" href="${url}"${url === current ? ' aria-current="page"' : ""}>${icon(glyph, 16)}${label}</a>`
-  ).join("");
+  ).join("") + `<a class="nav-link nav-external" href="${atlasOrigin}/" title="Agent 应用站：Harness、工具、上下文、记忆等工程专题">${icon("bot", 16)}Agent 应用</a>`;
 }
 
 const themeControl = `<button class="nav-icon-button nav-theme-toggle" data-theme-toggle type="button" aria-label="切换浅色模式" aria-pressed="true"><span data-sun>${icon("sun", 17)}</span><span data-moon hidden>${icon("moon", 17)}</span></button>`;
@@ -100,7 +101,7 @@ function shell({ name, summary = description, url, type = "public", activeModule
       </header>
       ${body}
       <footer class="observatory-footer">
-        <div class="observatory-container"><span>Misaya Academy · AI 算法研习</span><a href="https://misaya.online/">Misaya Notes</a></div>
+        <div class="observatory-container"><span>Misaya Academy · AI 算法研习</span><span class="footer-links"><a href="${atlasOrigin}/">Agent 应用站</a><a href="https://misaya.online/">Misaya Notes</a></span></div>
       </footer>
     </div>
   </div>
@@ -284,6 +285,7 @@ export function lessonPage(lesson, rendered) {
   const outline = `<nav class="lesson-outline" aria-label="本课目录"><h2>本课目录</h2><ol>${rendered.parts.map(part =>
     `<li><a href="#${part.id}">${escape(part.title)}</a></li>`
   ).join("")}</ol>${labs.length ? '<h2 class="outline-lab-title">互动实验</h2>' : ""}<ol>${labs.map(lab=>`<li><a href="#${lab.id}">${escape(lab.title)}</a></li>`).join("")}
+    ${atlasLinks[lesson.id] ? `<li><a href="#atlas">放进 Agent 里看</a></li>` : ""}
     ${sources.length ? `<li><a href="#sources">参考来源 · ${sources.length}</a></li>` : ""}</ol></nav>`;
   const sections = rendered.parts.map(part => {
     const heading = escape(part.title);
@@ -316,6 +318,7 @@ export function lessonPage(lesson, rendered) {
       </header>
 
       ${sections}
+      ${atlasSection(lesson.id)}
       ${sourceSection(lesson.id)}
       <div class="lesson-end">${completed}<a class="cosmos-link" href="${lesson.module.url}">返回模块</a></div>
       <nav aria-label="前后课文" class="lesson-sequence">${sequence.map((other, i) => other

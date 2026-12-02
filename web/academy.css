@@ -684,3 +684,4 @@ html.dark:is([data-route-kind="reader"], [data-route-kind="home"], [data-route-k
   .review-boxes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .review-list details > :not(summary) { margin-left: 12px; }
 }
+.observatory-footer .footer-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }

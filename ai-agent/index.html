@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="七个通用技术专题讲清 Harness、工具、上下文、记忆、RAG、评测与多 Agent，再对照七个开源 Agent Harness 的真实设计。" />
+    <meta name="description" content="八个通用技术专题讲清 Harness、工具、上下文、记忆、RAG、评测、多 Agent 与 Personal Agent，再对照七个开源 Agent Harness 的真实设计。" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Agent 工程手册 · 七个开源 Harness" />
-    <meta property="og:description" content="七个技术专题，七个开源案例。把 Agent 的运行机制学成可以解释、验证和迁移的工程判断。" />
+    <meta property="og:description" content="八个技术专题，七个开源案例。把 Agent 的运行机制学成可以解释、验证和迁移的工程判断。" />
     <meta property="og:url" content="https://harness.lvy-u.chatgpt.site/" />
     <link rel="canonical" href="https://harness.lvy-u.chatgpt.site/" />
     <title>Agent 工程手册 · 七个开源 Harness</title>
@@ -23,7 +23,7 @@
     <a class="skip-link" href="#main">跳到学习路径</a>
     <header class="atlas-head">
       <a class="atlas-brand" href="/" aria-current="page"><img src="/atlas-mark.svg" width="32" height="32" alt="">Agent 工程手册</a>
-      <nav aria-label="首页导航"><a href="#topics">技术专题</a><a href="#cases">项目课程</a><a href="#interview-qa">面试 QA</a><a href="#path">学习路径</a></nav>
+      <nav aria-label="首页导航"><a href="#topics">技术专题</a><a href="#cases">项目课程</a><a href="#interview-qa">面试 QA</a><a href="#path">学习路径</a><a class="nav-academy" href="https://misaya-academy.netlify.app/" title="AI 算法研习：注意力、RL、扩散、推理系统">算法课 ↗</a></nav>
       <button class="theme-btn" type="button" data-theme-toggle><span aria-hidden="true" data-theme-icon>☀</span><span data-theme-label>浅色模式</span></button>
     </header>
     <main id="main">
@@ -32,7 +32,7 @@
           <p class="atlas-kicker" lang="en">Agent Kernel Atlas</p>
           <h1 id="atlas-title">Agent Harness<br>工程手册</h1>
           <p class="atlas-lede">模型可以提出下一步动作。Harness 是围绕模型运行的程序。它准备输入、按权限调用工具、保存运行状态，并决定何时继续或结束。技术专题先讲通用做法和背后的数量关系，项目课程再用七个开源实现说明这些决定由谁做、依据是什么。</p>
-          <div class="atlas-hero-actions"><a class="atlas-primary" href="#topics">从技术专题开始</a><a class="atlas-text-link" href="#topic-loop">从运行循环学起 <span aria-hidden="true">→</span></a></div>
+          <div class="atlas-hero-actions"><a class="atlas-primary" href="#topics">从技术专题开始</a><a class="atlas-text-link" href="#route">按推荐路线学 <span aria-hidden="true">→</span></a></div>
         </div>
         <figure class="run-figure" data-run-figure data-step="model">
           <figcaption><strong>让 Agent 跑一次测试</strong><span>正常完成的示例</span></figcaption>
@@ -52,8 +52,25 @@
           <p class="run-explanation" aria-live="polite">用户请求运行测试。宿主准备可用工具，模型据此提出一条测试命令。</p>
         </figure>
       </section>
+      <section class="atlas-route atlas-wrap" id="route" aria-labelledby="route-title">
+        <div class="atlas-section-head"><div><h2 id="route-title">推荐路线</h2><p>从一个能跑的循环出发，每一站给它补一个部件，最后装到一个人身上。点一站，看它为什么排在这里；带小圆点的站有算法课支线。</p></div><p class="route-progress" data-route-progress>9 站 · 进度记在本浏览器</p></div>
+        <div class="route-layout">
+          <figure class="route-map">
+          <svg viewBox="0 0 640 232" role="group" aria-label="推荐学习路线，共 9 站：最小循环、工具、上下文、权限与沙箱、记忆、对照 Codex、评测、多 Agent、Personal Agent。选中一站查看为什么排在这里。">
+            <path class="route-track" d="M56 62 H576 C632 62 632 176 576 176 H132"/><path class="route-done" d="M56 62 H576 C632 62 632 176 576 176 H132" pathLength="100" stroke-dasharray="0 100"/>
+            <a class="route-node" href="/harness#minimal-loop" data-route-key="loop" aria-current="step"><circle class="route-dot" cx="56" cy="62" r="17"/><text class="route-no" x="56" y="67">1</text><text class="route-label" x="56" y="99">最小循环</text></a><a class="route-node" href="/tools#anatomy" data-route-key="tools"><circle class="route-dot" cx="186" cy="62" r="17"/><text class="route-no" x="186" y="67">2</text><text class="route-label" x="186" y="99">工具</text></a><a class="route-node" href="/context#anatomy" data-route-key="context"><circle class="route-dot" cx="316" cy="62" r="17"/><text class="route-no" x="316" y="67">3</text><circle class="route-branch" cx="331" cy="47" r="4.5"/><text class="route-label" x="316" y="99">上下文</text></a><a class="route-node" href="/harness#permissions" data-route-key="permissions"><circle class="route-dot" cx="446" cy="62" r="17"/><text class="route-no" x="446" y="67">4</text><text class="route-label" x="446" y="99">权限与沙箱</text></a><a class="route-node" href="/memory#taxonomy" data-route-key="memory"><circle class="route-dot" cx="576" cy="62" r="17"/><text class="route-no" x="576" y="67">5</text><circle class="route-branch" cx="591" cy="47" r="4.5"/><text class="route-label" x="576" y="99">记忆</text></a><a class="route-node" href="/codex" data-route-key="codex"><circle class="route-dot" cx="576" cy="176" r="17"/><text class="route-no" x="576" y="181">6</text><text class="route-label" x="576" y="213">对照 Codex</text></a><a class="route-node" href="/eval#why" data-route-key="eval"><circle class="route-dot" cx="436" cy="176" r="17"/><text class="route-no" x="436" y="181">7</text><circle class="route-branch" cx="451" cy="161" r="4.5"/><text class="route-label" x="436" y="213">评测</text></a><a class="route-node" href="/multi-agent#when" data-route-key="multi"><circle class="route-dot" cx="296" cy="176" r="17"/><text class="route-no" x="296" y="181">8</text><text class="route-label" x="296" y="213">多 Agent</text></a><a class="route-node" href="/personal" data-route-key="personal"><circle class="route-dot" cx="132" cy="176" r="22"/><text class="route-no" x="132" y="181">9</text><text class="route-label" x="132" y="218">Personal Agent</text></a>
+          </svg>
+          </figure>
+          <article class="route-detail" data-route-detail aria-live="polite">
+            <p class="route-step-no">第 1 站 · Harness 专题</p>
+            <h3>最小循环</h3>
+            <p>先把整件事看成一个循环：模型提议，宿主执行，再把结果交回模型。后面每一站，都是给这个循环补一个部件。</p>
+            <a class="atlas-primary" href="/harness#minimal-loop">读这一章 <span aria-hidden="true">→</span></a>
+          </article>
+        </div>
+      </section>
       <section class="atlas-topics atlas-wrap" id="topics" aria-labelledby="topics-title">
-        <div class="atlas-section-head"><div><h2 id="topics-title">技术专题</h2><p>与具体项目无关的通用做法。每个专题 9 章，从故障现场出发，用推算、代码草图和参数实验讲清机制，再链接到项目课程里的真实实现。</p></div></div>
+        <div class="atlas-section-head"><div><h2 id="topics-title">技术专题</h2><p>与具体项目无关的通用做法。前七个专题各 9 章，Personal Agent 6 章，每章从故障现场出发，用推算、代码草图和参数实验讲清机制，再链接到项目课程里的真实实现。</p></div></div>
         <div class="atlas-topic-cards">
           <a class="topic-card" href="/harness"><span class="topic-card-top"><b>01</b>TOPIC / RUNTIME<small>9 章</small></span><strong>Agent Harness</strong><span class="topic-card-question">一个 while 循环还要补上哪些部件，才能停得住、断得起、查得清？</span><span class="topic-card-chapters">最小循环 · 停止与预算 · 状态与恢复 · 权限 · 可观测性</span><span class="project-arrow" aria-hidden="true">↗</span></a>
           <a class="topic-card" href="/tools"><span class="topic-card-top"><b>02</b>TOPIC / ACTIONS<small>9 章</small></span><strong>工具管理</strong><span class="topic-card-question">模型怎样读取工具定义？工具从 5 个涨到 120 个时怎样选择、执行和防注入？</span><span class="topic-card-chapters">工具定义 · 参数校验 · 规模与选择 · 结果回注 · MCP</span><span class="project-arrow" aria-hidden="true">↗</span></a>
@@ -62,6 +79,7 @@
           <a class="topic-card" href="/rag"><span class="topic-card-top"><b>05</b>TOPIC / RETRIEVAL<small>9 章</small></span><strong>RAG</strong><span class="topic-card-question">文档怎样切块、召回、重排，最后变成带出处的答案？</span><span class="topic-card-chapters">切块 · 向量索引 · 混合检索 · 重排 · 评测</span><span class="project-arrow" aria-hidden="true">↗</span></a>
           <a class="topic-card" href="/eval"><span class="topic-card-top"><b>06</b>TOPIC / QUALITY<small>9 章</small></span><strong>Agent 评测</strong><span class="topic-card-question">改了一句提示词，怎样用数据证明它真的变好了，而不是噪声？</span><span class="topic-card-chapters">数据集 · 评分器 · LLM 评审 · 统计 · 线上闭环</span><span class="project-arrow" aria-hidden="true">↗</span></a>
           <a class="topic-card" href="/multi-agent"><span class="topic-card-top"><b>07</b>TOPIC / DELEGATION<small>9 章</small></span><strong>多 Agent</strong><span class="topic-card-question">什么时候值得多开一个 Agent？任务怎样交接，结果怎样安全地回来？</span><span class="topic-card-chapters">何时拆分 · 编排模式 · 委派 · 并发冲突 · 聚合验证</span><span class="project-arrow" aria-hidden="true">↗</span></a>
+          <a class="topic-card" href="/personal"><span class="topic-card-top"><b>08</b>TOPIC / PERSONAL<small>6 章</small></span><strong>Personal Agent</strong><span class="topic-card-question">一个常驻、跨应用、记得你、能替你操作电脑的助手，闸门该装在哪里？</span><span class="topic-card-chapters">常驻唤醒 · 跨应用会话 · 个人信息流向 · 确认与注入 · Computer use 沙箱</span><span class="project-arrow" aria-hidden="true">↗</span></a>
         </div>
       </section>
       <section class="atlas-cases atlas-wrap" id="cases" aria-labelledby="cases-title">
@@ -148,7 +166,7 @@
 
 
     </main>
-    <footer class="atlas-foot"><div class="atlas-wrap"><span>Agent Harness 工程课</span><p>按真实源码快照讲解；实验用于理解机制，不代表项目完整运行时。</p><a href="#main">返回顶部 ↑</a></div></footer>
+    <footer class="atlas-foot"><div class="atlas-wrap"><span>Agent Harness 工程课</span><p>按真实源码快照讲解；实验用于理解机制，不代表项目完整运行时。</p><a href="https://misaya-academy.netlify.app/">AI 算法课 ↗</a><a href="#main">返回顶部 ↑</a></div></footer>
     <script type="module" src="/src/home.ts"></script>
   </body>
 </html>

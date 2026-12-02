@@ -48,7 +48,7 @@ npm run preview    # 预览 Sites 构建产物
 ## 结构
 
 - `index.html` —— 技术专题、项目课程与十个能力模块的主题学习路径
-- `harness.html`、`tools.html`、`context.html`、`memory.html`、`rag.html`、`eval.html`、`multi-agent.html` —— 七个技术专题（各 9 章），交互逻辑在 `src/topics/`
+- `harness.html`、`tools.html`、`context.html`、`memory.html`、`rag.html`、`eval.html`、`multi-agent.html`、`personal.html` —— 八个技术专题（前七个各 9 章，Personal Agent 6 章），交互逻辑在 `src/topics/`
 - `src/topic-catalog.ts` —— 技术专题的章节 id、名称与分组；导航、学习进度与课程目录都从这里读取
 - `src/modules/topic-kit.ts`、`src/styles/topic.css` —— 专题共用的步进机、选择题、参数实验与代码草图样式；写作规范见 [docs/topic-authoring.md](docs/topic-authoring.md)
 - `codex.html` —— Codex 课程（12 个模块、12 个交互实验）

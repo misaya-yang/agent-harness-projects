@@ -279,3 +279,13 @@ html.dark[data-route-kind="reader"] .learning-lab {
 .dark[data-route-kind="reader"] .lab-slider input:is(:hover, :focus-visible)::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgb(255 255 255 / 10%), 0 1px 3px rgb(0 0 0 / 45%); }
 .dark[data-route-kind="reader"] .lab-check { border-color: var(--line); }
 .dark[data-route-kind="reader"] .lab-gesture { background: var(--lab-stage); }
+
+/* Bridge to the Agent site */
+.lesson-atlas { margin-block: 44px 0; padding: 20px 22px; border-radius: var(--radius-card); border: 1px solid var(--accent-line); background: var(--accent-soft); }
+.lesson-atlas h2 { font: 650 1.15rem var(--font-serif); color: var(--ink); }
+.lesson-atlas > p { margin: 6px 0 0; color: var(--muted); font-size: .9rem; }
+.lesson-atlas ol { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.lesson-atlas a { display: grid; gap: 3px; padding: 10px 12px; border-radius: 10px; background: var(--raised); text-decoration: none; }
+.lesson-atlas a:hover .atlas-title, .lesson-atlas a:focus-visible .atlas-title { color: var(--accent); }
+.atlas-title { color: var(--ink); font-weight: 600; font-size: .95rem; }
+.atlas-why { color: var(--muted); font-size: .86rem; line-height: 1.65; }

@@ -235,8 +235,8 @@ describe("technique topic track", () => {
     return [...list.matchAll(/\["([a-z-]+)", "[^"]+"\]/g)].map((match) => match[1]);
   };
 
-  it("lists seven topics in the catalog, routes and home page", () => {
-    assert.equal(topics.length, 7);
+  it("lists eight topics in the catalog, routes and home page", () => {
+    assert.equal(topics.length, 8);
     const worker = read("scripts/embed-worker.mjs");
     const vite = read("vite.config.ts");
     const home = read("index.html");
@@ -245,7 +245,7 @@ describe("technique topic track", () => {
       assert.match(vite, new RegExp(`"${id}\\.html"`), `vite input for ${id}`);
       assert.match(home, new RegExp(`class="topic-card" href="/${id}"`), `home card for ${id}`);
     }
-    for (const [, route, hash] of home.matchAll(/href="\/(harness|tools|context|memory|rag|eval|multi-agent)#([^"]+)"/g)) {
+    for (const [, route, hash] of home.matchAll(/href="\/(harness|tools|context|memory|rag|eval|multi-agent|personal)#([^"]+)"/g)) {
       assert.match(read(`${route}.html`), new RegExp(`id="${hash}"`), `broken home link to ${route}#${hash}`);
     }
   });
@@ -276,7 +276,7 @@ describe("technique topic track", () => {
       assert.match(html, new RegExp(`https://harness\\.lvy-u\\.chatgpt\\.site/${id}`));
       assert.doesNotMatch(text, /白话|先解决：|SOURCE ROUTE|MINIMAL RUNNABLE/);
       assert.doesNotMatch(text, /\b(?:codex-rs|packages|crates|src|tests|tools|agent|gateway)\/[\w./-]+\.(?:rs|ts|tsx|py|md|json|jsonl|toml)\b/i);
-      for (const [, route, hash] of html.matchAll(/href="\/(codex|grok|deepseek|pi|opencode|openclaw|hermes|harness|tools|context|memory|rag|eval|multi-agent)#([^"]+)"/g)) {
+      for (const [, route, hash] of html.matchAll(/href="\/(codex|grok|deepseek|pi|opencode|openclaw|hermes|harness|tools|context|memory|rag|eval|multi-agent|personal)#([^"]+)"/g)) {
         const page = `${route}.html`;
         assert.match(read(page), new RegExp(`id="${hash}"`), `broken cross link to ${route}#${hash}`);
       }

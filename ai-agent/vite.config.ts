@@ -41,7 +41,7 @@ export default defineConfig(({ mode }) => {
           app: "index.html", codex: "codex.html", grok: "grok.html", deepseek: "deepseek.html",
           pi: "pi.html", opencode: "opencode.html", openclaw: "openclaw.html", hermes: "hermes.html",
           harness: "harness.html", tools: "tools.html", context: "context.html", memory: "memory.html",
-          rag: "rag.html", eval: "eval.html", "multi-agent": "multi-agent.html",
+          rag: "rag.html", eval: "eval.html", "multi-agent": "multi-agent.html", personal: "personal.html",
           reviews: "agent-applications/index.html",
           ...Object.fromEntries(reviewCategories.map(({ slug }) => [`review-${slug}`, `agent-applications/${slug}.html`])),
           ...(netlify ? {} : { "server/index": "src/worker.js" }),

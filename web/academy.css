@@ -508,6 +508,13 @@ html[data-route-kind="reader"] { scroll-padding-top: 84px; }
 }
 .quiz input[type="checkbox"] { position: absolute; left: 18px; top: 17px; width: 18px; height: 18px; accent-color: var(--accent); }
 .quiz li:has(input:checked) { box-shadow: inset 0 0 0 1px var(--accent-line); background: var(--accent-soft); }
+.quiz li > p { margin: 0; }
+.quiz-answer { margin-top: 8px; }
+.quiz-answer summary { width: fit-content; cursor: pointer; color: var(--accent); font-size: .9em; list-style: none; }
+.quiz-answer summary::-webkit-details-marker { display: none; }
+.quiz-answer summary::before { content: "▸ "; }
+.quiz-answer[open] summary::before { content: "▾ "; }
+.quiz-answer p { margin: 6px 0 0; padding-left: 12px; border-left: 2px solid var(--accent-line); }
 .lesson-end { margin-block: 40px 20px; display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; }
 .lesson-sequence { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .lesson-sequence a {

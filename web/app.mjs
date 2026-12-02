@@ -1,4 +1,5 @@
 import { setupLessonReader } from "./lesson-reader.mjs";
+import { setupReview } from "./review.mjs";
 
 const root = document.documentElement;
 const prefix = "misaya-academy:";
@@ -232,6 +233,7 @@ window.addEventListener("storage", refreshStudy);
 window.addEventListener("pageshow", event => { if (event.persisted) refreshStudy(); });
 
 if (lessonId) setupLessonReader(record, writeLesson);
+setupReview({ get, set });
 
 for (const button of selectAll("[data-copy]")) {
   button.addEventListener("click", async () => {

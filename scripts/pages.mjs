@@ -28,7 +28,7 @@ function courseLinks(activeModule, showResume) {
 }
 
 function studyNav(current) {
-  return [["/roadmap.html", "route", "学习路线"], ["/progress.html", "chart-no-axes-column", "我的学习"]].map(([url, glyph, label]) =>
+  return [["/roadmap.html", "route", "学习路线"], ["/review.html", "layers", "复习卡"], ["/progress.html", "chart-no-axes-column", "我的学习"]].map(([url, glyph, label]) =>
     `<a class="nav-link" href="${url}"${url === current ? ' aria-current="page"' : ""}>${icon(glyph, 16)}${label}</a>`
   ).join("");
 }
@@ -207,6 +207,73 @@ export function progressPage() {
   </main>` });
 }
 
+// 复习卡：每个课文实验都带一道“迁移检验”题，这里把它们按学习顺序做成一副卡。
+export function reviewDeck() {
+  const order = new Map(learningOrder.map((lesson, i) => [lesson.id, i]));
+  const lessonOf = id => lessons.find(lesson => lesson.id === id.split("-")[0]);
+  return Object.entries(labDefinitions)
+    .map(([id, lab]) => ({ id, lesson: lessonOf(id), lab }))
+    .filter(({ lesson, lab }) => lesson?.url && lab.check)
+    .sort((a, b) => (order.get(a.lesson.id) ?? 999) - (order.get(b.lesson.id) ?? 999))
+    .map(({ id, lesson, lab }) => ({
+      id, lesson: lesson.id, title: lesson.name, lab: lab.title,
+      q: lab.check.question, a: lab.check.answer, url: `${lesson.url}#${labAnchor(id)}`,
+    }));
+}
+
+export function reviewPage() {
+  const deck = reviewDeck();
+  const lessonCount = new Set(deck.map(card => card.lesson)).size;
+  const boxes = ["第 1 盒", "第 2 盒", "第 3 盒", "第 4 盒", "第 5 盒"];
+  const browse = modules.map(module => {
+    const cards = deck.filter(card => card.lesson.split(".")[0] === String(module.number));
+    if (!cards.length) return "";
+    return `<details class="study-collection review-browse"><summary><span class="collection-label">${module.id}</span><span class="collection-title">${escape(module.title)}</span><span class="collection-meta">${cards.length} 张卡</span>${icon("chevron-down", 16)}</summary>
+      <ol class="review-list">${cards.map(card => `<li><details><summary><span class="row-id">${card.lesson}</span><span>${escape(card.q)}</span></summary><p>${escape(card.a)}</p><a class="cosmos-link" href="${card.url}">${escape(card.lab)}</a></details></li>`).join("")}</ol>
+    </details>`;
+  }).join("");
+  const json = JSON.stringify(deck).replace(/</g, "\\u003c");
+  return shell({ name: "复习卡", summary: "把每个互动实验的迁移检验题做成间隔重复卡片，隔几天考一次，答错的卡更早再见。", url: "/review.html", type: "review", body: `<main class="academy-page review-page" id="main" data-review>
+    ${pageHeading("复习卡", "读懂一课不等于记住。这里把每个互动实验后的检验题做成卡片：先在心里作答，再翻开对照。想起来了，下次隔得更久；没想起来，明天再见。")}
+    <section class="review-panel" aria-label="复习概况">
+      <dl class="review-stats">
+        <div><dt>本轮待练</dt><dd data-due>—</dd></div>
+        <div><dt>已掌握</dt><dd><span data-mastered>0</span><small> / ${deck.length}</small></dd></div>
+        <div><dt>连续天数</dt><dd data-streak>0</dd></div>
+      </dl>
+      <div class="review-boxes" aria-label="各盒卡片数">
+        ${boxes.map((label, i) => `<div class="review-box" data-box="${i + 1}"><span>${label}</span><i aria-hidden="true"></i><output>0</output></div>`).join("")}
+        <div class="review-box is-fresh"><span>未见过</span><i aria-hidden="true"></i><output data-fresh>${deck.length}</output></div>
+      </div>
+      <fieldset class="review-scope"><legend>出题范围</legend>
+        <label><input type="radio" name="review-scope" value="done" checked><span>已学完的课</span></label>
+        <label><input type="radio" name="review-scope" value="all"><span>全部课程</span></label>
+      </fieldset>
+      <p class="review-note" data-scope-note>共 ${deck.length} 张卡，来自 ${lessonCount} 篇课文的互动实验。</p>
+    </section>
+    <section class="review-card" data-card hidden aria-live="polite">
+      <p class="review-source" data-card-source></p>
+      <h2 data-card-question></h2>
+      <button type="button" class="cosmos-cta review-reveal" data-reveal-answer>${icon("eye", 16)}显示答案<kbd>空格</kbd></button>
+      <div class="review-answer" data-card-answer hidden><p></p><a class="cosmos-link" data-card-link href="/">回到这个实验动手试一下</a></div>
+      <div class="review-grades" data-grades hidden>
+        <button type="button" data-grade="0">${icon("circle-x", 16)}没想起来<kbd>1</kbd></button>
+        <button type="button" data-grade="1">${icon("circle-check", 16)}想起来了<kbd>2</kbd></button>
+      </div>
+      <p class="review-remaining" data-remaining></p>
+    </section>
+    <section class="review-card review-empty" data-review-empty hidden>
+      <h2>${icon("sparkles", 20)}今天的复习完成了</h2>
+      <p data-session></p>
+      <div class="study-actions"><button type="button" class="cosmos-cta" data-review-more>${icon("shuffle", 16)}再练 5 张</button><a class="cosmos-link" href="/progress.html">查看学习进度</a></div>
+    </section>
+    <noscript><p class="review-note">复习排程需要 JavaScript。下面可以直接浏览全部卡片和答案。</p></noscript>
+    <details class="review-how"><summary>怎么排程</summary><div class="article-prose"><p>采用 Leitner 五盒法。新卡答对进第 1 盒，之后每答对一次升一盒，各盒间隔分别为 <span data-intervals>1 / 2 / 4 / 8 / 16</span> 天；答错一律回到第 1 盒，并在本轮末尾再出现一次。升到第 <span data-mastered-box>4</span> 盒及以上算“已掌握”。每天最多引入 8 张新卡，避免一次铺得太开。</p><p>主动回忆（先想再看答案）比反复阅读更能巩固记忆，间隔重复则把复习放在快要忘记的时候。两条依据见 Roediger 与 Karpicke（2006）的测试效应实验，以及 Cepeda 等（2006）对分散练习的综述。记录只保存在当前浏览器。</p><p><a href="https://doi.org/10.1111/j.1467-9280.2006.01693.x">Roediger &amp; Karpicke, 2006 · Test-Enhanced Learning</a> · <a href="https://doi.org/10.1037/0033-2909.132.3.354">Cepeda et al., 2006 · Distributed Practice in Verbal Recall Tasks</a></p></div></details>
+    <section class="collection-list" aria-label="浏览全部卡片"><h2 class="review-browse-title">浏览全部卡片</h2>${browse}</section>
+    <script type="application/json" id="review-deck">${json}</script>
+  </main>` });
+}
+
 export function lessonPage(lesson, rendered) {
   const index = available.indexOf(lesson);
   const sequence = [available[index - 1], available[index + 1]];
@@ -258,4 +325,4 @@ export function lessonPage(lesson, rendered) {
   </main>` });
 }
 
-export const allPaths = ["/", "/roadmap.html", "/progress.html", ...modules.map(module => module.url), ...lessons.filter(lesson => lesson.url).map(lesson => lesson.url)];
+export const allPaths = ["/", "/roadmap.html", "/review.html", "/progress.html", ...modules.map(module => module.url), ...lessons.filter(lesson => lesson.url).map(lesson => lesson.url)];

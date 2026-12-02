@@ -15,12 +15,12 @@
 七门项目课程：
 
 - **Codex**：先给全局图，再讲六个设计押注：内核判停、rollout 与活跃历史两份账、安全三轴、工具按需公布与有序回填、一核多壳、扩展与子代理只收紧边界。
-- **Grok Build**：单写者会话 Actor；工具规则拒绝和用户拒绝影响批次的方式不同。
-- **DeepSeek Harness**：实时帧与持久结算分开；POSIX SSH Provider 可组成远程执行环境。该版本是开发者预览。
-- **Pi Agent**：JSONL 分支会话、MCP、Tool Search 与 Codemode；Durable、SDK 和 RPC 各有边界。
-- **OpenCode**：输入先存入收件箱，由会话协调器推进模型步骤。重连可查已保存的会话状态；补读旧事件需要宿主保留事件正文。
+- **Grok Build**：每份状态只有一个写者；终态由会话裁决，取消撤销请求归属，审批和进程级沙箱是两道独立的门。
+- **DeepSeek Harness**：一切皆插件，连 agent 循环也是；模型可见的内容必须先记进会话日志。该版本是开发者预览。
+- **Pi Agent**：小内核只守不变量：事件折叠、调用结果配对、错误即数据、只追加会话树；权限、预算与外壳都交给宿主。
+- **OpenCode**：凡是会改变会话的东西都先写进 SQLite：输入进持久收件箱，在 Step 边界交付；界面只读服务端投影；执行 claim 让进程可以随时被替换。
 - **OpenClaw**：同一会话的输入通过邮箱协调，后台自动化可以再次唤醒会话。默认使用 SQLite，部分数据类别可选 PostgreSQL。
-- **Hermes Agent**：持久租约标识谁拥有活动回合。后台复盘在后续提示重建时提供经验；六个内置执行后端还可通过插件扩展。
+- **Hermes Agent**：回合先拿跨进程租约，工具执行前先记账，没有回执的副作用记为 UNKNOWN；系统提示整个会话字节不变，后台复盘写下的经验在下一次重建时生效。
 
 十个主题都从一个故障或设计问题开始。读者可以先判断下一步会发生什么，再比较两种实现并运行相应实验。课程通过固定提交的源码链接说明依据。阅读器支持模块直达、前后切换与浏览器返回；JS 失效时仍保留完整静态长文。
 
@@ -52,12 +52,12 @@ npm run preview    # 预览 Sites 构建产物
 - `src/topic-catalog.ts` —— 技术专题的章节 id、名称与分组；导航、学习进度与课程目录都从这里读取
 - `src/modules/topic-kit.ts`、`src/styles/topic.css` —— 专题共用的步进机、选择题、参数实验与代码草图样式；写作规范见 [docs/topic-authoring.md](docs/topic-authoring.md)
 - `codex.html` —— Codex 课程（8 章、12 个交互实验）
-- `grok.html` —— Grok Build 课程（12 章、10 个交互实验）
-- `deepseek.html` —— DeepSeek Harness 课程（12 章、10 个交互实验）
-- `pi.html` —— Pi Agent 课程（12 章、12 个交互实验）
-- `opencode.html` —— OpenCode 课程（12 章、9 个交互实验）
-- `openclaw.html` —— OpenClaw 课程（12 章、9 个交互实验）
-- `hermes.html` —— Hermes Agent 课程（12 章、9 个交互实验）
+- `grok.html` —— Grok Build 课程（8 章、11 个交互实验）
+- `deepseek.html` —— DeepSeek Harness 课程（9 章、10 个交互实验）
+- `pi.html` —— Pi Agent 课程（8 章、13 个交互实验）
+- `opencode.html` —— OpenCode 课程（8 章、11 个交互实验）
+- `openclaw.html` —— OpenClaw 课程（8 章、11 个交互实验）
+- `hermes.html` —— Hermes Agent 课程（9 章、10 个交互实验）
 - `src/styles/` —— 设计令牌（tokens）→ 基础（base）→ 版式（layout）→ 装置（machine）
 - `src/modules/` —— 各交互教学装置（回合步进机、事件流、沙箱模拟器、上下文计量、平台架构图、两份账实验台、扩展图谱与客户端交换台）
 
@@ -79,17 +79,17 @@ npm run preview    # 预览 Sites 构建产物
 | 配置覆盖判定器 | 第七章 | 配置覆盖与项目指令拼接 |
 | 子代理编排台 | 第七章 | fork_turns、信箱排队与唤醒、权限只收紧 |
 
-Grok Build 课程另含架构责任探针、Grok 回合步进机、ACP 事件流、工具管线检查器、副作用路由台、权限与沙箱实验台、Session 演化台、上下文压力表、扩展边界图谱与运行表面交换台。
+Grok Build 课程另含故障点全局图、回合步进机、ACP 取消场景、工具批次结局、扩展边界图谱、副作用路由台、权限 × 沙箱实验台、Session 演化台、上下文压力表、子代理唤醒闸门与运行表面交换台。
 
-DeepSeek Harness 课程另含插件责任探针、Turn / Step 事件步进机、事件 → Surface → Model 投影台、系统提示拼装顺序台、工具失败定位器、执行世界交换台、文件边界 × 审批通道实验台、组合层定位器、历史重建 × Compaction 投影台与运行表面交换台。
+DeepSeek Harness 课程另含最小循环 × dsh 结构全局图、组合层定位器、运行表面交换台、Turn / Step 事件步进机、事件 → Surface → Model 投影台、系统提示拼装顺序台、工具调度时间线、执行世界交换台、文件边界 × 审批通道实验台与历史重建 × Compaction 投影台。
 
-Pi Agent 课程另含分层责任探针、事件 × Public State 对照台、Prompt 事件步进机、消息队列调度台、Provider 适配交换台、工具批次排序实验、Session Tree 实验台、Context 压缩投影台、扩展责任探针、差分帧对比台与运行表面交换台。
+Pi Agent 课程另含最小循环 × Pi 分层全局图、事件 × 公开状态实验、一次 run 的事件步进机、双队列调度台、工具批次排序实验、Provider 适配交换台、会话树实验台、上下文压缩投影台、机制选择练习、MCP 工具暴露实验、运行入口交换台、差分帧对比台与责任归属练习。
 
-OpenCode 的实验跟踪输入如何入队、模型步骤怎样等待工具、断线后怎样核对 SQLite 中的会话状态，还可以查看审批、提示组装与子任务结果交付。
+OpenCode 的实验从一张故障点全局图出发，跟踪插话、排队、压缩怎样在收件箱边界交付，断线后怎样以 SQLite 投影为准，再看工具快照、审批裁决、上下文拼装、子代理派生和重启后的症状定位。
 
-OpenClaw 课程另含三层循环步进机、续跑裁决走查、状态投影台、resume 注入台、事件源走查、重试预算模拟器、表面接线板、危险 shell 的闸门链与症状定位器。
+OpenClaw 课程另含常驻助理 × 结构全局图、表面接线板、事件源走查、三层循环步进机、收束裁决机、状态投影台、记忆追踪台、命令审批闸门链、子代理完成投递走查、重试预算模拟器与症状定位器。
 
-Hermes Agent 课程另含回合生命周期步进机、Footprint Ladder 判定器、后端交换台、SessionDB 血统投影台、学习触发实验、两代概念映射、投递矩阵、六表面交换台与四症状定位器。
+Hermes Agent 课程另含全局故障图、回合生命周期步进机、崩溃时刻实验台、Footprint Ladder 判定器、后端交换台、会话与压缩投影台、技能复盘判定、运行表面交换台、cron 交付目标识别与四症状定位器。
 
 ## 事实边界
 

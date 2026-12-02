@@ -114,3 +114,20 @@
   .openclaw-page .topbar .brand-short { display: inline; }
   .openclaw-page .surface-detail > div { grid-template-columns: 1fr; }
 }
+
+/* 静态图：崩溃线 / 非法切点 */
+.openclaw-page .cx-figure .edge-deny { fill: none; stroke: var(--status-deny); stroke-width: 1.6; stroke-dasharray: 3 3; }
+
+/* 第 07 章：完成投递走查 */
+.openclaw-page .an-svg text { font-family: var(--ff-body); font-size: 13px; fill: var(--text-on-console); }
+.openclaw-page .an-svg .t-mono { font-family: var(--ff-mono); font-size: 10px; letter-spacing: .04em; fill: var(--text-on-console-mute); }
+.openclaw-page .an-svg .t-small { font-size: 11px; fill: var(--text-on-console-mute); }
+.openclaw-page .an-svg .an-divider { stroke: var(--line-on-console); stroke-dasharray: 3 5; }
+.openclaw-page .an-svg .an-link { stroke: var(--line-on-console); stroke-width: 1.4; }
+.openclaw-page .an-svg .an-station rect { fill: color-mix(in oklch, var(--surface-console-raised) 60%, transparent); stroke: var(--line-on-console); stroke-width: 1.2; transition: fill var(--dur-base) var(--ease-out), stroke var(--dur-base) var(--ease-out); }
+.openclaw-page .an-svg .an-station.is-done rect { fill: color-mix(in oklch, var(--accent-glow) 14%, transparent); stroke: color-mix(in oklch, var(--accent-glow) 60%, var(--line-on-console)); }
+.openclaw-page .an-svg .an-station.is-now rect { fill: color-mix(in oklch, var(--accent-glow) 24%, transparent); stroke: var(--accent-glow); stroke-width: 2; }
+.openclaw-page .an-svg .an-station.is-warn rect { fill: color-mix(in oklch, var(--status-deny) 22%, transparent); stroke: var(--status-deny); stroke-width: 2; }
+.openclaw-page .an-svg .an-station.is-now .t-mono,
+.openclaw-page .an-svg .an-station.is-done .t-mono { fill: var(--text-on-console); }
+.openclaw-page .an-picks { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: var(--s-3); }

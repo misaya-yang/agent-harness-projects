@@ -3,16 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="沿持久 Inbox、会话协调器、模型 Step 与事件投影学习 OpenCode Agent Harness。" />
+  <meta name="description" content="先看全局图，再读 OpenCode 押注的六个关键设计：持久收件箱、服务端投影、每步工具快照、挂起式审批、不动的指令基线、走收件箱回来的子代理。" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="OpenCode 架构案例 · Agent Harness 教学系列" />
-  <meta property="og:description" content="从失控场景到判断法，学会循环、上下文、权限、子代理与错误恢复。" />
+  <meta property="og:title" content="OpenCode 是怎么设计的 · 交互式 Agent 工程课" />
+  <meta property="og:description" content="一张全局图加六个设计押注，讲清 OpenCode 怎样把会话放进数据库，让进程可以随时被替换。" />
   <meta property="og:url" content="https://harness.lvy-u.chatgpt.site/opencode" />
   <link rel="canonical" href="https://harness.lvy-u.chatgpt.site/opencode" />
   <meta name="twitter:card" content="summary" />
-  <title>OpenCode 架构案例 · Agent Harness 教学系列</title>
+  <title>OpenCode 是怎么设计的 · 交互式 Agent 工程课</title>
   <link rel="icon" href="/atlas-mark.svg" type="image/svg+xml" />
   <link href="/src/styles/course.css" rel="stylesheet" />
+  <link href="/src/styles/codex.css" rel="stylesheet" />
   <link href="/src/styles/opencode.css" rel="stylesheet" />
   <script>
     document.documentElement.classList.add("js");
@@ -24,238 +25,613 @@
   <a class="skip-link" href="#main">跳到正文</a><div class="progress-line" aria-hidden="true"></div>
   <header class="topbar"><button class="menu-btn" type="button" data-menu-btn aria-expanded="false" aria-controls="chapter-nav">章节</button><a class="brand" href="/"><img src="/atlas-mark.svg" width="27" height="27" alt="">Agent 工程手册</a><div class="topbar-actions"><div data-series-nav data-variant="top"><a class="series-fallback" href="/">Agent 系列</a></div><button class="theme-btn" type="button" data-theme-toggle aria-label="切换到深色模式"><span aria-hidden="true" data-theme-icon>◐</span><span data-theme-label>深色模式</span></button></div></header>
   <nav class="chapter-nav" id="chapter-nav" data-menu-panel hidden aria-label="课程章节">
-    <a href="#top" data-spy-link><span class="no">00</span>课程入口</a><a href="#loop" data-spy-link><span class="no">01</span>主循环与终止</a><a href="#server" data-spy-link><span class="no">02</span>客户端与服务器</a><a href="#projection" data-spy-link><span class="no">03</span>会话与状态投影</a><a href="#tools" data-spy-link><span class="no">04</span>工具注册表</a><a href="#permission" data-spy-link><span class="no">05</span>权限与审批</a><a href="#system" data-spy-link><span class="no">06</span>上下文组装</a><a href="#compaction" data-spy-link><span class="no">07</span>压缩与溢出</a><a href="#subagent" data-spy-link><span class="no">08</span>子代理</a><a href="#models" data-spy-link><span class="no">09</span>模型与错误</a><a href="#extensions" data-spy-link><span class="no">10</span>扩展生态</a><a href="#governance" data-spy-link><span class="no">11</span>资源治理</a><a href="#practice" data-spy-link><span class="no">12</span>实践与面试</a>
+    <a href="#top" data-spy-link><span class="no">00</span>课程入口</a>
+    <a href="#overview" data-spy-link><span class="no">01</span>全局图</a>
+    <a href="#loop" data-spy-link><span class="no">02</span>收件箱</a>
+    <a href="#server" data-spy-link><span class="no">03</span>服务与投影</a>
+    <a href="#tools" data-spy-link><span class="no">04</span>工具快照</a>
+    <a href="#permission" data-spy-link><span class="no">05</span>审批</a>
+    <a href="#system" data-spy-link><span class="no">06</span>上下文</a>
+    <a href="#subagent" data-spy-link><span class="no">07</span>子代理</a>
+    <a href="#practice" data-spy-link><span class="no">08</span>失败与全貌</a>
   </nav>
   <aside class="rail" aria-label="课程章节">
-      <p class="rail-course">OpenCode</p><a href="#top" data-spy-link><span class="no">00</span>课程入口</a><a href="#loop" data-spy-link><span class="no">01</span>主循环与终止</a><a href="#server" data-spy-link><span class="no">02</span>客户端与服务器</a><a href="#projection" data-spy-link><span class="no">03</span>会话与状态投影</a><a href="#tools" data-spy-link><span class="no">04</span>工具注册表</a><a href="#permission" data-spy-link><span class="no">05</span>权限与审批</a><a href="#system" data-spy-link><span class="no">06</span>上下文组装</a><a href="#compaction" data-spy-link><span class="no">07</span>压缩与溢出</a><a href="#subagent" data-spy-link><span class="no">08</span>子代理</a><a href="#models" data-spy-link><span class="no">09</span>模型与错误</a><a href="#extensions" data-spy-link><span class="no">10</span>扩展生态</a><a href="#governance" data-spy-link><span class="no">11</span>资源治理</a><a href="#practice" data-spy-link><span class="no">12</span>实践与面试</a><button class="theme-btn rail-theme" type="button" data-theme-toggle aria-label="切换到深色模式"><span aria-hidden="true" data-theme-icon>◐</span><span data-theme-label>深色模式</span></button>
+    <p class="rail-course">OpenCode</p>
+    <a href="#top" data-spy-link><span class="no">00</span>课程入口</a>
+    <a href="#overview" data-spy-link><span class="no">01</span>全局图</a>
+    <a href="#loop" data-spy-link><span class="no">02</span>收件箱</a>
+    <a href="#server" data-spy-link><span class="no">03</span>服务与投影</a>
+    <a href="#tools" data-spy-link><span class="no">04</span>工具快照</a>
+    <a href="#permission" data-spy-link><span class="no">05</span>审批</a>
+    <a href="#system" data-spy-link><span class="no">06</span>上下文</a>
+    <a href="#subagent" data-spy-link><span class="no">07</span>子代理</a>
+    <a href="#practice" data-spy-link><span class="no">08</span>失败与全貌</a>
+    <button class="theme-btn rail-theme" type="button" data-theme-toggle aria-label="切换到深色模式"><span aria-hidden="true" data-theme-icon>◐</span><span data-theme-label>深色模式</span></button>
   </aside>
   <main id="main">
     <div data-series-nav data-variant="tabs"><nav class="course-tabs" aria-label="选择 Agent 课程"><a href="/">学习路径</a><a href="/codex">Codex</a><a href="/grok">Grok Build</a><a href="/deepseek">DeepSeek Harness</a><a href="/pi">Pi Agent</a><a href="/opencode" aria-current="page">OpenCode</a><a href="/openclaw">OpenClaw</a><a href="/hermes">Hermes Agent</a></nav></div>
     <section class="hero shell" id="top" data-spy>
-      <div class="hero-grid"><div data-reveal><p class="eyebrow label-mono">OPENCODE · DEV</p><h1>从持久状态理解 OpenCode 的<span class="alt">循环、审批与恢复。</span></h1><p class="sub">终端收到“已受理”，模型可能还没开始。OpenCode 先把输入写进持久收件箱，再由会话协调器安排执行。这样客户端可以先返回；要判断进度，还要追踪这条输入何时被消费、工具何时执行完。</p><ul class="hero-outcomes" aria-label="学完本课程你将能够"><li>定位卡住、停不下、提前结束的真正归属层</li><li>画出工具从可见、获批、执行到结算的短 trace</li><li>设计可恢复的会话、权限与错误机制</li><li>区分实时订阅、持久事件与模型实际使用的上下文</li></ul><div class="hero-cta"><a class="btn-primary" href="#loop">从场景开始 <span class="arrow" aria-hidden="true">→</span></a><a class="btn-secondary" href="#opencode-source-route">查看版本与证据</a></div></div>
-        <figure class="hero-loop" data-hero-loop data-reveal data-reveal-delay="120"><svg viewBox="0 0 480 360" role="img" aria-labelledby="oc-hero-title oc-hero-desc"><title id="oc-hero-title">OpenCode 会话执行边界图</title><desc id="oc-hero-desc">输入受理、上下文组装、模型推理、工具结算、边界判定。</desc><circle class="ring" cx="240" cy="180" r="128" /><g class="hnode"><circle cx="240" cy="48" r="38"/><text x="240" y="44" text-anchor="middle">输入</text><text class="hno" x="240" y="61" text-anchor="middle">IN</text></g><g class="hnode"><circle cx="365" cy="140" r="38"/><text x="365" y="136" text-anchor="middle">组装</text><text class="hno" x="365" y="153" text-anchor="middle">AS</text></g><g class="hnode"><circle cx="318" cy="288" r="38"/><text x="318" y="284" text-anchor="middle">推理</text><text class="hno" x="318" y="301" text-anchor="middle">LL</text></g><g class="hnode"><circle cx="162" cy="288" r="38"/><text x="162" y="284" text-anchor="middle">执行</text><text class="hno" x="162" y="301" text-anchor="middle">TO</text></g><g class="hnode"><circle cx="115" cy="140" r="38"/><text x="115" y="136" text-anchor="middle">判定</text><text class="hno" x="115" y="153" text-anchor="middle">EX</text></g><circle class="packet" cx="240" cy="52" r="5"><animateTransform attributeName="transform" type="rotate" from="0 240 180" to="360 240 180" dur="7s" repeatCount="indefinite" /></circle></svg><figcaption><span>persistent state → next action</span><button class="pause-btn" type="button" data-loop-pause aria-pressed="false">⏸ 暂停</button></figcaption></figure>
+      <div class="hero-grid">
+        <div data-reveal>
+          <p class="eyebrow label-mono">项目课程 · 一张全局图 · 六个设计押注</p>
+          <h1>OpenCode 是怎么设计的，<span class="alt">为什么进程死了，会话还在。</span></h1>
+          <p class="sub">最小的 agent 是一个进程里的一个循环加一个消息数组，所有状态都活在内存里。OpenCode 反过来做：会话跑在服务里，凡是会改变会话的东西，先写进数据库，再去执行。这门课不按源码目录拆模块，而是先给你一张全局图，再讲它押注的六个关键设计：每个设计解决什么问题，朴素做法会怎样出错，OpenCode 怎么做，又付出了什么代价。</p>
+          <ul class="hero-outcomes" aria-label="读完这门课你能讲清">
+            <li>“已受理”和“模型读到了”为什么是两个时刻，中途插的话何时生效</li>
+            <li>终端和浏览器看同一个会话，断线之后以哪份状态为准</li>
+            <li>同一个注册表，为什么每个模型、每一步看到的工具都不一样</li>
+            <li>一条配置 deny 为什么能压过上周点过的 always，拒绝为什么分两种</li>
+            <li>子代理的结果怎样回到父会话，服务重启后哪些事会重来</li>
+          </ul>
+          <div class="hero-cta">
+            <a class="btn-primary" href="#overview">先看全局图 <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="btn-secondary" href="#oc-maxims">六个押注一览</a>
+          </div>
+        </div>
+        <figure class="hero-loop" data-hero-loop data-reveal data-reveal-delay="120"><svg viewBox="0 0 480 360" role="img" aria-labelledby="oc-hero-title oc-hero-desc"><title id="oc-hero-title">OpenCode 会话执行概览</title><desc id="oc-hero-desc">受理、交付、模型 Step、工具结算、投影五个节点组成循环，数据包沿路径持续移动。</desc><circle class="ring" cx="240" cy="180" r="128" /><g class="hnode"><circle cx="240" cy="48" r="38"/><text x="240" y="44" text-anchor="middle">受理</text><text class="hno" x="240" y="61" text-anchor="middle">INBOX</text></g><g class="hnode"><circle cx="365" cy="140" r="38"/><text x="365" y="136" text-anchor="middle">交付</text><text class="hno" x="365" y="153" text-anchor="middle">BOUNDARY</text></g><g class="hnode"><circle cx="318" cy="288" r="38"/><text x="318" y="284" text-anchor="middle">模型</text><text class="hno" x="318" y="301" text-anchor="middle">STEP</text></g><g class="hnode"><circle cx="162" cy="288" r="38"/><text x="162" y="284" text-anchor="middle">工具</text><text class="hno" x="162" y="301" text-anchor="middle">SETTLE</text></g><g class="hnode"><circle cx="115" cy="140" r="38"/><text x="115" y="136" text-anchor="middle">投影</text><text class="hno" x="115" y="153" text-anchor="middle">SQLITE</text></g><circle class="packet" cx="240" cy="52" r="5"><animateTransform attributeName="transform" type="rotate" from="0 240 180" to="360 240 180" dur="7s" repeatCount="indefinite" /></circle></svg><figcaption><span>write first, then run</span><button class="pause-btn" type="button" data-loop-pause aria-pressed="false">⏸ 暂停</button></figcaption></figure>
       </div>
-      <div class="hero-meta label-mono" aria-label="课程范围"><span>DEV SNAPSHOT · 73a0eae88de4</span><span>12 章 · 09 个实验</span><span>场景 → 机制 → 判断 → 迁移</span></div>
-      <div id="opencode-source-route"><details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/anomalyco/opencode/commit/73a0eae88de47f10068a0f9dc7a743638fa3d830">固定源码版本 · 2026-11-21</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/protocol/src/groups/session.ts#L342-L362">Prompt 契约</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/runner/llm.ts#L63-L225">会话 Runner</a></p></details></div>
-    <div class="maxim-board" data-reveal>
-        <div class="maxim-board-head"><span class="label-mono">十二条心法</span><p>每章一句，先通读一遍。读到那一章时，它会在标题上方再出现一次，正文负责证明它。面试被问到这一块，可以先说这一句，再讲那一章的例子。</p></div>
+      <div class="hero-meta label-mono" aria-label="课程范围"><span>DEV SNAPSHOT · 73a0eae88de4</span><span>8 章 · 11 个实验</span><span>全局图 → 设计押注 → 代价 → 查证</span></div>
+      <div class="maxim-board" id="oc-maxims" data-reveal>
+        <div class="maxim-board-head"><span class="label-mono">一张图 · 六个押注 · 一个收束</span><p>每章讲 OpenCode 的一个设计决定，标题上方那句话就是这一章的结论。读法很简单：先看它要解决的问题，朴素做法错在哪里，再看 OpenCode 的答案和代价。术语用到时才出现，协议字段和源码位置都收在每章末尾的“查证源码”里。</p></div>
         <ol class="maxim-list">
-          <li><a href="#loop"><span class="maxim-no">01</span><span class="maxim-text">已受理只是进了收件箱</span></a></li>
-          <li><a href="#server"><span class="maxim-no">02</span><span class="maxim-text">先核对是不是同一个会话</span></a></li>
-          <li><a href="#projection"><span class="maxim-no">03</span><span class="maxim-text">实时帧求快，投影求准</span></a></li>
-          <li><a href="#tools"><span class="maxim-no">04</span><span class="maxim-text">模型看到的是这次请求的工具快照</span></a></li>
-          <li><a href="#permission"><span class="maxim-no">05</span><span class="maxim-text">配置里的 deny 先于一切</span></a></li>
-          <li><a href="#system"><span class="maxim-no">06</span><span class="maxim-text">通用的在前，变化的在后</span></a></li>
-          <li><a href="#compaction"><span class="maxim-no">07</span><span class="maxim-text">换了模型，旧窗口可能用不上</span></a></li>
-          <li><a href="#subagent"><span class="maxim-no">08</span><span class="maxim-text">child ID 是凭证，不是结果</span></a></li>
-          <li><a href="#models"><span class="maxim-no">09</span><span class="maxim-text">Provider 怎么变，客户端的 SSE 不变</span></a></li>
-          <li><a href="#extensions"><span class="maxim-no">10</span><span class="maxim-text">先想清改模型读到的，还是宿主执行的</span></a></li>
-          <li><a href="#governance"><span class="maxim-no">11</span><span class="maxim-text">停了，先问哪笔预算用完</span></a></li>
-          <li><a href="#practice"><span class="maxim-no">12</span><span class="maxim-text">“卡住”不是证据</span></a></li>
+          <li><a href="#overview"><span class="maxim-no">01</span><span class="maxim-text">先写进数据库，再去执行</span></a></li>
+          <li><a href="#loop"><span class="maxim-no">02</span><span class="maxim-text">一切输入都走收件箱，只在边界交付</span></a></li>
+          <li><a href="#server"><span class="maxim-no">03</span><span class="maxim-text">会话在服务端，界面只读投影</span></a></li>
+          <li><a href="#tools"><span class="maxim-no">04</span><span class="maxim-text">模型看到的是这一步的工具快照</span></a></li>
+          <li><a href="#permission"><span class="maxim-no">05</span><span class="maxim-text">配置 deny 先于一切，拒绝也分两种</span></a></li>
+          <li><a href="#system"><span class="maxim-no">06</span><span class="maxim-text">基线不动，变化追加，压缩只是书签</span></a></li>
+          <li><a href="#subagent"><span class="maxim-no">07</span><span class="maxim-text">子代理也是会话，结果走父收件箱</span></a></li>
+          <li><a href="#practice"><span class="maxim-no">08</span><span class="maxim-text">恢复靠数据库，不重复靠幂等</span></a></li>
         </ol>
       </div>
     </section>
 
-
-    <section class="chapter shell" id="loop" data-spy>
-      <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 01 · WHEN DOES THE SESSION ADVANCE?</span><p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">已受理只是进了收件箱</span></p><h2>请求已经发出，模型却还没开始。</h2><p class="lede">你在 TUI 里发了一句“在仓库里找到构建入口”，界面立刻显示已受理，模型却迟迟没有开始输出。直觉上是请求丢了，或者模型挂了。可“已受理”只说明输入写进了收件箱（Inbox）。从收件箱到模型真正读到它，中间还隔着唤醒、交付和一个 Step 边界。受理成功之后，还要发生哪几件事，模型才会读到这条消息？</p></header>
-      <article class="lesson-brief" data-reveal><span class="label-mono">一条指令 · 从受理到空闲</span><h3>受理、交付、运行，三个边界各自留下证据。</h3><ol class="source-route"><li><span><code>受理 · session.inbox.enqueued</code>POST /api/session/:sessionID/prompt 返回已受理项，输入写进持久的 Inbox。客户端此时已经收到成功响应。</span></li><li><span><code>唤醒</code>按 Session ID 唤醒会话协调器。同一进程里，同一个 Session 由一个协调器负责运行。</span></li><li><span><code>交付 · session.inbox.delivered</code>Runner 走到安全的 Step 边界，从 Inbox 移除待处理项，写入用户消息。到这一步，模型才“读得到”它。</span></li><li><span><code>Step 1</code>加载上下文，发起一次模型流。模型发布了一个本地工具调用。流读完了，Step 还要等工具结算；工具如果在等审批，Step 就一直等着。</span></li><li><span><code>Step 2</code>本地调用记录要求续跑。第二个 Step 读取工具结果，给出答复，没有再调用工具。</span></li><li><span><code>空闲边界</code>Runner 检查 Inbox 里的新输入、控制项和适用的 idle hook。没有后续工作，执行结束。</span></li></ol></article>
-      <article class="lesson-brief" id="oc-runloop-code" data-reveal>
-        <h3>受理、交付与运行各有边界</h3>
-        <div class="stream-log elog"><span class="k-user">admit(input)</span> → commit Inbox → wake(sessionID)
-<span class="k-user">atStepBoundary</span> → promote pending input → load context
-<span class="k-user">runStep</span> → stream one model request → settle local tools
-<span class="k-user">nextBoundary</span> → check continuation, input and controls</div>
-        <p class="lesson-result"><strong>复现：</strong>在步进机走到“流读完”，预判工具审批仍未回复时能否进入第二个 Step。</p>
-      </article>
-      <div class="prose" data-reveal><p><strong>先猜：</strong>步进机共 10 步。走完第几步，客户端就已经收到成功响应？第 7 步“流读完并等待结算”时，如果工具审批还没回复，能进入第 9 步的第二个 Step 吗？</p></div>
-      <div class="machine" id="oc-loop" data-reveal><div class="machine-bar"><span class="title"><span class="led" data-led></span><strong>主循环步进机</strong></span><span class="label-mono" data-phase>idle</span></div><div class="machine-body loop-layout"><ol class="m-steps" data-steps><li data-no="01">受理输入</li><li data-no="02">唤醒协调器</li><li data-no="03">交付用户消息</li><li data-no="04">重载上下文</li><li data-no="05">开始模型 Step</li><li data-no="06">发布本地工具调用</li><li data-no="07">流读完并等待结算</li><li data-no="08">工具返回与 Step 结算</li><li data-no="09">新 Step 回注结果</li><li data-no="10">无后续工作，结束执行</li></ol><div><div class="m-controls"><button class="cbtn primary" type="button" data-run>▶ 连续</button><button class="cbtn" type="button" data-step>单步 →</button><button class="cbtn" type="button" data-reset>重置</button></div><p class="stage-note" data-note>先猜：模型流读完，就能进入下一个 Step 吗？单步走一遍。</p></div><div class="loop-logwrap stream-log elog" data-log aria-live="polite"></div></div></div>
-      <ol class="kp-list" data-reveal>
-        <li data-no="01"><span><strong>同一输入可重试</strong>　同 Session、同类型、同输入 ID 重试会复用已受理消息。<code>resume: false</code> 只受理，随后重试可用同一 ID 请求唤醒。</span></li>
-        <li data-no="02"><span><strong>什么时候进入历史</strong>　默认 <code>steer</code> 可在 Step 间交付，Steer 可成批。普通 <code>queue</code> 等空闲边界，每次交付一项。</span></li>
-        <li data-no="03"><span><strong>什么时候续跑</strong>　Step 读完整条 Provider 流并等待本地工具结算。记录了需要回注的本地调用时会续跑，空闲前还会检查新输入与控制项。</span></li>
-      </ol>
-      <div class="prose" data-reveal><p><strong>看完注意：</strong>第 1 步之后客户端就收到了成功响应，可模型要到第 5 步才开始。第 7 步流已经读完，Step 仍在等工具结算，审批不回复，就到不了第 9 步。第 10 步结束之前，Runner 还要再看一次 Inbox 和 idle hook。</p><h3>为什么受理和交付要分开</h3><p>受理立刻返回，客户端不必等一个正在运行的 Step 跑完。交付只在安全边界发生，模型的历史就不会在一个 Step 中途被改写。两件事之间隔着 <code>session.inbox.delivered</code>，所以“请求成功了”和“模型看到了”是两条不同的证据。</p><p>分开还让重试变得安全：同一个 Session、同一类型、同一个输入 ID 重试，会复用首次受理的消息，不会多出一条。</p></div>
-      <div class="decision" data-reveal><span class="label-mono">小结 · 30 秒自测</span><p>同一次请求先返回已受理，接着又等待审批。你会分别在哪两个边界看到证据？</p><p><strong>带走一句话：</strong>“已受理”只说明进了收件箱；模型读到它要等交付，Step 结束要等工具结算。</p></div>
-      <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/session.ts#L153-L192">受理与唤醒</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/run-coordinator.ts#L121-L177">进程内协调</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/runner/llm.ts#L63-L225">Runner 边界</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/runner/step.ts#L293-L335">Step 结算</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/runner/publish-llm-event.ts#L611-L625">本地工具续跑记录</a></p></details>
+    <!-- ============ 01 全局图 ============ -->
+    <section class="chapter shell" id="overview" data-spy>
+      <header class="chapter-head" data-reveal>
+        <span class="label-mono">OVERVIEW · WHAT THE HARNESS ADDS</span>
+        <p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">先写进数据库，再去执行</span></p><h2>先看全局：OpenCode 在模型外面加了什么</h2>
+        <p class="lede">设想你写了一个最小的 coding agent：一个进程，一个 while 循环，一个 messages 数组。它在你的终端里跑得很好，直到你合上笔记本想在浏览器里接着看，或者进程在一条命令跑到一半时被系统杀掉。这时你才发现，这个 agent 的一切都活在那一个进程的内存里。它会先在哪里坏掉？</p>
+      </header>
+      <div class="prose" data-reveal>
+        <h3>最小循环会在七个地方坏掉</h3>
+        <p>第一处是<strong>新输入</strong>：模型正在工作时用户又补了一句，最小循环要么把它丢掉，要么直接塞进正在用的消息数组，半截请求和新历史搅在一起。第二处是<strong>界面</strong>：状态在一个进程里，第二个界面加不进来；网络一断，错过的输出无从补起。第三处是<strong>工具</strong>：所有工具发给所有模型，不管模型擅长哪种编辑方式，被禁止的工具也照样摆在清单里。第四处是<strong>副作用</strong>：危险操作要有人批准，可“记住我的选择”很快就会和后来的策略打架。</p>
+        <p>后三处在会话变长、变复杂之后才出现。历史越来越长，压缩之后还要能换模型，这是<strong>上下文</strong>。想派一个子代理并行去做，结果什么时候回来、回到哪，这是<strong>分身</strong>。进程崩溃或重启，跑到一半的回合怎么办，这是<strong>恢复</strong>。</p>
+        <p>OpenCode 的整套设计，可以看成对这七处的回答。下面把最小循环和 OpenCode 的结构画在一起。点左边任何一个红点，右边会亮出 OpenCode 用哪一部分接住它。</p>
+      </div>
+      <div class="machine" id="oc-overview" data-reveal>
+        <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>最小循环 × OpenCode 结构</strong></span><span class="label-mono" data-status>fault — / 7</span></div>
+        <div class="machine-body ov-layout">
+          <div>
+            <div class="diagram-frame">
+              <svg class="ov-svg" viewBox="0 0 720 410" role="img" aria-labelledby="oc-ov-title oc-ov-desc">
+                <title id="oc-ov-title">最小 agent 循环的七个故障点，以及 OpenCode 的结构</title>
+                <desc id="oc-ov-desc">左边是用户、模型、执行工具、拼回历史组成的最小循环，七个红点标出它会坏的地方；右边是客户端、服务、每个会话的核心部件、SQLite 投影和统一模型层。</desc>
+                <defs><marker id="oc-ov-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ov-head" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+                <text class="t-mono" x="20" y="24">最小循环 · 一个进程</text>
+                <g class="ov-node"><rect x="30" y="60" width="110" height="44" rx="8"/><text x="70" y="87">用户</text></g>
+                <g class="ov-node"><rect x="200" y="60" width="110" height="44" rx="8"/><text x="240" y="87">模型</text></g>
+                <g class="ov-node"><rect x="200" y="250" width="110" height="44" rx="8"/><text x="223" y="277">执行工具</text></g>
+                <g class="ov-node"><rect x="30" y="250" width="110" height="44" rx="8"/><text x="53" y="277">拼回历史</text></g>
+                <path class="ov-edge" d="M140 72 H196" marker-end="url(#oc-ov-arrow)"/>
+                <path class="ov-edge" d="M200 94 H144" marker-end="url(#oc-ov-arrow)"/>
+                <text class="t-small" x="146" y="128">没调工具就结束</text>
+                <path class="ov-edge" d="M255 104 V246" marker-end="url(#oc-ov-arrow)"/>
+                <text class="t-small" x="264" y="146">要调工具</text>
+                <path class="ov-edge" d="M200 272 H144" marker-end="url(#oc-ov-arrow)"/>
+                <path class="ov-edge" d="M112 250 L206 108" marker-end="url(#oc-ov-arrow)"/>
+                <text class="t-small" x="38" y="200">再问一次</text>
+                <g class="ov-fault" data-ov-fault="1" tabindex="0" role="button" aria-label="故障 1：新输入什么时候生效"><circle cx="172" cy="72" r="11"/><text x="168" y="76">1</text></g>
+                <g class="ov-fault" data-ov-fault="2" tabindex="0" role="button" aria-label="故障 2：换个界面看或断线"><circle cx="85" cy="46" r="11"/><text x="81" y="50">2</text></g>
+                <g class="ov-fault" data-ov-fault="3" tabindex="0" role="button" aria-label="故障 3：工具多了模型也不一样"><circle cx="255" cy="190" r="11"/><text x="251" y="194">3</text></g>
+                <g class="ov-fault" data-ov-fault="4" tabindex="0" role="button" aria-label="故障 4：副作用要有人批准"><circle cx="318" cy="272" r="11"/><text x="314" y="276">4</text></g>
+                <g class="ov-fault" data-ov-fault="5" tabindex="0" role="button" aria-label="故障 5：历史变长还要换模型"><circle cx="159" cy="179" r="11"/><text x="155" y="183">5</text></g>
+                <g class="ov-fault" data-ov-fault="6" tabindex="0" role="button" aria-label="故障 6：要分身并行"><circle cx="316" cy="60" r="11"/><text x="312" y="64">6</text></g>
+                <g class="ov-fault" data-ov-fault="7" tabindex="0" role="button" aria-label="故障 7：进程被杀"><circle cx="172" cy="272" r="11"/><text x="168" y="276">7</text></g>
+                <text class="t-small" x="20" y="340">状态全在一个进程的内存里，</text>
+                <text class="t-small" x="20" y="358">七个红点处都会出事。</text>
+                <line class="ov-divider" x1="350" y1="16" x2="350" y2="396"/>
+                <text class="t-mono" x="370" y="24">OpenCode 的结构</text>
+                <g class="ov-layer" data-ov-layer="clients"><rect x="370" y="36" width="340" height="44" rx="8"/><text x="384" y="63">客户端</text><text class="t-small" x="450" y="63">TUI · Web · run · ACP · 桌面</text></g>
+                <path class="ov-edge" d="M540 80 V94" marker-end="url(#oc-ov-arrow)"/>
+                <g class="ov-layer" data-ov-layer="server"><rect x="370" y="98" width="340" height="44" rx="8"/><text x="384" y="125">服务</text><text class="t-small" x="436" y="125">HTTP API · /api/event 实时 SSE</text></g>
+                <path class="ov-edge" d="M496 142 V156" marker-end="url(#oc-ov-arrow)"/>
+                <rect class="ov-core" x="370" y="160" width="256" height="148" rx="8" fill="none" stroke-dasharray="4 4"/>
+                <text class="t-mono" x="382" y="178">CORE · 每个 Session</text>
+                <g class="ov-layer" data-ov-layer="inbox"><rect x="380" y="188" width="76" height="52" rx="6"/><text x="390" y="210">收件箱</text><text class="t-small" x="390" y="229">持久 · 边界</text></g>
+                <g class="ov-layer" data-ov-layer="runner"><rect x="462" y="188" width="76" height="52" rx="6"/><text x="472" y="210">Runner</text><text class="t-small" x="472" y="229">Step · 续跑</text></g>
+                <g class="ov-layer" data-ov-layer="context"><rect x="544" y="188" width="74" height="52" rx="6"/><text x="554" y="210">上下文</text><text class="t-small" x="554" y="229">基线 · 压缩</text></g>
+                <g class="ov-layer" data-ov-layer="tools"><rect x="380" y="248" width="76" height="52" rx="6"/><text x="390" y="270">工具快照</text><text class="t-small" x="390" y="289">每步截取</text></g>
+                <g class="ov-layer" data-ov-layer="perm"><rect x="462" y="248" width="76" height="52" rx="6"/><text x="472" y="270">审批</text><text class="t-small" x="472" y="289">Deferred</text></g>
+                <g class="ov-layer" data-ov-layer="jobs"><rect x="544" y="248" width="74" height="52" rx="6"/><text x="554" y="270">子代理</text><text class="t-small" x="554" y="289">后台 Job</text></g>
+                <path class="ov-edge" d="M626 234 H632" marker-end="url(#oc-ov-arrow)"/>
+                <g class="ov-layer" data-ov-layer="db"><rect x="636" y="160" width="74" height="148" rx="8"/><text x="646" y="214">SQLite</text><text class="t-small" x="646" y="236">事件序号</text><text class="t-small" x="646" y="252">与投影</text><text class="t-small" x="646" y="268">同事务</text></g>
+                <path class="ov-edge" d="M496 308 V322" marker-end="url(#oc-ov-arrow)"/>
+                <g class="ov-layer" data-ov-layer="ai"><rect x="370" y="326" width="340" height="44" rx="8"/><text x="384" y="353">@opencode/ai</text><text class="t-small" x="494" y="353">统一模型事件 · HTTP / WebSocket</text></g>
+                <text class="t-small" x="370" y="392">各家 Provider 的差异在最下层规范化，Runner 只认一套事件</text>
+              </svg>
+            </div>
+            <div class="m-controls ov-picks" role="group" aria-label="选择故障点">
+              <button class="cbtn" type="button" data-ov-pick="1" aria-pressed="false">1 新输入</button>
+              <button class="cbtn" type="button" data-ov-pick="2" aria-pressed="false">2 界面与断线</button>
+              <button class="cbtn" type="button" data-ov-pick="3" aria-pressed="false">3 工具</button>
+              <button class="cbtn" type="button" data-ov-pick="4" aria-pressed="false">4 副作用</button>
+              <button class="cbtn" type="button" data-ov-pick="5" aria-pressed="false">5 上下文</button>
+              <button class="cbtn" type="button" data-ov-pick="6" aria-pressed="false">6 分身</button>
+              <button class="cbtn" type="button" data-ov-pick="7" aria-pressed="false">7 进程被杀</button>
+            </div>
+          </div>
+          <div class="ov-panel" aria-live="polite">
+            <h4 data-ov-title>点一个红点</h4>
+            <dl>
+              <div><dt>朴素做法</dt><dd data-ov-naive>左图是最小循环，七个红点是它离开单个终端之后会坏的地方。</dd></div>
+              <div><dt>OpenCode 的答案</dt><dd data-ov-answer>点任意一个红点或下方按钮，右图会亮出 OpenCode 用哪一部分接住它。</dd></div>
+              <div><dt>代价</dt><dd data-ov-cost>每个答案都有代价，后面每章最后都会讲。</dd></div>
+            </dl>
+            <a data-ov-link href="#loop" hidden>去读</a>
+          </div>
+        </div>
+      </div>
+      <div class="prose" data-reveal>
+        <h3>四层，外加一个数据库</h3>
+        <p>从外往里看，最外面是<strong>客户端</strong>：终端里的 TUI、Web 界面、一次性的 <code>opencode run</code>、给 IDE 用的 ACP 适配器、桌面应用。它们都不运行会话，只提交输入、订阅事件、展示结果。</p>
+        <p>往里一层是<strong>服务</strong>。它提供 HTTP API，再通过 <code>/api/event</code> 用 SSE 把实时事件推给所有在线的客户端。TUI 默认会连接一个托管的本地服务，所以你在终端里看到的，本来就是一个服务的客户端。</p>
+        <p>再往里是 <strong>Core</strong>，真正的 harness。每个会话有一个持久的收件箱和一个 Runner；Runner 一步一步调用模型、结算工具，每一步之前组装上下文、截取工具快照，遇到要批准的操作就挂起等人，需要分身时派出后台子任务。最下面是 <code>@opencode/ai</code>，把各家模型 Provider 的流规范成同一套事件。</p>
+        <p>贯穿这几层的是 <strong>SQLite</strong>。每一个持久事件提交时，它的序号和它影响的投影表在同一个事务里写入：会话、收件箱、消息、工具状态。服务读的是这些表，客户端重连时查的也是这些表。</p>
+        <p>读后面几章只需要再认识三个词。<strong>Session</strong> 是一段会话，它跑在服务里，不属于任何一个界面。<strong>Inbox</strong>（收件箱）是每个会话的持久队列，凡是要改变会话的输入都先写进这里。<strong>Step</strong> 是一次模型调用加上它发起的本地工具的结算；一轮执行通常由好几个 Step 组成。</p>
+      </div>
+      <div class="cx-insight" data-reveal>
+        <p>如果只记一句话：OpenCode 在每一个最小循环会把东西放进内存的地方，都先写下一条持久记录。输入先写进收件箱，模型才读得到；执行开始时先写一条执行 claim，和开始事件同一个事务；子代理的结果先写成待发报告，再投进父会话；项目规则变了，渲染好的更新文本先冻结进一个持久事件。</p>
+        <p>进程因此变得可以替换：它随时可能被杀掉，下一个进程从数据库里读出“谁还没做完”，接着做。后面六章，每章都是这条原则在一个具体问题上的落地。</p>
+      </div>
+      <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/session.ts#L153-L192">受理与唤醒</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/execution.ts#L78-L85">执行 claim 与开始事件同事务</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/bus.ts#L290-L445">持久事件与投影的事务</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/execution/subagent-report.ts#L146-L199">子代理待发报告</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/instruction-state.ts#L38-L58">指令更新冻结进事件</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/ai/README.md">统一模型事件</a></p></details>
+      <p class="lesson-result" data-reveal><strong>本章小结：</strong>OpenCode 是客户端、服务、每个会话的 Core 和统一模型层四层，SQLite 贯穿其中：每个持久事件和它的投影同一事务提交。最小循环会坏的七个地方，分别由后面七章回答。</p>
     </section>
 
-    <section class="chapter band-deep" id="server" data-spy><div class="shell">
-      <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 02 · ONE BRAIN, MANY SURFACES</span><p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">先核对是不是同一个会话</span></p><h2>终端与 Web 连接的是同一个会话吗？</h2><p class="lede">你在终端里用 TUI 和 Agent 聊着，同事在浏览器里打开 Web 界面，说他看到的回复少了一段。直觉上，这是两个不同的会话，或者 Web 端有 bug。可 OpenCode 的终端、Web、非交互 CLI、IDE 都只是客户端：会话跑在服务里，客户端各自订阅事件。要确认两边看的是不是同一件事，你先核对哪两样？</p></header>
-      <article class="lesson-brief" data-reveal><span class="label-mono">两块界面 · 一个服务</span><h3>先核对服务和会话 Location，再比较各自收到的事件。</h3><ol class="source-route"><li><span><code>TUI 启动</code>默认通过客户端连接托管的本地服务。TUI 只持有视图状态，通过客户端提交 prompt、监听事件。</span></li><li><span><code>另一个客户端</code>用 --server 显式指向已有服务时，客户端先查询服务信息；版本不同会提示，然后继续。</span></li><li><span><code>提交</code>POST /api/session/:sessionID/prompt 返回已受理项。交付和完成，随后可以分别查询。</span></li><li><span><code>实时</code>公共事件走 /api/event 的 SSE，首帧是 server.connected，服务端每 15 秒发一次心跳。</span></li><li><span><code>漏收</code>某个客户端断线期间的事件，它就错过了，服务照常处理。少的那一段，要靠消息查询补齐。</span></li></ol></article>
-      <aside class="course-update"><h3>开发快照中的可执行主链路</h3><p>本课以 <code>anomalyco/opencode</code> 的 <code>dev</code> 提交为准。课程沿 CLI 实际使用的持久 Inbox 和 Session Runner 展开。实验性回放接口的路径和事件定义以此版本为准。</p><a href="/#topic-clients">返回「客户端与宿主」主题 ↗</a></aside>
-      <div class="prose" data-reveal><p><strong>先猜：</strong>非交互的 opencode run 遇到需要审批的工具，谁来回答？ACP 客户端自己运行 Session 吗？</p></div>
-      <div class="machine" id="oc-surfaces" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>表面接线板</strong></span><span class="label-mono" data-status>选择表面</span></div><div class="machine-body surface-layout"><div class="surface-choices"><button class="cbtn" type="button" data-key="tui" aria-pressed="false">终端 TUI</button><button class="cbtn" type="button" data-key="remote" aria-pressed="false">连接已有服务</button><button class="cbtn" type="button" data-key="serve" aria-pressed="false">独立服务</button><button class="cbtn" type="button" data-key="run" aria-pressed="false">非交互 CLI</button><button class="cbtn" type="button" data-key="acp" aria-pressed="false">ACP 客户端</button><button class="cbtn" type="button" data-key="desktop" aria-pressed="false">桌面</button></div><dl class="surface-detail" data-detail aria-live="polite"><div><dt>观察点</dt><dd>比较服务由谁启动、事件由谁消费、审批由谁回答。</dd></div></dl></div></div>
-      <ol class="kp-list" data-reveal>
-        <li data-no="01"><span><strong>输入</strong>　<code>POST /api/session/:sessionID/prompt</code> 返回已受理项。交付和完成分别有随后可查询的状态。</span></li>
-        <li data-no="02"><span><strong>客户端</strong>　协议包定义 API，客户端包生成调用。非交互 CLI 和 ACP 各自适配完成信号、审批和输出。</span></li>
-        <li data-no="03"><span><strong>实时与权限边界</strong>　公共事件走 <code>/api/event</code> SSE；Provider WebSocket 与 PTY 各自承担另一条连接。服务认证和工具审批分别控制连接与操作。</span></li>
-      </ol>
-      <div class="prose" data-reveal><p><strong>看完注意：</strong>opencode run 自己决定怎样回复审批：非交互模式默认带反馈拒绝，自动通过时回复 once。ACP 入口通过内部客户端提交会话输入，再转换 Step、工具和审批事件；Session 始终在服务端。</p><h3>为什么把会话放在服务里</h3><p>如果每个界面各自运行会话，终端和 Web 就是两份事实，“少了一段”永远说不清是谁错了。会话放在服务里，所有客户端读同一份投影，差异只可能出在订阅和展示上，排查范围一下子就小了。</p><p>还要分清两种“权限”：服务认证决定谁能连上来，工具审批决定某个操作能不能做。两者由不同的机制控制。</p></div>
-      <div class="decision" data-reveal><span class="label-mono">小结 · 30 秒自测</span><p>两块界面都指向同一服务和 Session，但只在断线后出现文字差异。怎样用消息查询区分投影缺失和某个客户端漏收实时增量？</p><p><strong>带走一句话：</strong>界面不同先别比文字：先核对是不是同一个服务、同一个会话，再比各自订阅到的事件。</p></div>
-      <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/cli/src/services/server-connection.ts#L27-L65">本地与远端连接</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/cli/src/commands/handlers/serve.ts">独立服务入口</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/protocol/src/groups/event.ts#L59-L73">事件契约</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/cli/src/run/noninteractive.ts#L68-L239">非交互客户端</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/cli/src/acp/turn.ts">ACP 桥</a></p></details>
-    </div></section>
+    <!-- ============ 02 收件箱 ============ -->
+    <section class="chapter shell" id="loop" data-spy>
+      <header class="chapter-head" data-reveal>
+        <span class="label-mono">DESIGN 01 · THE DURABLE INBOX</span>
+        <p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">一切输入都走收件箱，只在边界交付</span></p><h2>输入先进收件箱，模型只在边界读到它</h2>
+        <p class="lede">你在 TUI 里发了一句“找到构建入口”，界面立刻显示已受理，模型却还没开始输出。过了一会儿，模型正在跑一条命令，你又补了一句“别碰数据库”。几乎同时，一个后台子代理做完了要汇报，你还顺手点了一下手动压缩。四样东西同时涌向同一个会话，谁先被模型看到？</p>
+      </header>
+      <div class="prose" data-reveal>
+        <h3>朴素做法的问题：把新输入直接塞进历史</h3>
+        <p>最小循环收到新输入，就 push 进 messages 数组。问题有三个。模型正在流式输出、工具跑到一半时，数组被改写，下一次请求看到的历史和这一次对不上。进程一死，还没来得及处理的输入跟着消失。用户输入、子任务结果、压缩指令又各走各的路径，它们之间谁先谁后，没有人说得清。</p>
+        <h3>OpenCode 的做法：受理和交付是两件事</h3>
+        <p>OpenCode 把“收到”和“交给模型”拆开。<strong>受理</strong>发生在接口里：<code>POST /api/session/:sessionID/prompt</code> 把输入写进 SQLite 的收件箱表，发出 <code>session.inbox.enqueued</code>，唤醒这个会话的执行，然后立即返回。客户端此刻拿到的“成功”，只说明输入已经安全落库。</p>
+        <p><strong>交付</strong>发生在 Runner 走到安全边界时：在同一个事务里删掉收件箱的这一行、写入一条消息，并发出 <code>session.inbox.delivered</code>。从这一刻起，模型的下一次请求才读得到它。因为删除和写入在一个事务里，不会出现“收件箱里没了，历史里也没有”的中间态。</p>
+        <p>收件箱里放的不只是用户的话。它有四种条目：用户输入；synthetic 输入，也就是后台任务的结果，比如子代理报告；手动压缩；还有 move，把会话挪到另一个位置。四种条目共用一个入队序号、一套交付规则。每个条目还有一个交付方式：<strong>steer</strong>（默认）可以在当前执行的两个 Step 之间交付，同一个边界上所有待交付的 steer 成批进入；<strong>queue</strong> 要等这一轮执行快要空闲时才交付，一次一条。压缩和 move 是控制项，轮到它们时 Runner 先执行控制项，后面的输入等它做完。</p>
+      </div>
+      <div class="cx-insight" data-reveal>
+        <p>最反直觉的一条规则藏在排序里：如果同一批待交付的插话中间夹着一个手动压缩，OpenCode 会把压缩提到这批插话前面先做，哪怕插话入队更早。源码注释给的理由是，这样插话的原文落在压缩检查点之后，而不会被概括进摘要。一条看似违反先来后到的规则，保护的是用户刚说的话不被压缩掉。</p>
+        <p>但压缩不会越过 move：会话换了位置，上下文就不再是同一份，越过去压缩会把两个位置的历史混在一起。</p>
+      </div>
+      <div class="prose" data-reveal><p>下面的边界台把收件箱和模型历史并排画出来，会话正在跑第 2 个 Step。先各放一条插话和排队，点“走到 Step 边界”；再放一条插话和一次手动压缩，看压缩怎样插到前面。</p></div>
+      <div class="machine" id="oc-inbox" data-reveal>
+        <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>收件箱边界台</strong></span><span class="label-mono" data-status>inbox 0 · step 2</span></div>
+        <div class="machine-body">
+          <div class="diagram-frame">
+            <svg class="ib-svg" viewBox="0 0 740 330" role="img" aria-labelledby="oc-ib-title oc-ib-desc">
+              <title id="oc-ib-title">收件箱、Runner 与模型历史</title>
+              <desc id="oc-ib-desc">左列是按入队顺序排列的持久收件箱，中间是 Runner 的当前状态，右列是模型历史。走到边界时，被交付的条目从左列移到右列。</desc>
+              <defs><marker id="oc-ib-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ib-arrow" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+              <rect class="ib-col" x="16" y="34" width="250" height="262" rx="10"/>
+              <text class="ib-head" x="28" y="54">收件箱 · 按入队顺序</text>
+              <g data-ib-inbox></g>
+              <path class="ib-flow" data-ib-flow d="M266 158 H290" marker-end="url(#oc-ib-arrow)"/>
+              <g class="ib-runner"><rect x="296" y="110" width="148" height="96" rx="10"/><text class="t-mono" x="310" y="132">RUNNER</text><text class="ib-state" x="310" y="160" data-ib-state>Step 2 运行中</text><text class="t-mono" x="310" y="186" data-ib-sub>下一站：Step 边界</text></g>
+              <path class="ib-flow" data-ib-flow d="M444 158 H468" marker-end="url(#oc-ib-arrow)"/>
+              <text class="t-mono" x="290" y="236">steer · 步间成批</text>
+              <text class="t-mono" x="290" y="254">queue · 空闲时逐条</text>
+              <text class="t-mono" x="290" y="272">控制项 · 先于输入</text>
+              <rect class="ib-col" x="474" y="34" width="250" height="262" rx="10"/>
+              <text class="ib-head" x="486" y="54">模型历史 · 已交付</text>
+              <g data-ib-history></g>
+              <text class="t-mono" x="16" y="318">交付 = 同一事务里删掉收件箱的行、写入消息</text>
+            </svg>
+          </div>
+          <div class="ib-counters">
+            <div><span>INBOX</span><strong data-ib-count-inbox>0 条</strong></div>
+            <div><span>HISTORY</span><strong data-ib-count-history>3 条</strong></div>
+            <div><span>RUNNER</span><strong data-ib-count-runner>Step 2</strong></div>
+          </div>
+          <div class="m-controls" role="group" aria-label="往收件箱里放东西">
+            <button class="cbtn" type="button" data-ib="steer">+ 插话（steer）</button>
+            <button class="cbtn" type="button" data-ib="queue">+ 排队（queue）</button>
+            <button class="cbtn" type="button" data-ib="report">+ 子代理报告</button>
+            <button class="cbtn" type="button" data-ib="compact">+ 手动压缩</button>
+          </div>
+          <div class="m-controls" role="group" aria-label="推进 Runner">
+            <button class="cbtn primary" type="button" data-ib="step">走到 Step 边界</button>
+            <button class="cbtn" type="button" data-ib="idle">走到空闲边界</button>
+            <button class="cbtn" type="button" data-ib="reset">重来</button>
+          </div>
+          <p class="stage-note" data-ib-caption aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="prose" data-reveal>
+        <h3>交付之后：Step 要等工具结算</h3>
+        <p>输入交付以后，Runner 开始一个 Step：重新加载上下文，向模型发起一次流式请求。模型如果发起了本地工具调用，工具在各自的 fiber 上运行；模型的流读完了，Step 并不结束，它还要等这些工具结算。工具若在等审批，Step 就一直等着。工具结算之后，如果记录里有需要把结果交回模型的本地调用，Runner 就续跑下一个 Step；不再需要续跑时，它在空闲边界再看一眼收件箱、控制项和适用的 idle hook，确认没有后续工作才结束这一轮。</p>
+        <p>下面的步进机跟着一条输入从受理走到空闲。数一数第几站客户端就已经收到了成功响应，再留意第 7 站：流已经读完，Step 还停在原地。</p>
+      </div>
+      <div class="machine" id="oc-loop" data-reveal><div class="machine-bar"><span class="title"><span class="led" data-led></span><strong>主循环步进机</strong></span><span class="label-mono" data-phase>idle</span></div><div class="machine-body loop-layout"><ol class="m-steps" data-steps><li data-no="01">受理输入</li><li data-no="02">唤醒协调器</li><li data-no="03">交付用户消息</li><li data-no="04">重载上下文</li><li data-no="05">开始模型 Step</li><li data-no="06">发布本地工具调用</li><li data-no="07">流读完并等待结算</li><li data-no="08">工具返回与 Step 结算</li><li data-no="09">新 Step 回注结果</li><li data-no="10">无后续工作，结束执行</li></ol><div><div class="m-controls"><button class="cbtn primary" type="button" data-run>▶ 连续</button><button class="cbtn" type="button" data-step>单步 →</button><button class="cbtn" type="button" data-reset>重置</button></div><p class="stage-note" data-note>模型流读完，就能进入下一个 Step 吗？单步走一遍。</p></div><div class="loop-logwrap stream-log elog" data-log aria-live="polite"></div></div></div>
+      <div class="prose" data-reveal>
+        <h3>受理可以安全重试，中断不会丢掉排队的话</h3>
+        <p>受理和交付分开以后，重试也变得安全。同一个会话、同一类条目、同一个输入 ID 再提交一次，会复用第一次受理的结果，而不是多出一条。传 <code>resume: false</code> 则只受理、不唤醒，之后可以用同一个 ID 再请求唤醒。</p>
+        <p>中断也沿用同一套规则。<code>/interrupt</code> 停下当前执行；带上 <code>resume=true</code> 时，执行会继续处理待交付的 steer 和排在最前面的控制项，排队的 queue 输入原地不动，等你决定。</p>
+      </div>
+      <div class="prose cx-cost" data-reveal>
+        <h3>代价</h3>
+        <p>“已受理”和“模型读到了”之间隔着一个边界，客户端必须分别跟踪 <code>session.inbox.enqueued</code>、<code>session.inbox.delivered</code> 和执行终态，把受理的成功当成“模型已经照做”是最常见的误会。插话最快也要等当前 Step 连同它的工具一起结算才生效，一个在等审批的工具会让所有插话一起等。queue 一次只交付一条，一长串排队的输入会被串行处理。</p>
+      </div>
+      <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“用户补了一句话，接口立刻返回成功，模型却好像没看见。先查什么？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">先读这个会话的收件箱，看这一条还在不在、交付方式是什么。还在且是 queue，它要等这一轮执行到空闲边界；是 steer，就要等当前 Step 结算，而 Step 可能正卡在一个等审批的工具上；排在它前面的若有手动压缩或 move，控制项要先执行。看到 <code>session.inbox.delivered</code> 之后，才轮到去查模型为什么没照做。</div></details></div></div>
+      <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/protocol/src/groups/session.ts#L342-L362">Prompt 契约</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/session.ts#L153-L192">受理、复用与唤醒</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/schema/src/session-inbox.ts#L11-L56">四种条目与两种交付方式</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/inbox.ts#L299-L365">受理写入与交付删除</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/inbox.ts#L560-L625">成批交付与压缩前移</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/runner/llm.ts#L63-L225">Runner 边界</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/runner/step.ts#L293-L335">Step 结算</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/runner/publish-llm-event.ts#L611-L625">本地工具续跑记录</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/protocol/src/groups/session.ts#L679-L697">中断与 resume</a></p></details>
+      <p class="lesson-result" data-reveal><strong>本章小结：</strong>受理只是写进收件箱，交付在 Runner 的安全边界、和写入消息同一事务发生。用户输入、子代理报告、压缩和 move 共用一个收件箱：steer 在 Step 之间成批交付，queue 在空闲时逐条交付，控制项先行，压缩会被提到同批插话前面。</p>
+    </section>
 
-    <section class="chapter shell" id="projection" data-spy>
-      <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · WHAT SURVIVES A CRASH?</span><p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">实时帧求快，投影求准</span></p><h2>断线丢了半句，重连后怎样补回来？</h2><p class="lede">Agent 正在输出一段长回复，你的网络断了几秒。重连后，屏幕上少了半句。直觉上，重连时让服务把错过的事件重发一遍就好。可屏幕上那些增量文字走的是实时 SSE，本来就不保证留存；服务默认也不保存原始事件正文。断线之后，你该去哪里找“最终写入了什么”？</p></header>
-      <article class="lesson-brief" data-reveal><span class="label-mono">断线丢了半句 · 怎样补回来</span><h3>同一段文字，有三份不同的记录。</h3><ol class="source-route"><li><span><code>session.text.delta</code>增量文字经 SSE 推给在线的客户端。断线期间的帧，这个客户端就错过了。</span></li><li><span><code>session.text.ended</code>文本终态提交时，完整文本和事件序号一起写进查询投影。</span></li><li><span><code>重连</code>重新订阅 SSE，再读取消息和待批请求的快照，按 Session 与消息 ID 合并。少的半句，从投影里补回来。</span></li><li><span><code>原始事件</code>只有服务开启了 events.persist（默认关闭），才能用实验性会话日志按序号补读；即使开启，正文也可能被裁减。</span></li><li><span><code>没收到终态</code>只收到过 delta 的那段文字，最终以查询投影为准。</span></li></ol></article>
-      <div class="prose" data-reveal><p><strong>先猜：</strong>按实验台下方的提示做两遍：第一遍不开留存，第二遍先开留存。四个计数里，哪一个两遍都会增加，哪一个只在第二遍增加？断线期间发出的文本 delta，会让“已收实时帧”增加吗？</p></div>
+    <!-- ============ 03 服务与投影 ============ -->
+    <section class="chapter shell" id="server" data-spy>
+      <header class="chapter-head" data-reveal>
+        <span class="label-mono">DESIGN 02 · SERVER &amp; PROJECTION</span>
+        <p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">会话在服务端，界面只读投影</span></p><h2>会话在服务里，界面只是订阅者</h2>
+        <p class="lede">你在终端里用 TUI 和 agent 聊着，同事在浏览器里打开了同一个会话，说他那边的回复少了半句。你自己的网络刚才也断过几秒。到底哪一边看到的才算数，少的那半句又该去哪里找？</p>
+      </header>
+      <div class="prose" data-reveal>
+        <h3>朴素做法的问题：agent 活在界面里</h3>
+        <p>最省事的做法是让 agent 跑在界面进程里，每个界面一份状态。那么第二个界面根本加不进来；就算让它们共享，断线重连时也只有两条路：从头重跑，或者让服务把错过的事件一条不落地重发，而后者意味着服务必须永久保存每一个事件。</p>
+        <h3>OpenCode 的做法：所有界面都是同一个服务的客户端</h3>
+        <p>会话跑在服务里。TUI 默认连接一个托管的本地服务；<code>--server</code> 可以显式指向一个已有服务，客户端先查询服务信息，版本不同会提示；<code>opencode serve</code> 独立提供服务；非交互的 <code>opencode run</code>、IDE 用的 ACP 适配器、桌面应用，都只是又一个客户端。它们通过从协议生成的客户端提交输入，再订阅 <code>/api/event</code> 的 SSE 收实时事件：首帧是 <code>server.connected</code>，之后服务端每 15 秒发一次心跳。</p>
+        <p>所以“两个界面看到的不一样”的排查范围一下子就小了：先核对它们连的是不是同一个服务、同一个 Session，差异只可能出在各自收到了哪些实时事件、怎样展示。还要分清两种“权限”：服务认证决定谁能连上来，工具审批决定某个操作能不能做，两者由不同的机制控制。</p>
+      </div>
+      <aside class="course-update"><h3>开发快照中的可执行主链路</h3><p>本课以 <code>anomalyco/opencode</code> 的 <code>dev</code> 提交为准，沿 CLI 实际使用的持久收件箱和 Session Runner 展开。实验性接口的路径和事件定义以此版本为准。</p><a href="/#topic-clients">返回「客户端与宿主」主题 ↗</a></aside>
+      <div class="prose" data-reveal><p>下面的接线板列出六种接入方式。比较一下：服务由谁启动，事件由谁消费，需要审批时谁来回答。</p></div>
+      <div class="machine" id="oc-surfaces" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>表面接线板</strong></span><span class="label-mono" data-status>选择表面</span></div><div class="machine-body surface-layout"><div class="surface-choices"><button class="cbtn" type="button" data-key="tui" aria-pressed="false">终端 TUI</button><button class="cbtn" type="button" data-key="remote" aria-pressed="false">连接已有服务</button><button class="cbtn" type="button" data-key="serve" aria-pressed="false">独立服务</button><button class="cbtn" type="button" data-key="run" aria-pressed="false">非交互 CLI</button><button class="cbtn" type="button" data-key="acp" aria-pressed="false">ACP 客户端</button><button class="cbtn" type="button" data-key="desktop" aria-pressed="false">桌面</button></div><dl class="surface-detail" data-detail aria-live="polite"><div><dt>观察点</dt><dd>比较服务由谁启动、事件由谁消费、审批由谁回答。</dd></div></dl></div></div>
+      <div class="prose" data-reveal id="projection">
+        <h3>一次持久提交，三种读法</h3>
+        <p>服务内部，事件分成两类。<strong>持久事件</strong>，比如收件箱的受理和交付、文本终态 <code>session.text.ended</code>、Step 结算，提交时在同一个 SQLite 事务里做两件事：给这个会话的事件序号加一，更新它影响的<strong>投影</strong>表。投影就是“会话现在是什么样”的那几张表：会话、收件箱、消息、消息片段。<strong>瞬态事件</strong>，比如逐字的文本增量和审批的 asked、replied，只推给在线的订阅者，不进事务。</p>
+        <p>同一段回复因此有三份记录。SSE 上的增量帧负责快，在线的人马上看到字，断线期间的帧就错过了。投影负责准，客户端重连后重新订阅，再读取消息和待批请求的快照，按 Session 和消息 ID 合并，少的那半句从投影里的终态补回来。第三份是事件表里的原始正文，只有服务开启了 <code>events.persist</code> 才写，默认关闭；开启后可以用实验性会话日志按序号补读，正文仍可能随生命周期被裁减。</p>
+      </div>
+      <figure class="cx-figure" data-reveal>
+        <svg viewBox="0 0 720 256" role="img" aria-labelledby="oc-commit-title">
+          <title id="oc-commit-title">一次持久提交在同一个事务里更新序号和投影，再分出三种读法</title>
+          <defs>
+            <marker id="oc-commit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrow-head" d="M0 0 L10 5 L0 10 z"/></marker>
+            <marker id="oc-commit-arrow-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrow-head-accent" d="M0 0 L10 5 L0 10 z"/></marker>
+          </defs>
+          <rect class="box-soft" x="10" y="92" width="130" height="56" rx="8"/><text class="t-strong" x="26" y="116">Runner 发布</text><text class="t-small" x="26" y="134">一条持久事件</text>
+          <path class="edge" d="M140 120 H176" marker-end="url(#oc-commit-arrow)"/>
+          <rect class="box-accent" x="180" y="70" width="200" height="100" rx="8"/><text class="t-mono" x="194" y="92">一个 SQLite 事务</text><text class="t-strong" x="194" y="118">事件序号 +1</text><text class="t-small" x="194" y="142">更新会话 · 收件箱 · 消息投影</text>
+          <path class="edge" d="M380 98 C410 98 410 45 436 45" marker-end="url(#oc-commit-arrow)"/>
+          <path class="edge-accent" d="M380 120 H436" marker-end="url(#oc-commit-arrow-a)"/>
+          <path class="edge-dash" d="M380 142 C410 142 410 195 436 195" marker-end="url(#oc-commit-arrow)"/>
+          <rect class="box" x="440" y="20" width="270" height="50" rx="8"/><text class="t-strong" x="454" y="42">在线客户端 · SSE 实时帧</text><text class="t-small" x="454" y="60">快；断线期间的帧就错过了</text>
+          <rect class="box-accent" x="440" y="95" width="270" height="50" rx="8"/><text class="t-strong" x="454" y="117">重连客户端 · 查询投影</text><text class="t-small" x="454" y="135">准；恢复可观察状态以它为准</text>
+          <rect class="box-soft" x="440" y="170" width="270" height="50" rx="8"/><text class="t-strong" x="454" y="192">event 表 · 原始正文</text><text class="t-small" x="454" y="210">仅当 events.persist 开启，默认关闭</text>
+          <text class="t-small" x="10" y="246">文字增量、审批的 asked / replied 是瞬态事件：只推给在线订阅者，不进这个事务。</text>
+        </svg>
+        <figcaption>持久事件的序号和投影一起提交；实时帧和原始正文是另外两种读法，都不是恢复的依据。</figcaption>
+      </figure>
+      <div class="cx-insight" data-reveal>
+        <p>OpenCode 默认不保存事件正文，乍看像是偷懒，其实是这套设计的自然结果。既然每个持久事件都和投影在同一个事务里提交，客户端恢复时需要的是“会话现在是什么样”，投影已经给出了；它不需要“会话是怎么一步步变成这样的”。只有要逐事件做分析的平台才需要打开留存，再用 aggregate ID 加序号去重。</p>
+        <p>交付也是这条规则的一个例子：从收件箱删一行、往消息表写一行，是同一个持久事件的投影，所以它们要么一起发生，要么都没发生。</p>
+      </div>
+      <div class="prose" data-reveal><p>下面的投影台可以做两遍对照：第一遍不开留存，先断线，再发文本增量和文本终态，然后重连；重置后打开留存再做一遍。盯住四个计数里哪一个两遍都涨，哪一个只在第二遍涨，断线期间的增量又让哪个计数不动。</p></div>
       <div class="machine" id="oc-projection" data-reveal>
-        <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>事件 → 状态投影台</strong></span><span class="label-mono">教学投影</span></div>
+        <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>事件 → 状态投影台</strong></span><span class="label-mono" data-status>教学投影</span></div>
         <div class="machine-body state-layout"><div>
           <div class="state-counters"><div><span class="label-mono">持久类提交</span><strong data-sqlite>0</strong></div><div><span class="label-mono">可补读正文</span><strong data-retained>0</strong></div><div><span class="label-mono">已收实时帧</span><strong data-sse>0</strong></div><div><span class="label-mono">服务器待审批</span><strong data-pending>0</strong></div></div>
           <div class="state-actions">
             <button class="cbtn" type="button" data-event="retention" aria-pressed="false">留存事件正文</button><button class="cbtn" type="button" data-event="connection" aria-pressed="false">模拟 SSE 断线</button>
             <button class="cbtn primary" type="button" data-event="enqueued">+ 受理</button><button class="cbtn" type="button" data-event="delivered">+ 交付</button><button class="cbtn" type="button" data-event="delta">+ 文本 delta</button><button class="cbtn" type="button" data-event="ended">+ 文本终态</button><button class="cbtn" type="button" data-event="asked">+ 待审批</button><button class="cbtn" type="button" data-event="replied">+ 回复审批</button><button class="cbtn" type="button" data-event="stepfinish">+ Step 结算</button><button class="cbtn" type="button" data-event="idle">+ 执行结束</button><button class="cbtn" type="button" data-event="reset">重置</button>
           </div>
-          <p class="stage-note">对照两次实验：先断线、发送文本 delta 和终态、再重连。重置后先开启留存，再做一遍。终态两次都写入查询投影，只有第二次能从实验日志补读事件正文。</p>
+          <p class="stage-note">文本终态两遍都写进查询投影，只有开了留存的第二遍能从实验日志补读正文。文本增量不是持久事件，开不开留存，都不会进入“可补读正文”。</p>
         </div><div class="stream-log elog" data-log aria-live="polite"></div></div>
       </div>
-      <ol class="kp-list" data-reveal>
-        <li data-no="01"><span><strong>SQLite 投影</strong>　持久类事件的序号和投影一并提交。交付在同一事务中移除 Inbox 项并写入消息。<code>event</code> 表中的正文另由 <code>events.persist</code> 控制，默认关闭。</span></li>
-        <li data-no="02"><span><strong>瞬态事件</strong>　文本 delta 和权限 asked/replied 用于在线更新。断线后重新拉取已投影的消息和待批请求。</span></li>
-        <li data-no="03"><span><strong>从序号恢复</strong>　开启留存后，实验性会话日志用排他 <code>after</code> 补读，可加 <code>follow=true</code> 继续读取。日志结束历史段时发 <code>log.synced</code>，可留存的正文仍可能被裁减。</span></li>
-      </ol>
-      <div class="prose" data-reveal><p><strong>看完注意：</strong>文本终态两遍都让“持久类提交”加一，只有开了留存的第二遍，“可补读正文”才会加一。断线期间，“已收实时帧”不动，可服务照常处理事件。文本 delta 不是持久类事件，开不开留存，它都不会进入“可补读正文”。</p><h3>为什么分成三份</h3><p>三份记录各有用途。SSE 负责快，让在线的人马上看到字；查询投影负责准，客户端重连后靠它恢复可观察状态；留存的原始事件给需要按事件分析的平台用，消费时可以用 aggregate ID 加序号去重。</p><p>持久类事件在一个事务里同时更新序号和投影。输入交付也在同一个事务中移除 Inbox 待处理项、写入用户消息，所以不会出现“Inbox 项删了，消息却没写”的中间态。</p></div>
-      <div class="decision" data-reveal><span class="label-mono">小结 · 30 秒自测</span><p>只收到过 delta，没收到文本终态。你还需要查询哪份状态，才能确认最终写入了什么？</p><p><strong>带走一句话：</strong>实时帧负责快，查询投影负责准；断线后以投影为准，原始事件只有开了留存才补得回。</p></div>
-      <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/server/src/handlers/event.ts">实时 SSE</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/schema/src/session-event.ts#L333-L440">持久与瞬态定义</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/projector.ts#L1011-L1056">交付投影</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/projector.ts#L1085-L1128">结算与用量投影</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/bus.ts#L395-L437">可选正文留存</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/protocol/src/groups/session.ts#L658-L677">实验性持久日志</a></p></details>
+      <div class="prose cx-cost" data-reveal>
+        <h3>代价</h3>
+        <p>多了一跳服务，也多了一份客户端的责任：断线期间的文本增量和瞬态事件补不回来，每个客户端都要自己实现“重新订阅、读快照、按 ID 合并”。原始事件默认不能回放，想做逐事件分析得在服务端打开留存，还要接受正文可能被裁减。换来的是所有界面共享同一份事实，任何一个客户端都不必、也不应该自己维护一份会话状态。</p>
+      </div>
+      <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“某段回复只收到过增量、没收到文本终态，重连后怎样确定最终写进去的是什么？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">读会话的消息投影。文本增量是瞬态事件，断线就错过了；<code>session.text.ended</code> 是持久事件，提交时把完整文本写进投影。重连时重新订阅 SSE，再读消息和待批请求的快照，按 Session 与消息 ID 合并。只有服务开了 <code>events.persist</code>，才能再从实验性日志按序号补读原始事件。</div></details></div></div>
+      <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/cli/src/services/server-connection.ts#L27-L65">本地与远端连接</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/cli/src/commands/handlers/serve.ts">独立服务入口</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/protocol/src/groups/event.ts#L59-L73">事件契约</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/server/src/handlers/event.ts">实时 SSE</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/schema/src/session-event.ts#L333-L440">持久与瞬态定义</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/projector.ts#L1011-L1056">交付投影</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/bus.ts#L295-L445">事务与可选正文留存</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/server/src/routes.ts#L145-L149">服务留存配置</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/protocol/src/groups/session.ts#L658-L677">实验性持久日志</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/cli/src/run/noninteractive.ts#L68-L239">非交互客户端</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/cli/src/acp/turn.ts">ACP 桥</a></p></details>
+      <p class="lesson-result" data-reveal><strong>本章小结：</strong>会话在服务里，所有界面都是订阅者。持久事件和投影同一事务提交，重连以投影为准；实时帧求快、可能漏收，原始正文默认不留存。两个界面不一致，先核对是不是同一个服务、同一个会话。</p>
     </section>
 
-    <section class="chapter band-edge" id="tools" data-spy><div class="shell">
-      <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · THE TOOL THAT DISAPPEARED</span><p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">模型看到的是这次请求的工具快照</span></p><h2>工具已注册，模型为什么还看不到？</h2><p class="lede">你给项目配好了编辑工具，换上一个 GPT 系模型之后，模型说它没有 edit 工具。直觉上是注册失败了。可模型每一步看到的工具，是一份按这次请求截取的快照：模型策略、权限规则和 Code Mode 都会改动它。一个已注册的工具，可能在哪几处从模型眼前消失？</p></header>
-      <article class="lesson-brief" data-reveal><span class="label-mono">一次请求的工具快照 · 逐步走</span><h3>从注册表到模型眼前，要过这几道筛子。</h3><ol class="source-route"><li><span><code>合并规则</code>先合并 agent 与 session 的规则，再按模型和开关截取工具快照。</span></li><li><span><code>模型策略</code>模型 ID 符合命名规则的 GPT 系拿到 patch，其他模型保留 edit 与 write。三个工具共享 edit 权限。你看不到 edit，是因为模型拿到的是 patch。</span></li><li><span><code>可见性</code>末条匹配的 edit 规则如果是 resource: * 的 deny，整类编辑工具从快照里移除。</span></li><li><span><code>Code Mode</code>开启后，工具可能不直接公布，而要到 execute 的目录里间接触达。</span></li><li><span><code>调用现场</code>只拒绝特定文件的规则，要等真实调用给出路径，再由工具断言。</span></li></ol></article>
-      <div class="prose" data-reveal><p><strong>先猜：</strong>“常规模型 + 拒绝 protected/ 下的文件”，编辑工具还看得见吗？改成“拒绝全部资源”呢？</p></div>
-      <div class="machine" id="oc-tools" data-reveal><div class="machine-bar"><span class="title"><span class="led"></span><strong>工具装配流水线</strong></span><span class="label-mono" data-status>选择 2 个维度</span></div><div class="machine-body sim-layout"><div><div class="sim-group" data-modelgrp><span class="label-mono">01 · 模型政策</span><div class="seg-row"><button class="cbtn" type="button" data-v="standard" aria-pressed="false">常规模型</button><button class="cbtn" type="button" data-v="patch" aria-pressed="false">使用 patch 的 GPT 系</button></div></div><div class="sim-group" data-rulegrp><span class="label-mono">02 · edit 权限示例</span><div class="seg-row"><button class="cbtn" type="button" data-v="allow" aria-pressed="false">允许全部资源</button><button class="cbtn" type="button" data-v="deny" aria-pressed="false">拒绝全部资源</button><button class="cbtn" type="button" data-v="scoped" aria-pressed="false">拒绝 protected/ 下的文件</button></div></div></div><div><div class="verdict-badge" data-verdict="ask"><span data-verdict-label aria-live="polite">等待选择</span></div><ol class="trace-list" data-trace><li>先猜：编辑工具能看见吗？调用能访问目标文件吗？选好两个维度再核对。</li></ol></div></div></div>
-      <ol class="kp-list" data-reveal>
-        <li data-no="01"><span><strong>模型策略</strong>　符合命名规则的 GPT 系用 <code>patch</code>，其他模型保留 <code>edit</code> 与 <code>write</code>。</span></li>
-        <li data-no="02"><span><strong>权限影响工具可见性</strong>　按 action 找到的末条匹配规则若为 <code>resource: *</code> 的 deny，可移除工具。只拒绝特定文件时，检查发生在提供路径的调用现场。</span></li>
-        <li data-no="03"><span><strong>执行再校验</strong>　工具自己的资源断言和本次 request 的可用定义决定能否执行。MCP 工具在共享注册表中也有执行时断言。</span></li>
-      </ol>
-      <div class="prose" data-reveal><p><strong>看完注意：</strong>只拒绝 protected/ 时，编辑工具仍然可见，调用落到 protected/guide.md 时才在现场被裁决；拒绝全部资源时，工具从快照里整类消失。</p><h3>为什么要检查两次</h3><p>截取快照时，模型还没提出调用，没有路径可查。这时只能做一种判断：这类工具是不是对所有资源都被拒绝了。是的话，干脆不让模型看见，免得它白白调用一次。</p><p>只拒绝某个目录的规则，没法在这一刻判断，只能等调用给出具体路径，再由工具断言。MCP 工具在共享注册表里，同样有执行时断言。</p></div>
-      <div class="decision" data-reveal><span class="label-mono">小结 · 30 秒自测</span><p>模型换成 <code>patch</code> 后仍可看到编辑工具，写入某目录却被拒。检查的是可见性快照，还是该调用请求的资源？</p><p><strong>带走一句话：</strong>模型看到的是这次请求的工具快照；看不见先查模型策略和 deny-all，看得见却被拒，查调用现场的资源。</p></div>
-      <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/tool/model-policy.ts">模型工具政策</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/tool.ts#L313-L420">快照与 dispatch</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/tool.ts#L497-L503">整类禁用谓词</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/tool/mcp.ts#L43-L83">MCP 工具接入</a></p></details>
-    </div></section>
+    <!-- ============ 04 工具快照 ============ -->
+    <section class="chapter shell" id="tools" data-spy>
+      <header class="chapter-head" data-reveal>
+        <span class="label-mono">DESIGN 03 · PER-STEP TOOL SNAPSHOT</span>
+        <p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">模型看到的是这一步的工具快照</span></p><h2>每一步，模型只看到一份截取过的工具清单</h2>
+        <p class="lede">你给项目配好了编辑工具，换上一个 GPT-5 系列的模型之后，模型说它没有 edit 工具。另一个会话开着 Code Mode，grep 却不在模型的工具列表里。注册表里明明都在，为什么每个模型、每个会话看到的都不一样？</p>
+      </header>
+      <div class="prose" data-reveal>
+        <h3>朴素做法的问题：注册了就发，执行时再拦</h3>
+        <p>最小循环把注册过的工具全部发给模型，权限只在执行时检查。于是所有模型拿同一套编辑工具，不管它擅长的是整文件写入还是补丁；一个被整体禁止的工具照样出现在清单里，模型白白调用一次，再收到一个拒绝。工具越多，定义本身吃掉的上下文也越多。</p>
+        <h3>OpenCode 的做法：每个 Step 前截一份快照</h3>
+        <p>每个 Step 之前，OpenCode 从注册表里截取一份这一步的工具快照，要过三道筛子。第一道是<strong>模型策略</strong>：GPT-5 以后的 GPT 系模型（不含 oss 和 gpt-4）拿到 <code>patch</code>，<code>edit</code> 和 <code>write</code> 被隐藏；其他模型正好相反。三者共用 <code>edit</code> 这个权限名。没开网页搜索时 <code>websearch</code> 也被隐藏。</p>
+        <p>第二道是<strong>整类禁用</strong>：按工具的 action 找到最后一条匹配的权限规则，如果它是 resource 为 <code>*</code> 的 deny，这个工具直接从快照里拿掉。第三道是 <strong>Code Mode</strong>：开着时，默认允许进 Code Mode 的工具不直接公布，而是收进 <code>execute</code> 工具的目录，模型写一小段程序去调用它们。Code Mode 是一个轻量的纯解释器，执行一种类 JavaScript 的语言，程序碰外部世界只能经过宿主提供的工具。全量 Code Mode 下，<code>glob</code>、<code>grep</code>、<code>webfetch</code> 干脆被隐藏，因为程序自己就能搜索和取数。</p>
+        <p>快照之后还有一道关在调用现场。只拒绝某些路径的规则，在截快照时没法判断，因为这时还没有路径；要等调用给出具体资源，再由工具自己断言。</p>
+      </div>
+      <figure class="cx-figure" data-reveal>
+        <svg viewBox="0 0 720 220" role="img" aria-labelledby="oc-snapshot-title">
+          <title id="oc-snapshot-title">注册表经过三道筛子变成这一步的工具快照，路径级规则留到调用现场</title>
+          <defs>
+            <marker id="oc-snapshot-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrow-head" d="M0 0 L10 5 L0 10 z"/></marker>
+            <marker id="oc-snapshot-arrow-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrow-head-accent" d="M0 0 L10 5 L0 10 z"/></marker>
+          </defs>
+          <rect class="box-soft" x="10" y="40" width="110" height="64" rx="8"/><text class="t-strong" x="24" y="66">注册表</text><text class="t-small" x="24" y="86">内建 · 插件 · MCP</text>
+          <path class="edge" d="M120 72 H146" marker-end="url(#oc-snapshot-arrow)"/>
+          <rect class="box" x="150" y="40" width="130" height="64" rx="8"/><text class="t-mono" x="164" y="58">筛子 1</text><text class="t-strong" x="164" y="78">模型策略</text><text class="t-small" x="164" y="96">按模型挑编辑工具</text>
+          <path class="edge" d="M280 72 H306" marker-end="url(#oc-snapshot-arrow)"/>
+          <rect class="box" x="310" y="40" width="130" height="64" rx="8"/><text class="t-mono" x="324" y="58">筛子 2</text><text class="t-strong" x="324" y="78">整类 deny</text><text class="t-small" x="324" y="96">整类拒绝就拿掉</text>
+          <path class="edge" d="M440 72 H466" marker-end="url(#oc-snapshot-arrow)"/>
+          <rect class="box" x="470" y="40" width="110" height="64" rx="8"/><text class="t-mono" x="484" y="58">筛子 3</text><text class="t-strong" x="484" y="78">Code Mode</text><text class="t-small" x="484" y="96">收进 execute</text>
+          <path class="edge" d="M580 72 H606" marker-end="url(#oc-snapshot-arrow)"/>
+          <rect class="box-accent" x="610" y="40" width="100" height="64" rx="8"/><text class="t-strong" x="624" y="68">工具快照</text><text class="t-small" x="624" y="88">这一步可见</text>
+          <text class="t-mono" x="150" y="28">截快照时：还没有路径，只能判断“整类”</text>
+          <path class="edge-dash" d="M10 128 H710"/>
+          <path class="edge-accent" d="M660 104 V174 H584" marker-end="url(#oc-snapshot-arrow-a)"/>
+          <rect class="box-soft" x="150" y="148" width="430" height="52" rx="8"/><text class="t-strong" x="166" y="170">调用现场</text><text class="t-small" x="166" y="189">路径级规则要等调用给出资源，再由工具自己断言</text>
+        </svg>
+        <figcaption>能在截快照时回答的问题，就不让模型看见；回答不了的，留到调用现场。</figcaption>
+      </figure>
+      <div class="cx-insight" data-reveal>
+        <p>两次检查的分界线，划在“信息什么时候存在”上，而不是“哪个模块负责”上。截快照时只回答一个问题：这类工具是不是对所有资源都被拒绝了。是的话干脆不让模型看见，省下一次注定失败的调用；其余的问题都要等调用带来路径。</p>
+        <p>Code Mode 有一个对称的细节：如果权限规则整体禁止了 <code>execute</code>，本该收进它目录的工具会反过来直接公布，否则它们就永远够不着了。隐藏是为了少打扰模型，而不是为了让能力消失。</p>
+      </div>
+      <div class="prose" data-reveal><p>下面的流水线有两个维度。先选“常规模型”加“拒绝 protected/ 下的文件”，看编辑工具还在不在；再把规则换成“拒绝全部资源”。</p></div>
+      <div class="machine" id="oc-tools" data-reveal><div class="machine-bar"><span class="title"><span class="led"></span><strong>工具装配流水线</strong></span><span class="label-mono" data-status>选择 2 个维度</span></div><div class="machine-body sim-layout"><div><div class="sim-group" data-modelgrp><span class="label-mono">01 · 模型政策</span><div class="seg-row"><button class="cbtn" type="button" data-v="standard" aria-pressed="false">常规模型</button><button class="cbtn" type="button" data-v="patch" aria-pressed="false">使用 patch 的 GPT 系</button></div></div><div class="sim-group" data-rulegrp><span class="label-mono">02 · edit 权限示例</span><div class="seg-row"><button class="cbtn" type="button" data-v="allow" aria-pressed="false">允许全部资源</button><button class="cbtn" type="button" data-v="deny" aria-pressed="false">拒绝全部资源</button><button class="cbtn" type="button" data-v="scoped" aria-pressed="false">拒绝 protected/ 下的文件</button></div></div></div><div><div class="verdict-badge" data-verdict="ask"><span data-verdict-label aria-live="polite">等待选择</span></div><ol class="trace-list" data-trace><li>编辑工具会出现在快照里吗？调用能访问目标文件吗？选好两个维度再看。</li></ol></div></div></div>
+      <div class="prose" data-reveal id="extensions">
+        <h3>扩展也进同一套机制</h3>
+        <p>想让 agent 遵守团队的发布流程，可以写一条项目指令、一个技能，也可以写个插件挂钩子，或者接一个 MCP 服务器。它们改变的东西不同。项目指令和技能进入上下文来源，改的是<strong>模型读到什么</strong>；技能的发现同样受会话权限约束，和工具快照一样收窄。插件可以在一个位置上注册服务和工具，MCP 的远端能力带命名空间进入同一个工具注册表，执行前单独做权限断言，它们改的是<strong>宿主执行什么</strong>。两个钩子分别在两处介入：<code>session.context</code> 改本次请求的视图，<code>tool.execute.before</code> 在调用之前介入。</p>
+        <p>所以“发布前必须先跑检查脚本”放在哪一层，取决于它是提醒还是硬约束。只是提醒，写成指令或技能就够了，模型读到会照做，但没有东西强制它；必须每次发生，就要落到执行侧，比如调用之前的钩子。另外，服务器的目录查询按当时已加载的插件响应，冷启动时可能暂缺条目；Runner 在每个 Step 准备时会等插件激活完成。一个工具在冷启动目录里暂时没出现，先看插件激活和这一步的快照，而不是先去改权限规则。</p>
+      </div>
+      <div class="prose cx-cost" data-reveal>
+        <h3>代价</h3>
+        <p>模型说“没有某个工具”时，要查的是这一步的快照，而不是配置文件。换模型会换掉编辑工具：提示词里写死“用 edit 工具”的指令，在 GPT 系模型上会落空。Code Mode 多了一层间接，模型要先写程序再调用工具，调用失败时也要多看一层。</p>
+      </div>
+      <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“规则只拒绝 protected/ 目录，编辑工具还会出现在模型的清单里吗？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">会。整类禁用只看最后一条匹配规则是不是 resource 为 <code>*</code> 的 deny，这条规则不是，所以工具留在快照里。调用落到 protected/ 下的文件时，工具拿到具体路径，在调用现场断言并被拒绝；其他路径照常按各自的匹配裁决。</div></details></div></div>
+      <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/tool/model-policy.ts#L1-L38">模型工具政策</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/tool.ts#L313-L345">快照与 Code Mode 分流</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/tool.ts#L497-L503">整类禁用谓词</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/codemode/README.md#L1-L11">Code Mode 解释器</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/context.ts#L148-L178">每步选择与快照输入</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/tool/mcp.ts#L43-L83">MCP 工具接入</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/AGENTS.md#plugin-loading">插件加载约定</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/prompt.ts#L34-L90">技能准备</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/model-request.ts#L276-L477">请求 hook</a></p></details>
+      <p class="lesson-result" data-reveal><strong>本章小结：</strong>每个 Step 前截一份工具快照：模型策略挑编辑工具，整类 deny 直接拿掉，Code Mode 把一部分工具收进 execute。路径级规则留到调用现场。指令和技能改模型读到的，插件、MCP 和钩子改宿主执行的。</p>
+    </section>
 
+    <!-- ============ 05 审批 ============ -->
     <section class="chapter shell" id="permission" data-spy>
-      <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 05 · APPROVAL WHILE THE MODEL WAITS</span><p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">配置里的 deny 先于一切</span></p><h2>模型流已经结束，工具仍在等谁批准？</h2><p class="lede">模型的流已经结束，界面却一直停在“运行中”。原来一个编辑工具在等审批。你点了 always，下一次同类操作却还是弹了窗。直觉上是 always 没生效。可 always 只在这次请求给出了可保存的资源时才写进项目规则；而配置里的 deny，任何保存过的批准都盖不过。一次编辑请求从发出到放行，规则是按什么顺序被检查的？</p></header>
-      <article class="lesson-brief" data-reveal><span class="label-mono">edit protected/guide.md · 逐步走</span><h3>配置、保存、询问，三层依次裁决。</h3><ol class="source-route"><li><span><code>请求</code>工具把动作和目标资源交给权限模块：action=edit，resource=protected/guide.md。</span></li><li><span><code>配置规则</code>按 Agent → Session 合并，逐资源取匹配 action 和 resource 的末条规则，缺省是 ask。</span></li><li><span><code>配置 deny 优先</code>任一资源最终匹配到配置 deny，整次请求直接拒绝，项目里保存过的批准根本不会被读到。</span></li><li><span><code>项目保存的 allow</code>没有配置 deny，再纳入项目保存的 allow；匹配就放行。</span></li><li><span><code>ask · permission.asked</code>仍未裁决，工具挂在进程内的 Deferred 上等答复。客户端可以订阅审批事件，也可以查询待批请求。</span></li><li><span><code>答复</code>once 只放行本次；always 在有可保存资源时写项目规则，并重评当前 Location 的待批项；reject 影响同 Session、同来源消息的一批审批。</span></li></ol></article>
-      <div class="prose" data-reveal><p><strong>先猜：</strong>选 edit protected/guide.md、Agent 无匹配、无覆盖、曾批准 always，结果是什么？再把 Agent 规则改成“拒绝 protected/*”，结果会变吗？实验不接插件 hook 和无人值守规则。</p></div>
-      <div class="machine" id="oc-permission" data-reveal><div class="machine-bar"><span class="title"><span class="led"></span><strong>审批裁决矩阵</strong></span><span class="label-mono" data-status>选择 5 个维度</span></div><div class="machine-body sim-layout"><div><div class="sim-group" data-perm><span class="label-mono">01 · 请求资源</span><div class="seg-row"><button class="cbtn" type="button" data-v="normal" aria-pressed="false">edit docs/guide.md</button><button class="cbtn" type="button" data-v="protected" aria-pressed="false">edit protected/guide.md</button></div></div><div class="sim-group" data-agentgrp><span class="label-mono">02 · Agent 规则</span><div class="seg-row"><button class="cbtn" type="button" data-v="ask" aria-pressed="false">无匹配</button><button class="cbtn" type="button" data-v="deny" aria-pressed="false">拒绝 protected/*</button></div></div><div class="sim-group" data-rulepos><span class="label-mono">03 · Session 覆盖</span><div class="seg-row"><button class="cbtn" type="button" data-v="none" aria-pressed="false">无覆盖</button><button class="cbtn" type="button" data-v="allow" aria-pressed="false">允许当前资源</button></div></div><div class="sim-group" data-savedgrp><span class="label-mono">04 · 项目历史审批</span><div class="seg-row"><button class="cbtn" type="button" data-v="none" aria-pressed="false">未保存</button><button class="cbtn" type="button" data-v="allow" aria-pressed="false">曾对当前资源批准 always</button></div></div><div class="sim-group" data-replygrp><span class="label-mono">05 · 需要审批时的答复</span><div class="seg-row"><button class="cbtn" type="button" data-v="once" aria-pressed="false">once</button><button class="cbtn" type="button" data-v="always" aria-pressed="false">always</button><button class="cbtn" type="button" data-v="reject" aria-pressed="false">reject + 反馈</button><button class="cbtn" type="button" data-v="decline" aria-pressed="false">reject 无反馈</button></div></div></div><div><div class="verdict-badge" data-verdict="ask"><span data-verdict-label aria-live="polite">等待选择</span></div><ol class="trace-list" data-trace><li>先猜：第 5 个维度的答复，在什么情况下根本用不上？选满 5 个维度再核对。</li></ol></div></div></div>
-      <ol class="kp-list" data-reveal>
-        <li data-no="01"><span><strong>规则次序</strong>　逐项检查请求资源。Agent 与 Session 规则匹配时以最后一条为准；任一资源最终命中配置 deny，就在读项目历史批准前拒绝整次请求。</span></li>
-        <li data-no="02"><span><strong>答复范围</strong>　<code>once</code> 只放行本次；<code>always</code> 在有可保存资源时持久写入项目规则并重评当前 Location 待批项。</span></li>
-        <li data-no="03"><span><strong>拒绝与隔离</strong>　reject 影响同 Session、同来源消息的审批批次。有反馈时可形成模型可见的工具失败，无反馈可中断 Step。系统执行隔离由宿主边界提供。</span></li>
-      </ol>
-      <div class="prose" data-reveal><p><strong>看完注意：</strong>项目历史批准先放行了请求；加上 Agent 的 protected/* deny 后，变成“配置直接拒绝”，保存的批准无法覆盖。第 5 个维度只在裁决为 ask 时才用得上。</p><h3>为什么配置 deny 要压过保存的批准</h3><p>保存的 always 是过去某一次的点击，配置 deny 是一条刻意写下的策略。如果过去的点击能盖过后来加的策略，管理员新加的一条 deny 就会被悄悄绕过。所以顺序是：先看配置，配置拒绝就到此为止；配置没拒绝，才轮到保存的批准。</p><p>审批也不是隔离。具体的 shell 工具把检查过的 action 和 resource 交给权限层，文件路径和外部目录另有检查；系统级隔离仍要由宿主的执行边界提供。</p></div>
-      <div class="decision" data-reveal><span class="label-mono">小结 · 30 秒自测</span><p>试选“曾批准 always”，再增加匹配的 Agent deny。确认结果在哪一步改变。最后加入覆盖同资源的 Session allow，解释它与保存的 always 有什么不同。</p><p><strong>带走一句话：</strong>配置 deny 先于一切；保存的批准只在它之后生效；always 能不能保存，取决于这次请求有没有可保存的资源。</p></div>
-      <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/permission.ts#L102-L238">匹配与裁决</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/permission.ts#L257-L316">挂起与清理</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/permission.ts#L334-L395">回复与保存</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/protocol/src/groups/permission.ts#L114-L160">请求与回复接口</a></p></details>
+      <header class="chapter-head" data-reveal>
+        <span class="label-mono">DESIGN 04 · APPROVAL AS A SUSPENDED PROMISE</span>
+        <p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">配置 deny 先于一切，拒绝也分两种</span></p><h2>审批是一次挂起，配置里的 deny 谁也盖不过</h2>
+        <p class="lede">模型的流早就结束了，界面却一直停在“运行中”：一个编辑工具在等你批准。上周你对同类操作点过 always，可昨天管理员在 agent 配置里加了一条 deny。今天这次编辑，该听谁的？</p>
+      </header>
+      <div class="prose" data-reveal>
+        <h3>朴素做法的问题：记住点击，拒绝只有一种</h3>
+        <p>常见的审批是一个确认框，再加一个“总是允许”的记忆。问题是，保存下来的点击会悄悄绕过后来加的策略：管理员新写一条禁止规则，用户上周的一次点击就把它盖过去了。拒绝也只有一种，模型只知道“被拒了”，不知道用户是想让它换个做法，还是想让它立刻停下。</p>
+        <h3>OpenCode 的做法：先配置，后记忆，最后才问人</h3>
+        <p>OpenCode 的权限规则是 <code>{action, resource, effect}</code> 三元组，裁决按固定顺序走。先合并配置规则，agent 在前、会话在后，对每个资源取最后一条匹配的规则，没有匹配就是 ask。只要任何一个资源最终命中配置里的 deny，整次请求立即拒绝，项目里保存过的批准根本不会被读取。</p>
+        <p>没有配置 deny，才把项目里保存的 allow 加进来再评估一次，<code>permission.evaluate</code> 插件钩子还可以改结果。如果这是一个没人在场的自动化任务，本该 ask 的请求按一组预设规则裁决，不放行就拒绝，并附上原因：需要批准，但没有人能给。剩下仍然是 ask 的，工具就在一个进程内的 Deferred 上挂起，同时发出 <code>permission.asked</code>；客户端可以订阅这个事件，也可以查询待批列表。</p>
+        <p>答复有三种。<code>once</code> 只放行这一次。<code>always</code> 只有在这次请求带有可保存的资源时，才写进项目规则，然后重新评估当前位置所有待批的请求，能放行的一并放行。<code>reject</code> 拒绝的是一整批：同一个会话、同一条来源消息发起的所有待批请求一起拒绝。</p>
+      </div>
+      <figure class="cx-figure" data-reveal>
+        <svg viewBox="0 0 720 312" role="img" aria-labelledby="oc-perm-title">
+          <title id="oc-perm-title">一次权限请求的裁决顺序与三种答复</title>
+          <defs><marker id="oc-perm-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrow-head" d="M0 0 L10 5 L0 10 z"/></marker><marker id="oc-perm-arrow-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrow-head-accent" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+          <rect class="box" x="20" y="16" width="340" height="46" rx="8"/><text class="t-mono" x="34" y="33">① 配置规则</text><text class="t-small" x="34" y="52">agent 与会话合并，逐资源取最后一条匹配</text>
+          <path class="edge" d="M190 62 V72" marker-end="url(#oc-perm-arrow)"/>
+          <rect class="box-deny" x="20" y="76" width="340" height="46" rx="8"/><text class="t-mono" x="34" y="93">② 任一资源命中配置 deny</text><text class="t-deny" x="34" y="113">整次拒绝，保存的批准根本不读</text>
+          <path class="edge" d="M190 122 V132" marker-end="url(#oc-perm-arrow)"/>
+          <rect class="box" x="20" y="136" width="340" height="46" rx="8"/><text class="t-mono" x="34" y="153">③ 加入项目保存的 allow</text><text class="t-small" x="34" y="172">再评估一次，evaluate 钩子可以改结果</text>
+          <path class="edge" d="M190 182 V192" marker-end="url(#oc-perm-arrow)"/>
+          <rect class="box" x="20" y="196" width="340" height="46" rx="8"/><text class="t-mono" x="34" y="213">④ 没人在场的自动化任务</text><text class="t-small" x="34" y="232">预设规则不放行就拒绝：需要批准，但没人能给</text>
+          <path class="edge" d="M190 242 V252" marker-end="url(#oc-perm-arrow)"/>
+          <rect class="box-accent" x="20" y="256" width="340" height="46" rx="8"/><text class="t-mono" x="34" y="273">⑤ 仍是 ask：挂起在 Deferred 上</text><text class="t-small" x="34" y="292">发出 permission.asked，等客户端答复</text>
+          <path class="edge-accent" d="M360 279 H380 V140 H396" marker-end="url(#oc-perm-arrow-a)"/>
+          <text class="t-mono" x="400" y="110">答复</text>
+          <rect class="box-soft" x="400" y="122" width="310" height="36" rx="6"/><text class="t-strong" x="412" y="145">once</text><text class="t-small" x="474" y="145">只放行这一次</text>
+          <rect class="box-soft" x="400" y="164" width="310" height="36" rx="6"/><text class="t-strong" x="412" y="187">always</text><text class="t-small" x="474" y="187">有可保存资源才写规则，并重评待批项</text>
+          <rect class="box-soft" x="400" y="206" width="310" height="36" rx="6"/><text class="t-strong" x="412" y="229">reject + 理由</text><text class="t-small" x="514" y="229">变成工具失败，模型读到后改正</text>
+          <rect class="box-deny" x="400" y="248" width="310" height="36" rx="6"/><text class="t-strong" x="412" y="271">reject 无理由</text><text class="t-small" x="514" y="271">叫停这一步，不交给模型</text>
+          <text class="t-small" x="400" y="40">reject 拒绝一整批：</text><text class="t-small" x="400" y="58">同会话、同一条来源消息的</text><text class="t-small" x="400" y="76">所有待批请求一起拒绝</text>
+        </svg>
+        <figcaption>配置在前、记忆在后、人在最后。三条答复里，只有 always 会改变以后的裁决。</figcaption>
+      </figure>
+      <div class="cx-insight" data-reveal>
+        <p>两种拒绝的差别，藏在一段源码注释里。带理由的拒绝被当成一次纠正：它变成一个模型看得见的工具失败，模型读到理由，换个做法接着干；而且理由作用于整批，并行的几个审批一起收到它，这一步不会因此结束。不带理由的拒绝被刻意地绕开了工具的错误处理，不会变成模型能读到的输出，它直接叫停这一步。</p>
+        <p>一句“不”加上理由，是给模型的指导；不带理由的“不”，是给 harness 的刹车。很多系统只有前一种，于是用户想让 agent 停下时，模型只会把拒绝当成又一个要绕过去的障碍。</p>
+      </div>
+      <div class="prose" data-reveal><p>下面的裁决矩阵有五个维度。先选 edit protected/guide.md、Agent 无匹配、无覆盖、曾批准 always，看结果；再把 Agent 规则改成“拒绝 protected/*”，确认结果在哪一步改变。实验不接插件钩子和无人值守规则。</p></div>
+      <div class="machine" id="oc-permission" data-reveal><div class="machine-bar"><span class="title"><span class="led"></span><strong>审批裁决矩阵</strong></span><span class="label-mono" data-status>选择 5 个维度</span></div><div class="machine-body sim-layout"><div><div class="sim-group" data-perm><span class="label-mono">01 · 请求资源</span><div class="seg-row"><button class="cbtn" type="button" data-v="normal" aria-pressed="false">edit docs/guide.md</button><button class="cbtn" type="button" data-v="protected" aria-pressed="false">edit protected/guide.md</button></div></div><div class="sim-group" data-agentgrp><span class="label-mono">02 · Agent 规则</span><div class="seg-row"><button class="cbtn" type="button" data-v="ask" aria-pressed="false">无匹配</button><button class="cbtn" type="button" data-v="deny" aria-pressed="false">拒绝 protected/*</button></div></div><div class="sim-group" data-rulepos><span class="label-mono">03 · Session 覆盖</span><div class="seg-row"><button class="cbtn" type="button" data-v="none" aria-pressed="false">无覆盖</button><button class="cbtn" type="button" data-v="allow" aria-pressed="false">允许当前资源</button></div></div><div class="sim-group" data-savedgrp><span class="label-mono">04 · 项目历史审批</span><div class="seg-row"><button class="cbtn" type="button" data-v="none" aria-pressed="false">未保存</button><button class="cbtn" type="button" data-v="allow" aria-pressed="false">曾对当前资源批准 always</button></div></div><div class="sim-group" data-replygrp><span class="label-mono">05 · 需要审批时的答复</span><div class="seg-row"><button class="cbtn" type="button" data-v="once" aria-pressed="false">once</button><button class="cbtn" type="button" data-v="always" aria-pressed="false">always</button><button class="cbtn" type="button" data-v="reject" aria-pressed="false">reject + 反馈</button><button class="cbtn" type="button" data-v="decline" aria-pressed="false">reject 无反馈</button></div></div></div><div><div class="verdict-badge" data-verdict="ask"><span data-verdict-label aria-live="polite">等待选择</span></div><ol class="trace-list" data-trace><li>第 5 个维度的答复，什么情况下根本用不上？选满 5 个维度再看。</li></ol></div></div></div>
+      <div class="prose" data-reveal>
+        <h3>审批不是隔离，待批项也不过夜</h3>
+        <p>审批只回答“这个操作能不能做”。具体的 shell 工具把检查过的 action 和资源交给权限层，文件路径和外部目录另有自己的检查；进程实际能碰到什么，仍然要由宿主的执行边界决定。另外，待批请求只活在进程内存里：权限服务关闭时，所有还挂着的请求一律按拒绝收尾。服务重启后，那些等过审批的工具调用会被当作中断结算，这一点在最后一章再说。</p>
+      </div>
+      <div class="prose cx-cost" data-reveal>
+        <h3>代价</h3>
+        <p>always 只对带可保存资源的请求生效，用户会觉得“点了 always 还在弹”，其实是那次请求没有可保存的资源。待批项不持久，服务一重启就没了，客户端要重新拿待批列表。顺序固定意味着不灵活：想临时放行一个被配置拒绝的资源，只能改配置或在会话里加一条更靠后的 allow，保存的点击帮不上忙。</p>
+      </div>
+      <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“项目里保存过 always，管理员又在 agent 配置里加了匹配的 deny，这次请求结果如何？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">直接拒绝。配置规则先裁决，任一资源最终命中配置 deny 就整次拒绝，此时保存的批准还没有被读取。只有配置没有拒绝，项目保存的 allow 才会参与评估。会话里一条更靠后、匹配同一资源的 allow 则不同，它属于配置规则本身，会改变“最后一条匹配”是谁。</div></details></div></div>
+      <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/permission.ts#L102-L114">末条匹配与缺省 ask</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/permission.ts#L186-L238">配置 deny、保存规则、钩子与无人值守</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/permission.ts#L58-L64">无人值守规则</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/permission.ts#L257-L316">Deferred 挂起与两种拒绝</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/permission.ts#L334-L395">回复、整批拒绝与保存</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/permission.ts#L161-L175">关闭时拒绝待批项</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/protocol/src/groups/permission.ts#L114-L160">请求与回复接口</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/shell/permissions.ts">Shell 检查</a></p></details>
+      <p class="lesson-result" data-reveal><strong>本章小结：</strong>配置规则先裁决，命中配置 deny 就整次拒绝；之后才轮到保存的 allow、钩子和无人值守规则；仍要询问时，工具挂在进程内的 Deferred 上。always 只在有可保存资源时生效；带理由的拒绝交给模型改正，不带理由的拒绝叫停这一步。</p>
     </section>
 
-    <section class="chapter band-deep" id="system" data-spy><div class="shell">
-      <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 06 · THE PROMPT CHANGED OVERNIGHT</span><p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">通用的在前，变化的在后</span></p><h2>项目规则改了一行，下一步的模型输入哪里变了？</h2><p class="lede">你在项目规则里改了一行：“提交前先跑测试”。下一步，模型的行为变了，可你说不清它是从哪里读到这句话的。直觉上，改了规则，整份 system 就重新生成了。OpenCode 不是这样：基础 system、指令来源、历史和工具快照各有位置，已知的指令变更可以作为一条更新进入历史。这一行变化会出现在模型输入的哪一段？前面的部分还能复用吗？</p></header>
-      <article class="lesson-brief" data-reveal><span class="label-mono">改一行项目规则 · 下一步的模型输入</span><h3>执行前，依次装载基础 system、指令、历史与工具。</h3><ol class="source-route"><li><span><code>基础 system</code>agent 自带 system 就用它，没有就渲染内置文本。shell、write、edit 的附加指导，只在对应工具被公布时出现。</span></li><li><span><code>指令来源</code>按从通用到会话专有的顺序合并：Code Mode、MCP、引用、技能等通用来源在前，随后是发现的规则和会话条目。通用的在前，前缀才能复用。</span></li><li><span><code>指令更新</code>你改的那条项目规则属于发现的规则。指令状态记录这次变化，后续历史可以带上这条更新。</span></li><li><span><code>历史转换</code>投影历史转换成模型消息。</span></li><li><span><code>会话 hook</code>hook 还能修改本次请求的 system、消息与工具。核对模型实际收到了什么，要看到这一步。</span></li><li><span><code>压缩之后</code>压缩完成后推进指令 epoch，以新的指令基线接续。</span></li></ol></article>
-      <div class="prose" data-reveal><p><strong>先猜：</strong>三个场景里，哪一个会换掉基础 system 的文本？“项目规则更新”这个场景里，指令 epoch 在什么时候推进？</p></div>
+    <!-- ============ 06 上下文 ============ -->
+    <section class="chapter shell" id="system" data-spy>
+      <header class="chapter-head" data-reveal>
+        <span class="label-mono">DESIGN 05 · A PREFIX THAT STAYS PUT</span>
+        <p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">基线不动，变化追加，压缩只是书签</span></p><h2>指令基线不动，变化写进历史，压缩只做标记</h2>
+        <p class="lede">会话进行到一半，你在项目规则里加了一行“提交前先跑测试”。下一步模型就照做了，可请求开头那段指令一个字都没变。又过了一小时，你把模型换成另一家的，输入 token 突然涨了一大截，对话本身却没有变长。这两件事背后是同一种摆放上下文的方式。</p>
+      </header>
+      <div class="prose" data-reveal>
+        <h3>朴素做法的问题：每步重拼，压缩即改写</h3>
+        <p>最省事的做法是每一步都重新拼一份完整的 system：任何一处改动，比如一条项目规则、今天的日期，都会让整个前缀变化，前缀缓存随之作废。agent 的输入远长于输出，缓存命中多少几乎直接决定每一步的成本和延迟。压缩也常被做成“把旧消息改写成一份摘要，删掉原文”，可一旦删了，换模型时就没有退路。</p>
+        <h3>OpenCode 的做法：四段摆放，越往后越容易变</h3>
+        <p>一次模型请求分四段。最前面是<strong>基础 system</strong>：agent 自带的 system 文本，没有就渲染内置文本；shell、write、edit 的附加指导只在对应工具被公布时出现。接着是<strong>指令基线</strong>，它按“在会话之间共享的程度”从高到低排列：Code Mode 目录、MCP 说明、引用、技能、machines、项目里发现的规则、日期和环境这类内置来源，最后是会话自己的条目。然后是<strong>历史</strong>，最后是这一步的<strong>工具快照</strong>。源码注释说得很直白：这样排，是为了让基线始终是一段可复用的缓存前缀。</p>
+        <p>规则变了怎么办？每个 Step 准备时，OpenCode 重新观察各个指令来源，和已记录的指令状态比对。有变化，就发一条持久的指令更新事件，把渲染好的更新文本冻结在事件里，因为以后再渲染，就需要当初那个位置上的指令来源。这条更新以一条系统通知的形式出现在历史里它发生的位置，基线本身不动，前面那段缓存前缀照样命中。等到下一次压缩完成，指令 epoch 往前推进：新的基线吸收掉之前所有的更新，那些旧的更新通知从历史里过滤掉。</p>
+      </div>
+      <figure class="cx-figure" data-reveal>
+        <svg viewBox="0 0 720 290" role="img" aria-labelledby="oc-layout-title">
+          <title id="oc-layout-title">一次模型请求的四段，以及规则变化和压缩时各段的变化</title>
+          <defs><marker id="oc-layout-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrow-head" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+          <rect class="box" x="150" y="20" width="360" height="36" rx="6"/><text class="t-strong" x="166" y="43">基础 system</text><text class="t-small" x="300" y="43">agent 自带，或内置文本</text>
+          <rect class="box" x="150" y="62" width="360" height="56" rx="6"/><text class="t-strong" x="166" y="85">指令基线</text><text class="t-small" x="300" y="85">共享程度从高到低</text><text class="t-small" x="166" y="105">Code Mode 目录 · MCP · 引用 · 技能 · 项目规则 · 日期环境</text>
+          <rect class="box-accent" x="150" y="124" width="360" height="100" rx="6"/><text class="t-strong" x="166" y="147">历史</text><text class="t-small" x="300" y="147">从最新可重放的压缩标记读起</text>
+          <text class="t-small" x="172" y="170">▍检查点（压缩标记）</text>
+          <text class="t-small" x="172" y="190">▍消息 · 工具结果 …</text>
+          <text class="t-accent" x="172" y="212">▍系统通知：指令更新（文本已冻结）</text>
+          <rect class="box-soft" x="150" y="230" width="360" height="36" rx="6"/><text class="t-strong" x="166" y="253">工具快照</text><text class="t-small" x="300" y="253">这一步截取，见第四章</text>
+          <text x="530" y="43">整段不变</text>
+          <text x="530" y="88">压缩时推进 epoch</text><text class="t-small" x="530" y="106">吸收之前的更新</text>
+          <text class="t-accent" x="530" y="190">规则变了：追加一条</text><text class="t-small" x="530" y="208">前面的前缀不动</text>
+          <text x="530" y="253">随模型与权限变化</text>
+          <path class="edge" d="M110 28 V258" marker-end="url(#oc-layout-arrow)"/>
+          <text class="t-mono" x="22" y="134">前缀缓存</text><text class="t-mono" x="22" y="150">从上往下匹配</text>
+          <text class="t-small" x="150" y="284">越靠前越稳定：一条规则的变化只在历史末尾追加，不改动上面两段。</text>
+        </svg>
+        <figcaption>基线不随规则变化重写，变化以冻结文本追加进历史；压缩完成时，新基线才把它们吸收进去。</figcaption>
+      </figure>
+      <div class="prose" data-reveal><p>下面的拼装台有三个场景。比较一下：哪个场景会换掉基础 system 的文本，“项目规则更新”时指令 epoch 又在什么时候推进。</p></div>
       <div class="machine" id="oc-system" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>System 拼装台</strong></span><span class="label-mono" data-status>选择场景</span></div><div class="machine-body surface-layout"><div class="surface-choices"><button class="cbtn" type="button" data-key="default" aria-pressed="false">默认基础指令</button><button class="cbtn" type="button" data-key="custom" aria-pressed="false">Agent 自定义 system</button><button class="cbtn" type="button" data-key="changed" aria-pressed="false">项目规则更新</button></div><dl class="surface-detail" data-detail aria-live="polite"><div><dt>观察点</dt><dd>沿基础 system、指令基线、增量与请求 hook 查看模型输入。</dd></div></dl></div></div>
-      <ol class="kp-list" data-reveal>
-        <li data-no="01"><span><strong>基础 system</strong>　优先用 agent 自带 system，缺省渲染内置文本。shell、write、edit 指导取决于所公布工具。</span></li>
-        <li data-no="02"><span><strong>指令来源有顺序</strong>　Code Mode、MCP、引用、技能等通用来源在前，随后引入发现的规则和会话条目，使前缀可以复用。</span></li>
-        <li data-no="03"><span><strong>请求完成前</strong>　投影历史需要经模型消息转换。会话 hook 还能修改本次请求的 system、消息与工具。</span></li>
-      </ol>
-      <div class="prose" data-reveal><p><strong>看完注意：</strong>只有“Agent 自定义 system”会替换基础文本。项目规则更新时，指令状态先记录变化，后续历史带上更新；压缩完成后，才推进指令 epoch。</p><h3>为什么变化走历史，而不是重写基线</h3><p>如果每改一条规则都重写整份指令，前缀就跟着变，可复用的部分一次次作废。把通用的来源放在前面、变化作为更新追加到后面，前面那段就能保持不变。</p><p>历史里还留下了“规则在哪一步变了”的记录。等压缩时，再把这些更新收进新的指令基线。</p></div>
-      <div class="decision" data-reveal><span class="label-mono">小结 · 30 秒自测</span><p>工具突然消失，基础指令中的相关工具说明是否可能同时变化？</p><p><strong>带走一句话：</strong>改一条规则，先找它属于哪一段：基础 system、指令基线、历史更新，还是 hook；通用的在前，变化的在后。</p></div>
-      <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/context.ts#L148-L225">上下文选择</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/model-request.ts#L111-L140">基础 transcript</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/system-prompt.ts">系统文本渲染</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/history.ts#L188-L307">历史与指令基线</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/model-request.ts#L276-L477">请求 hook</a></p></details>
-    </div></section>
-
-    <section class="chapter shell" id="compaction" data-spy>
-      <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 07 · WHEN THE WINDOW FILLS</span><p class="chapter-maxim"><span class="maxim-no">心法 07</span><span class="maxim-text">换了模型，旧窗口可能用不上</span></p><h2>换模型后，为什么输入突然变长？</h2><p class="lede">你把会话从一个模型切到另一个，下一次请求的输入 token 突然涨了一大截，可对话本身没变。直觉上是新模型的分词更费 token。还有一个更隐蔽的原因藏在压缩记录里：支持原生压缩的模型，会保存一份只有同一模型能用的“原生窗口”。换了模型，这份窗口用不上，Runner 只能退回更早的压缩边界，较早的对话被重新展开。要确认是不是这个原因，你先比较哪几样东西？</p></header>
-      <article class="lesson-brief" data-reveal><span class="label-mono">切换模型之后 · 历史怎样重新装载</span><h3>输入变长，往往发生在第 4 步。</h3><ol class="source-route"><li><span><code>旧模型</code>它支持原生压缩，保存了一份与模型相关的 native window。</span></li><li><span><code>切到新模型</code>恢复工作集时，原生窗口要求 Provider ID 和模型 ID 都相同，而且窗口必须能解码。</span></li><li><span><code>不匹配 → 退回</code>跳过这个窗口，选用较早的、仍然可用的压缩边界。</span></li><li><span><code>重新展开</code>必要时，重新展开保留下来的原历史。输入就是在这里变长的。</span></li><li><span><code>自动压缩</code>按当前请求的估计和新模型的可用输入窗口留出空间，需要时再压缩一次。</span></li><li><span><code>溢出兜底</code>Provider 如果在输出开始前拒绝过长的请求，Step 可以做一次 overflow 压缩，重新构造请求。配置关闭 auto 时，这条恢复也一起关闭。</span></li></ol></article>
-      <div class="prose" data-reveal><h3>三个入口，一种保留方式不够用</h3><p>压缩有三个入口。手动 compact 作为控制项持久进入 Inbox，默认在下一个安全边界处理；自动压缩在请求前按估计预留空间；overflow 恢复则在 Provider 拒绝之后兜底。</p><p>为什么原生窗口不能跨模型复用？它是某个模型自己的压缩结果，只有同一个 Provider、同一个模型能解码。换一个模型，它就是一段读不懂的数据。所以另一条路径会生成可移植的摘要，压缩旧历史、保留近期上下文，换模型也能用。</p></div>
-      <ol class="kp-list" data-reveal>
-        <li data-no="01"><span><strong>手动压缩</strong>　手动 compact 持久进入 Inbox，默认在下一安全边界处理。</span></li>
-        <li data-no="02"><span><strong>自动压缩</strong>　按当前请求估计和模型窗口留出空间。模型在输出前拒绝过长请求时，运行器可尝试 overflow 压缩，再重建请求。</span></li>
-        <li data-no="03"><span><strong>保留什么</strong>　可移植摘要压缩旧历史并保留近期上下文。原生窗口按 Provider ID 与模型 ID 匹配且必须能解码。新模型跳过不兼容窗口后，可能重新展开较早的对话。</span></li>
-      </ol>
-      <div class="decision" data-reveal><span class="label-mono">小结 · 30 秒自测</span><p>切模型后输入量回升。先查原生压缩记录、模型兼容性，还是直接比较两次聊天界面的字数？</p><p><strong>带走一句话：</strong>换模型后输入变长，先查旧的原生窗口能不能被新模型复用；用不上，Runner 就会退回更早的边界重新展开历史。</p></div>
-      <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/protocol/src/groups/session.ts#L444-L459">手动压缩契约</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/compaction.ts#L298-L337">压缩选择</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/compaction.ts#L1120-L1174">窗口预留</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/history.ts#L188-L307">兼容历史边界</a></p></details>
-    </section>
-
-    <section class="chapter band-edge" id="subagent" data-spy><div class="shell">
-      <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 08 · A CHILD REPORTS BACK</span><p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">child ID 是凭证，不是结果</span></p><h2>父代理收到子任务 ID，此时结果在哪？</h2><p class="lede">父代理调用 subagent 工具派出一个子任务，几乎立刻就拿回了一个 child ID，然后继续往下做。直觉上，拿到 ID 就等于拿到了结果，或者至少结果会附在这次工具返回里。可此时子任务才刚刚在后台开跑。子任务的结果之后要经过哪条路径，才能回到父会话？如果那时父 Step 早已结束了呢？</p></header>
-      <article class="lesson-brief" data-reveal><span class="label-mono">一次后台子任务 · 从派生到报告</span><h3>工具返回的是凭证，结果走另一条路回来。</h3><ol class="source-route"><li><span><code>派生检查</code>沿 parentID 上溯算出当前深度（默认上限 1），校验 agent 模式，再以目标 agent ID 为资源检查 subagent 权限。</span></li><li><span><code>创建 child</code>创建或复用带 parentID 的子 Session。新 child 默认继承父 Session 的 Location 与显式会话权限。</span></li><li><span><code>立刻返回</code>工具先受理 child 的输入，交给专门的后台 Job，马上把 child ID 返回给父 Step。</span></li><li><span><code>子任务结算</code>结算和待交付报告在同一个事务里写入。</span></li><li><span><code>报告入父 Inbox</code>报告以带稳定通知 ID 的合成输入写入父 Inbox，父 Inbox 受理之后，才确认这份报告。</span></li><li><span><code>进入父历史</code>到下一个安全边界，报告才进入父历史。父会话有待提交的 revert 时，报告仍可入队，但暂缓唤醒。</span></li></ol></article>
-      <div class="prose" data-reveal><p><strong>先猜：</strong>“子会话 · depth 1 + 最大深度 1”，还能再派生吗？改成最大深度 2，派生权限选“需要审批”呢？</p></div>
-      <div class="machine" id="oc-subagent" data-reveal><div class="machine-bar"><span class="title"><span class="led"></span><strong>子代理派生实验台</strong></span><span class="label-mono" data-status>选择 3 个维度</span></div><div class="machine-body sim-layout"><div><div class="sim-group" data-parentgrp><span class="label-mono">01 · 当前会话</span><div class="seg-row"><button class="cbtn" type="button" data-v="root" aria-pressed="false">根会话 · depth 0</button><button class="cbtn" type="button" data-v="child" aria-pressed="false">子会话 · depth 1</button></div></div><div class="sim-group" data-budgetgrp><span class="label-mono">02 · 深度预算</span><div class="seg-row"><button class="cbtn" type="button" data-v="one" aria-pressed="false">最大深度 1</button><button class="cbtn" type="button" data-v="two" aria-pressed="false">最大深度 2</button></div></div><div class="sim-group" data-grantgrp><span class="label-mono">03 · 派生权限</span><div class="seg-row"><button class="cbtn" type="button" data-v="allow" aria-pressed="false">允许选定 agent</button><button class="cbtn" type="button" data-v="deny" aria-pressed="false">拒绝选定 agent</button><button class="cbtn" type="button" data-v="ask" aria-pressed="false">需要审批</button></div></div></div><div><div class="verdict-badge" data-verdict="ask"><span data-verdict-label aria-live="polite">等待选择</span></div><ol class="trace-list" data-trace><li>先看深度，再看父调用的 subagent 权限。</li></ol></div></div></div>
-      <ol class="kp-list" data-reveal>
-        <li data-no="01"><span><strong>派生检查</strong>　先看当前嵌套深度和 agent 模式，再以目标 agent ID 为资源检查 <code>subagent</code> 权限。默认深度上限为 1。</span></li>
-        <li data-no="02"><span><strong>继承边界</strong>　新 child 默认继承父 Session 的 Location 与显式会话权限。子会话用自己的 agent 和会话规则裁决工具。</span></li>
-        <li data-no="03"><span><strong>向父报告</strong>　结算和报告入待发队列同事务写入，父 Inbox 受理后才确认该报告。父会话有待提交 revert 时仍可入队，暂缓唤醒。</span></li>
-      </ol>
-      <div class="prose" data-reveal><p><strong>看完注意：</strong>深度 1 遇上上限 1，在创建或复用子会话之前就失败了。上限改成 2、权限选“需要审批”，就停在“等待派生审批”，获批才启动子任务。全部放行时，trace 的最后三行依次对应上面 trace 的第 2 步、第 3 步和第 4 到 6 步。</p><h3>为什么报告要走父 Inbox</h3><p>子任务完成时，父会话可能正在一个 Step 中间，也可能早已空闲。直接把结果塞进父历史，要么打断正在进行的 Step，要么没人去唤醒它。走父 Inbox，就和普通用户输入一样：先受理，到安全边界再交付。</p><p>稳定的通知 ID 还让补投变得安全：进程如果在“写入待交付报告”和“父 Inbox 受理”之间退出，可以用同一个 ID 再投一次，父会话不会收到两份。另外记住，子会话用自己的 agent 和会话规则裁决后续工具，父会话的批准不会自动带过去。</p></div>
-      <div class="decision" data-reveal><span class="label-mono">小结 · 30 秒自测</span><p>父 Step 已完成、子 Job 才完成。哪一条输入路径能让父会话再看到结果？</p><p><strong>带走一句话：</strong>child ID 只是任务凭证；结果走父 Inbox，到下一个安全边界才进入父历史。</p></div>
-      <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/subagent-depth.ts">深度判定</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/tool/plugin/subagent.ts#L101-L186">派生权限与子 Session</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/tool/plugin/subagent.ts#L187-L223">后台 Job 入口</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session.ts#L296-L322">新子会话配置</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/execution/subagent-report.ts#L72-L130">完成报告与唤醒</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/execution/subagent-report.ts#L146-L199">事务与待发报告</a></p></details>
-    </div></section>
-
-    <section class="chapter shell" id="models" data-spy>
-      <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 09 · ONE RUNNER, DIFFERENT PROVIDERS</span><p class="chapter-maxim"><span class="maxim-no">心法 09</span><span class="maxim-text">Provider 怎么变，客户端的 SSE 不变</span></p><h2>换了模型，为什么工具和故障方式都变了？</h2><p class="lede">你把模型从一个常规模型换成 GPT 系，编辑工具换了名字，出错时的样子也变了：有时输出被截断，有时流不完整。直觉上，Runner 一定为每家 Provider 写了一套逻辑。其实 Runner 只有一套，它从 @opencode/ai 读统一的流事件。变的是模型目录选中的模型、变体和工具策略，以及这次请求走的传输路径。换模型之后，你按什么顺序核对这些差异？</p></header>
-      <article class="lesson-brief" data-reveal><span class="label-mono">换到 GPT 系 · 一次请求</span><h3>先查选中了什么，再查走了哪条路。</h3><ol class="source-route"><li><span><code>模型选择</code>从模型目录选出 Session 显式指定的模型、agent 偏好或可用的回退，解析模型 ID、variant 和路由。</span></li><li><span><code>工具策略</code>模型 ID 符合策略时提供 patch，隐藏 edit 和 write；权限名仍叫 edit。</span></li><li><span><code>传输</code>模型与配置允许时，使用会话的 Provider WebSocket。建立连接失败，本会话就固定回退到 HTTP，直到连接所有者重建，例如服务重启或会话迁移。</span></li><li><span><code>统一事件</code>会话 Runner 用 LLMClient.stream 读统一的流事件。每个逻辑 Step 以单次模型调用组织，重试按自己的边界重新尝试。</span></li><li><span><code>按信号定位</code>unknown 归为不完整的流；length 走单独的输出续跑路径。</span></li></ol></article>
-      <div class="prose" data-reveal><p><strong>先猜：</strong>“会话 WebSocket”连接失败一次，之后会一直用 HTTP 吗？TUI 接收聊天增量的方式会不会跟着变？</p></div>
+      <div class="prose" data-reveal id="compaction">
+        <h3>压缩不删原文，只在消息流里打一个标记</h3>
+        <p>压缩有三个入口。手动压缩作为控制项写进收件箱，默认 steer，在下一个安全边界执行。自动压缩在每次请求前，按当前请求的估计和模型可用的输入窗口留出空间。溢出恢复是兜底：Provider 在输出开始前拒绝了过长的请求，Step 可以做一次 overflow 压缩，再重新构造请求；配置关闭自动压缩时，这条恢复也一起关闭。</p>
+        <p>关键在于压缩完成后的样子。消息表里的原文一条不删；压缩只是消息流里的一个标记，历史从最新可用的那个标记读起。标记有两种。<strong>可移植摘要</strong>压缩旧历史、保留近期上下文，任何模型都能用。<strong>原生窗口</strong>来自支持原生压缩的模型，是那个模型自己的压缩结果，只有 Provider ID 和模型 ID 都相同、而且窗口能解码时才能重放。换了模型，这个窗口读不懂，OpenCode 就跳过它，退回更早一个可用的标记，从那里把保留的原文重新展开。开头那次输入暴涨，多半就发生在这里。</p>
+      </div>
+      <div class="cx-insight" data-reveal>
+        <p>在 OpenCode 里，压缩更像书签而不是改写。书签可以挪：换了读不懂原生窗口的模型，书签往回退，原文还在，会话照样能继续，只是这一步的输入突然变长。如果压缩是删除式的，换模型要么不可能，要么只能拿一份旧模型专用的压缩结果硬塞给新模型。</p>
+        <p>指令更新和压缩在这里接上了：压缩完成时推进指令 epoch，新的基线吸收旧的更新通知。重新展开历史时，被跳过的原生检查点不算文字摘要，它之前的原始记录照样可用。</p>
+      </div>
+      <div class="prose" data-reveal id="models">
+        <h3>换模型时，什么跟着变</h3>
+        <p>换模型牵动三处，前两处你已经见过：工具快照会换掉编辑工具，原生压缩窗口可能失效。第三处是模型请求本身。Runner 从模型目录里选出会话显式指定的模型、agent 的偏好或可用的回退，解析出模型 ID、variant 和路由；然后通过 <code>@opencode/ai</code> 的 <code>LLMClient.stream</code> 读一套统一的流事件。各家 Provider 的差异在这一层被规范化，工具调用和下一个 Step 仍由同一个 Runner 驱动，循环里没有为某一家写的分支。</p>
+        <p>传输也可能不同。模型和配置允许时，会话会用一条到 Provider 的 WebSocket；建立连接失败一次，这个会话就固定回退到 HTTP，直到连接的所有者被重建，比如服务重启或会话迁移。这条 WebSocket 位于服务和 Provider 之间，客户端收事件用的 SSE 完全不受影响。</p>
+      </div>
       <div class="machine" id="oc-models" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>模型请求交换台</strong></span><span class="label-mono" data-status>选择请求场景</span></div><div class="machine-body surface-layout"><div class="surface-choices"><button class="cbtn" type="button" data-key="compatible" aria-pressed="false">常规 HTTP 路由</button><button class="cbtn" type="button" data-key="patch" aria-pressed="false">GPT 系 patch 路由</button><button class="cbtn" type="button" data-key="websocket" aria-pressed="false">会话 WebSocket</button></div><dl class="surface-detail" data-detail aria-live="polite"><div><dt>观察点</dt><dd>观察模型能力、编辑工具和传输分别在哪一层生效。</dd></div></dl></div></div>
-      <ol class="kp-list" data-reveal>
-        <li data-no="01"><span><strong>统一流事件</strong>　会话 Runner 使用 <code>@opencode/ai</code> 的 <code>LLMClient.stream</code>。每个逻辑 Step 以单次模型调用组织，重试按自己的边界重新尝试。</span></li>
-        <li data-no="02"><span><strong>两条传输路径</strong>　模型传输启用会话 WebSocket 时，尝试连接失败会把本会话固定到 HTTP，直到连接所有者重建，例如服务重启或会话迁移。UI 的服务器 SSE 独立运行。</span></li>
-        <li data-no="03"><span><strong>按信号定位错误</strong>　<code>unknown</code> 归为不完整流。 <code>length</code> 走单独输出续跑路径。</span></li>
-      </ol>
-      <div class="prose" data-reveal><p><strong>看完注意：</strong>回退到 HTTP 会一直持续到连接所有者重建，比如服务重启或会话迁移。这条 WebSocket 位于服务端和模型 Provider 之间；客户端的服务器 SSE 独立运行，TUI 的接收方式不变。</p><h3>为什么 Runner 只认统一事件</h3><p>工具调用和下一个 Step 都由会话 Runner 驱动。如果 Runner 直接读各家 Provider 的原始流，每加一家 Provider，循环里就多一套分支，工具和续跑逻辑也要跟着复制。把差异规范化在边上，循环只有一份，你排查时也只需要看一套事件。</p></div>
-      <div class="decision" data-reveal><span class="label-mono">小结 · 30 秒自测</span><p>如果 WebSocket 降级到 HTTP，TUI 会改用 HTTP 轮询接收聊天增量吗？</p><p><strong>带走一句话：</strong>换模型先查目录选中的模型、变体和工具策略，再查这次请求的传输；Provider 连接怎么变，客户端的 SSE 都不受影响。</p></div>
-      <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/runner/model.ts#L88-L127">模型选择</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/ai/README.md">AI 包与统一事件</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/model-request.ts#L412-L442">可选模型传输</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/runner/step.ts#L293-L335">Step 响应</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/runner/llm.ts#L329-L386">输出上限恢复</a></p></details>
+      <div class="prose cx-cost" data-reveal>
+        <h3>代价</h3>
+        <p>规则更新在下一次压缩前以增量形式出现，模型同时看到旧基线和一条更新通知，要靠它自己把两者合起来理解。换模型可能让某一步的输入突然变长，成本和延迟跟着跳一下。会话钩子还能改写本次请求的 system、消息和工具，所以核对模型实际收到了什么，要一直看到钩子之后。</p>
+      </div>
+      <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“切换模型之后，下一次请求的输入 token 明显回升，先查什么？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">先看最新的压缩标记是不是原生窗口，以及它记录的 Provider ID、模型 ID 和新模型是否一致。不一致时，这个窗口被跳过，历史退回更早一个可用的标记，保留的原文被重新展开，输入自然变长。接着再比较这一次请求的估计和自动压缩的预留：新模型的窗口足够小时，下一次请求前会再压缩一次。</div></details></div></div>
+      <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/context.ts#L148-L225">指令来源与排序</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/system-prompt.ts">系统文本渲染</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/model-request.ts#L111-L140">基础 transcript</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/instruction-state.ts#L38-L58">指令更新冻结文本</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/runner/llm.ts#L227-L236">每步准备指令状态</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/instruction-state.ts#L126-L142">推进指令 epoch</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/protocol/src/groups/session.ts#L444-L459">手动压缩契约</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/compaction.ts#L298-L337">压缩选择</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/compaction.ts#L1120-L1174">窗口预留</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/history.ts#L40-L53">原生窗口身份</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/history.ts#L194-L239">从标记读起与回退</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/runner/model.ts#L88-L127">模型选择</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/model-request.ts#L412-L442">可选模型传输</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/model-transport.ts#L295-L363">会话 WebSocket 与回退</a></p></details>
+      <p class="lesson-result" data-reveal><strong>本章小结：</strong>请求按基础 system、指令基线、历史、工具快照排列，越靠前越稳定。规则变化以冻结文本追加进历史，压缩完成时推进 epoch。压缩不删原文，只打标记；原生窗口只给同一个模型重放，换模型就退回更早的标记重新展开。</p>
     </section>
 
-    <section class="chapter band-deep" id="extensions" data-spy><div class="shell">
-      <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 10 · WHO OWNS THE EXTENSION?</span><p class="chapter-maxim"><span class="maxim-no">心法 10</span><span class="maxim-text">先想清改模型读到的，还是宿主执行的</span></p><h2>加一个扩展，要改工具、提示词，还是执行边界？</h2><p class="lede">你想让 Agent 遵守团队的发布流程。可以写成一个技能，可以加一条项目指令，可以写个插件挂钩子，也可以接一个 MCP 服务器。直觉上哪个都行，挑最熟的就好。可它们改变的东西不同：有的只改模型读到什么，有的改宿主实际执行什么。选错了层，要么模型知道却做不到，要么能做却没人告诉模型。“发布前必须先跑检查脚本”这条要求，你会放在哪一层？</p></header>
-      <article class="lesson-brief" data-reveal><span class="label-mono">四种扩展 · 各进哪一层</span><h3>先问：要改模型读到什么，还是改宿主执行什么？</h3><ol class="source-route"><li><span><code>项目指令与技能</code>指令进入上下文来源，显式的技能选择在 prompt 准备时解析。它们改变的是模型读到什么。</span></li><li><span><code>Session 命令</code>命令入口把会话 ID、结构化输入与投递模式交给 Location 上已注册的命令。直接的 /shell 是另一个入口，和模型在 Step 里调用工具是两条路径。</span></li><li><span><code>插件</code>Location 插件可以注册服务和工具。session.context 改本次请求的视图，tool.execute.before 在调用之前介入。</span></li><li><span><code>MCP</code>远端能力带命名空间接入同一个工具注册表，执行前单独做权限断言。</span></li><li><span><code>冷启动</code>服务器目录查询按当时已加载的内容响应，冷启动时可能暂缺条目；Runner 与 Core 的命令执行，可以在各自的准备阶段等待 Location 激活。</span></li></ol></article>
-      <div class="prose" data-reveal><h3>按“改什么”选层</h3><p>回到开头那条要求。如果它只是提醒，写成项目指令或技能就够了：模型读到后会照做，但没有东西强制它。如果它必须每次都发生，就要落到执行侧，比如在调用之前介入的钩子。前者改变模型的判断，后者改变宿主的行为。</p><p>选层还决定排查从哪里开始。一个工具在冷启动目录里暂时没出现，先看插件有没有激活、会话的工具快照里有没有它，而不是先去改权限规则。</p></div>
-      <ol class="kp-list" data-reveal>
-        <li data-no="01"><span><strong>插件加载</strong>　服务器目录查询使用当前已加载的内容，冷启动允许暂缺条目。Runner 与 Core 的命令执行可在各自准备阶段等待 Location 激活。</span></li>
-        <li data-no="02"><span><strong>提示词与命令</strong>　prompt 准备解析显式技能选择。Session 命令入口把会话 ID、结构化输入与投递模式交给已注册命令。直接 Shell 又有自己的执行入口。</span></li>
-        <li data-no="03"><span><strong>工具扩展</strong>　插件工具和 MCP 使用注册表和权限边界。<code>session.context</code> 与 <code>tool.execute.before</code> 分别对应本次视图和调用前。</span></li>
-      </ol>
-      <div class="decision" data-reveal><span class="label-mono">小结 · 30 秒自测</span><p>一个工具在冷启动目录中暂时没出现。你会先看插件激活、会话工具快照，还是直接重做权限规则？</p><p><strong>带走一句话：</strong>技能和指令改模型读到什么，插件钩子和工具改宿主执行什么；先想清楚要改哪一边，再选扩展。</p></div>
-      <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/AGENTS.md#plugin-loading">插件加载约定</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/runner/llm.ts#L63-L225">执行激活点</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/prompt.ts#L34-L90">技能准备</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/command.ts">会话命令入口</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/tool/mcp.ts#L43-L83">MCP 接入</a></p></details>
-    </div></section>
-
-    <section class="chapter shell" id="governance" data-spy>
-      <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 11 · WHICH BUDGET WAS EXHAUSTED?</span><p class="chapter-maxim"><span class="maxim-no">心法 11</span><span class="maxim-text">停了，先问哪笔预算用完</span></p><h2>这次消耗的是模型预算、工具输出还是重试次数？</h2><p class="lede">一个长任务停了下来。日志里有一条错误，可你不确定是哪一种预算用完了：模型走到了步数上限？工具输出太长被截断？Provider 重试次数耗尽？还是服务重启后恢复次数超了？直觉上，“停了”就是“出错了”，重试一下就好。可这几种限制各有自己的处理路径，盲目重试只会再撞一次同一堵墙。步数到了上限，模型最后那次请求里，还带着工具定义吗？</p></header>
-      <article class="lesson-brief" data-reveal><span class="label-mono">四种预算 · 各自的信号</span><h3>先查最后触发的是哪一种限制。</h3><ol class="source-route"><li><span><code>步数 · agent.steps</code>达到阈值后，请求追加收尾提示并设置 toolChoice: none。工具定义仍随请求发送，以维护缓存前缀；本地执行器也会拒绝这一步的工具请求。新输入交付会重置本轮步数。</span></li><li><span><code>Provider 重试</code>走重试政策与 hook，发布 session.retry.scheduled 调度事件。</span></li><li><span><code>输出续写</code>最近三条用户或助手消息都是以 length 终止的助手消息时，输出续写路径失败，报输出上限错误。</span></li><li><span><code>重启恢复</code>托管服务启动时扫描未释放的本地执行 claim，恢复前累计持久的重启次数，超出预算就写失败终态。</span></li><li><span><code>工具输出</code>文本超过默认 2,000 行或 50 KiB 时按配置截断，返回预览与留存文件路径。</span></li></ol></article>
-      <div class="prose" data-reveal><h3>为什么最后一步还带着工具定义</h3><p>步数到顶时，系统要的是“这一步别再调工具”，而不是“换一份请求”。去掉工具定义会改变请求前缀，缓存就失效了；所以定义照发，用 toolChoice: none 告诉模型不要调用，本地执行器再兜一层底。</p><p>恢复要分清保住的是什么。恢复标记保住的是执行恢复资格，不是外部副作用：Runner 会把旧历史里仍在 streaming 或 running 的工具调用结算为中断，可如果那个工具已经写了外部系统，避免重复提交要靠工具自己的幂等设计。工具输出的截断也是另一笔账：模型上下文和磁盘留存是两个预算。</p></div>
-      <ol class="kp-list" data-reveal>
-        <li data-no="01"><span><strong>步数阈值</strong>　达到 <code>agent.steps</code> 时追加收尾提示并设置 <code>toolChoice: none</code>。工具定义仍随最终请求发送，本地执行器也会拒绝调用。</span></li>
-        <li data-no="02"><span><strong>三类恢复</strong>　Provider 重试发布调度事件。最近三条用户或助手消息均为 <code>length</code> 终止的助手消息时，输出续写路径失败。托管服务重启时会在恢复前累计本地执行 claim 的尝试次数。</span></li>
-        <li data-no="03"><span><strong>工具输出</strong>　文本按配置截断，默认 2,000 行或 50 KiB。返回预览与留存路径。</span></li>
-      </ol>
-      <div class="decision" data-reveal><span class="label-mono">小结 · 30 秒自测</span><p>恢复标记保住的是执行恢复资格。若工具写外部系统，怎样防止恢复时重复提交？</p><p><strong>带走一句话：</strong>“停了”先问是哪笔预算用完：步数、重试、续写、重启，各有信号和出路；恢复保住的是资格，不是外部副作用。</p></div>
-      <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/runner/llm.ts#L237-L283">最终 Step 的工具选择</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/runner/retry.ts">重试政策</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/runner/llm.ts#L329-L386">输出上限</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/execution/restart.ts#L38-L114">重启恢复</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/runner/llm.ts#L390-L443">遗留调用结算</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/tool-output.ts#L13-L106">工具输出留存</a></p></details>
+    <!-- ============ 07 子代理 ============ -->
+    <section class="chapter shell" id="subagent" data-spy>
+      <header class="chapter-head" data-reveal>
+        <span class="label-mono">DESIGN 06 · SUBAGENTS ARE SESSIONS</span>
+        <p class="chapter-maxim"><span class="maxim-no">心法 07</span><span class="maxim-text">子代理也是会话，结果走父收件箱</span></p><h2>子代理是另一个会话，结果从父收件箱回来</h2>
+        <p class="lede">父代理调用 subagent 工具派出一个子任务，几乎立刻就拿回一个 child ID，然后接着干自己的事。二十分钟后子任务做完了，这时父会话可能正在跑一个 Step，可能早就空闲了，服务甚至刚刚重启过。结果怎样才能不丢、不重，也不打断父会话？</p>
+      </header>
+      <div class="prose" data-reveal>
+        <h3>朴素做法的问题：要么阻塞，要么硬塞</h3>
+        <p>最简单的子代理是一次阻塞调用：父代理一直等，直到子代理返回结果。父的时间全浪费在等待上。反过来让子代理异步跑，完成时直接把结果塞进父的消息数组，又会在父 Step 中途改写历史；父如果已经空闲，没人去唤醒它；进程要是恰好在中间死掉，结果就丢了。</p>
+        <h3>OpenCode 的做法：子代理是一个普通的 Session</h3>
+        <p>派生之前先做三项检查：沿 parentID 往上数出当前深度，默认上限是 1，可以用 <code>experimental.subagent_depth</code> 调大；目标 agent 不能是只能当主 agent 的模式；再以目标 agent 的 ID 作为资源，走一次 <code>subagent</code> 权限，它和其他工具一样可以 ask、可以保存 always。</p>
+        <p>检查通过，就创建或复用一个子 Session，复用时它必须是当前会话的孩子。新的子会话继承父会话的位置和显式会话权限；模型按“调用时显式指定、子 agent 的配置、父会话的模型”的顺序选。然后，任务作为一条普通的 prompt 写进<strong>子会话的收件箱</strong>，交给一个后台 Job 去推进，工具立刻把 child ID 返回给父 Step。subagent 工具自己永远直接公布，不会被收进 Code Mode 的目录。</p>
+        <p>回程同样走收件箱。子会话这一轮执行结束时，结算事件和一条<strong>待发报告</strong>在同一个事务里提交。随后，报告作为一条 synthetic 输入、以 steer 方式、带着一个稳定的通知 ID 写进<strong>父会话的收件箱</strong>，父收件箱受理之后，这份报告才被确认。父会话有待提交的 revert 时，报告照样入队，但暂不唤醒它。</p>
+      </div>
+      <figure class="cx-figure" data-reveal>
+        <svg viewBox="0 0 720 262" role="img" aria-labelledby="oc-sub-title">
+          <title id="oc-sub-title">子代理的往返：任务写进子收件箱，报告写进父收件箱</title>
+          <defs>
+            <marker id="oc-sub-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrow-head" d="M0 0 L10 5 L0 10 z"/></marker>
+            <marker id="oc-sub-arrow-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrow-head-accent" d="M0 0 L10 5 L0 10 z"/></marker>
+          </defs>
+          <text class="t-mono" x="10" y="20">父会话</text>
+          <rect class="box" x="10" y="30" width="150" height="54" rx="8"/><text class="t-strong" x="24" y="53">父 Step</text><text class="t-small" x="24" y="72">调用 subagent 工具</text>
+          <text class="t-small" x="190" y="54">立刻拿回 child ID，</text><text class="t-small" x="190" y="72">父会话继续，不阻塞</text>
+          <rect class="box-accent" x="540" y="30" width="170" height="54" rx="8"/><text class="t-strong" x="554" y="53">父收件箱</text><text class="t-small" x="554" y="72">下个 Step 边界交付</text>
+          <text class="t-mono" x="10" y="150">子会话</text>
+          <path class="edge" d="M85 84 C85 130 130 150 166 176" marker-end="url(#oc-sub-arrow)"/>
+          <text class="t-small" x="100" y="124">检查通过后</text>
+          <rect class="box" x="170" y="160" width="140" height="54" rx="8"/><text class="t-strong" x="184" y="183">子收件箱</text><text class="t-small" x="184" y="202">任务是一条 prompt</text>
+          <path class="edge" d="M310 187 H326" marker-end="url(#oc-sub-arrow)"/>
+          <rect class="box" x="330" y="160" width="130" height="54" rx="8"/><text class="t-strong" x="344" y="183">后台 Job</text><text class="t-small" x="344" y="202">子会话自己执行</text>
+          <path class="edge" d="M460 187 H476" marker-end="url(#oc-sub-arrow)"/>
+          <rect class="box-soft" x="480" y="160" width="230" height="54" rx="8"/><text class="t-strong" x="494" y="183">结算 + 待发报告</text><text class="t-small" x="494" y="202">同一个事务提交</text>
+          <path class="edge-accent" d="M625 160 V88" marker-end="url(#oc-sub-arrow-a)"/>
+          <text class="t-small" x="616" y="118" text-anchor="end">带稳定通知 ID 受理</text><text class="t-small" x="616" y="136" text-anchor="end">synthetic · steer</text>
+          <text class="t-small" x="10" y="248">进程若在“写好待发报告”和“父收件箱受理”之间退出，重启后用同一个通知 ID 补投，父收件箱认得出重复。</text>
+        </svg>
+        <figcaption>父对子说话，是往子收件箱里写一条 prompt；子对父汇报，是往父收件箱里写一条 synthetic 输入。</figcaption>
+      </figure>
+      <div class="cx-insight" data-reveal>
+        <p>子代理在 OpenCode 里没有专门的通信通道。第二章那套受理、交付、边界规则被原封不动地复用了两次：一次是父把任务交给子，一次是子把结果交还给父。报告按 steer 交付，所以它不会打断父的 Step，只会在下一个边界进入父的历史；父空闲时，它像任何一条新输入一样唤醒父会话。</p>
+        <p>不丢、不重靠的是两个小设计的组合：待发报告和结算同一事务提交，所以“子任务做完了”和“有一份报告要送”要么一起成立，要么都不成立；通知 ID 是稳定的，所以补投多少次，父收件箱都只收下一份。</p>
+      </div>
+      <div class="prose" data-reveal><p>下面的派生实验台有三个维度。先选“子会话 · depth 1”加“最大深度 1”，看能不能再派生；再把深度上限改成 2，派生权限选“需要审批”。</p></div>
+      <div class="machine" id="oc-subagent" data-reveal><div class="machine-bar"><span class="title"><span class="led"></span><strong>子代理派生实验台</strong></span><span class="label-mono" data-status>选择 3 个维度</span></div><div class="machine-body sim-layout"><div><div class="sim-group" data-parentgrp><span class="label-mono">01 · 当前会话</span><div class="seg-row"><button class="cbtn" type="button" data-v="root" aria-pressed="false">根会话 · depth 0</button><button class="cbtn" type="button" data-v="child" aria-pressed="false">子会话 · depth 1</button></div></div><div class="sim-group" data-budgetgrp><span class="label-mono">02 · 深度预算</span><div class="seg-row"><button class="cbtn" type="button" data-v="one" aria-pressed="false">最大深度 1</button><button class="cbtn" type="button" data-v="two" aria-pressed="false">最大深度 2</button></div></div><div class="sim-group" data-grantgrp><span class="label-mono">03 · 派生权限</span><div class="seg-row"><button class="cbtn" type="button" data-v="allow" aria-pressed="false">允许选定 agent</button><button class="cbtn" type="button" data-v="deny" aria-pressed="false">拒绝选定 agent</button><button class="cbtn" type="button" data-v="ask" aria-pressed="false">需要审批</button></div></div></div><div><div class="verdict-badge" data-verdict="ask"><span data-verdict-label aria-live="polite">等待选择</span></div><ol class="trace-list" data-trace><li>先看深度，再看父调用的 subagent 权限。</li></ol></div></div></div>
+      <div class="prose cx-cost" data-reveal>
+        <h3>代价</h3>
+        <p>父拿到的只是凭证，结果最早要到父的下一个 Step 边界才进入历史；父若在等一个审批，报告也得一起等。子会话用自己的 agent 和会话规则裁决后续工具，父会话批准过的东西不会自动带过去，子代理可能在同一个操作上再弹一次审批。默认深度上限是 1，子代理默认不能再派子代理。</p>
+      </div>
+      <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“父 Step 早已结束，子任务这时才完成，父会话怎样看到结果？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">子会话结算时，待发报告与结算同一事务写入；随后报告作为带稳定通知 ID 的 synthetic 输入、以 steer 方式写进父收件箱，并唤醒父会话（父有待提交的 revert 时暂不唤醒）。父的 Runner 在边界交付这条输入，结果进入父历史。中途进程退出时，重启后用同一个通知 ID 补投，不会产生第二份。</div></details></div></div>
+      <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/subagent-depth.ts">深度判定</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/tool/plugin/subagent.ts#L101-L186">派生检查与子 Session</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/tool/plugin/subagent.ts#L187-L223">子收件箱与后台 Job</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session.ts#L296-L322">新子会话继承</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/execution/subagent-report.ts#L75-L130">报告写进父收件箱与唤醒</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/execution/subagent-report.ts#L146-L199">结算与待发报告同事务</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/subagent-completion.ts#L57-L86">通知 ID 与确认</a></p></details>
+      <p class="lesson-result" data-reveal><strong>本章小结：</strong>子代理是另一个 Session。派生前查深度、agent 模式和 subagent 权限；任务写进子收件箱交给后台 Job，父立刻拿到 child ID。结算与待发报告同事务提交，报告带稳定通知 ID 以 steer 写进父收件箱，在下一个边界进入父历史。</p>
     </section>
 
-    <section class="chapter band-edge" id="practice" data-spy><div class="shell">
-      <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 12 · DIAGNOSE FROM STATE</span><p class="chapter-maxim"><span class="maxim-no">心法 12</span><span class="maxim-text">“卡住”不是证据</span></p><h2>“Agent 卡住了”，最后一个可验证事件是什么？</h2><p class="lede">用户说：“Agent 卡住了。”这句话本身不是证据。直觉上，你会去翻最近的日志，找一条看起来像错误的东西。可“卡住”可能停在任何一个边界：输入受理了却没交付，模型流开始了却没结束，工具在等审批，或者服务重启后工具一直没结算。你第一步记下哪两个 ID？然后从哪个边界开始往下查？</p></header>
-      <article class="lesson-brief" data-reveal><span class="label-mono">“TUI 卡住不出字” · 逐边界排查</span><h3>找到最后一条可验证的事件，再问下一条为什么没来。</h3><ol class="source-route"><li><span><code>记 ID</code>记下 Session ID 和用户输入 ID。</span></li><li><span><code>Inbox</code>读 Inbox，确认受理和交付。已受理、未交付，查 delivery 模式、当前 Step 和控制项。</span></li><li><span><code>Step 事件</code>核对 session.step.started、session.step.streamed 和终态。</span></li><li><span><code>流读完，没结算</code>查待批请求；在等重试，就查 retry 时间。</span></li><li><span><code>文字出现过又消失</code>SSE 上出现过、重连后不见了，查持久的 session.text.ended 和会话投影。</span></li></ol></article>
-      <div class="prose" data-reveal><p><strong>先猜：</strong>“同类操作反复审批”和“恢复后工具未结算”，各自该先查哪份状态？先猜，再点症状。</p></div>
-      <div class="machine" id="oc-atlas" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>症状定位器</strong></span><span class="label-mono" data-status>选择症状</span></div><div class="machine-body atlas-layout"><div class="atlas-choices"><button class="layer-row" type="button" data-key="stuck" aria-pressed="false">TUI 卡住不出字</button><button class="layer-row" type="button" data-key="approve" aria-pressed="false">同类操作反复审批</button><button class="layer-row" type="button" data-key="dumb" aria-pressed="false">换模型后提示词变长</button><button class="layer-row" type="button" data-key="model" aria-pressed="false">恢复后工具未结算</button></div><div class="atlas-detail" data-detail><h3>这个症状先查哪个边界？</h3><p>先猜，再点击：答案会给出应先核对的会话状态。</p></div></div></div>
-      <div class="prose" data-reveal><p><strong>看完注意：</strong>反复审批先查这次请求的资源和保存字段：没有可保存资源时，always 只完成本次，这正是第 5 章开头的情形。恢复后工具未结算，先用 Step 与工具终态确认是不是卡在旧记录清理，再核对外部工具实际有没有提交。下面三道题，先写下你的答案再展开。</p></div>
-      <div class="interview" data-reveal><h4>面试题 · 服务重启后，怎样交付可靠的工具会话？</h4><div class="qa">
-        <details><summary>请求已经受理，能否安全重试？</summary><div class="ans"><p>复用同一 Session 和用户输入 ID，受理层返回首次受理结果。把入队和交付分别建模。工具的外部副作用需有自己的幂等键或提交记录。</p></div></details>
-        <details><summary>前端断线，怎样恢复成正确的状态？</summary><div class="ans"><p>重新订阅实时流并读取会话、待审批快照，再按 Session 与消息 ID 合并。启用了事件留存的服务可从最后处理的 aggregate 序号补读原始持久事件。完整文字以文本终态的投影为准。</p></div></details>
-        <details><summary>Provider 表示 stop，怎样验证会话为何继续？</summary><div class="ans"><p>确认 Step 有没有记录本地工具调用，工具是否结算。再检查 Inbox 中的 steer、queue 与控制项。模型无需续跑时，Runner 依然会检查边界上的新工作。</p></div></details>
-      </div></div>
-      <ol class="kp-list" data-reveal>
-        <li data-no="01"><span><strong>已受理，未交付</strong>　查 Inbox、delivery 模式、当前 Step 和执行状态。</span></li>
-        <li data-no="02"><span><strong>已开始，无文本或终态</strong>　区分 SSE 断线、模型流未结束、工具仍执行或等待权限。逐层对照查询接口。</span></li>
-        <li data-no="03"><span><strong>有结果，后续行为异常</strong>　比较历史压缩边界、本次工具快照、模型 variant 和请求 hook。</span></li>
-      </ol>
-      <div class="decision" data-reveal><span class="label-mono">小结 · 30 秒自测</span><p>任选一个症状，写出观察到的最后边界、应出现的下一事件，以及能区分两条失败路径的证据。</p><p><strong>带走一句话：</strong>“卡住”不是证据；记下 Session ID 和输入 ID，找到最后一条可验证的事件，再问下一条为什么没来。</p></div>
-      <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/protocol/src/groups/session.ts#L545-L584">Inbox 查询和控制</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/schema/src/session-event.ts#L333-L440">Step 与文字事件</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/protocol/src/groups/permission.ts#L114-L160">待批请求</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/protocol/src/groups/session.ts#L658-L677">持久日志</a></p></details>
-    </div></section>
+    <!-- ============ 08 失败与全貌 ============ -->
+    <section class="chapter shell" id="practice" data-spy>
+      <header class="chapter-head" data-reveal>
+        <span class="label-mono">CLOSING · FAILURE &amp; THE WHOLE PICTURE</span>
+        <p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">恢复靠数据库，不重复靠幂等</span></p><h2>进程死了以后，再回头看全局</h2>
+        <p class="lede">服务在一个长任务中途被系统杀掉。几分钟后它重新启动，那个会话自己接着干了起来，历史里多了一条通知：服务器重启了，从中断的地方继续，不要重复已经完成的工作。它是怎么知道哪个会话没做完的？那条跑到一半的部署命令，会不会再执行一次？</p>
+      </header>
+      <div class="prose" data-reveal>
+        <h3>恢复是数据库的性质，不是关机钩子的功劳</h3>
+        <p>每轮执行开始时，OpenCode 写下一条<strong>执行 claim</strong>，和执行开始事件在同一个事务里提交；只有终态事件才会释放它。正常结束、出错、被用户中断，都会释放 claim；唯一的例外是优雅关机造成的中断，它故意保留 claim，好让下一次启动接着做。于是“有 claim、没终态”就成了一个进程死掉的标志，不管它是崩溃、被 SIGKILL，还是被驱逐。源码注释把这一点说得很清楚：恢复是数据库的性质，而不是一个可能根本来不及运行的关机钩子的功劳。</p>
+        <p>托管服务启动时扫描这些没释放的 claim。恢复之前，先把这一轮的恢复次数持久地加一，这样即使恢复过程中又崩溃，下一次扫描也算得到；超过上限（默认每轮 10 次）就不再恢复，直接写一个失败终态，免得一个反复崩溃的回合在重启之间无限循环。决定恢复时，会话里会多一条 synthetic 通知，也就是开头那句话。Runner 重新开始时，先把旧历史里还停在 streaming 或 running 的工具调用结算成“已中断”，并带上它是否已经执行过的标记；后台的 shell 等任务也各自收到一条重启说明。</p>
+      </div>
+      <div class="cx-insight" data-reveal>
+        <p>OpenCode 在源码注释里把话说得很直白：恢复是<strong>至少一次</strong>的。本地协调能保证同一个会话不会被两条执行同时推进，却保证不了崩溃之后外部副作用不重复。它把能做的都做到了：中断的工具被明确标成中断，带上“是否已执行”的标记，模型收到一条“不要重复”的提示。剩下的，那条部署命令到底有没有生效，只能交给工具自己的幂等设计。</p>
+        <p>对写工具的人，启示很直接：一个有副作用的工具，先想好它被调用两次会怎样。</p>
+      </div>
+      <div class="prose" data-reveal id="governance">
+        <h3>停下来时，先问是哪一笔预算用完了</h3>
+        <p>长任务停下，未必是出错，可能只是某个上限到了，而每种上限有自己的信号和出路，盲目重试只会再撞一次同一堵墙。配置了 <code>agent.steps</code> 时，达到步数的那一步会追加一段收尾提示并设置 <code>toolChoice: none</code>；工具定义仍然随请求发送，为的是保住缓存前缀，本地执行器也会拒绝这一步的工具请求；新输入交付时步数重新计。Provider 的重试走重试策略和钩子，发出 <code>session.retry.scheduled</code>。输出续写有自己的上限：最近三条用户或助手消息都是以 length 结束的助手消息时，报输出上限错误。重启恢复有上面那个次数上限。工具输出则是另一笔账：本地工具的文本超过默认 2,000 行或 50 KiB 时被截断，返回预览和留存文件的路径，模型上下文和磁盘留存是两个预算。</p>
+      </div>
+      <div class="prose" data-reveal>
+        <h3>“卡住了”不是证据</h3>
+        <p>用户说 agent 卡住了，这句话本身不指向任何一层。先记下 Session ID 和用户输入 ID，再找到最后一条可验证的事件，问下一条为什么没来：读收件箱，确认受理和交付；已受理、未交付，查交付方式、当前 Step 和控制项。核对 <code>session.step.started</code>、<code>session.step.streamed</code> 和终态；流读完了却没结算，查待批请求，在等重试就查重试时间。文字在 SSE 上出现过、重连后不见了，查持久的文本终态和会话投影。下面的定位器给四种常见症状各指一个起点。</p>
+      </div>
+      <div class="machine" id="oc-atlas" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>症状定位器</strong></span><span class="label-mono" data-status>选择症状</span></div><div class="machine-body atlas-layout"><div class="atlas-choices"><button class="layer-row" type="button" data-key="stuck" aria-pressed="false">TUI 卡住不出字</button><button class="layer-row" type="button" data-key="approve" aria-pressed="false">同类操作反复审批</button><button class="layer-row" type="button" data-key="dumb" aria-pressed="false">换模型后提示词变长</button><button class="layer-row" type="button" data-key="model" aria-pressed="false">恢复后工具未结算</button></div><div class="atlas-detail" data-detail><h3>这个症状先查哪个边界？</h3><p>点一个症状，这里会给出应当先核对的会话状态。</p></div></div></div>
+      <div class="interview" data-reveal>
+        <span class="label-mono">PROBLEM SET · 服务重启后，怎样交付可靠的工具会话</span>
+        <h4>三道题，先写下你的答案再展开</h4>
+        <div class="qa">
+          <details><summary>请求已经受理，能否安全重试？</summary><div class="ans"><p>复用同一个 Session、同一类条目和同一个输入 ID，受理层返回第一次受理的结果，不会多出一条。入队和交付要分别建模。工具的外部副作用需要自己的幂等键或提交记录，受理层的幂等管不到它。</p></div></details>
+          <details><summary>前端断线，怎样恢复成正确的状态？</summary><div class="ans"><p>重新订阅实时流，读取会话消息和待批快照，按 Session 与消息 ID 合并。开启了事件留存的服务，可以从最后处理的 aggregate 序号补读原始持久事件。完整文字以文本终态的投影为准。</p></div></details>
+          <details><summary>Provider 说 stop 了，会话为什么还在继续？</summary><div class="ans"><p>先确认这个 Step 有没有记录本地工具调用、工具是否已结算，需要回注结果时 Runner 会续跑。再检查收件箱里的 steer、queue 和控制项：模型不需要续跑时，Runner 在空闲边界仍会检查新的输入和适用的 idle hook。</p></div></details>
+        </div>
+      </div>
+      <div class="prose" data-reveal>
+        <h3>回到全局图：OpenCode 强在哪</h3>
+        <p>把前面七章合起来看，OpenCode 的强处不在某个单点技巧，而在第一章那条原则被执行到了每一处：先写进数据库，再去执行。于是每一个问题都有一个唯一的、持久的事实源。</p>
+      </div>
+      <figure class="cx-figure" data-reveal>
+        <svg viewBox="0 0 720 300" role="img" aria-labelledby="oc-recap-title">
+          <title id="oc-recap-title">七个问题分别由谁说了算</title>
+          <defs><marker id="oc-recap-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrow-head-accent" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+          <text class="t-mono" x="30" y="22">问题</text><text class="t-mono" x="300" y="22">谁说了算</text><text class="t-mono" x="560" y="22">不是谁</text>
+          <g><text class="t-strong" x="30" y="56">模型读到这条输入了吗</text><path class="edge-accent" d="M206 52 H288" marker-end="url(#oc-recap-arrow)"/><text x="300" y="56">session.inbox.delivered</text><text class="t-small" x="560" y="56">“已受理”的响应</text></g>
+          <g><text class="t-strong" x="30" y="94">会话现在什么样</text><path class="edge-accent" d="M206 90 H288" marker-end="url(#oc-recap-arrow)"/><text x="300" y="94">服务端的 SQLite 投影</text><text class="t-small" x="560" y="94">某个界面收到的帧</text></g>
+          <g><text class="t-strong" x="30" y="132">模型能用哪些工具</text><path class="edge-accent" d="M206 128 H288" marker-end="url(#oc-recap-arrow)"/><text x="300" y="132">这一步的工具快照</text><text class="t-small" x="560" y="132">配置文件</text></g>
+          <g><text class="t-strong" x="30" y="170">这次操作放不放行</text><path class="edge-accent" d="M206 166 H288" marker-end="url(#oc-recap-arrow)"/><text x="300" y="170">配置规则先于保存的批准</text><text class="t-small" x="560" y="170">上周点过的 always</text></g>
+          <g><text class="t-strong" x="30" y="208">模型看到哪段历史</text><path class="edge-accent" d="M206 204 H288" marker-end="url(#oc-recap-arrow)"/><text x="300" y="208">最新可重放的压缩标记</text><text class="t-small" x="560" y="208">界面上的完整对话</text></g>
+          <g><text class="t-strong" x="30" y="246">子任务的结果在哪</text><path class="edge-accent" d="M206 242 H288" marker-end="url(#oc-recap-arrow)"/><text x="300" y="246">父收件箱里的报告</text><text class="t-small" x="560" y="246">工具返回的 child ID</text></g>
+          <g><text class="t-strong" x="30" y="284">哪个会话要恢复</text><path class="edge-accent" d="M206 280 H288" marker-end="url(#oc-recap-arrow)"/><text x="300" y="284">没释放的执行 claim</text><text class="t-small" x="560" y="284">一个关机钩子</text></g>
+        </svg>
+        <figcaption>七个问题，七个持久的事实源。进程可以死，界面可以断线，模型可以换，事实留在数据库里。</figcaption>
+      </figure>
+      <div class="prose" data-reveal>
+        <p>这让 OpenCode 可以把进程当成可替换的零件：输入先落进收件箱，所以插话不会丢、也不会改写半截请求；状态先落进投影，所以任何界面都能随时加入、断线重连；执行先写 claim，所以进程死了，下一个进程知道从哪里接着做。子代理、压缩、指令更新，也都只是这同一个动作的不同用法。它诚实的地方在于不假装更多：恢复是至少一次的，外部世界的幂等交给工具自己。</p>
+        <p>读下一个 harness 时，可以带着同样的问题去读：新输入从哪扇门进来、什么时候生效；状态活在哪里，界面断线怎样恢复；工具每一步怎样被挑选；审批的顺序是什么，拒绝有几种；压缩删不删原文；子代理怎样回报；进程死了谁来接手。答案不同的地方，就是那个项目的设计取舍。</p>
+      </div>
+      <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/execution.ts#L78-L85">写前 claim</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/execution.ts#L155-L177">关机保留 claim</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/execution/restart.ts#L30-L140">恢复计数、上限与重启通知</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/runner/llm.ts#L420-L443">残留工具调用结算为中断</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/runner/llm.ts#L237-L283">最终 Step 的工具选择</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/runner/step.ts#L119-L126">最终 Step 拒绝执行工具</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/runner/retry.ts">重试政策</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/runner/llm.ts#L329-L386">输出上限</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/tool-output.ts#L13-L106">工具输出留存</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/protocol/src/groups/session.ts#L545-L584">收件箱查询和控制</a> · <a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/protocol/src/groups/permission.ts#L114-L160">待批请求</a></p></details>
+      <p class="lesson-result" data-reveal><strong>课程完成：</strong>执行 claim 和开始事件同事务写入，只有终态释放；重启时按持久计数恢复，残留工具标成中断，外部副作用的不重复交给工具幂等。OpenCode 的六个设计押注，都是“先写进数据库，再去执行”的落地。</p>
+      <section aria-labelledby="oc-glossary-title" data-reveal><h3 id="oc-glossary-title">速查术语</h3><dl class="gloss"><div><dt>Session</dt><dd>跑在服务里的一段会话，所有客户端都只是它的订阅者。</dd></div><div><dt>Inbox</dt><dd>每个会话的持久收件箱，存放用户输入、synthetic 输入、手动压缩和 move，按入队序号排列。</dd></div><div><dt>steer / queue</dt><dd>两种交付方式：steer 在 Step 之间成批交付，queue 在空闲边界逐条交付。</dd></div><div><dt>Step</dt><dd>一次模型调用加上它发起的本地工具的结算；一轮执行由若干 Step 组成。</dd></div><div><dt>投影</dt><dd>“会话现在是什么样”的那几张 SQLite 表，与持久事件的序号在同一事务里更新。</dd></div><div><dt>瞬态事件</dt><dd>文本增量、审批 asked/replied 等只推给在线订阅者、不进事务的事件。</dd></div><div><dt>工具快照</dt><dd>每个 Step 前从注册表截取的、这一步模型可见的工具集合。</dd></div><div><dt>Code Mode</dt><dd>模型写小程序、通过 execute 工具间接调用工具的方式，程序只能经由宿主工具碰外部世界。</dd></div><div><dt>Deferred</dt><dd>需要审批时，工具挂起等待的进程内承诺；答复到来才继续。</dd></div><div><dt>指令 epoch</dt><dd>当前指令基线的起点；压缩完成时推进，新基线吸收之前的更新。</dd></div><div><dt>原生窗口</dt><dd>支持原生压缩的模型保存的压缩结果，只在同一 Provider 与模型上可重放。</dd></div><div><dt>执行 claim</dt><dd>执行开始时与开始事件同事务写入的标记，只有终态释放；残留即表示进程死于中途。</dd></div></dl></section>
+      <section class="source-notes" aria-labelledby="oc-sources-title" data-reveal><span class="label-mono">VERSION BOUNDARY · OPENCODE 73a0eae88de4</span><h3 id="oc-sources-title">继续查证</h3><p>采用 <code>anomalyco/opencode</code> 的 <code>dev</code> 提交 <code>73a0eae88de4</code>，提交时间为 2026-11-21（上游提交时区），该提交未绑定发行标签。课程讲解这一开发快照的会话主链路，版本化接口以固定提交的源码为准。</p><div><a href="https://opencode.ai/docs">OpenCode 文档</a><a href="https://opencode.ai/docs/agents">Agents</a><a href="https://github.com/anomalyco/opencode/commit/73a0eae88de47f10068a0f9dc7a743638fa3d830">固定源码提交</a></div><details class="course-evidence"><summary>源码快照</summary><ul><li><a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/protocol/src/groups/session.ts#L342-L362">Prompt 契约</a></li><li><a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/inbox.ts#L560-L625">收件箱交付规则</a></li><li><a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/runner/llm.ts#L63-L225">会话 Runner</a></li><li><a href="https://github.com/anomalyco/opencode/blob/73a0eae88de47f10068a0f9dc7a743638fa3d830/packages/core/src/session/execution/restart.ts#L30-L122">重启恢复</a></li></ul></details></section>
+    </section>
   </main>
-  <footer class="site"><div class="shell"><span>Agent Harness 教学系列 · OpenCode</span><div><a href="/codex">Codex</a> · <a href="/grok">Grok Build</a> · <a href="/deepseek">DeepSeek Harness</a> · <a href="/pi">Pi Agent</a> · <a href="/opencode">OpenCode</a> · <a href="/openclaw">OpenClaw</a> · <a href="/hermes">Hermes Agent</a> · <a href="#top">返回顶部 ↑</a></div></div></footer>
+  <footer class="site"><div class="shell"><span>OpenCode 是怎么设计的</span><div><a href="/codex">Codex</a> · <a href="/grok">Grok Build</a> · <a href="/deepseek">DeepSeek Harness</a> · <a href="/pi">Pi Agent</a> · <a href="/openclaw">OpenClaw</a> · <a href="/hermes">Hermes Agent</a> · <a href="#top">返回顶部 ↑</a></div></div></footer>
   <script type="module" src="/src/opencode.ts"></script>
 </body>
 </html>

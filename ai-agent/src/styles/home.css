@@ -161,3 +161,13 @@
 .route-branches a{color:var(--accent);text-underline-offset:3px}
 .route-detail .atlas-primary{align-self:flex-start;margin-top:auto}
 @media (max-width: 860px){.route-layout{grid-template-columns:1fr}}
+/* 窄屏：路线图换成竖排列表，免去横向滑动 */
+.route-list{display:none;list-style:none;margin:0;padding:0;counter-reset:none}
+.route-item{display:flex;align-items:center;gap:12px;padding:9px 6px;border-bottom:1px solid var(--line);color:var(--text-2);text-decoration:none;font-size:.95rem}
+.route-list li:last-child .route-item{border-bottom:0}
+.route-item-no{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2px solid var(--line-strong);font:600 .8rem var(--ff-mono);color:var(--text-2);background:var(--paper-panel)}
+.route-item.is-done .route-item-no{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.route-item.is-next .route-item-no{border-color:var(--accent);border-style:dashed}
+.route-item[aria-current]{color:var(--text);font-weight:650}
+.route-item[aria-current] .route-item-no{border-color:var(--accent);border-style:solid}
+@media (max-width: 560px){.route-map{overflow:visible;padding:6px 12px}.route-map svg{display:none}.route-list{display:block}}

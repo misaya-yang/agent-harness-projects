@@ -1,7 +1,7 @@
 import { barsSvg, fmt, pct, compact, esc, type CalcValues, type CalcResult } from "../modules/topic-kit";
 
 // Personal Agent 专题的计算器。页面里的初始读数由这些函数在默认参数下算出后写进 HTML。
-// 截图 token 按算法站 3.2 的估算：每 28×28 像素一个视觉 token；其余参数都是教学模型。
+// 截图 token 按 Claude 视觉文档的规则：先缩到长边 ≤1568 像素且 ⌈w/28⌉×⌈h/28⌉ ≤1568（标准档），再按 28×28 像素一个视觉 token 计；其余参数都是教学模型。
 
 /* ---------- 01 心跳与唤醒的账 ---------- */
 export function heartbeatCalc(v: CalcValues): CalcResult {
@@ -133,23 +133,80 @@ export function confirmCalc(v: CalcValues): CalcResult {
 
 /* ---------- 05 长任务的成功率与截图账 ---------- */
 const screens = [{ w: 1920, h: 1080 }, { w: 1280, h: 720 }, { w: 1024, h: 768 }];
-export const visualTokens = (w: number, h: number) => Math.floor(w / 28) * Math.floor(h / 28);
+/** 标准档下模型实际看到的尺寸：长边不超过 1568，视觉 token 不超过 1568。1920×1080 → 1456×819。 */
+export function seenSize(w: number, h: number): { w: number; h: number } {
+  const fits = (s: number) => Math.round(w * s) <= 1568 && Math.round(h * s) <= 1568 && Math.ceil(Math.round(w * s) / 28) * Math.ceil(Math.round(h * s) / 28) <= 1568;
+  if (fits(1)) return { w, h };
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+  return { w: Math.round(w * lo), h: Math.round(h * lo) };
+}
+export const visualTokens = (w: number, h: number) => { const s = seenSize(w, h); return Math.ceil(s.w / 28) * Math.ceil(s.h / 28); };
 export function stepsCalc(v: CalcValues): CalcResult {
   const n = Math.round(v.n), p = v.p / 100, verify = v.verify >= 1, r = v.recover / 100;
   const screen = screens[Math.round(v.res)] ?? screens[0];
   const pv = p + (1 - p) * r;
   const pEff = verify ? pv : p;
   const success = pEff ** n, raw = p ** n;
-  const perShot = visualTokens(screen.w, screen.h);
+  const perShot = visualTokens(screen.w, screen.h), seen = seenSize(screen.w, screen.h);
   const shots = n * (1 + (verify ? (1 - p) : 0));
   const view = barsSvg([
     { label: "每步不核对", value: raw, tone: verify ? "mute" : "accent", text: pct(raw) },
     { label: `每步截图核对，失败重试（救回 ${pct(r, 0)}）`, value: pv ** n, tone: verify ? "accent" : "mute", text: pct(pv ** n) },
   ], 1);
-  const note = `每步成功 ${pct(p)}，${n} 步全对的概率是 ${pct(p)} 的 ${n} 次方 = ${pct(raw)}。${verify ? `每步做完再截一张图核对，出错就退回重做，单步有效成功率升到 ${pct(pEff)}，整件事 ${pct(success)}。` : "长任务难，很大一部分难在这里：每一步都“差不多对”，乘起来就不对了。"}每张 ${screen.w}×${screen.h} 的截图约 ${fmt(perShot, 0)} 个视觉 token。`;
+  const note = `每步成功 ${pct(p)}，${n} 步全对的概率是 ${pct(p)} 的 ${n} 次方 = ${pct(raw)}。${verify ? `每步做完再截一张图核对，出错就退回重做，单步有效成功率升到 ${pct(pEff)}，整件事 ${pct(success)}。` : "长任务难，很大一部分难在这里：每一步都“差不多对”，乘起来就不对了。"}${seen.w === screen.w ? `每张 ${screen.w}×${screen.h} 的截图约 ${fmt(perShot, 0)} 个视觉 token。` : `${screen.w}×${screen.h} 的截图要先缩成 ${seen.w}×${seen.h} 才能交给模型，约 ${fmt(perShot, 0)} 个视觉 token；模型给出的点击坐标也落在这张缩小的图上，要按 ${fmt(screen.w / seen.w, 2)} 倍换算回真实屏幕。`}`;
   return {
     outputs: { success: pct(success), shot: fmt(perShot, 0), total: compact(shots * perShot) },
     view, note, status: verify ? "每步核对" : "不核对",
     verdict: success < 0.5 ? "deny" : success < 0.8 ? "warn" : "ok",
+  };
+}
+
+/* ---------- 05 任务 × 隔离层 ---------- */
+// 每种隔离层的属性是定性的教学归纳；Firecracker 的启动与内存数字来自其官网，gVisor 的机制来自其官方文档。
+type Layer = { name: string; kernel: "host" | "shared" | "sentry" | "own"; files: boolean; logins: boolean; egress: boolean; cost: string; desc: string };
+const layers: Layer[] = [
+  { name: "你的电脑和浏览器", kernel: "host", files: false, logins: false, egress: false, cost: "无", desc: "它看到的是你已登录的一切，点错就是真实后果。" },
+  { name: "隔离浏览器配置 + 白名单", kernel: "host", files: true, logins: true, egress: true, cost: "很低", desc: "全新、没有登录的浏览器配置，网络只放行任务需要的域名，但它只能做网页上的事。" },
+  { name: "容器（Docker）", kernel: "shared", files: true, logins: true, egress: true, cost: "低", desc: "和宿主机共享内核，靠命名空间和 cgroups 隔离。gVisor 的文档说得直白：普通容器离攻破宿主机只差一个系统调用。" },
+  { name: "gVisor（runsc）", kernel: "sentry", files: true, logins: true, egress: true, cost: "低到中", desc: "在容器和宿主内核之间加一个用户态内核 Sentry，程序的系统调用由它实现，不直接交给宿主内核，攻击面小得多；代价是系统调用多的负载会变慢。" },
+  { name: "microVM（Firecracker）", kernel: "own", files: true, logins: true, egress: true, cost: "低", desc: "每个任务一台有自己内核的小虚拟机，官网数字是启动不到 125 毫秒、每台额外内存不到 5 MiB。" },
+  { name: "完整虚拟机", kernel: "own", files: true, logins: true, egress: true, cost: "高", desc: "能跑完整的 Windows 或 macOS 桌面，隔离最强，启动和资源开销也最大。" },
+];
+type Task = { name: string; runs: boolean[]; untrusted: boolean; why: string };
+const tasks: Task[] = [
+  { name: "在网页上填报销单", runs: [true, true, true, true, true, true], untrusted: false, why: "只需要一个浏览器" },
+  { name: "整理一批照片（复制一份进去）", runs: [true, false, true, true, true, true], untrusted: false, why: "要跑本地脚本处理文件，浏览器做不了" },
+  { name: "跑一个 Windows 桌面财务软件", runs: [true, false, false, false, false, true], untrusted: false, why: "要完整的 Windows 桌面，容器和 Linux microVM 跑不起来" },
+  { name: "运行网上下载的脚本", runs: [true, false, true, true, true, true], untrusted: true, why: "代码本身不可信，要防它找内核漏洞逃出去" },
+];
+export function sandboxCalc(v: CalcValues): CalcResult {
+  const task = tasks[Math.round(v.task)] ?? tasks[0], li = Math.round(v.layer), layer = layers[li] ?? layers[0];
+  const runs = task.runs[li];
+  const kernelOk = layer.kernel === "own" || layer.kernel === "sentry";
+  const checks: Array<{ label: string; ok: boolean; text: string }> = [
+    { label: "点错了伤到你的文件", ok: layer.files, text: layer.files ? "挡住：它碰不到你的文件" : "挡不住：它就在你的文件旁边" },
+    { label: "以你的身份发信、付款", ok: layer.logins, text: layer.logins ? "挡住：里面没有你的登录" : "挡不住：你的账号都登录着" },
+    { label: "网页注入把数据送出去", ok: layer.egress, text: layer.egress ? "挡住：出网只放行白名单（要你配上）" : "挡不住：想去哪都行" },
+  ];
+  if (task.untrusted) checks.push({ label: "恶意代码攻破内核逃出来", ok: kernelOk, text: layer.kernel === "own" ? "挡住：它有自己的内核" : layer.kernel === "sentry" ? "大幅缩小：系统调用先过 Sentry" : layer.kernel === "shared" ? "边界薄：和宿主共享内核" : "挡不住：直接跑在你的系统上" });
+  const blocked = checks.filter((c) => c.ok).length;
+  const rows = checks.map((c) => `<tr${c.ok ? "" : ' class="is-hit"'}><td>${esc(c.label)}</td><td>${esc(c.text)}</td></tr>`).join("");
+  const view = runs
+    ? `<table class="mini-table"><thead><tr><th>风险</th><th>${esc(layer.name)}</th></tr></thead><tbody>${rows}</tbody></table>`
+    : `<p class="stage-note">${esc(layer.name)}跑不了这件事：${esc(task.why)}。</p>`;
+  const lighter = runs && blocked === checks.length && li === 5 && task.runs.slice(1, 5).some(Boolean);
+  const note = !runs
+    ? `${layer.desc}换一层能跑起来的环境再看。`
+    : blocked < checks.length
+      ? `${layer.desc}这件事里还有 ${checks.length - blocked} 种风险没挡住。`
+      : lighter
+        ? `${layer.desc}风险都挡住了，不过这件事用不着整台虚拟机，更轻的一层就够。`
+        : `${layer.desc}这件事的风险都挡住了，开销${layer.cost}。`;
+  return {
+    outputs: { runs: runs ? "能" : "不能", blocked: runs ? `${blocked} / ${checks.length}` : "—", cost: layer.cost },
+    view, note,
+    status: !runs ? "跑不起来" : blocked < checks.length ? `${checks.length - blocked} 种风险没挡住` : "够用",
+    verdict: !runs || blocked < checks.length - 1 ? "deny" : blocked < checks.length ? "warn" : "ok",
   };
 }

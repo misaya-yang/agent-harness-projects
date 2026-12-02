@@ -1,5 +1,5 @@
 import { bootTopic, initCalculator, initChoiceDetail, fmt } from "../modules/topic-kit";
-import { heartbeatCalc, discloseCalc, trifectaCalc, confirmCalc, stepsCalc } from "./personal-labs";
+import { heartbeatCalc, discloseCalc, trifectaCalc, confirmCalc, stepsCalc, sandboxCalc } from "./personal-labs";
 
 // Personal Agent 专题的交互实验。事实出处见各章参考资料；计算器里的参数是教学模型。
 
@@ -15,18 +15,6 @@ function routeLab(): void {
   }, "ROUTING");
 }
 
-/* ---------- 05 选哪一层隔离 ---------- */
-function sandboxLab(): void {
-  initChoiceDetail("#pa-sandbox", {
-    host: { title: "直接用你的电脑和浏览器", status: "不隔离", label: "ISOLATION", body: "最省事，也最危险：Agent 看到的是你已登录的邮箱、网银和公司后台，点错一下就是真实后果。网页里的一句注入，拿到的就是你的全部身份。只适合你全程盯着屏幕、随时能接管的短任务。" },
-    container: { title: "容器（Docker）", status: "进程级隔离", label: "ISOLATION", body: "Anthropic 的 computer use 参考实现就跑在 Docker 容器里，容器内放一个虚拟显示器和桌面（Xvfb、Mutter、Tint2）。容器和宿主机<strong>共享内核</strong>，隔离靠内核的命名空间等机制，挡得住大部分误操作；面对专门找内核漏洞的攻击，边界比虚拟机薄。" },
-    microvm: { title: "microVM（例如 Firecracker）", status: "轻量虚拟机", label: "ISOLATION", body: "每个任务一台独立内核的小虚拟机。Firecracker 官网给的数字是：启动不到 125 毫秒、每台额外内存不到 5 MiB、单机每秒可创建多达 150 台；AWS Lambda 就跑在它上面，官网列出的用户里也有 E2B。隔离强度接近虚拟机，开销接近容器，适合“每个任务一台、用完即弃”。" },
-    vm: { title: "完整虚拟机", status: "强隔离 · 重", label: "ISOLATION", body: "跑完整的 Windows 或 macOS 桌面时往往只能用它。OSWorld 的任务就覆盖 Ubuntu、Windows 和 macOS 三种真实系统。隔离最强，启动和资源开销也最大，更适合评测和需要特定桌面软件的任务。" },
-    browser: { title: "隔离的浏览器配置 + 出网白名单", status: "最小可用面", label: "ISOLATION", body: "很多个人任务只需要浏览器。给 Agent 一个<strong>全新的、没有保存任何登录</strong>的浏览器配置，网络只放行任务需要的域名。这正对应 Anthropic 文档里的两条建议：不给模型接触登录信息等敏感数据，把上网限制在域名白名单内。需要输密码时，让你接管浏览器亲手输入。" },
-    hosted: { title: "云端托管沙箱（例如 E2B）", status: "按需创建", label: "ISOLATION", body: "E2B 的文档把它描述为“为你的 Agent 按需创建的、快速安全的 Linux 虚拟机，可以暂停和恢复”。好处是不用自己运维隔离层；要确认的是：沙箱能活多久（E2B 文档写明 Pro 计划最长 24 小时、Hobby 1 小时）、出网怎么限制、里面的数据什么时候销毁。" },
-  }, "ISOLATION");
-}
-
 bootTopic({
   "always-on": () => initCalculator("#pa-heartbeat", heartbeatCalc, { every: (x) => `${fmt(x, 0)} 分钟`, ctx: (x) => `${fmt(x / 1000, 0)}k`, hours: (x) => `${fmt(x, 0)} 小时`, hit: (x) => `${fmt(x, 0)}%` }),
   "channels": routeLab,
@@ -37,6 +25,6 @@ bootTopic({
   },
   "computer-use": () => {
     initCalculator("#pa-steps", stepsCalc, { n: (x) => `${fmt(x, 0)} 步`, p: (x) => `${fmt(x, 1)}%`, recover: (x) => `${fmt(x, 0)}%` });
-    sandboxLab();
+    initCalculator("#pa-sandbox", sandboxCalc);
   },
 });

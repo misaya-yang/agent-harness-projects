@@ -79,6 +79,8 @@ if (routeRoot) {
     ? isChapterCompleted(step.course, step.chapter)
     : getCourseProgress(step.course).percent >= 50;
   const nodes = Array.from(routeRoot.querySelectorAll<SVGAElement>("[data-route-key]"));
+  // 窄屏用竖排列表代替路线图，两者共用同一份状态和详情面板。
+  const items = Array.from(routeRoot.querySelectorAll<HTMLAnchorElement>("[data-route-item]"));
   const detail = routeRoot.querySelector<HTMLElement>("[data-route-detail]");
   const progress = routeRoot.querySelector<HTMLElement>("[data-route-progress]");
   const states = routeSteps.map(done);
@@ -87,7 +89,7 @@ if (routeRoot) {
   const esc = (value: string) => value.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!);
   const show = (index: number) => {
     const step = routeSteps[index]; if (!step || !detail) return;
-    nodes.forEach((node, i) => { if (i === index) node.setAttribute("aria-current", "step"); else node.removeAttribute("aria-current"); });
+    [nodes, items].forEach((group) => group.forEach((node, i) => { if (i === index) node.setAttribute("aria-current", "step"); else node.removeAttribute("aria-current"); }));
     const state = states[index] ? "已学完" : index === next ? "下一站" : "";
     const branches = step.branches?.length
       ? `<p class="route-branches"><span>算法课支线</span>${step.branches.map((b) => `<a href="${b.href}">${esc(b.label)} ↗</a>`).join("")}</p>` : "";
@@ -95,7 +97,8 @@ if (routeRoot) {
       ? `<p class="route-branches"><span>顺路看</span>${step.also.map((b) => `<a href="${b.href}">${esc(b.label)} →</a>`).join("")}</p>` : "";
     detail.innerHTML = `<p class="route-step-no">第 ${index + 1} 站 · ${esc(step.source)}${state ? ` · <b>${state}</b>` : ""}</p><h3>${esc(step.title)}</h3><p>${esc(step.why)}</p>${also}${branches}<a class="atlas-primary" href="${step.href}">${states[index] ? "再读一遍" : "读这一章"} <span aria-hidden="true">→</span></a>`;
   };
-  nodes.forEach((node, i) => {
+  [...nodes, ...items].forEach((node, j) => {
+    const i = j % routeSteps.length;
     node.classList.toggle("is-done", states[i]);
     node.classList.toggle("is-next", i === next);
     node.addEventListener("click", (event) => { event.preventDefault(); show(i); });

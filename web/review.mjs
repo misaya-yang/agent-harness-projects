@@ -1,6 +1,6 @@
 import { buildQueue, dayNumber, grade, intervals, masteredBox, nextStreak, summarize } from "./review-schedule.mjs";
 
-// 复习卡：从各课实验的“迁移检验”题里出题，按 Leitner 五盒间隔重复。
+// 复习卡：从课末自测和各课实验的“迁移检验”题里出题，按 Leitner 五盒间隔重复。
 // 记录只存在当前浏览器（键前缀与其他学习记录相同）。
 export function setupReview({ get, set }) {
   const page = document.querySelector("[data-review]");
@@ -10,7 +10,7 @@ export function setupReview({ get, set }) {
   const $ = selector => page.querySelector(selector);
   const view = {
     card: $("[data-card]"), empty: $("[data-review-empty]"), source: $("[data-card-source]"),
-    question: $("[data-card-question]"), answer: $("[data-card-answer]"), answerText: $("[data-card-answer] p"),
+    question: $("[data-card-question]"), context: $("[data-card-context]"), answer: $("[data-card-answer]"), answerText: $("[data-card-answer] p"),
     link: $("[data-card-link]"), reveal: $("[data-reveal-answer]"), grades: $("[data-grades]"),
     remaining: $("[data-remaining]"), due: $("[data-due]"), mastered: $("[data-mastered]"),
     streak: $("[data-streak]"), boxes: [...page.querySelectorAll("[data-box]")], fresh: $("[data-fresh]"),
@@ -64,10 +64,15 @@ export function setupReview({ get, set }) {
       renderStats();
       return;
     }
-    view.source.textContent = `${current.lesson} ${current.title} · ${current.lab}`;
-    view.question.textContent = current.q;
-    view.answerText.textContent = current.a;
+    const lab = current.kind === "lab";
+    view.source.textContent = `${current.lesson} ${current.title} · ${lab ? "实验题 · " : ""}${current.lab}`;
+    // q / a 是构建时由课文 Markdown 渲染（或转义）好的 HTML，可能含公式。
+    view.question.innerHTML = current.q;
+    view.answerText.innerHTML = current.a;
     view.link.href = current.url;
+    view.link.textContent = lab ? "回到这个实验动手试一下" : "回到课文复习这一节";
+    view.context.hidden = !lab;
+    view.context.href = current.url;
     const state = states[current.id];
     view.remaining.textContent = `${state ? `第 ${state.box} 盒 · 已练 ${state.seen} 次` : "新卡"} · 本轮还剩 ${queue.length} 张`;
     view.answer.hidden = true;

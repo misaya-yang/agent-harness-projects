@@ -86,6 +86,7 @@ md.renderer.rules.text = (tokens, index, options, env, self) => {
 function prepareTokens(tokens, env) {
   let workedExamples = 0;
   let quizSection = false;
+  let answerSection = false;
   let question = 0;
   for (const [i, token] of tokens.entries()) {
     if (token.type === "heading_open" && (token.tag === "h2" || token.tag === "h3")) {
@@ -96,6 +97,7 @@ function prepareTokens(tokens, env) {
         token.attrSet("id", id);
         env.outline.push({ id, ...sectionInfo(title, env.topic) });
         quizSection = !env.roadmap && /自测/.test(title);
+        answerSection = !env.roadmap && /自测|练习/.test(title);
       } else if (token.tag === "h3") {
         const heading = text(tokens[i + 1].children);
         const subsection = heading.match(/^(\d+\.\d+)/)?.[1];
@@ -113,8 +115,8 @@ function prepareTokens(tokens, env) {
       question++;
       token.meta = { question };
     }
-    // 自测题下以"答："开头的段落折叠起来：先想，再点开对答案。
-    if (quizSection && token.type === "paragraph_open" && token.level === 2 && /^答[：:]/.test(text(tokens[i + 1].children).trim())) {
+    // 自测和练习题下以"答："开头的段落折叠起来：先想，再点开对答案。
+    if (answerSection && token.type === "paragraph_open" && token.level === 2 && /^答[：:]/.test(text(tokens[i + 1].children).trim())) {
       token.meta = { answer: true };
       const close = tokens.slice(i).find(t => t.type === "paragraph_close" && t.level === 2);
       if (close) close.meta = { answer: true };
@@ -196,4 +198,9 @@ export function renderMarkdown(markdown, { isRoadmap = false, id } = {}) {
       html: groups ? "" : render(body), groups, searchText: searchable(body) };
   });
   return { intro, introText: searchable(opening), labs, parts, outline: env.outline, plain };
+}
+
+/** 行内 Markdown（含 $公式$），用于复习卡这类脱离正文的短文本。 */
+export function renderInlineMarkdown(source) {
+  return md.renderInline(source);
 }

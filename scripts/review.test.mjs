@@ -4,14 +4,19 @@ import { labDefinitions } from "./lesson-labs.mjs";
 import { reviewDeck, reviewPage, allPaths } from "./pages.mjs";
 import { buildQueue, grade, intervals, nextStreak, summarize } from "../web/review-schedule.mjs";
 
-test("review deck holds every lab check, in study order, linked to its lab", () => {
+test("review deck holds every lab check plus answered self-test questions, linked back", () => {
   const deck = reviewDeck();
-  assert.equal(deck.length, Object.keys(labDefinitions).length);
+  const labs = deck.filter(card => card.kind === "lab");
+  const quiz = deck.filter(card => card.kind === "selftest");
+  assert.equal(labs.length, Object.keys(labDefinitions).length);
+  assert.ok(quiz.length >= 60, "answered self-test questions become cards");
   assert.equal(new Set(deck.map(card => card.id)).size, deck.length);
-  for (const card of deck) {
-    assert.ok(card.q && card.a && card.lab);
-    assert.match(card.url, /^\/lessons\/\d+-\d+\.html#lab-[\w-]+$/);
+  for (const card of labs) assert.match(card.url, /^\/lessons\/\d+-\d+\.html#lab-[\w-]+$/);
+  for (const card of quiz) {
+    assert.match(card.url, /^\/lessons\/\d+-\d+\.html#section-\d+$/);
+    assert.doesNotMatch(card.q + card.a, /\*\*答\*\*|\$[^$]+\$/, "markdown and math are rendered at build time");
   }
+  for (const card of deck) assert.ok(card.q && card.a && card.lab);
   assert.ok(allPaths.includes("/review.html"));
   const html = reviewPage();
   assert.match(html, /id="review-deck"/);

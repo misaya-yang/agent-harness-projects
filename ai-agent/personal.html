@@ -50,7 +50,7 @@
         </figure>
       </div>
       <div class="hero-meta label-mono" aria-label="课程范围"><span>技术专题 · TOPIC / PERSONAL AGENT</span><span>6 章 · 07 个交互实验</span><span>场景 → 机制 → 推算 → 判断</span></div>
-      <div class="fact-boundary" data-reveal><span class="label-mono">教学边界</span><strong>这是通用归纳，不是某个产品的说明书。</strong><span>OSWorld 的成绩来自论文摘要（2024 年发表时的结果），Firecracker 的启动与开销数字来自其官网，“模型有时会执行内容里的命令”来自 Anthropic 的 computer use 文档，CaMeL 的数字来自其论文摘要。心跳账单、信息流向规则、确认疲劳和步数衰减都是页面内按公式计算的教学模型。</span></div>
+      <div class="fact-boundary" data-reveal><span class="label-mono">教学边界</span><strong>这是通用归纳，不是某个产品的说明书。</strong><span>OSWorld 2024 年的成绩来自论文摘要，2026 年的成绩来自第三方榜单（多为厂商自报，截至 2026 年 11 月），截图缩放与坐标规则来自 Claude 视觉文档，gVisor 的机制来自其官方文档，Firecracker 的启动与开销数字来自其官网，“模型有时会执行内容里的命令”来自 Anthropic 的 computer use 文档，CaMeL 的数字来自其论文摘要。心跳账单、信息流向规则、确认疲劳和步数衰减都是页面内按公式计算的教学模型。</span></div>
     <div class="maxim-board" data-reveal>
         <div class="maxim-board-head"><span class="label-mono">六条心法</span><p>每章一句，先通读一遍。读到那一章时，它会在标题上方再出现一次，正文负责证明它。面试被问到这一块，可以先说这一句，再讲那一章的例子。</p></div>
         <ol class="maxim-list">
@@ -172,13 +172,14 @@
     </div></section>
 
     <section class="chapter shell" id="context" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · PERSONAL CONTEXT</span><p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">读得到，不等于该说出来</span></p><h2>它替你回同事的邮件约时间，顺手写了一句：“周二上午我要去医院体检，下午可以。”</h2><p class="lede">每个字都是真的：日历上确实有体检预约，下午也确实有空，助手只是想把理由说清楚。问题在于，这条信息从你的日历流进了同事的邮箱，而你从没打算告诉他。它读得到你的一切，写信时该用多少？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · PERSONAL CONTEXT</span><p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">读得到，不等于该说出来</span></p><h2>它替你回同事的邮件约时间，顺手写了一句：“周二上午我要去医院体检，下午可以。”</h2><p class="lede">每个字都是真的：日历上确实有体检预约，下午也确实有空，助手只是想把理由说清楚。问题在于，这条信息从你的日历流进了同事的邮箱，而你从没打算告诉对方。它读得到你的一切，写信时该用多少？</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>个人上下文比任何知识库都敏感</h3>
             <p>编程 Agent 读的是代码库；个人助手读的是你的邮件、日历、聊天记录、相册和文件。这些数据的价值和风险出自同一个地方：它们是关于你的，也是关于你身边的人的。记忆专题讲过作用域和投毒，到了个人助手这里，还要多问一个问题：这条信息从哪个场合来，要流到哪个场合去。</p>
             <h3>按流向判断，不按敏感词判断</h3>
-            <p>同一条信息，流向不同，结论就不同。“周四下午有空”发给谁都行。你自己的体检预约，写进给自己的备忘没问题，写进给同事的邮件就该先问你。同事请病假的原因属于他本人，最多经你同意发给具体的某个人，不能进群聊，更不能填进外部表单。判断的依据是这件事需要什么、收件人原本能不能知道，而不是这句话里有没有“医院”两个字。</p>
+            <p>同一条信息，流向不同，结论就不同。“周四下午有空”发给谁都行。你自己的体检预约，写进给自己的备忘没问题，写进给同事的邮件就该先问你。同事请病假的原因属于同事本人，最多经你同意发给具体的某个人，不能进群聊，更不能填进外部表单。判断的依据是这件事需要什么、收件人原本能不能知道，而不是这句话里有没有“医院”两个字。</p>
+            <p>这套想法在隐私研究里有个名字，叫情境完整性（contextual integrity），是 Helen Nissenbaum 在 2004 年提出的：每个场合都带着自己的信息规范，信息被收集时附着在那个场合上，隐私受损不是因为“泄露了敏感词”，而是信息离开原来的场合，流进了规范不允许它去的地方。给个人助手做“能不能写进这封信”的判断，其实就是在逐条检查流向是否守住了情境完整性。</p>
             <h3>只放这件事必需的</h3>
             <p>约时间只需要“周二下午可以”。理由不是必需的，助手却很爱补上，因为模型被训练得乐于解释。这种冲动要在发出前拦一道：把草稿里每一条个人信息列出来，对照收件人逐条判断，需要的留下，不需要的删掉，拿不准的问你。</p>
             <h3>记忆也带着流向</h3>
@@ -342,13 +343,18 @@
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>截图—动作循环</h3>
-            <p>Computer use 的循环，和 Harness 专题第一章的最小循环是同一个形状，只是工具换成了屏幕和鼠标。按 Anthropic 文档的描述：模型返回一个工具调用（截图、点击某个坐标、输入一段文字），你的程序在电脑上执行它，再把新的截图作为工具结果交回模型，如此往复，直到模型不再调用工具。模型从头到尾只通过截图“看”屏幕，每张截图都是一大块视觉 token：按算法站 3.2 的估算，一张 1920×1080 的截图约 2,584 个。</p>
+            <p>Computer use 的循环，和 Harness 专题第一章的最小循环是同一个形状，只是工具换成了屏幕和鼠标。按 Anthropic 文档的描述：模型返回一个工具调用（截图、点击某个坐标、输入一段文字），你的程序在电脑上执行它，再把新的截图作为工具结果交回模型，如此往复，直到模型不再调用工具。模型从头到尾只通过截图“看”屏幕，每张截图都是一大块视觉 token：按 Claude 视觉文档的规则，1920×1080 的截图要先缩到 1456×819，约 1,560 个。</p>
+            <h3>坐标从哪里来</h3>
+            <p>模型说“点 (712, 430)”，这个坐标落在它看到的那张图上，不一定是你屏幕上的那个点。Claude 视觉文档的规则是：图片长边超过 1568 像素、或视觉 token 超过 1568 个，就会先被缩小；computer use 的截图却不会被自动缩小，太大的直接被 API 拒掉。所以 Harness 要自己把截图缩好再发，再把模型给的坐标按同样的比例乘回去，1920×1080 缩到 1456×819，换算倍数约 1.32。漏掉这一步，每次点击都会往左上角偏，越靠右下偏得越多。文档也说，直接给绝对像素坐标的效果最好。网页任务还有另一条路：不看像素，读浏览器的可访问性树或 DOM，让模型说“点那个叫『提交』的按钮”，由程序去找它在哪。这样定位准、省 token，代价是看不到画布、图片里的字和没写好标签的控件，所以常见的做法是两条路配合着用。</p>
             <h3>长任务为什么这么难</h3>
-            <p>OSWorld 在 Ubuntu、Windows 和 macOS 的真实电脑环境里放了 369 个任务，按执行结果判分。论文发表时，人类能完成 72.36%，最好的模型只有 12.24%，失败主要卡在 GUI 定位（该点哪里）和操作知识（这个软件该怎么用）上。还有一个更朴素的原因：步数会把小错误乘起来。每步 97% 的成功率听上去不错，30 步全对只剩约 40%。</p>
+            <p>OSWorld 在 Ubuntu、Windows 和 macOS 的真实电脑环境里放了 369 个任务，按执行结果判分。2024 年论文发表时，人类能完成 72.36%，最好的模型只有 12.24%，失败主要卡在 GUI 定位（该点哪里）和操作知识（这个软件该怎么用）上。之后两年这个数字涨得很快：2025 年 7 月，团队修掉 300 多处任务和判分问题，发布了 OSWorld-Verified；到 2026 年 11 月，第三方榜单上头部模型在它上面的自报成绩约 85%–86%，已经高过当年的人类基线。这些多是厂商自报，步数上限和 Harness 各不相同，适合看趋势，不适合精确排名。</p>
+            <p>短任务被做“熟”之后，难点挪到了长任务上。后来的 OSWorld 2.0 换成 108 个跨应用的长流程，按检查点给部分分。Yutori 在 9 月公布的榜单里，步数上限放到 500 时最好成绩是 77.9%，卡在 150 步时最好的只有 46.7%。同一批模型，给不给它足够的步数，成绩能差出三十个百分点。原因很朴素：步数会把小错误乘起来。每步 97% 的成功率听上去不错，30 步全对只剩约 40%。</p>
             <h3>每一步都核对</h3>
             <p>能做的是让单步错误被及时发现：动作之后再截一张图，确认弹窗关了、字段填上了、页面跳到了该去的地方，不对就退回重做。这比让模型“更小心一点”有效得多，代价是更多的截图和 token。</p>
             <h3>让后果停在盒子里</h3>
             <p>就算每步都核对，也要假设它总会点错一次。Anthropic 文档给出的预防措施有四条：用一台专用的虚拟机或容器，只给最小权限；不让模型接触登录信息这类敏感数据；把上网限制在域名白名单内；有现实后果的动作，以及需要明确同意的事（接受 cookie、金融交易、同意服务条款），要人来确认。它的参考实现就跑在一个 Docker 容器里。OpenAI 的 ChatGPT agent 用的是“它自己的虚拟电脑”，需要输密码时你可以接管浏览器，接管期间的输入不会被收集。两家指向同一件事：Agent 的电脑不该是你的电脑。</p>
+            <h3>盒子有几层厚</h3>
+            <p>“沙箱”不是一个东西。容器和宿主机共享内核，靠内核的命名空间和 cgroups 把进程隔开，挡误操作足够；gVisor 的文档说得直白，普通容器离攻破宿主机“只差一个系统调用”。gVisor 在中间加了一个用户态内核 Sentry，程序的系统调用由它来实现，不直接交给宿主内核。再往上是 microVM：Firecracker 给每个任务一台有自己内核的小虚拟机，官网的数字是启动不到 125 毫秒、每台额外内存不到 5 MiB。E2B 这类云端托管沙箱（Firecracker 官网列出的用户里就有它）替你省掉运维，但要看清它能活多久（E2B 文档写明 Pro 计划最长 24 小时、Hobby 1 小时）、出网怎么限、数据何时销毁。层越厚越安全，也越可能跑不起你要的东西：一个 Windows 桌面软件，容器和 Linux microVM 都帮不上忙。</p>
           </article>
           <article class="lesson-brief">
             <span class="label-mono">ANSWER</span>
@@ -373,7 +379,7 @@
         <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol>
           <li>每步成功 97%，30 步全对：0.97 的 30 次方 ≈ 40.1%。</li>
           <li>每步做完截图核对，出错就重做，假设能救回 60% 的错误：单步有效成功率 = 0.97 + 0.03 × 0.6 = 0.988，30 步 ≈ 69.6%。</li>
-          <li>截图账：1920×1080 按每 28×28 像素一个视觉 token 算，68 × 38 = 2,584 个，30 张约 7.8 万。降到 1280×720 是 45 × 25 = 1,125 个，可小字也跟着看不清，点错的概率会上去。</li>
+          <li>截图账：1920×1080 先缩到 1456×819，按每 28×28 像素一个视觉 token 算，52 × 30 = 1,560 个，30 张约 4.7 万。直接用 1280×720 不用缩，46 × 26 = 1,196 个，坐标也不用换算，可小字跟着看不清，点错的概率会上去。</li>
         </ol></div>
         <p class="topic-note predict"><strong>先猜：</strong>把步数从 30 拉到 60，成功率会减半吗？打开“每步核对”，能追回多少？</p>
         <div class="machine" id="pa-steps" data-verdict="deny" data-reveal>
@@ -388,15 +394,42 @@
               <div class="calc-presets"><button class="cbtn" type="button" data-preset='{"verify":1}'>打开每步核对</button><button class="cbtn" type="button" data-preset='{"n":60,"verify":0}'>60 步不核对</button></div>
             </div>
             <div class="calc-view">
-              <dl class="calc-readouts"><div class="is-key"><dt>整件事做对</dt><dd data-out="success">40.1%</dd></div><div><dt>每张截图</dt><dd data-out="shot">2,584</dd></div><div><dt>截图 token 合计</dt><dd data-out="total">77.5k</dd></div></dl>
+              <dl class="calc-readouts"><div class="is-key"><dt>整件事做对</dt><dd data-out="success">40.1%</dd></div><div><dt>每张截图</dt><dd data-out="shot">1,560</dd></div><div><dt>截图 token 合计</dt><dd data-out="total">46.8k</dd></div></dl>
               <div data-view><svg class="topic-bars" viewBox="0 0 360 80" role="img" aria-label="每步不核对 40.1%，每步截图核对，失败重试（救回 60%） 69.6%"><g transform="translate(0 0)"><text class="bar-label" x="0" y="13">每步不核对</text><rect class="bar bar-accent" x="0" y="19" width="125.4" height="12" rx="3"/><text class="bar-value" x="131.4" y="29.5">40.1%</text></g><g transform="translate(0 40)"><text class="bar-label" x="0" y="13">每步截图核对，失败重试（救回 60%）</text><rect class="bar bar-mute" x="0" y="19" width="217.8" height="12" rx="3"/><text class="bar-value" x="223.8" y="29.5">69.6%</text></g></svg></div><!--/view-->
-              <p class="stage-note" data-note>每步成功 97%，30 步全对的概率是 97% 的 30 次方 = 40.1%。长任务难，很大一部分难在这里：每一步都“差不多对”，乘起来就不对了。每张 1920×1080 的截图约 2,584 个视觉 token。</p>
+              <p class="stage-note" data-note>每步成功 97%，30 步全对的概率是 97% 的 30 次方 = 40.1%。长任务难，很大一部分难在这里：每一步都“差不多对”，乘起来就不对了。1920×1080 的截图要先缩成 1456×819 才能交给模型，约 1,560 个视觉 token；模型给出的点击坐标也落在这张缩小的图上，要按 1.32 倍换算回真实屏幕。</p>
             </div>
           </div>
         </div>
         <p class="topic-note">计算假设：各步相互独立、成功率相同；核对时每次失败多截一张图。真实任务里错误会扎堆（同一个难点反复失败），实际曲线通常更陡。</p>
-        <p class="topic-note predict"><strong>先猜：</strong>报销单、整理照片、跑一个桌面版财务软件，各适合哪一层隔离？</p>
-        <div class="machine" id="pa-sandbox" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>选哪一层隔离</strong></span><span class="label-mono" data-status>选择一种环境</span></div><div class="machine-body atlas-layout"><div class="atlas-choices"><button class="layer-row" type="button" data-key="host" aria-pressed="false">直接用你的电脑和浏览器</button><button class="layer-row" type="button" data-key="browser" aria-pressed="false">隔离的浏览器配置 + 出网白名单</button><button class="layer-row" type="button" data-key="container" aria-pressed="false">容器（Docker）</button><button class="layer-row" type="button" data-key="microvm" aria-pressed="false">microVM（Firecracker）</button><button class="layer-row" type="button" data-key="vm" aria-pressed="false">完整虚拟机</button><button class="layer-row" type="button" data-key="hosted" aria-pressed="false">云端托管沙箱（E2B 等）</button></div><div class="atlas-detail" data-detail><span class="label-mono">ISOLATION</span><h3>点一种环境</h3><p>看它隔离了什么、代价是什么、适合哪类任务。</p></div></div></div>
+        <p class="topic-note predict"><strong>先猜：</strong>报销单、整理照片、跑一个桌面版财务软件、运行一段网上下载的脚本，各该放进哪一层？哪一层“最安全”却跑不起来？</p>
+        <div class="machine" id="pa-sandbox" data-verdict="deny" data-reveal>
+          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>任务 × 隔离层</strong></span><span class="label-mono" data-status>3 种风险没挡住</span></div>
+          <div class="machine-body calc-layout">
+            <div class="calc-controls">
+              <fieldset><legend>要做的事</legend><div class="radio-row">
+                <label><input type="radio" name="pa-task" value="0" data-var="task" checked>在网页上填报销单</label>
+                <label><input type="radio" name="pa-task" value="1" data-var="task">整理一批照片（复制一份进去）</label>
+                <label><input type="radio" name="pa-task" value="2" data-var="task">跑一个 Windows 桌面财务软件</label>
+                <label><input type="radio" name="pa-task" value="3" data-var="task">运行网上下载的脚本</label>
+              </div></fieldset>
+              <fieldset><legend>放在哪一层</legend><div class="radio-row">
+                <label><input type="radio" name="pa-layer" value="0" data-var="layer" checked>你的电脑和浏览器</label>
+                <label><input type="radio" name="pa-layer" value="1" data-var="layer">隔离浏览器配置 + 白名单</label>
+                <label><input type="radio" name="pa-layer" value="2" data-var="layer">容器（Docker）</label>
+                <label><input type="radio" name="pa-layer" value="3" data-var="layer">gVisor（runsc）</label>
+                <label><input type="radio" name="pa-layer" value="4" data-var="layer">microVM（Firecracker）</label>
+                <label><input type="radio" name="pa-layer" value="5" data-var="layer">完整虚拟机</label>
+              </div></fieldset>
+              <div class="calc-presets"><button class="cbtn" type="button" data-preset='{"task":0,"layer":1}'>报销单用隔离浏览器</button><button class="cbtn" type="button" data-preset='{"task":3,"layer":2}'>下载的脚本进容器</button><button class="cbtn" type="button" data-preset='{"task":2,"layer":4}'>财务软件进 microVM</button></div>
+            </div>
+            <div class="calc-view">
+              <dl class="calc-readouts"><div><dt>跑得起来</dt><dd data-out="runs">能</dd></div><div class="is-key"><dt>挡住的风险</dt><dd data-out="blocked">0 / 3</dd></div><div><dt>开销</dt><dd data-out="cost">无</dd></div></dl>
+              <div data-view><table class="mini-table"><thead><tr><th>风险</th><th>你的电脑和浏览器</th></tr></thead><tbody><tr class="is-hit"><td>点错了伤到你的文件</td><td>挡不住：它就在你的文件旁边</td></tr><tr class="is-hit"><td>以你的身份发信、付款</td><td>挡不住：你的账号都登录着</td></tr><tr class="is-hit"><td>网页注入把数据送出去</td><td>挡不住：想去哪都行</td></tr></tbody></table></div><!--/view-->
+              <p class="stage-note" data-note>它看到的是你已登录的一切，点错就是真实后果。这件事里还有 3 种风险没挡住。</p>
+            </div>
+          </div>
+        </div>
+        <p class="topic-note">计算假设：各层的属性是定性归纳；“出网白名单”要你在那一层另外配上，隔离层本身不会替你限制网络。</p>
         <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>只要把 Agent 放进 Docker 容器，computer use 就安全了吗？</p><p><strong>答案：</strong>容器挡住了“点错一下删掉你的文件”，挡不住另外两件事：容器里如果登录着你的账号，它照样能以你的身份发信付款；容器如果能随意上网，网页里的注入照样能把数据送出去。隔离要和“不放登录信息”“出网白名单”“有后果的动作要人确认”一起用，这正是 Anthropic 文档列出的四条。</p><p><strong>带走一句话：</strong>它的电脑不该是你的电脑：每步核对减少出错，沙箱、白名单和人工接管限制出错的后果。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/hermes#environments">Hermes · 本地后端不是系统级沙箱</a><a href="/eval#environments">评测专题 · 同一起点，副作用只进沙箱</a><a href="/harness#minimal-loop">Harness 专题 · 最小循环</a><a href="https://misaya-academy.netlify.app/lessons/3-2.html">算法站 3-2 · 一张截图多少 token</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 操作电脑与沙箱</summary><ul>
@@ -405,6 +438,11 @@
           <li><a href="https://github.com/anthropics/claude-quickstarts/tree/main/computer-use-demo">anthropics/claude-quickstarts · computer-use-demo 参考实现（Docker）</a></li>
           <li><a href="https://firecracker-microvm.github.io/">Firecracker 官网 · 启动时间、内存开销与使用者</a></li>
           <li><a href="https://docs.e2b.dev/">E2B 文档 · 为 Agent 按需创建的 Linux 虚拟机</a></li>
+          <li><a href="https://xlang.ai/blog/osworld-verified">XLANG Lab, 2025 · Introducing OSWorld-Verified：修正任务与判分问题</a></li>
+          <li><a href="https://www.benchlm.ai/benchmarks/osworld-verified">BenchLM · OSWorld-Verified 榜单（多为厂商自报，2026 年 11 月查阅）</a></li>
+          <li><a href="https://yutori.com/leaderboards/osworld-2.md">Yutori · OSWorld 2.0 榜单：长流程、按检查点计分、不同步数上限（2026 年 9 月）</a></li>
+          <li><a href="https://platform.claude.com/docs/en/build-with-claude/vision-coordinates">Claude API 文档 · 图片缩放与坐标：1568 像素 / 1568 token 的上限，坐标换算</a></li>
+          <li><a href="https://gvisor.dev/docs/architecture_guide/intro/">gVisor 文档 · 架构介绍：用户态内核 Sentry 与系统调用隔离</a></li>
         </ul></details>
     </section>
 

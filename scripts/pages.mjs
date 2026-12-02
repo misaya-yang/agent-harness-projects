@@ -5,6 +5,7 @@ import { lessonSources, sourceSection } from "./lesson-sources.mjs";
 import { atlasLinks, atlasOrigin, atlasSection } from "./atlas-links.mjs";
 import { available, lessons, modules, learningOrder, stages } from "./curriculum.mjs";
 import { techMapSection } from "./tech-map.mjs";
+import { escapeHtml, renderInlineMarkdown } from "./markdown.mjs";
 
 const themeScript = readFileSync(new URL("../web/theme.js", import.meta.url), "utf8");
 const title = "Misaya Academy";
@@ -208,18 +209,45 @@ export function progressPage() {
   </main>` });
 }
 
-// 复习卡：每个课文实验都带一道“迁移检验”题，这里把它们按学习顺序做成一副卡。
+// 复习卡有两种来源：课末自测里带"答："的题（脱离正文也能答），
+// 以及每个课文实验的"迁移检验"题（建立在实验设定上，卡片上会给出回到实验的入口）。
+export function selfTestCards(lesson) {
+  const cards = [];
+  let inQuiz = false, current = null;
+  const flush = () => { if (current?.a) cards.push(current); current = null; };
+  for (const line of (lesson.body ?? "").split("\n")) {
+    if (line.startsWith("## ")) { flush(); inQuiz = /自测|练习/.test(line); continue; }
+    if (!inQuiz) continue;
+    const q = line.match(/^(\d+)\.\s+(.*)$/);
+    if (q) { flush(); current = { n: Number(q[1]), q: q[2].trim(), a: "" }; continue; }
+    const a = line.match(/^\s+\*\*答\*\*[：:]\s*(.*)$/);
+    if (a && current) current.a = a[1].trim();
+  }
+  flush();
+  return cards.map(({ n, q, a }, i) => ({
+    id: `${lesson.id}-q${i + 1}`, kind: "selftest", lesson: lesson.id, title: lesson.name, lab: "课末自测",
+    q: renderInlineMarkdown(q), a: renderInlineMarkdown(a), url: `${lesson.url}#section-${sectionOf(lesson, n)}`,
+  }));
+}
+function sectionOf(lesson, _n) {
+  const heading = (lesson.body ?? "").split("\n").find(line => line.startsWith("## ") && /自测|练习/.test(line));
+  return heading?.match(/^##\s+(\d+)\./)?.[1] ?? "1";
+}
+
 export function reviewDeck() {
   const order = new Map(learningOrder.map((lesson, i) => [lesson.id, i]));
   const lessonOf = id => lessons.find(lesson => lesson.id === id.split("-")[0]);
-  return Object.entries(labDefinitions)
+  const labCards = Object.entries(labDefinitions)
     .map(([id, lab]) => ({ id, lesson: lessonOf(id), lab }))
     .filter(({ lesson, lab }) => lesson?.url && lab.check)
-    .sort((a, b) => (order.get(a.lesson.id) ?? 999) - (order.get(b.lesson.id) ?? 999))
     .map(({ id, lesson, lab }) => ({
-      id, lesson: lesson.id, title: lesson.name, lab: lab.title,
-      q: lab.check.question, a: lab.check.answer, url: `${lesson.url}#${labAnchor(id)}`,
+      id, kind: "lab", lesson: lesson.id, title: lesson.name, lab: lab.title,
+      q: escapeHtml(lab.check.question), a: escapeHtml(lab.check.answer), url: `${lesson.url}#${labAnchor(id)}`,
     }));
+  const quizCards = lessons.filter(lesson => lesson.url).flatMap(selfTestCards);
+  // 同一课里先出自测题，再出实验题。
+  return [...quizCards, ...labCards].sort((a, b) =>
+    (order.get(a.lesson) ?? 999) - (order.get(b.lesson) ?? 999) || (a.kind === b.kind ? 0 : a.kind === "selftest" ? -1 : 1));
 }
 
 export function reviewPage() {
@@ -230,12 +258,12 @@ export function reviewPage() {
     const cards = deck.filter(card => card.lesson.split(".")[0] === String(module.number));
     if (!cards.length) return "";
     return `<details class="study-collection review-browse"><summary><span class="collection-label">${module.id}</span><span class="collection-title">${escape(module.title)}</span><span class="collection-meta">${cards.length} 张卡</span>${icon("chevron-down", 16)}</summary>
-      <ol class="review-list">${cards.map(card => `<li><details><summary><span class="row-id">${card.lesson}</span><span>${escape(card.q)}</span></summary><p>${escape(card.a)}</p><a class="cosmos-link" href="${card.url}">${escape(card.lab)}</a></details></li>`).join("")}</ol>
+      <ol class="review-list">${cards.map(card => `<li><details><summary><span class="row-id">${card.lesson}</span><span>${card.q}</span></summary><p>${card.a}</p><a class="cosmos-link" href="${card.url}">${escape(card.lab)}</a></details></li>`).join("")}</ol>
     </details>`;
   }).join("");
   const json = JSON.stringify(deck).replace(/</g, "\\u003c");
-  return shell({ name: "复习卡", summary: "把每个互动实验的迁移检验题做成间隔重复卡片，隔几天考一次，答错的卡更早再见。", url: "/review.html", type: "review", body: `<main class="academy-page review-page" id="main" data-review>
-    ${pageHeading("复习卡", "读懂一课不等于记住。这里把每个互动实验后的检验题做成卡片：先在心里作答，再翻开对照。想起来了，下次隔得更久；没想起来，明天再见。")}
+  return shell({ name: "复习卡", summary: "把课末自测和互动实验的检验题做成间隔重复卡片，隔几天考一次，答错的卡更早再见。", url: "/review.html", type: "review", math: true, body: `<main class="academy-page review-page" id="main" data-review>
+    ${pageHeading("复习卡", "读懂一课不等于记住。这里把课末自测和互动实验后的检验题做成卡片：先在心里作答，再翻开对照。实验题建立在实验的设定上，题设不清楚时先回实验看一眼。想起来了，下次隔得更久；没想起来，明天再见。")}
     <section class="review-panel" aria-label="复习概况">
       <dl class="review-stats">
         <div><dt>本轮待练</dt><dd data-due>—</dd></div>
@@ -250,11 +278,12 @@ export function reviewPage() {
         <label><input type="radio" name="review-scope" value="done" checked><span>已学完的课</span></label>
         <label><input type="radio" name="review-scope" value="all"><span>全部课程</span></label>
       </fieldset>
-      <p class="review-note" data-scope-note>共 ${deck.length} 张卡，来自 ${lessonCount} 篇课文的互动实验。</p>
+      <p class="review-note" data-scope-note>共 ${deck.length} 张卡，来自 ${lessonCount} 篇课文：${deck.filter(card => card.kind === "selftest").length} 张课末自测，${deck.filter(card => card.kind === "lab").length} 张实验题。</p>
     </section>
     <section class="review-card" data-card hidden aria-live="polite">
       <p class="review-source" data-card-source></p>
       <h2 data-card-question></h2>
+      <a class="cosmos-link review-context" data-card-context href="/" hidden>这题建立在实验的设定上，先打开实验看题设</a>
       <button type="button" class="cosmos-cta review-reveal" data-reveal-answer>${icon("eye", 16)}显示答案<kbd>空格</kbd></button>
       <div class="review-answer" data-card-answer hidden><p></p><a class="cosmos-link" data-card-link href="/">回到这个实验动手试一下</a></div>
       <div class="review-grades" data-grades hidden>

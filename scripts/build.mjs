@@ -6,7 +6,7 @@ import { available, modules, roadmap } from "./curriculum.mjs";
 import { labAnchor, labDefinitions, labGroups } from "./lesson-labs.mjs";
 import { lessonSources } from "./lesson-sources.mjs";
 import { renderMarkdown, mathErrors } from "./markdown.mjs";
-import { allPaths, homePage, lessonPage, modulePage, progressPage, roadmapPage } from "./pages.mjs";
+import { allPaths, homePage, lessonPage, modulePage, progressPage, reviewPage, roadmapPage } from "./pages.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const dist = resolve(root, "dist");
@@ -91,6 +91,7 @@ await Promise.all([
   write("/", homePage()),
   write("/roadmap.html", roadmapPage(renderedRoadmap)),
   write("/progress.html", progressPage()),
+  write("/review.html", reviewPage()),
   ...modules.map(module => write(module.url, modulePage(module))),
   write("/search-index.json", JSON.stringify(index)),
   write("/robots.txt", "User-agent: *\nAllow: /\n"),

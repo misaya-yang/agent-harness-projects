@@ -59,7 +59,7 @@ function decodeBase64(value) {
 export default {
   async fetch(request) {
     const url = new URL(request.url);
-    const routeAliases = { "/": "/index.html", "/codex": "/codex.html", "/grok": "/grok.html", "/deepseek": "/deepseek.html", "/pi": "/pi.html", "/opencode": "/opencode.html", "/openclaw": "/openclaw.html", "/hermes": "/hermes.html", "/harness": "/harness.html", "/tools": "/tools.html", "/context": "/context.html", "/memory": "/memory.html", "/rag": "/rag.html", "/eval": "/eval.html", "/multi-agent": "/multi-agent.html" };
+    const routeAliases = { "/": "/index.html", "/codex": "/codex.html", "/grok": "/grok.html", "/deepseek": "/deepseek.html", "/pi": "/pi.html", "/opencode": "/opencode.html", "/openclaw": "/openclaw.html", "/hermes": "/hermes.html", "/harness": "/harness.html", "/tools": "/tools.html", "/context": "/context.html", "/memory": "/memory.html", "/rag": "/rag.html", "/eval": "/eval.html", "/multi-agent": "/multi-agent.html", "/personal": "/personal.html" };
     Object.assign(routeAliases, ${JSON.stringify(reviewRoutes)});
     if (Object.hasOwn(routeAliases, url.pathname + "/")) {
       url.pathname += "/";

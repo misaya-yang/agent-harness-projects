@@ -4,6 +4,8 @@ import { initSeriesNav } from "./modules/series-nav";
 import { initChapterReader } from "./modules/chapter-reader";
 import { initTheme } from "./modules/theme";
 import { initHeroPause } from "./modules/hero-pause";
+import { initOclawOverview } from "./modules/oclaw-overview";
+import { initOclawAnnounce } from "./modules/oclaw-announce";
 
 type Detail = { title: string; body: string; status?: string };
 type SurfaceData = Record<string, Array<[string, string]>>;
@@ -59,7 +61,7 @@ function initLoopStepper(): void {
     led?.classList.toggle("is-run", index >= 0 && index < steps.length - 1);
     led?.classList.toggle("is-done", index === steps.length - 1);
   };
-  const reset = () => { clearInterval(timer); index = -1; if (log) log.innerHTML = ""; if (note) note.textContent = "先猜：这一轮里，哪几步是外层、中层、内层在做决定？单步走一遍。"; draw(); };
+  const reset = () => { clearInterval(timer); index = -1; if (log) log.innerHTML = ""; if (note) note.textContent = "单步走一遍：这一轮里，哪几步是外层、中层、内层在做决定？"; draw(); };
   const step = () => { if (index < steps.length - 1) { index += 1; draw(); } else clearInterval(timer); };
   qs<HTMLButtonElement>(root, "[data-step]")?.addEventListener("click", step);
   qs<HTMLButtonElement>(root, "[data-run]")?.addEventListener("click", () => { clearInterval(timer); if (index === steps.length - 1) reset(); step(); timer = window.setInterval(step, 560); });
@@ -436,7 +438,7 @@ function initApprovalGates(): void {
     cursor = 0; decided = null;
     if (log) log.innerHTML = "";
     steps.forEach((item) => item.classList.remove("is-now", "is-done"));
-    if (note) note.textContent = "先猜：批准之后，命令就一定会执行吗？推进到等待决议，再比较批准、拒绝和超时。";
+    if (note) note.textContent = "批准之后，命令就一定会执行吗？推进到等待决议，再比较批准、拒绝和超时。";
     if (status) status.textContent = "闸门 0/6 · idle";
     led?.classList.remove("is-run", "is-done", "is-halt");
     // 不碰 [data-reset]：它自己的 150ms 脉冲会被这里的同步清除杀掉
@@ -530,26 +532,25 @@ function boot(): void {
   initNavMenu();
   initHeroPause();
   initChapterReader({
-    "loop-stack": initLoopStepper,
-    "settle": initDecisionMatrix,
+    "overview": () => initOclawOverview(document.querySelector<HTMLElement>("#oclaw-overview")),
+    "loop-stack": () => { initLoopStepper(); initDecisionMatrix(); },
     "state": initStateProjection,
-    "budget": initBudgetBreaker,
-    "wake": initWakeSources,
-    "approval": initApprovalGates,
     "memory": initMemoryResume,
-    "gateway": () => initSurface("#oclaw-surface", {
+    "approval": initApprovalGates,
+    "soul": () => initOclawAnnounce(document.querySelector<HTMLElement>("#oclaw-announce")),
+    "gateway": () => { initWakeSources(); initSurface("#oclaw-surface", {
       telegram: [["协议角色", "Gateway 宿主侧通道扩展（grammY）"], ["消息进出", "inbound debounce → 会话路由 → run；outbound 走通道插件"], ["审批与交互", "已配置的审批目标可由授权人批复"], ["断线语义", "Telegram 连接中断会影响这条通道的收发，可从 Gateway 核对会话状态。"]],
       discord: [["协议角色", "Gateway 通道扩展"], ["消息进出", "会话路由与通道输出使用对应集成"], ["审批与交互", "在支持且按配置可达的审批面批复"], ["断线语义", "查看 Discord 入站与出站状态，再查 Gateway 中的会话。"]],
       ui: [["协议角色", "Gateway 的 WebSocket 客户端"], ["消息进出", "聊天与历史通过统一协议读写"], ["审批与交互", "审批面板 + ask_user 回答框"], ["断线语义", "纯客户端，断线不应删除 Gateway 持久状态"]],
       cli: [["协议角色", "可连接 Gateway，或用本地内置后端"], ["消息进出", "Gateway 模式读取目标会话，回发聊天通道需单独开启"], ["审批与交互", "查看待审批需相应 operator 作用域"], ["断线语义", "重连后核对 Gateway 身份、会话 ID 和历史"]],
       macos: [["协议角色", "WS 客户端（control-plane）"], ["消息进出", "同左 + canvas.* 部件命令"], ["审批与交互", "系统通知 + 审批"], ["断线语义", "node 配对重连（device pairing store）"]],
-    }),
-    "practice": () => initChoiceDetail("#oclaw-atlas", {
+    }); },
+    "practice": () => { initBudgetBreaker(); initChoiceDetail("#oclaw-atlas", {
       silent: { title: "核对 Gateway 和到期作业", body: "确认 Gateway 在线，再查作业是否启用、是否已经到期，以及是否在等主会话空闲。上一次运行的结果与下一次调度分别核对。", status: "先查唤醒" },
       expensive: { title: "确认哪些重试消耗了预算", body: "区分单请求重试、run 内 recovery、跨 run 探测与凭证冷却；再检查副作用证据。外层连续计数遇到完整模型响应会回到 1。", status: "先分账" },
-      dreaming: { title: "记忆晋升与手工内容要分开看", body: "夜间任务会把满足分数、召回次数、查询多样性和时效门槛的碎片晋升；回收器只删除能确认由系统生成的自动分节。", status: "先看来源" },
+      dreaming: { title: "记忆晋升与手工内容要分开看", body: "夜间任务会把同时通过分数、召回次数和查询多样性门槛的候选晋升；回收器只删除能确认由系统生成的自动分节。", status: "先看来源" },
       loopy: { title: "检查同名同参是否连续重复", body: "重复守卫默认开启。连续同名同参第 3 次提示，第 20 次执行前拦截。换调用或新用户输入重置连击，声明可重复的轮询豁免。", status: "查看 tool_repeat_limit" },
-    }),
+    }); },
   });
 }
 

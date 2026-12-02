@@ -3,16 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="从场景出发，交互式学习 OpenClaw 的常驻 Gateway、三层循环、上下文工程、异步多代理与预算安全。" />
+  <meta name="description" content="先看全局图，再读 OpenClaw 押注的六个关键设计：常驻网关与事件唤醒、三层循环、先落盘再动手、四种记忆、四道防线、子代理回执。" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="OpenClaw 系统课 · 从一次场景读懂 Agent 平台" />
-  <meta property="og:description" content="用十二个真实工程问题，建立可诊断、可迁移、可验证的 OpenClaw 心智模型。" />
+  <meta property="og:title" content="OpenClaw 是怎么设计的 · 交互式 Agent 工程课" />
+  <meta property="og:description" content="一张全局图加六个设计押注，讲清 OpenClaw 这个常驻助理 harness 在模型外面做了什么、为什么能长期可靠地运行。" />
   <meta property="og:url" content="https://harness.lvy-u.chatgpt.site/openclaw" />
   <link rel="canonical" href="https://harness.lvy-u.chatgpt.site/openclaw" />
   <meta name="twitter:card" content="summary" />
-  <title>OpenClaw 系统课 · Agent Harness 教学系列</title>
+  <title>OpenClaw 是怎么设计的 · 交互式 Agent 工程课</title>
   <link rel="icon" href="/atlas-mark.svg" type="image/svg+xml" />
   <link href="/src/styles/course.css" rel="stylesheet" />
+  <link href="/src/styles/codex.css" rel="stylesheet" />
   <link href="/src/styles/openclaw.css" rel="stylesheet" />
   <script>
     document.documentElement.classList.add("js");
@@ -29,22 +30,26 @@
   </header>
   <nav class="chapter-nav" id="chapter-nav" data-menu-panel hidden aria-label="课程章节">
     <a href="#top" data-spy-link><span class="no">00</span>课程入口</a>
-    <a href="#loop-stack" data-spy-link><span class="no">01</span>三层循环</a><a href="#settle" data-spy-link><span class="no">02</span>插话与收束</a>
-    <a href="#state" data-spy-link><span class="no">03</span>持久状态</a><a href="#memory" data-spy-link><span class="no">04</span>上下文与记忆</a>
-    <a href="#wake" data-spy-link><span class="no">05</span>唤醒机制</a><a href="#budget" data-spy-link><span class="no">06</span>预算与重试</a>
-    <a href="#compaction" data-spy-link><span class="no">07</span>安全压缩</a><a href="#tools" data-spy-link><span class="no">08</span>工具执行</a>
-    <a href="#gateway" data-spy-link><span class="no">09</span>常驻网关</a><a href="#approval" data-spy-link><span class="no">10</span>权限边界</a>
-    <a href="#soul" data-spy-link><span class="no">11</span>多代理与扩展</a><a href="#practice" data-spy-link><span class="no">12</span>综合演练</a>
+    <a href="#overview" data-spy-link><span class="no">01</span>全局图</a>
+    <a href="#gateway" data-spy-link><span class="no">02</span>常驻网关</a>
+    <a href="#loop-stack" data-spy-link><span class="no">03</span>三层循环</a>
+    <a href="#state" data-spy-link><span class="no">04</span>证据落盘</a>
+    <a href="#memory" data-spy-link><span class="no">05</span>四种记忆</a>
+    <a href="#approval" data-spy-link><span class="no">06</span>四道防线</a>
+    <a href="#soul" data-spy-link><span class="no">07</span>子代理回执</a>
+    <a href="#practice" data-spy-link><span class="no">08</span>失败与全貌</a>
   </nav>
   <aside class="rail" aria-label="课程章节">
-      <p class="rail-course">OpenClaw</p>
+    <p class="rail-course">OpenClaw</p>
     <a href="#top" data-spy-link><span class="no">00</span>课程入口</a>
-    <a href="#loop-stack" data-spy-link><span class="no">01</span>三层循环</a><a href="#settle" data-spy-link><span class="no">02</span>插话与收束</a>
-    <a href="#state" data-spy-link><span class="no">03</span>持久状态</a><a href="#memory" data-spy-link><span class="no">04</span>上下文与记忆</a>
-    <a href="#wake" data-spy-link><span class="no">05</span>唤醒机制</a><a href="#budget" data-spy-link><span class="no">06</span>预算与重试</a>
-    <a href="#compaction" data-spy-link><span class="no">07</span>安全压缩</a><a href="#tools" data-spy-link><span class="no">08</span>工具执行</a>
-    <a href="#gateway" data-spy-link><span class="no">09</span>常驻网关</a><a href="#approval" data-spy-link><span class="no">10</span>权限边界</a>
-    <a href="#soul" data-spy-link><span class="no">11</span>多代理与扩展</a><a href="#practice" data-spy-link><span class="no">12</span>综合演练</a>
+    <a href="#overview" data-spy-link><span class="no">01</span>全局图</a>
+    <a href="#gateway" data-spy-link><span class="no">02</span>常驻网关</a>
+    <a href="#loop-stack" data-spy-link><span class="no">03</span>三层循环</a>
+    <a href="#state" data-spy-link><span class="no">04</span>证据落盘</a>
+    <a href="#memory" data-spy-link><span class="no">05</span>四种记忆</a>
+    <a href="#approval" data-spy-link><span class="no">06</span>四道防线</a>
+    <a href="#soul" data-spy-link><span class="no">07</span>子代理回执</a>
+    <a href="#practice" data-spy-link><span class="no">08</span>失败与全貌</a>
     <button class="theme-btn rail-theme" type="button" data-theme-toggle aria-label="切换到深色模式"><span aria-hidden="true" data-theme-icon>◐</span><span data-theme-label>深色模式</span></button>
   </aside>
   <main id="main">
@@ -53,15 +58,15 @@
     <section class="hero shell" id="top" data-spy>
       <div class="hero-grid">
         <div data-reveal>
-          <p class="eyebrow label-mono">ONE GATEWAY · THREE LOOPS · DURABLE EVIDENCE</p>
-          <h1>OpenClaw 的长期任务如何<span class="alt">保持状态与有界运行。</span></h1>
-          <p class="sub">用户从另一个聊天入口发来补充指令时，网关仍要找到原会话，把输入交给正确的执行者。OpenClaw 将长期存在的会话与一次次有预算的运行分开。重启时，只有标记、时间窗和权限等条件满足，任务才能被接续。</p>
-          <ul class="hero-outcomes" aria-label="学完本课程你将能够"><li>用一条短 trace 判断故障属于 turn、logical prompt 还是 attempt</li><li>解释 cache、compaction、replay、memory 四者为什么不能混用</li><li>设计可恢复的子代理异步完成通知，而不把 accepted 当结果</li><li>用预算、事件和副作用证据决定重试、换路或立即停下</li></ul>
-          <div class="hero-cta"><a class="btn-primary" href="#loop-stack">从场景一开始 <span class="arrow" aria-hidden="true">→</span></a><a class="btn-secondary" href="#practice">先做综合诊断</a></div>
+          <p class="eyebrow label-mono">项目课程 · 一张全局图 · 六个设计押注</p>
+          <h1>OpenClaw 是怎么设计的，<span class="alt">为什么一个助理能常驻几个月不失忆。</span></h1>
+          <p class="sub">OpenClaw 是一个住在你聊天软件里的私人助理：Telegram、Discord、网页和终端都能找到它，你不说话时它也会按时去巡检、整理记忆、等子任务回来。模型本身只会读一段输入、写出下一段输出，让它连续几个月可靠地工作，靠的是模型外面那一层程序，也就是 harness。这门课不按源码目录拆模块，而是先给你一张全局图，再讲它押注的六个关键设计：每个设计解决什么问题，朴素做法会怎样出错，OpenClaw 怎么做，又付出了什么代价。</p>
+          <ul class="hero-outcomes" aria-label="读完这门课你能讲清"><li>OpenClaw 由哪几部分组成，哪些东西长期存在，哪些随时可以被替换</li><li>好几个入口同时找同一个会话时谁定先后，没人说话时谁叫醒助理</li><li>三层循环各管哪一种“再来一次”，被插话跳过的调用为什么也要有结果</li><li>进程重启之后，它凭什么知道做到了哪一步，又为什么不直接重放</li><li>子代理的结果怎样一站一站送回父会话，重试之前它相信哪些回执</li></ul>
+          <div class="hero-cta"><a class="btn-primary" href="#overview">先看全局图 <span class="arrow" aria-hidden="true">→</span></a><a class="btn-secondary" href="#openclaw-series-map">六个押注一览</a></div>
         </div>
         <figure class="hero-loop" data-hero-loop data-reveal data-reveal-delay="120">
           <svg viewBox="0 0 480 360" role="img" aria-labelledby="oclaw-hero-title oclaw-hero-desc">
-            <title id="oclaw-hero-title">OpenClaw 常驻服务循环图</title><desc id="oclaw-hero-desc">消息唤醒有界运行，工具产生结果，状态落盘，系统再进入等待；Gateway 始终负责连接与控制。</desc>
+            <title id="oclaw-hero-title">OpenClaw 常驻服务循环图</title><desc id="oclaw-hero-desc">事件唤醒一次有界运行，工具产生结果，证据落盘，系统再回到等待；Gateway 始终负责连接与控制。</desc>
             <circle class="ring" cx="240" cy="180" r="128" />
             <g class="hnode"><circle cx="240" cy="48" r="38"/><text x="240" y="44" text-anchor="middle">唤醒</text><text class="hno" x="240" y="61" text-anchor="middle">WAKE</text></g>
             <g class="hnode"><circle cx="365" cy="140" r="38"/><text x="365" y="136" text-anchor="middle">有界运行</text><text class="hno" x="365" y="153" text-anchor="middle">RUN</text></g>
@@ -73,180 +78,572 @@
           <figcaption><span>wake → run → act → persist → idle</span><button class="pause-btn" type="button" data-loop-pause aria-pressed="false">⏸ 暂停</button></figcaption>
         </figure>
       </div>
-      <div class="hero-meta label-mono" aria-label="课程范围"><span>OPENCLAW 2026.11.6 · 3c8c7bf781fb</span><span>12 章 · 09 个交互实验</span><span>场景 → trace → 判断 → 验证</span></div>
-      <section class="lesson-brief" id="openclaw-series-map" data-reveal>
-        <span class="label-mono">COURSE MAP · ONE SYSTEM, FOUR QUESTIONS</span><h3>四个需要回答的运行问题。</h3>
-        <div class="custom-stack"><div><span class="custom-key">状态归属</span><strong>常驻 Gateway</strong><p>连接、会话、审批与事件投影由一个常驻控制进程承接；模型与工具只是被它调度的工作面。</p></div><div><span class="custom-key">续跑条件</span><strong>三层循环</strong><p>内层处理模型与工具，中层决定逻辑任务是否续跑，外层为失败 attempt 选择重试、轮换或终止。</p></div><div><span class="custom-key">上下文连续性</span><strong>事件树与检索记忆</strong><p>转录记录会话事件，压缩用摘要与近期消息重建模型视图。长期事实按需检索。</p></div><div><span class="custom-key">资源约束</span><strong>预算与证据</strong><p>时间、尝试、深度、宽度、字符量各有主人；存在副作用且结果不确定时，默认不盲目重放。</p></div></div>
-        <p class="lesson-result"><strong>阅读前置：</strong>先区分 Gateway（入口与控制）、session（持久会话）、turn（一次模型与工具循环）、attempt（一次 Provider 与模型组合的运行尝试）。</p>
-      </section>
-    <div class="maxim-board" data-reveal>
-        <div class="maxim-board-head"><span class="label-mono">十二条心法</span><p>每章一句，先通读一遍。读到那一章时，它会在标题上方再出现一次，正文负责证明它。面试被问到这一块，可以先说这一句，再讲那一章的例子。</p></div>
+      <div class="hero-meta label-mono" aria-label="课程范围"><span>OPENCLAW 2026.11.6 · 3c8c7bf781fb</span><span>8 章 · 11 个实验</span><span>全局图 → 设计押注 → 代价 → 查证</span></div>
+      <div class="maxim-board" id="openclaw-series-map" data-reveal>
+        <div class="maxim-board-head"><span class="label-mono">一张图 · 六个押注 · 一个收束</span><p>每章讲 OpenClaw 的一个设计决定，标题上方那句话就是这一章的结论。读法很简单：先看它要解决的问题，朴素做法错在哪里，再看 OpenClaw 的答案和代价。术语用到时才出现，配置键和源码位置都收在每章末尾的“查证源码”里。</p></div>
         <ol class="maxim-list">
-          <li><a href="#loop-stack"><span class="maxim-no">01</span><span class="maxim-text">先问是谁按了继续键</span></a></li>
-          <li><a href="#settle"><span class="maxim-no">02</span><span class="maxim-text">被跳过的调用，也要有一条结果</span></a></li>
-          <li><a href="#state"><span class="maxim-no">03</span><span class="maxim-text">进度从转录里读，不从内存里读</span></a></li>
-          <li><a href="#memory"><span class="maxim-no">04</span><span class="maxim-text">缓存、压缩、重放、记忆，是四件事</span></a></li>
-          <li><a href="#wake"><span class="maxim-no">05</span><span class="maxim-text">助理默认是睡着的</span></a></li>
-          <li><a href="#budget"><span class="maxim-no">06</span><span class="maxim-text">重试前，先问外部状态变了没有</span></a></li>
-          <li><a href="#compaction"><span class="maxim-no">07</span><span class="maxim-text">压缩要真的变小，恢复次数要有上限</span></a></li>
-          <li><a href="#tools"><span class="maxim-no">08</span><span class="maxim-text">一批调用不是一个事务</span></a></li>
-          <li><a href="#gateway"><span class="maxim-no">09</span><span class="maxim-text">Gateway 是事实源，客户端是投影</span></a></li>
-          <li><a href="#approval"><span class="maxim-no">10</span><span class="maxim-text">第一个词只说明启动了谁</span></a></li>
-          <li><a href="#soul"><span class="maxim-no">11</span><span class="maxim-text">accepted 不是结果</span></a></li>
-          <li><a href="#practice"><span class="maxim-no">12</span><span class="maxim-text">先定层，再找最后确认的事件</span></a></li>
+          <li><a href="#overview"><span class="maxim-no">01</span><span class="maxim-text">长期存在的是会话和证据，不是进程</span></a></li>
+          <li><a href="#gateway"><span class="maxim-no">02</span><span class="maxim-text">常驻的是网关，助理默认睡着</span></a></li>
+          <li><a href="#loop-stack"><span class="maxim-no">03</span><span class="maxim-text">每一层只按自己的继续键</span></a></li>
+          <li><a href="#state"><span class="maxim-no">04</span><span class="maxim-text">先落盘再动手，缺回执就是未知</span></a></li>
+          <li><a href="#memory"><span class="maxim-no">05</span><span class="maxim-text">缓存、压缩、重放、记忆，是四件事</span></a></li>
+          <li><a href="#approval"><span class="maxim-no">06</span><span class="maxim-text">第一个词只说明启动了谁</span></a></li>
+          <li><a href="#soul"><span class="maxim-no">07</span><span class="maxim-text">accepted 不是结果</span></a></li>
+          <li><a href="#practice"><span class="maxim-no">08</span><span class="maxim-text">重试之前，先问外部状态变了没有</span></a></li>
         </ol>
       </div>
     </section>
 
-    <section class="chapter shell" id="loop-stack" data-spy>
-      <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 01 · THREE OWNERS OF CONTINUE</span><p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">先问是谁按了继续键</span></p><h2>场景：模型已经停了，任务却又跑了一轮。哪一层触发了续跑？</h2><p class="lede">你在 Telegram 上让助理查一件事。模型答完、停了，你以为这一轮结束了，可过了几秒，它又跑了一轮。直觉上是模型自己“想多了”。可在内置的 <code>openclaw</code> 运行时里，“要不要继续”由三层循环分别决定：内层看模型要不要读工具结果，中层看这条请求要不要继续，外层看要不要换一个 provider 或凭证再试。同样是“多跑了一轮”，你怎样判断是哪一层按下了继续键？</p></header>
-      <article class="lesson-brief" id="openclaw-source-route" data-reveal><span class="label-mono">三层循环 · 各管一个继续键</span><h3>三层循环的继续权</h3><ol class="kp-list"><li data-no="01"><span><strong>内层 turn 循环</strong>：模型这一步有没有请求工具？结果返回后，还要不要再请求一次模型？</span></li><li data-no="02"><span><strong>logical prompt 循环</strong>：检查排队输入、会话级重试和压缩，决定是否让内核继续。</span></li><li data-no="03"><span><strong>attempt 循环</strong>：provider、凭证或模型失败后，是否换一个候选再试。</span></li></ol><code class="trace-line">attempt → logical prompt → turn → tool results → turn end → settle / continue</code><p><strong>判断法：</strong>看到 tool call 就先想内层；看到压缩或排队输入就想中层；看到换凭证、换模型和重试预算就想外层。</p><p class="lesson-result"><strong>带走一句话：</strong>“多跑一轮”先问是谁按的继续键：内层要读工具结果，中层要续跑这条请求，外层要换路再试。<br><strong>学习检验：</strong>任选一次“多跑了一轮”的故障，给每层各写一个可能原因，并指出真正拥有终止权的是哪一层。</p></article>
-      <details class="course-evidence" data-reveal><summary>第 01 章源码与文档</summary><ul><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/agents/embedded-agent-runner/run-loop.ts#L66">外层 attempt</a></li><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/agents/sessions/agent-session-prompting.ts#L116">会话续跑</a></li><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/packages/agent-core/src/agent-loop.ts#L147">模型与工具循环</a></li></ul></details>
-      <article class="lesson-brief" data-reveal><span class="label-mono">一条 Telegram 消息 · 三个继续键</span><h3>沿一次运行，看三层各在哪里出手。</h3><ol class="source-route"><li><span><code>gateway.message_in</code>消息经 Gateway 路由，先由对应会话的 mailbox 准入。</span></li><li><span><code>外层 · run_attempt_begin</code>外层 runner 开始第一个 attempt，并为失败恢复建立独立的预算。</span></li><li><span><code>中层 · agent_start</code>会话层启动这条请求的 logical prompt。</span></li><li><span><code>内层 · 模型回合与工具批</code>模型提出工具调用，工具执行，结果回到内层，内层再请求一次模型。这是第一种“多跑一轮”。</span></li><li><span><code>agent_end → 收束裁决</code>内核发出 agent_end 后，会话层检查重试、压缩和排队消息。任何一项成立，这条请求就继续。这是第二种。</span></li><li><span><code>外层换路</code>如果 attempt 因 provider、凭证或模型失败，外层可能换一个候选再试。这是第三种。</span></li></ol></article>
-      <div class="prose" data-reveal><p><strong>先猜：</strong>步进机共 10 步。哪几步是外层在做决定，哪几步是中层，哪几步是内层？</p></div>
-      <div class="machine" id="oclaw-loop" data-reveal><div class="machine-bar"><span class="title"><span class="led" data-led></span><strong>三层循环步进机</strong></span><span class="label-mono" data-phase>idle</span></div><div class="machine-body loop-layout"><ol class="m-steps" data-steps><li data-no="01">唤醒</li><li data-no="02">预算开闸</li><li data-no="03">会话层起跑</li><li data-no="04">模型回合</li><li data-no="05">工具批执行</li><li data-no="06">运行中插话</li><li data-no="07">自然停</li><li data-no="08">续跑裁决</li><li data-no="09">会话收束</li><li data-no="10">落库休眠</li></ol><div><div class="m-controls"><button class="cbtn primary" type="button" data-run>▶ 连续</button><button class="cbtn" type="button" data-step>单步 →</button><button class="cbtn" type="button" data-reset>重置</button></div><p class="stage-note" data-note>先猜：这一轮里，哪几步是外层、中层、内层在做决定？单步走一遍。</p></div><div class="loop-logwrap stream-log elog" data-log aria-live="polite"></div></div></div>
-      <div class="prose" data-reveal><p><strong>看完注意：</strong>第 2 步属于外层；第 3 步由会话层启动；第 4 到 7 步在内层：模型回合、工具批、插话、agent_end；第 8、9 步回到会话层做收束裁决。第 8 步写着“非重试、未触发压缩、无排队 → settled”，三个条件任何一个不成立，这一轮就会继续。</p><h3>为什么要拆成三层</h3><p>三种“继续”的原因不同，代价也不同。读工具结果是任务本身的推进；会话重试和压缩是为了把这条请求做完；换凭证、换模型是在对抗外部故障。如果只有一个循环、一个 maxTurns，这三种继续会挤在同一个计数里：工具用多了，就没机会重试；重试多了，又会挤掉正常的推进。拆开以后，每层只管自己的继续权和自己的预算。</p></div>
-      <div class="fact-boundary" data-reveal><span class="label-mono">DON'T FLATTEN THE STACK</span><strong>“没有 maxTurns”不等于“没有边界”。</strong><span>内层遵循模型停止原因和工具结果，中层执行收束裁决，外层应用重试和恢复策略。CLI 或 Codex 等运行时有自己的模型回合实现。</span></div>
+    <!-- ============ 01 全局图 ============ -->
+    <section class="chapter shell" id="overview" data-spy>
+      <header class="chapter-head" data-reveal>
+        <span class="label-mono">OVERVIEW · WHAT THE HARNESS ADDS</span>
+        <p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">长期存在的是会话和证据，不是进程</span></p><h2>先看全局：OpenClaw 在模型外面加了什么</h2>
+        <p class="lede">假设你想做一个常驻的私人助理：它住在你的 Telegram 里，网页和终端也能找到它；你不说话时，它按时去看告警、整理笔记。最小版本并不难写：一个进程监听聊天消息，收到就调模型；模型要用工具就执行，把结果拼回去再问，直到模型不再调用工具，把回复发回去。这个进程跑一天没问题。跑一个月呢？它会先在哪里坏掉？</p>
+      </header>
+      <div class="prose" data-reveal>
+        <h3>常驻助理会在八个地方坏掉</h3>
+        <p>第一处是<strong>入口</strong>：同一个人从 Telegram、网页和终端同时说话，最小版本为每条消息各起一轮，几轮同时改同一段历史。第二处是<strong>唤醒</strong>：它只会回话，没人说话时什么也不做，可你要的是“每天早上看一眼告警”。第三处是<strong>继续</strong>：一个 maxTurns 计数既管工具推进，又管失败重试，还管换模型，三种“再来一次”挤在一起。第四处是<strong>重启</strong>：进度都在内存里，进程半夜被自动更新重启，做到哪一步全忘了。</p>
+        <p>后四处要跑久了才会出现。对话越积越长，窗口装不下，旧事实又不能丢，这是<strong>记忆</strong>。它执行的命令、发出的消息都是真的，这是<strong>副作用</strong>。它把任务派给子代理，子代理回来时父会话可能正忙、睡着或刚重启过，这是<strong>分身</strong>。供应商一限流，多层重试互相放大，已经发出的消息又发一遍，这是<strong>重试</strong>。</p>
+        <p>OpenClaw 的整套设计，可以看成对这八处的回答。下面把最小循环和 OpenClaw 的结构画在一起。点左边任何一个红点，右边会亮出 OpenClaw 用哪一部分接住它。</p>
+      </div>
+      <div class="machine" id="oclaw-overview" data-reveal>
+        <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>常驻助理 × OpenClaw 结构</strong></span><span class="label-mono" data-status>fault — / 8</span></div>
+        <div class="machine-body ov-layout">
+          <div>
+            <div class="diagram-frame">
+              <svg class="ov-svg" viewBox="0 0 720 424" role="img" aria-labelledby="oclaw-ov-title oclaw-ov-desc">
+                <title id="oclaw-ov-title">常驻助理最小循环的八个故障点，以及 OpenClaw 的结构</title>
+                <desc id="oclaw-ov-desc">左边是聊天消息、模型、执行工具、拼回历史组成的最小循环，八个红点标出它会坏的地方；右边是通道与客户端、常驻 Gateway、三层运行、执行宿主，以及一侧的持久存储。</desc>
+                <defs><marker id="oclaw-ov-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ov-head" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+                <text class="t-mono" x="20" y="24">最小循环 · 一个常驻进程</text>
+                <g class="ov-node"><rect x="30" y="60" width="110" height="44" rx="8"/><text x="85" y="87" text-anchor="middle">聊天消息</text></g>
+                <g class="ov-node"><rect x="200" y="60" width="110" height="44" rx="8"/><text x="255" y="87" text-anchor="middle">模型</text></g>
+                <g class="ov-node"><rect x="200" y="250" width="110" height="44" rx="8"/><text x="255" y="277" text-anchor="middle">执行工具</text></g>
+                <g class="ov-node"><rect x="30" y="250" width="110" height="44" rx="8"/><text x="85" y="277" text-anchor="middle">拼回历史</text></g>
+                <path class="ov-edge" d="M140 72 H196" marker-end="url(#oclaw-ov-arrow)"/>
+                <path class="ov-edge" d="M200 94 H144" marker-end="url(#oclaw-ov-arrow)"/>
+                <text class="t-small" x="146" y="128">没调工具就回复</text>
+                <path class="ov-edge" d="M255 104 V246" marker-end="url(#oclaw-ov-arrow)"/>
+                <text class="t-small" x="264" y="146">要调工具</text>
+                <path class="ov-edge" d="M200 272 H144" marker-end="url(#oclaw-ov-arrow)"/>
+                <path class="ov-edge" d="M112 250 L206 108" marker-end="url(#oclaw-ov-arrow)"/>
+                <text class="t-small" x="58" y="212">再问一次</text>
+                <g class="ov-fault" data-ov-fault="1" tabindex="0" role="button" aria-label="故障 1：好几个入口"><circle cx="85" cy="46" r="11"/><text x="81" y="50">1</text></g>
+                <g class="ov-fault" data-ov-fault="2" tabindex="0" role="button" aria-label="故障 2：没人说话时也要干活"><circle cx="40" cy="128" r="11"/><text x="36" y="132">2</text></g>
+                <g class="ov-fault" data-ov-fault="3" tabindex="0" role="button" aria-label="故障 3：什么时候再来一次"><circle cx="172" cy="94" r="11"/><text x="168" y="98">3</text></g>
+                <g class="ov-fault" data-ov-fault="4" tabindex="0" role="button" aria-label="故障 4：进程重启"><circle cx="85" cy="316" r="11"/><text x="81" y="320">4</text></g>
+                <g class="ov-fault" data-ov-fault="5" tabindex="0" role="button" aria-label="故障 5：对话越积越长"><circle cx="159" cy="179" r="11"/><text x="155" y="183">5</text></g>
+                <g class="ov-fault" data-ov-fault="6" tabindex="0" role="button" aria-label="故障 6：命令和消息都是真的"><circle cx="318" cy="272" r="11"/><text x="314" y="276">6</text></g>
+                <g class="ov-fault" data-ov-fault="7" tabindex="0" role="button" aria-label="故障 7：子代理的结果谁来接"><circle cx="316" cy="60" r="11"/><text x="312" y="64">7</text></g>
+                <g class="ov-fault" data-ov-fault="8" tabindex="0" role="button" aria-label="故障 8：失败了要重试"><circle cx="172" cy="272" r="11"/><text x="168" y="276">8</text></g>
+                <text class="t-small" x="20" y="358">一个进程能跑，但八个红点处</text>
+                <text class="t-small" x="20" y="376">撑不过一个月。</text>
+                <line class="ov-divider" x1="350" y1="16" x2="350" y2="410"/>
+                <text class="t-mono" x="370" y="24">OpenClaw 的结构</text>
+                <g class="ov-layer" data-ov-layer="clients"><rect x="370" y="36" width="340" height="40" rx="8"/><text x="384" y="61">通道与客户端</text><text class="t-small" x="476" y="61">Telegram · Discord · 网页 · CLI · 节点</text></g>
+                <path class="ov-edge" d="M496 76 V90" marker-end="url(#oclaw-ov-arrow)"/>
+                <rect class="ov-core" x="370" y="94" width="252" height="132" rx="8" fill="none" stroke-dasharray="4 4"/>
+                <text class="t-mono" x="382" y="111">GATEWAY · 一台主机一个，常驻</text>
+                <g class="ov-layer" data-ov-layer="mailbox"><rect x="382" y="120" width="112" height="46" rx="6"/><text x="394" y="140">会话 mailbox</text><text class="t-small" x="394" y="157">一次放行一轮</text></g>
+                <g class="ov-layer" data-ov-layer="scheduler"><rect x="502" y="120" width="110" height="46" rx="6"/><text x="514" y="140">自动化调度</text><text class="t-small" x="514" y="157">到点唤醒</text></g>
+                <g class="ov-layer" data-ov-layer="approval"><rect x="382" y="172" width="112" height="46" rx="6"/><text x="394" y="192">审批管理</text><text class="t-small" x="394" y="209">等人拍板</text></g>
+                <g class="ov-layer" data-ov-layer="subagents"><rect x="502" y="172" width="110" height="46" rx="6"/><text x="514" y="192">子代理登记</text><text class="t-small" x="514" y="209">回执 · 投递</text></g>
+                <path class="ov-edge" d="M496 226 V238" marker-end="url(#oclaw-ov-arrow)"/>
+                <rect class="ov-core" x="370" y="242" width="252" height="116" rx="8" fill="none" stroke-dasharray="4 4"/>
+                <text class="t-mono" x="382" y="259">运行 · 三层循环</text>
+                <g class="ov-layer" data-ov-layer="attempt"><rect x="382" y="266" width="230" height="26" rx="5"/><text x="394" y="284">attempt 层</text><text class="t-small" x="476" y="284">换凭证 · 换模型</text></g>
+                <g class="ov-layer" data-ov-layer="prompt"><rect x="382" y="296" width="230" height="26" rx="5"/><text x="394" y="314">logical prompt</text><text class="t-small" x="500" y="314">续跑 · 收束 · 压缩</text></g>
+                <g class="ov-layer" data-ov-layer="turn"><rect x="382" y="326" width="230" height="26" rx="5"/><text x="394" y="344">turn 层</text><text class="t-small" x="476" y="344">模型 + 工具批</text></g>
+                <path class="ov-edge" d="M622 160 H630" marker-end="url(#oclaw-ov-arrow)"/>
+                <path class="ov-edge" d="M622 300 H630" marker-end="url(#oclaw-ov-arrow)"/>
+                <g class="ov-layer" data-ov-layer="store"><rect x="634" y="94" width="76" height="264" rx="8"/><text x="644" y="160">存储</text><text class="t-small" x="644" y="178">SQLite</text><text class="t-small" x="644" y="204">转录事件树</text><text class="t-small" x="644" y="222">运行标记</text><text class="t-small" x="644" y="240">作业 · 回执</text><text class="t-small" x="644" y="258">记忆索引</text></g>
+                <path class="ov-edge" d="M496 358 V368" marker-end="url(#oclaw-ov-arrow)"/>
+                <g class="ov-layer" data-ov-layer="host"><rect x="370" y="372" width="340" height="40" rx="8"/><text x="384" y="397">执行宿主</text><text class="t-small" x="456" y="397">执行策略 · 路径检查 · 沙箱 · 受管 Fetch</text></g>
+              </svg>
+            </div>
+            <div class="m-controls ov-picks" role="group" aria-label="选择故障点">
+              <button class="cbtn" type="button" data-ov-pick="1" aria-pressed="false">1 好几个入口</button>
+              <button class="cbtn" type="button" data-ov-pick="2" aria-pressed="false">2 没人说话时</button>
+              <button class="cbtn" type="button" data-ov-pick="3" aria-pressed="false">3 再来一次</button>
+              <button class="cbtn" type="button" data-ov-pick="4" aria-pressed="false">4 进程重启</button>
+              <button class="cbtn" type="button" data-ov-pick="5" aria-pressed="false">5 越积越长</button>
+              <button class="cbtn" type="button" data-ov-pick="6" aria-pressed="false">6 副作用</button>
+              <button class="cbtn" type="button" data-ov-pick="7" aria-pressed="false">7 子代理</button>
+              <button class="cbtn" type="button" data-ov-pick="8" aria-pressed="false">8 失败重试</button>
+            </div>
+          </div>
+          <div class="ov-panel" aria-live="polite">
+            <h4 data-ov-title>点一个红点</h4>
+            <dl>
+              <div><dt>朴素做法</dt><dd data-ov-naive>左图是一个常驻进程里的最小循环，八个红点是它跑久了会坏的地方。</dd></div>
+              <div><dt>OpenClaw 的答案</dt><dd data-ov-answer>点任意一个红点或下方按钮，右图会亮出 OpenClaw 用哪一部分接住它。</dd></div>
+              <div><dt>代价</dt><dd data-ov-cost>每个答案都有代价，后面每章最后都会讲。</dd></div>
+            </dl>
+            <a data-ov-link href="#gateway" hidden>去读</a>
+          </div>
+        </div>
+      </div>
+      <div class="prose" data-reveal>
+        <h3>一个常驻网关，三层运行，一套持久存储</h3>
+        <p>从外往里看，最外面是<strong>通道与客户端</strong>。Telegram、Discord、WhatsApp 这些聊天通道由 Gateway 自己打开；Control UI、CLI、macOS 应用作为客户端，通过 WebSocket 连到 Gateway，默认只监听本机的 127.0.0.1:18789；手机或电脑还可以作为<strong>节点</strong>配对，只提供被授予的设备能力，比如拍照和定位。</p>
+        <p>中间是 <strong>Gateway</strong>，一台主机只有一个，常驻运行。它持有连接、会话、审批、自动化作业和事件投影。每个会话有一个 mailbox，决定下一轮由谁来用这个会话；子代理的完成回执也在这里登记。</p>
+        <p>真正调模型的是<strong>运行</strong>。内置运行时分三层：attempt 层挑选供应商、凭证和模型，出了故障负责换路；logical prompt 层决定这条请求要不要续跑；turn 层就是熟悉的“模型、工具、再问模型”。</p>
+        <p>所有需要跨过重启的东西都落进<strong>存储</strong>：默认是 SQLite，一个全局状态库，加上每个代理一个会话库，里面有转录、运行标记、作业定义和投递回执；长期记忆另有检索索引。命令真正执行的地方是<strong>执行宿主</strong>，本机、沙箱容器和配对节点各有自己的防线。</p>
+        <p>读后面几章只需要再认识三个词。<strong>会话</strong>（session）是长期存在的对话容器，可以活几个月。<strong>运行</strong>（run）是会话被唤醒后的一次有界执行，有预算，会结束。<strong>转录</strong>（transcript）是会话里已经提交的事件记录，进度、恢复和审计都从它读。</p>
+      </div>
+      <div class="cx-insight" data-reveal>
+        <p>如果只记一句话：OpenClaw 能常驻，不是因为它的进程从不崩溃，而是因为它从不依赖进程活着。长期存在的是会话、转录、作业定义和投递回执，它们都在 Gateway 和数据库里；每一次运行都有界、可中断、可替换。任何需要跨过一次重启的判断，都只从已经提交的记录里读。</p>
+        <p>后面六章，每章都是这条原则在一个具体问题上的落地。</p>
+      </div>
+      <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/concepts/architecture.md">Gateway 架构</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/concepts/session-controller.md#L58-L76">会话身份与调度所有者</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/agents/embedded-agent-runner/run-loop.ts#L211-L263">外层 attempt 循环</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/reference/database-schemas/layout.md">存储布局</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/package.json#L8-L22">存储家族与 schema 版本</a></p></details>
+      <p class="lesson-result" data-reveal><strong>本章小结：</strong>OpenClaw 是一个常驻的 Gateway、三层运行和一套持久存储，通道与客户端只是入口和投影。常驻助理会坏的八个地方，分别由后面七章回答。</p>
     </section>
 
-    <section class="chapter band-deep" id="settle" data-spy><div class="shell">
-      <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 02 · INTERRUPT WITHOUT BREAKING HISTORY</span><p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">被跳过的调用，也要有一条结果</span></p><h2>场景：用户中途改主意，旧工具没启动，却让下一轮请求因“缺少结果”报废。</h2><p class="lede">助理正在按顺序执行一批三个工具，第一个刚跑完，你发来一句：“先别弄了，换个方向。”直觉上，停下就好，没跑的工具当它们不存在。可模型上一轮明明提出了三个调用；下一次请求如果只带一条结果，调用和结果就对不上，请求可能直接报废。被跳过的那两个调用，历史里该留下什么？</p></header>
-      <article class="lesson-brief" data-reveal><span class="label-mono">顺序批中途插话 · 逐步走</span><h3>插话可以改变未来，不能假装过去没发生。</h3><ol class="source-route"><li><span><code>queue</code>你的话作为 steering 进入队列，意思是“现在改方向”。</span></li><li><span><code>checkpoint</code>它在下一个安全检查点被消费。</span></li><li><span><code>已启动的收尾</code>第一个工具已经启动，它的结果照常收回。</span></li><li><span><code>剩余调用记为 skipped</code>顺序批里还没开始的两个调用，各补一条合成结果，写明被跳过的原因。</span></li><li><span><code>next turn</code>下一次模型请求带着三条结果和你的新指令，调用与结果一一配对。</span></li><li><span><code>agent_end 之后</code>会话层依次检查移交、中止、重试、压缩和排队消息，决定 settled、continue 还是 handoff。</span></li></ol></article>
-      <div class="spread"><article class="prose" data-reveal><h3>三种消息的进入时机</h3><p><strong>steering</strong> 是“现在改方向”，在下一个安全检查点消费；<strong>follow-up</strong> 是“做完当前事再做”，在自然停点消费。另起回合先等待当前会话释放执行权。主动停掉旧回合则使用单独的 <code>interrupt</code> 队列模式。</p><code class="trace-line">queue → checkpoint → 已启动的收尾 → 顺序批剩余调用记为 skipped → next turn</code><p><strong>关键不变量：</strong>插话可以改变未来，不能假装过去没发生。已经启动的副作用要收结果；被跳过的调用也要有可审计的合成结果。</p></article><aside class="decision" data-reveal><span class="label-mono">SETTLE CHECK</span><p>内核发出 <code>agent_end</code> 后，会话层依次检查移交、中止、重试、压缩和排队消息。收束发 <code>agent_settled</code>，移交发 <code>agent_handoff</code>。若响应仍是错误，排队输入的去向由执行所有者决定。</p></aside></div>
-      <div class="prose" data-reveal><p><strong>先猜：</strong>“重试次数耗尽”最后是 continue 还是 settled？“上下文溢出错误”会在 R3 被当成可重试的错误吗？</p></div>
-      <div class="machine" id="oclaw-decision" data-reveal><div class="machine-bar"><span class="title"><span class="led" data-led></span><strong>收束裁决机</strong></span><span class="label-mono" data-phase>idle</span></div><div class="machine-body loop-layout"><ol class="m-steps" data-steps><li data-no="R1">是否移交</li><li data-no="R2">是否中止</li><li data-no="R3">错误能否恢复</li><li data-no="R4">恢复是否耗尽</li><li data-no="R5">是否需要压缩</li><li data-no="R6">是否还有排队消息</li></ol><div><div class="m-controls"><button class="cbtn primary" type="button" data-scen="handoff">转交外部投递</button><button class="cbtn" type="button" data-scen="abort">用户 abort</button><button class="cbtn" type="button" data-scen="overloaded">overloaded 错误</button><button class="cbtn" type="button" data-scen="exhausted">重试次数耗尽</button><button class="cbtn" type="button" data-scen="overflow">上下文溢出错误</button><button class="cbtn" type="button" data-scen="queued">钩子排队的消息</button></div><p class="stage-note" data-note>先猜：每个场景会停在第几条规则？点一个场景核对。</p></div><div class="loop-logwrap stream-log elog" data-log aria-live="polite"></div></div></div>
-      <div class="prose" data-reveal><p><strong>看完注意：</strong>handoff 和 abort 在 R1、R2 就短路，后面的规则根本不评估。重试耗尽不会让请求继续：R4 清理该层计数后一路落到 R6，响应仍是错误，结果是 settled。上下文溢出不走重试，R3 把它交给 R5 的压缩恢复，结果是 continue。</p><h3>为什么顺序是固定的</h3><p>六条规则按短路顺序检查，前面的一旦命中，后面的就不再评估。移交排第一：控制权已经交给外部投递方，后面的检查都不该再动它。中止排第二：用户叫停了，就不该再重试或续跑。之后才轮到错误恢复、压缩和排队消息。</p></div>
-      <p class="lesson-result" data-reveal><strong>带走一句话：</strong>被跳过的调用也要有一条写明原因的结果；收束裁决按固定顺序短路，前面命中，后面就不再看。<br><strong>学习检验：</strong>画出“用户在并行工具批中段插话”的六步 trace，说明并行批为何继续，并对照顺序批中尚未开始的调用会怎样记录。</p>
-      <details class="course-evidence" data-reveal><summary>第 02 章源码与文档</summary><ul><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/packages/agent-core/src/agent-loop.ts#L598">工具批与 steering 检查点</a></li><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/agents/sessions/agent-session-prompting.ts#L194">收束裁决</a></li></ul></details>
-    </div></section>
-
-    <section class="chapter shell" id="state" data-spy>
-      <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · THE PROCESS DIED, THE TASK DIDN'T</span><p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">进度从转录里读，不从内存里读</span></p><h2>场景：Gateway 重启后，内存计数全没了。助理凭什么知道做到哪一步？</h2><p class="lede">Gateway 进程半夜重启了。内存里的计数全没了：重试了几次、压缩了几次、任务做到哪一步。直觉上，任务只能从头再来，或者干脆丢了。可 OpenClaw 不靠内存记进度：转录是一棵按追加顺序保存的事件树，重启后从已提交的记录判断做到了哪里。真正难的是另一件事：中断那一刻已经发出去的外部动作。重启之后，哪些计数会归零，哪些事实还在？</p></header>
-      <article class="lesson-brief" data-reveal><span class="label-mono">一次意外中断 · 重启之后</span><h3>进程会消失，已提交的证据不会。</h3><ol class="source-route"><li><span><code>中断前</code>已提交的消息、状态变化和工具结果都在转录里，按追加顺序保存；当前 leaf 决定活跃路径。</span></li><li><span><code>崩溃</code>进程里的计数丢了：会话重试次数、外层失败计数、溢出压缩次数。</span></li><li><span><code>辨类型</code>意外中断后，非终态 run 要落在记录的崩溃时间窗内、没有活动执行者，并符合当前恢复范围，才会被恢复。正常关停则会事先标记运行中的根会话。</span></li><li><span><code>核验与投递</code>核验范围与权限，Gateway 投递恢复输入。</span></li><li><span><code>核对未决副作用</code>被中断的工具没有结果，就是“未知”：不能自动算成功，也不能假设可以安全重跑。</span></li></ol></article>
-      <ol class="kp-list" data-reveal><li data-no="01"><span><strong>转录是事件树</strong>：消息、状态变化和分支按追加顺序保存，当前 leaf 决定活跃路径。</span></li><li data-no="02"><span><strong>压缩不抹历史</strong>：内置压缩追加摘要和保留尾部的边界。历史内容仍受保留与归档策略约束。</span></li><li data-no="03"><span><strong>重启先辨类型</strong>：正常关停标记运行中的根会话及其待处理的已接收输入；意外中断后，非终态 run 还需落在记录的崩溃时间窗内、没有活动执行者，并符合当前恢复范围。</span></li><li data-no="04"><span><strong>缺结果就是未知</strong>：被中断工具不能自动算成功，也不能假设安全重跑。</span></li></ol>
-      <code class="trace-line" data-reveal>关停标记或崩溃时间窗内的孤立运行 → 核验范围与权限 → 投递恢复输入 → 核对未决副作用</code>
-      <p data-reveal>此快照的 <code>state</code> / <code>agent</code> schema 为 41 / 43。默认 SQLite 使用全局状态库与每代理会话库。也可逐家族选 PostgreSQL，配置的库路径保留本地锚点，两部分共同参与恢复。Cron、ACP 和外部 harness 各有执行生命周期。</p>
-      <div class="prose" data-reveal><p><strong>先猜：</strong>点几次“+ message_in”“+ 会话重试”“+ 会话溢出压缩”“intent 命中”，再点“进程崩溃”。五个计数里，哪几个会归零？</p></div>
-      <div class="machine" id="oclaw-state" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>内存会消失，证据不会：状态投影台</strong></span><span class="label-mono">EVENT LEDGER</span></div><div class="machine-body state-layout"><div><div class="state-counters"><div><span class="label-mono">retryCount</span><strong data-events-retry>0</strong></div><div><span class="label-mono">预算 used</span><strong data-budget>0</strong></div><div><span class="label-mono">溢出压缩</span><strong data-overflow>0</strong></div><div><span class="label-mono">transcript 行</span><strong data-transcript>0</strong></div><div><span class="label-mono">intent fires</span><strong data-fires>0</strong></div></div><div class="state-actions"><button class="cbtn primary" type="button" data-event="message">+ message_in</button><button class="cbtn" type="button" data-event="turn">+ turn_end</button><button class="cbtn" type="button" data-event="settle">agent_settled</button><button class="cbtn" type="button" data-event="session-retry">+ 会话重试</button><button class="cbtn" type="button" data-event="recovery">+ 外层失败 attempt</button><button class="cbtn" type="button" data-event="progress">+ 进度续跑</button><button class="cbtn" type="button" data-event="overflow">+ 会话溢出压缩</button><button class="cbtn" type="button" data-event="intent">intent 命中</button><button class="cbtn" type="button" data-event="crash">进程崩溃</button><button class="cbtn" type="button" data-event="restart">↻ 重启读账本</button><button class="cbtn" type="button" data-event="reset">重置</button></div></div><div class="stream-log elog" data-log aria-live="polite"></div></div></div>
-      <div class="prose" data-reveal><p><strong>看完注意：</strong>崩溃清掉的是 retryCount、预算 used 和溢出压缩这三个进程内计数；transcript 行和 intent fires 留了下来，因为它们是已提交的事件和持久的意图状态。顺手试试把“会话溢出压缩”点到第 4 次：它会显形报错，这个上限用来阻止压缩死循环。</p><h3>为什么缺结果就是未知</h3><p>工具被中断时，它可能还没启动，可能执行了一半，也可能已经完成，只是结果没来得及落库。自动算成功，是在编造事实；自动重跑，可能让一条消息发两次。所以恢复的第一步不是重放，而是去核对：中断前最后确认的事件是什么，哪个动作还悬着，它能不能安全重放。</p></div>
-      <p class="lesson-result" data-reveal><strong>带走一句话：</strong>进度从已提交的转录里读，不从内存里读；缺结果的工具是“未知”，先核对再决定重放。<br><strong>学习检验：</strong>按“最后已确认事件、最后未决动作、能否安全重放”三列写一份重启检查表。</p>
-      <details class="course-evidence" data-reveal><summary>第 03 章源码与文档</summary><ul><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/package.json#L8-L22">存储家族与 schema 版本</a></li><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/infra/database-engine/registry.ts#L23">数据库选择逻辑</a></li><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/gateway/session-restart-resume.ts#L286">Gateway 重启恢复入口</a></li><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/concepts/session.md#gateway-restart-recovery">会话恢复规则</a></li></ul></details>
-    </section>
-
-    <section class="chapter band-edge" id="memory" data-spy><div class="shell">
-      <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · FOUR THINGS CALLED MEMORY</span><p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">缓存、压缩、重放、记忆，是四件事</span></p><h2>场景：团队把 cache、compaction、replay 和 memory 当成一回事，结果越优化越贵。</h2><p class="lede">团队想让助理“记性更好”，于是加大缓存、开了更频繁的压缩，又把所有历史都塞进长期记忆。结果账单越来越贵，助理还是会忘事。直觉上，cache、compaction、replay 和 memory 都是“记住过去”，多开几个总没错。可它们读写的虽是同一段对话，解决的却是四个不同的问题：省下重复输入的费用、腾出窗口、恢复中断的进程、找回另一次会话里的事实。“每一轮都在重算大段 prompt”，该归哪一个机制管？</p></header>
-      <div class="environment-matrix" data-reveal><div class="matrix-head"><strong>机制</strong><span>它真正保存或改变什么</span><code>判断问题</code></div><div><strong>Cache</strong><span>支持前缀缓存的提供方可复用稳定请求前缀。易变状态放在后部，有利于保住命中。</span><code>前缀变了吗？</code></div><div><strong>Compaction</strong><span>用摘要边界替代旧历史的模型视图，同时保留最近尾巴和原始事件。</span><code>窗口要满了吗？</code></div><div><strong>Replay</strong><span>从已提交的事件重建选中的会话分支，再核对外部动作结果。</span><code>能安全重建吗？</code></div><div><strong>Memory</strong><span>长期事实进入检索语料，按需 search/get；耐久内容再经来源与预算门晋升。</span><code>需要哪条旧事实？</code></div></div>
-      <code class="trace-line" data-reveal>stable prefix | CACHE BOUNDARY | dynamic context → budget → retrieve / compact → provider</code>
-      <article class="lesson-brief" data-reveal><span class="label-mono">一次请求 · 四种机制各在哪</span><h3>沿上面这条线，从左往右走一遍。</h3><ol class="source-route"><li><span><code>stable prefix</code>工具目录、规则与稳定的工作区上下文，尽量保持字节一致。这是 Cache 能复用的部分。</span></li><li><span><code>CACHE BOUNDARY</code>边界之后，放日期、审批状态和任务进展这类每轮都变的信息。</span></li><li><span><code>budget</code>估算这次请求要占多少窗口。</span></li><li><span><code>retrieve / compact</code>需要旧事实，就用 memory_search 和 memory_get 按需取用；窗口快满了，就压缩。</span></li><li><span><code>provider</code>请求发出。缓存没命中时，先比较请求前缀，再看提供方报告的缓存用量。</span></li></ol></article>
-      <div class="prose" data-reveal><p>Replay 不在这条请求路径上：它在进程中断之后，从已提交的事件重建会话分支，再核对外部动作的结果。</p><p>为什么易变的信息要放在边界之后？前缀缓存只复用“没变过的开头”。把日期写进最前面，每天第一个字节就变了，后面整段都要重算。把易变内容挪到尾部，前缀才保得住。</p><p>长期记忆的索引支持 SQLite 和合格的 PostgreSQL 搜索配置。内置 Dreaming 默认启用，按有效调度时区的凌晨 3 点整理。显式多代理部署，还要确认系统作业归谁。</p></div>
-      <div class="prose" data-reveal><p><strong>先猜：</strong>查“做到了哪里”，该选哪一类证据？选“文件记忆”时，日记预载有多大的上限？</p></div>
-      <div class="machine" id="oclaw-memory" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>一次请求会读哪些历史和记忆？</strong></span><span class="label-mono" data-status>选择要追踪的证据</span></div><div class="machine-body sim-layout"><div><div class="sim-group" data-carrier><span class="label-mono">01 · 查哪类证据</span><div class="seg-row"><button class="cbtn" type="button" data-v="sqlite" aria-pressed="false">会话转录</button><button class="cbtn" type="button" data-v="files" aria-pressed="false">文件记忆</button></div></div><div class="sim-group" data-wake><span class="label-mono">02 · 什么触发这轮请求</span><div class="seg-row"><button class="cbtn" type="button" data-v="chat" aria-pressed="false">通道消息</button><button class="cbtn" type="button" data-v="heartbeat" aria-pressed="false">Proactive check</button><button class="cbtn" type="button" data-v="dream" aria-pressed="false">记忆整理后的新消息</button></div></div><p class="stage-note">两组各选一个。会话记录与文件记忆可同时用于一次请求。</p></div><div><div class="atlas-detail" data-detail aria-live="polite"><span class="label-mono">RESUME PROJECTION</span><h3>这轮请求会读到哪些证据？</h3><p>先猜：查「做到了哪里」和查「过去记住了什么」，各看哪一类？两组各选一个再核对。</p></div></div></div></div>
-      <div class="prose" data-reveal><p><strong>看完注意：</strong>“做到了哪里”看会话转录，它从已提交的转录事件还原选中的会话分支。文件记忆的日记预载在此例中是近 2 天、每份最多 1,200 字符、总计 2,800 字符，其余靠关键词和向量按需检索。会话记录与文件记忆可以同时用于一次请求。</p></div>
-      <p class="lesson-result" data-reveal><strong>带走一句话：</strong>先说清要解决哪个问题：省钱看前缀缓存，腾窗口看压缩，断点续跑看重放，找旧事实看记忆。<br><strong>学习检验：</strong>把“缓存没命中、上下文溢出、重启后断片、忘记上周决定”分别匹配到四个机制，并为每个答案写一个可观察证据。</p>
-      <details class="course-evidence" data-reveal><summary>第 04 章源码与文档</summary><ul><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/reference/prompt-caching.md">请求缓存边界</a></li><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/extensions/memory-core/src/tools.ts#L215">记忆检索工具</a></li><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/concepts/dreaming.md">Dreaming 流程</a></li></ul></details>
-    </div></section>
-
-    <section class="chapter shell" id="wake" data-spy>
-      <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 05 · SLEEP IS THE DEFAULT</span><p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">助理默认是睡着的</span></p><h2>场景：助理今天没主动工作。先检查唤醒事件是否到达。</h2><p class="lede">你想让助理每天主动看一眼告警，今天它却一声没吭。直觉上是助理“偷懒”了，或者模型出了问题。可 OpenClaw 默认是睡着的，只有事件能叫醒它：通道消息、到期的作业、恢复输入，都可以发起一次运行。今天如果没有任何事件到达，助理就不会工作。一个“定期巡检”是由谁叫醒的？首次设置之后，它默认是开着的吗？</p></header>
-      <article class="lesson-brief" data-reveal><span class="label-mono">“今天没主动工作” · 从唤醒查起</span><h3>先确认有没有事件到达，再怀疑模型。</h3><ol class="source-route"><li><span><code>Gateway 在线吗</code>事件都要经过 Gateway。先确认它在线。</span></li><li><span><code>作业启用了吗</code>定期巡检现在归 Automations 调度。首次设置生成的巡检默认禁用；启用后，初始间隔通常是 30 分钟。</span></li><li><span><code>到期了吗</code>持久计划到点后被调度器认领，还要取得调度容量。</span></li><li><span><code>在等主会话空闲吗</code>默认巡检等主会话空闲后才执行。</span></li><li><span><code>上一次与下一次</code>上一次运行的结果和下一次调度，分别核对。</span></li></ol></article>
-      <div class="custom-stack" data-reveal><div><span class="custom-key">MESSAGE</span><strong>通道消息</strong><p>用户输入进入对应会话，触发最常见的一次 run。</p></div><div><span class="custom-key">AUTOMATION</span><strong>精确时机</strong><p>一次性或周期性计划在到点后启动独立工作，并可把结果投递到通道。</p></div><div><span class="custom-key">PROACTIVE CHECK</span><strong>常规巡检作业</strong><p>Doctor 将旧 Heartbeat 配置和任务迁为普通作业。首次设置生成的巡检默认禁用，启用后的初始间隔通常是 30 分钟。</p></div><div><span class="custom-key">INTENT</span><strong>搭车命中</strong><p>常驻意图通常在其他用户 run 中被匹配，不应误画成独立闹钟。</p></div></div>
-      <div class="prose" data-reveal><p><strong>先猜：</strong>五个事件源里，哪一个根本不会创建 run？standing intent 是一个独立的闹钟吗？</p></div>
-      <div class="machine" id="oclaw-wake" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>谁叫醒了助理：事件源走查</strong></span><span class="label-mono" data-status>选择一个事件源</span></div><div class="machine-body atlas-layout"><div class="atlas-choices"><button class="layer-row" type="button" data-key="chat" aria-pressed="false">通道消息 chat</button><button class="layer-row" type="button" data-key="heartbeat" aria-pressed="false">Proactive check 巡检</button><button class="layer-row" type="button" data-key="cron" aria-pressed="false">automations（旧名 cron）</button><button class="layer-row" type="button" data-key="intent" aria-pressed="false">standing intent 命中</button><button class="layer-row" type="button" data-key="tick" aria-pressed="false">tick</button></div><div class="atlas-detail" data-detail aria-live="polite"><span class="label-mono">WAKE SOURCE</span><h3>它真的会创建一次 run 吗？</h3><p>先猜，再点击：答案会说明它是否唤醒助理、进哪条队列、用哪一份预算。</p></div></div></div>
-      <div class="prose" data-reveal><p><strong>看完注意：</strong>tick 只是 Gateway 广播的连接活性信号，没有 agent attempt 预算，不会唤醒助理。standing intent 也不是闹钟：它在符合条件的用户回合里做关键词匹配，命中后把提示放进当前上下文，用的是当前回合的预算。</p><h3>为什么要分清事件源</h3><p>每种事件源各有自己的队列和预算。通道消息建自己的 attempt 账本；到期作业有自己的墙钟，agentTurn 默认 60 分钟、其他作业 10 分钟；巡检等主会话空闲。“助理没工作”时，先问有没有事件到达、它在哪条队列里等，而不是先去调模型。</p></div>
-      <p class="lesson-result" data-reveal><strong>带走一句话：</strong>助理默认是睡着的；“没工作”先查有没有事件到达、作业启用没有、是不是在等会话空闲。<br><strong>学习检验：</strong>为“每周一 09:00 发报告”和“隔一段时间看看有没有新告警”分别写出作业的时间表、执行条件和交付目标，并说出哪一项可以等待会话空闲。</p>
-      <details class="course-evidence" data-reveal><summary>第 05 章源码与文档</summary><ul><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/cron/service/scheduler-actor.ts#L335">Automations 调度循环</a></li><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/gateway/heartbeat.md">Heartbeat 迁移</a></li><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/extensions/memory-core/index.ts#L375">常驻意图钩子</a></li><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/gateway/server-maintenance.ts#L369">Gateway tick 广播</a></li></ul></details>
-    </section>
-
-    <section class="chapter band-deep" id="budget" data-spy><div class="shell">
-      <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 06 · RETRY IS A SAFETY DECISION</span><p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">重试前，先问外部状态变了没有</span></p><h2>场景：一次 429 被多层重试放大；更糟的是，消息已经发出却又被重复发送。</h2><p class="lede">一次 429 限流，被会话重试、外层 attempt、凭证轮换层层放大；更糟的是，一条已经发给用户的消息又被发了一遍。直觉上，重试是无害的，失败了就再来一次。可重试其实是一个安全决定。动手之前要先回答两个问题：上一次调用有没有改变外部状态？负责这类故障的那一层，还剩几次尝试？有两个候选凭证时，外层最多允许多少次 attempt？有 20 个呢？</p></header>
-      <article class="lesson-brief" data-reveal><span class="label-mono">一次 429 · 重试前的四个问题</span><h3>raw error → classify → side-effect evidence → budget owner → retry / rotate / fallback / surface</h3><ol class="source-route"><li><span><code>classify</code>429 属于 provider/传输失败，走 failover；工具失败则通常变成模型可见的错误结果。</span></li><li><span><code>side-effect evidence</code>上一次调用有没有发出消息、建了计划、spawn 了孩子，或者结果可能已被消费？不能证明安全，就停止 replay。</span></li><li><span><code>budget owner</code>这类故障归谁管？单请求、run 内 attempt、跨 run 探测、凭证冷却，各有自己的账本。</span></li><li><span><code>等待</code>同模型重试用带随机抖动的指数退避；采用提供方的 Retry-After 时，等待至少达到该值，且要落在剩余预算内。</span></li><li><span><code>retry / rotate / fallback / surface</code>预算还有就重试；耗尽了，就轮换凭证、换候选模型，或者向用户显形报错。</span></li></ol></article>
-      <ol class="kp-list" data-reveal><li data-no="01"><span><strong>先分流</strong>：provider/传输失败走 failover；工具失败通常变成模型可见的错误结果。</span></li><li data-no="02"><span><strong>预算分账</strong>：单请求、run 内 attempt、跨 run 探测、凭证冷却各有独立主人。</span></li><li data-no="03"><span><strong>墙钟优先</strong>：瞬时错误遵循对应策略的次数与时限。同模型重试使用带随机抖动的指数退避。采用提供方返回的 <code>Retry-After</code> 时，等待至少达到该值且须落在剩余预算内。</span></li><li data-no="04"><span><strong>副作用封闸</strong>：已发消息、已建计划、已 spawn 孩子或结果可能已被消费时，不能证明安全就停止 replay。</span></li></ol>
-      <code class="trace-line" data-reveal>raw error → classify → side-effect evidence → budget owner → retry / rotate / fallback / surface</code>
-      <p data-reveal>代入算一下：1 个候选凭证是 24 + 8 = 32；2 个是 24 + 16 = 40；5 个是 64；20 个算出来 184，被压到上限 160。外层尝试预算是 <code>clamp(24 + 8 × max(1, 候选凭证数), 32, 160)</code>。这个上限在本次运行开始时选定。开始 attempt 时增加计数，<code>progress_continuation</code> 可退回一次，已完成的模型响应将连续计数收回到 1。仅部分输出或工具推进不能重置计数。默认 agent 墙钟为 48 小时，首个有效输出前的连续空闲超时上限为 5 次。</p>
-      <div class="prose" data-reveal><p><strong>先猜：</strong>先点几次“429 限流”，再点一次“模型响应完成”，“已计入 attempt”会变成多少？“进度续跑”会占预算吗？“idle 无输出”连点到第几次会跳闸？</p></div>
-      <div class="machine" id="oclaw-budget" data-reveal><div class="machine-bar"><span class="title"><span class="led" data-led></span><strong>重试预算模拟器</strong></span><span class="label-mono" data-status>候选 profile = 2</span></div><div class="machine-body state-layout"><div><div class="state-counters"><div><span class="label-mono">预算 MAX</span><strong data-max>40</strong></div><div><span class="label-mono">已计入 attempt</span><strong data-used>0</strong></div><div><span class="label-mono">余量</span><strong data-remain>40</strong></div><div><span class="label-mono">限流连击</span><strong data-rl>0</strong></div><div><span class="label-mono">IDLE 连击</span><strong data-idle>0</strong></div></div><div class="oclaw-bar" aria-hidden="true"><div class="oclaw-bar-fill" data-bar-fill></div><div class="oclaw-bar-tail" data-bar-tail></div></div><div class="state-actions" data-profile><span class="label-mono">profileCandidates</span><div class="seg-row"><button class="cbtn" type="button" data-v="1" aria-pressed="false">1</button><button class="cbtn" type="button" data-v="2" aria-pressed="true">2</button><button class="cbtn" type="button" data-v="5" aria-pressed="false">5</button><button class="cbtn" type="button" data-v="20" aria-pressed="false">20</button></div></div><div class="state-actions"><button class="cbtn primary" type="button" data-evt="ok">模型响应完成</button><button class="cbtn" type="button" data-evt="rate">429 限流</button><button class="cbtn" type="button" data-evt="auth">auth 失败</button><button class="cbtn" type="button" data-evt="switch">profile 轮换</button><button class="cbtn" type="button" data-evt="compact">外层溢出恢复</button><button class="cbtn" type="button" data-evt="progress">进度续跑</button><button class="cbtn" type="button" data-evt="idle">idle 无输出</button><button class="cbtn" type="button" data-evt="wall">48h 墙钟</button><button class="cbtn" type="button" data-evt="reset">重置</button></div></div><div class="stream-log elog" data-log aria-live="polite"></div></div></div>
-      <div class="prose" data-reveal><p><strong>看完注意：</strong>完成的模型响应把计数收回到 1，限流与空闲连击清零；进度续跑不占用失败恢复预算；idle 连击到 5 次，活性断路器跳闸。切换候选凭证数会开始一次新的模拟运行，因为上限在运行开始时就选定了。</p><h3>为什么上限随凭证数变化，又有上下限</h3><p>候选凭证越多，轮换一遍需要的尝试就越多，所以上限随数量增长。下限 32 保证只有一个凭证时也有足够的恢复机会；上限 160 防止凭证很多时，一次运行无止境地重试下去。</p></div>
-      <article class="lesson-brief" id="oclaw-budget-skeleton" data-reveal><span class="label-mono">PSEUDOCODE · DECISION BEFORE RETRY</span><h3>预算安全的最小骨架</h3><div class="stream-log elog"><span class="k-user">kind</span> = classify(error)
-<span class="k-user">if</span> hasCommittedOrPossibleSideEffect(turn): <span class="k-model">stop("outcome unknown")</span>
-<span class="k-user">owner</span> = retryBudgetOwner(kind)
-<span class="k-user">if</span> owner.exhausted(): <span class="k-model">rotateOrSurface(kind)</span>
-<span class="k-user">else</span>: owner.spend(); <span class="k-tool">retryAfterAtLeast(serverHint)</span></div><p class="lesson-result"><strong>带走一句话：</strong>重试前先问两件事：上一次有没有改变外部状态，这类故障归哪一层、还剩几次。<br><strong>学习检验：</strong>给一条“provider 超时但外部消息可能已送达”的记录下结论。答案必须说明错误类别、预算归属、副作用证据和为何不能盲重试。</p></article>
-      <details class="course-evidence" data-reveal><summary>第 06 章源码与文档</summary><ul><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/agents/embedded-agent-runner/run/retry-budget.ts">attempt 预算记账</a></li><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/agents/embedded-agent-runner/run/failover-retry-controller.ts#L34">原地退避与切换策略</a></li><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/agents/timeout.ts#L13">agent 超时合同</a></li></ul></details>
-    </div></section>
-
-    <section class="chapter shell" id="compaction" data-spy>
-      <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 07 · COMPACT WITHOUT LYING</span><p class="chapter-maxim"><span class="maxim-no">心法 07</span><span class="maxim-text">压缩要真的变小，恢复次数要有上限</span></p><h2>场景：摘要说压缩成功，窗口却没释放；下一轮又压一次，成本进入死循环。</h2><p class="lede">压缩报告“成功”，可下一轮请求的窗口一点没少，于是又压一次、再压一次，每次都要花一次摘要的钱。直觉上，压缩成功就意味着窗口释放了。可一次压缩要做好几件事：选切点、按工具批分组、分块摘要、合并、追加边界。切点切错，或者摘要没让视图变小，窗口就不会释放。一个 tool call 后面跟着两个 tool result，切点可以落在哪里？</p></header>
-      <article class="lesson-brief" data-reveal><span class="label-mono">一次内置压缩 · 逐步走</span><h3>原始转录仍在，变小的是模型视图。</h3><ol class="source-route"><li><span><code>choose cut</code>选切点。切点不能落在 tool result 上。</span></li><li><span><code>group atomic tool batches</code>工具调用与对应结果是一个原子块，要么一起保留，要么一起摘要。</span></li><li><span><code>summarize chunks</code>大历史先规划原子块，再分别摘要。</span></li><li><span><code>merge</code>合并成固定结构的交接文本，写清未完成的工作。</span></li><li><span><code>append boundary</code>追加摘要边界。新视图由边界摘要、近期尾部与新消息构成。</span></li><li><span><code>sanitize replay state</code>最后整理重放状态。文件读取和修改另有可提取的结构化记录。</span></li></ol></article>
-      <div class="prose" data-reveal><p>回到开头的序列：[调用 A] [结果 A1] [结果 A2]。切在调用 A 与 A1 之间、A1 与 A2 之间都非法，因为那会把一个原子块拆开；切在调用 A 之前，或 A2 之后，才合法。</p><p>那个“越压越贵”的死循环怎么挡住？压缩有三个入口：请求前可以预检；会话归属的 overflow 恢复最多三次，成功后可以续跑；回合后的阈值维护为后续请求腾空间。三次的上限，就是为了不让一次溢出变成无止境的压缩。</p><p>为什么文件操作要走旁路，而不是全交给摘要？摘要是给模型读的交接说明，难免概括。哪些文件读过、改过，是机械的事实，有结构化记录可以提取，不该靠模型复述。外部动作是否真的生效，也要回到原始回执核对。</p></div>
-      <div class="custom-stack" data-reveal><div><span class="custom-key">TRIGGER</span><strong>三种入口</strong><p>请求前可预检。会话归属的 overflow 恢复最多三次，成功后可续跑。回合后的阈值维护为后续请求腾空间。</p></div><div><span class="custom-key">CUT</span><strong>原子切点</strong><p>切点不能落在 tool result；工具调用与对应结果必须一起保留或摘要。</p></div><div><span class="custom-key">SUMMARY</span><strong>分块再合并</strong><p>大历史先规划原子块，分别摘要，再合并成固定结构的交接文本。</p></div><div><span class="custom-key">SIDECAR</span><strong>机械事实旁路</strong><p>文件读取和修改有可提取的结构化记录。交接摘要写清未完成的工作，外部动作是否生效要回到原始回执核对。</p></div></div>
-      <code class="trace-line" data-reveal>choose cut → group atomic tool batches → summarize chunks → merge → append boundary → sanitize replay state</code>
-      <div class="fact-boundary" data-reveal><span class="label-mono">SNAPSHOT, NOT DELETION</span><strong>原始转录仍在，模型视图变小。</strong><span>新视图由边界摘要、近期尾部与新消息构成。先确认压缩所有者。内置或 context engine 的宿主路径，与 Codex app-server 的原生压缩各有入口。</span></div>
-      <p class="lesson-result" data-reveal><strong>带走一句话：</strong>切点不能拆开工具调用与结果；压缩要让模型视图真的变小，溢出恢复的次数要有上限。<br><strong>学习检验：</strong>给出一个 tool call 后跟两个 tool results 的序列，画出两个非法切点和一个合法切点。</p>
-      <details class="course-evidence" data-reveal><summary>第 07 章源码与文档</summary><ul><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/agents/sessions/agent-session-compaction.ts#L493">会话压缩入口</a></li><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/context-engine/types.ts#L59">Context engine 的宿主能力</a></li><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/concepts/agent-runtimes.md#runtime-ownership">各运行时的压缩归属</a></li></ul></details>
-    </section>
-
-    <section class="chapter band-edge" id="tools" data-spy><div class="shell">
-      <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 08 · COMMIT WHEN EXECUTION REALLY STARTS</span><p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">一批调用不是一个事务</span></p><h2>场景：五个工具并行提交，第三个被拒绝，后两个却已产生副作用。</h2><p class="lede">模型一次提交了五个工具调用，并行执行。第三个被权限拒绝，可第四、第五个已经发出了请求、写了文件。直觉上，一批调用要么全成，要么全不成。可在 OpenClaw 里，同一批里的每个调用都单独检查权限，单独记录有没有开始执行。第三个被拒之后，第四、第五个的结果还算数吗？如果它们是对同一个文件的两次写入呢？</p></header>
-      <article class="lesson-brief" data-reveal><span class="label-mono">五个并行调用 · 第三个被拒</span><h3>每个调用各算各的：有没有获准，有没有开始，结果是什么。</h3><ol class="source-route"><li><span><code>提交调用记录</code>工具发起之前，先确认模型的调用记录已经提交。</span></li><li><span><code>逐个检查与启动</code>每个调用单独过执行入口的权限检查。第三个被拒，没有启动；其余获准的调用照常启动。</span></li><li><span><code>同文件排队</code>接入文件操作队列的内置读写工具，按真实文件排队：同一文件的两次写入依次执行，不同文件的操作可以并行。</span></li><li><span><code>异常塑形</code>某个工具抛异常，循环统一把它塑形成错误结果。</span></li><li><span><code>按调用 ID 提交结果</code>已经启动的调用保有自己的有效结果，按调用 ID 写回；未启动的调用按批次规则处理。</span></li></ol></article>
-      <div class="spread"><article class="prose" data-reveal><h3>工具派发的四条硬规则</h3><ol><li>批次可并行。有串行声明时按顺序派发。</li><li>工具发起前先确认调用记录已提交，执行完成后以调用 ID 写回结果。</li><li>接入文件操作队列的内置读写工具按真实文件排队，不同文件的操作可并行。</li><li>工具抛异常，循环统一塑形成错误结果。</li></ol><code class="trace-line">提交模型的调用记录 → 检查与启动工具 → 按调用 ID 提交结果</code></article><aside class="decision" data-reveal><span class="label-mono">工具很多时</span><p>工具目录可以按需解析。稳定的工具定义能复用请求前缀，当前回合的权限则在工具执行入口检查。符合条件的异步工具，可以在模型流的 <code>toolcall_end</code> 之后就启动，但执行前同样要先提交对应的转录片段。</p></aside></div>
-      <div class="prose" data-reveal><h3>为什么先提交调用记录，再启动工具</h3><p>想象反过来：工具先启动，记录后写。进程如果在两者之间崩溃，一个副作用已经发生，转录里却没有任何痕迹，恢复时谁也不知道它发生过。先提交记录，最坏的情况也只是“调用已记录、结果缺失”，恢复时它会被当成未知来核对，这正是第 3 章的规则。</p><p>“全成或全不成”在这里做不到：外部世界没有回滚按钮，已经发出的请求收不回来。能做到的是诚实：每个调用各自记录开始与结果，已经启动的结果不被一次拒绝抹掉。</p></div>
-      <div class="fact-boundary" data-reveal><span class="label-mono">TOOL REPEAT GUARD</span><strong>重复工具守卫默认开启。</strong><span>同名同规范化参数连续第 3 次执行并提示，第 20 次在执行前拦截，回合以 <code>tool_repeat_limit</code> 结束。声明可重复的轮询调用有豁免。</span></div>
-      <p class="lesson-result" data-reveal><strong>带走一句话：</strong>一批调用不是一个事务：先记录、再启动、按调用 ID 回写，每个调用为自己的结果负责。<br><strong>学习检验：</strong>为“同一文件两次写、另一文件一次读”的 batch 排出并行与串行次序，并标出 steering 能阻止哪些动作。</p>
-      <details class="course-evidence" data-reveal><summary>第 08 章源码与文档</summary><ul><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/packages/agent-core/src/agent-loop.ts#L470">工具批派发</a></li><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/agents/sessions/tools/file-mutation-queue.ts#L43">内置文件操作按目标排队</a></li><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/packages/agent-core/src/tool-repeat-guard.ts#L12">工具重复守卫</a></li><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/agents/agent-tool-availability.ts#L82">工具执行权限入口</a></li><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/packages/agent-core/src/agent-stream-response.ts#L451-L490">流式异步工具与持久记录</a></li></ul></details>
-    </div></section>
-
+    <!-- ============ 02 常驻网关 ============ -->
     <section class="chapter shell" id="gateway" data-spy>
-      <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 09 · THE GATEWAY STAYS, CLIENTS COME AND GO</span><p class="chapter-maxim"><span class="maxim-no">心法 09</span><span class="maxim-text">Gateway 是事实源，客户端是投影</span></p><h2>场景：CLI 退出后，Web 会话找不到刚才的记录。两端连的是同一个 Gateway 吗？</h2><p class="lede">你在 CLI 里和助理聊了一会儿，退出后打开 Web 的 Control UI，却找不到刚才那段记录。直觉上是 CLI 的记录没同步上去。可在 OpenClaw 里，会话、审批、配置和事件都由常驻的 Gateway 持有，Control UI 这类客户端只读它的投影，配对的节点还能承接设备命令或远程执行。找不到记录，先怀疑两端连的不是同一个 Gateway，或者 CLI 根本没连 Gateway。TUI 一定要经过 Gateway 才能运行吗？</p></header>
-      <div class="environment-matrix" data-reveal><div class="matrix-head"><strong>角色</strong><span>它负责什么</span><code>不负责什么</code></div><div><strong>Gateway</strong><span>常驻控制进程；管理连接、会话、权限、配置、插件和事件投影。</span><code>不是模型</code></div><div><strong>Client</strong><span>发送请求、展示事件、检测序列缺口并重连。</span><code>不是事实源</code></div><div><strong>Runner</strong><span>为 attempt 选择 provider、凭证、模型和恢复策略。</span><code>不是网关</code></div><div><strong>Node host</strong><span>在设备端暴露被策略授予的能力。</span><code>不是 operator</code></div></div>
-      <code class="trace-line" data-reveal>challenge nonce → connect(role, scopes, signature) → req → res / event → client projection</code>
-      <article class="lesson-brief" data-reveal><span class="label-mono">CLI 退出后 · Web 找不到记录</span><h3>先确认两端是否连着同一个事实源。</h3><ol class="source-route"><li><span><code>connect</code>客户端先拿到 challenge nonce，再带着角色、作用域和签名连接 Gateway。</span></li><li><span><code>req → res / event</code>客户端发请求，收到响应和事件，再投影成界面。</span></li><li><span><code>查 TUI 模式</code>TUI 可以直接运行内置后端。如果 CLI 用的是本地模式，那段记录根本不在 Gateway 里。</span></li><li><span><code>比对</code>比对两端的 Gateway 地址、会话 ID 和历史。</span></li><li><span><code>断线</code>客户端检测序列缺口并重连。断开一个前端，不应删除 Gateway 的持久状态。</span></li></ol></article>
-      <div class="prose" data-reveal><p><strong>先猜：</strong>Control UI 断线，会删掉 Gateway 里的状态吗？macOS 伴生 app 断线之后，靠什么重连？</p></div>
-      <div class="machine" id="oclaw-surface" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>运行表面接线板</strong></span><span class="label-mono" data-status>选择表面</span></div><div class="machine-body surface-layout"><div class="surface-choices"><button class="cbtn" type="button" data-key="telegram" aria-pressed="false">Telegram 通道</button><button class="cbtn" type="button" data-key="discord" aria-pressed="false">Discord 通道</button><button class="cbtn" type="button" data-key="ui" aria-pressed="false">Control UI (web)</button><button class="cbtn" type="button" data-key="cli" aria-pressed="false">CLI / TUI</button><button class="cbtn" type="button" data-key="macos" aria-pressed="false">macOS 伴生 app</button></div><dl class="surface-detail" data-detail><div><dt>协议角色</dt><dd>先猜它在 Gateway 眼里是什么角色，再点击</dd></div><div><dt>共同控制面</dt><dd>Gateway-backed 路径共享事件与状态</dd></div></dl></div></div>
-      <div class="prose" data-reveal><p><strong>看完注意：</strong>Control UI 是纯客户端，断线不应删除 Gateway 的持久状态。macOS 伴生 app 靠 node 配对重连，配对信息在 device pairing store 里。CLI / TUI 一栏写着它“可连接 Gateway，或用本地内置后端”，这就是下面那个例外。</p><h3>为什么事实放在 Gateway</h3><p>客户端来来去去：CLI 退出，浏览器关掉，手机断网。如果事实跟着客户端走，每关一个窗口就丢一段历史。把会话、审批和事件放在常驻的 Gateway 里，客户端只是投影，断开再连，核对序列缺口补齐就行。</p></div>
-      <div class="fact-boundary" data-reveal><span class="label-mono">IMPORTANT EXCEPTION</span><strong>TUI 可以直接运行内置后端。</strong><span>先核对 TUI 是否使用本地模式，再比对两端的 Gateway 地址、会话 ID 和历史。内置、CLI 和 Codex 回合先由同一物理会话 mailbox 串行准入。启用云 worker 时，OpenClaw 回合可在 worker 上运行，Gateway 继续掌管凭证、转录与控制状态。</span></div>
-      <p class="lesson-result" data-reveal><strong>带走一句话：</strong>Gateway 是事实源，客户端只是投影；记录“丢了”，先查两端是不是连着同一个 Gateway，TUI 是不是本地模式。<br><strong>学习检验：</strong>断开一个前端后，列出仍应保留的三类状态与客户端恢复时要核对的序列证据。</p>
-      <details class="course-evidence" data-reveal><summary>第 09 章源码与文档</summary><ul><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/gateway/protocol/handshake.md">Gateway 握手与设备角色</a></li><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/sessions/session-controller.mailbox-dispatch.ts#L52">会话 mailbox 选择器</a></li><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/gateway/cloud-workers.md#what-runs-where">云执行位置</a></li></ul></details>
+      <header class="chapter-head" data-reveal>
+        <span class="label-mono">DESIGN 01 · ONE GATEWAY, SLEEPING AGENTS</span>
+        <p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">常驻的是网关，助理默认睡着</span></p><h2>网关一直醒着，助理只在事件到来时工作</h2>
+        <p class="lede">你在 Telegram 上让助理整理一份报告，它还在做，你又从网页上补了一句“只看上周的”。几分钟后你关掉网页，打开终端想看看进度。同一时间，一个每天早上 9 点的巡检作业到点了。这几件事都指向同一个会话：谁来决定它们的先后？没人说话的时候，又是谁叫醒了助理？</p>
+      </header>
+      <div class="prose" data-reveal>
+        <h3>朴素做法的问题：每个入口各起一个 agent</h3>
+        <p>最小版本把 agent 写进消息处理函数里：Telegram 来一条，跑一轮；网页来一条，再跑一轮。两轮同时读写同一段历史，后写的覆盖先写的；终端一退出，它那一轮的记录也跟着进程没了。定时任务更麻烦，只能另起一个 cron 进程，自己拼一份上下文，和聊天里的助理成了两个“人”。</p>
+        <h3>OpenClaw 的做法：一个常驻 Gateway，每个会话一个 mailbox</h3>
+        <p>OpenClaw 让一台主机只跑一个常驻的 Gateway。聊天通道都由它打开；Control UI、CLI、macOS 应用作为客户端连上来，只发请求、收事件、把事件投影成界面；配对的设备以节点身份连接，只暴露被授予的命令。会话、审批、配置和事件都在 Gateway 里，客户端断开再连，发现事件序列出现缺口就重新拉取状态，Gateway 不为它重放事件。</p>
+        <p>同一个会话的输入，不管来自哪个通道，都先进同一个 <strong>mailbox</strong>。它一次只给这个会话放行一轮。内置运行时、CLI 后端和 Codex 运行时走的也是这一个 mailbox，所以换运行时也开不出第二个并发回合。放行之后，这一轮还要去全局并发池排队，不同会话之间可以并行。输入可以在进 mailbox 之前就先落库，正在跑的那一轮读到的是一致的转录前缀，后来排队的消息不会打乱它。</p>
+        <p>那句“只看上周的”怎么办？默认的队列模式是 steer：它被注入正在跑的那一轮，在下一个检查点被模型看到，下一章细讲。也可以改成 followup（等这一轮结束另起一轮）、collect（把安静窗口里的几条合成一轮）或 interrupt（停掉当前这轮，改跑最新的消息）。</p>
+      </div>
+      <figure class="cx-figure" data-reveal>
+        <svg viewBox="0 0 720 236" role="img" aria-labelledby="oclaw-mailbox-title">
+          <title id="oclaw-mailbox-title">同一会话的四种输入进入同一个 mailbox，插话直接注入正在跑的一轮</title>
+          <defs>
+            <marker id="oclaw-mb-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrow-head" d="M0 0 L10 5 L0 10 z"/></marker>
+            <marker id="oclaw-mb-arrow-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrow-head-accent" d="M0 0 L10 5 L0 10 z"/></marker>
+          </defs>
+          <text class="t-mono" x="10" y="16">同一会话的输入</text>
+          <rect class="box-soft" x="10" y="24" width="136" height="36" rx="6"/><text x="24" y="47">Telegram 消息</text>
+          <rect class="box-soft" x="10" y="70" width="136" height="36" rx="6"/><text x="24" y="93">9:00 巡检作业</text>
+          <rect class="box-soft" x="10" y="116" width="136" height="36" rx="6"/><text x="24" y="139">重启恢复输入</text>
+          <rect class="box-soft" x="10" y="162" width="136" height="36" rx="6"/><text x="24" y="185">网页上补一句</text>
+          <path class="edge" d="M146 42 C178 42 182 92 206 92" marker-end="url(#oclaw-mb-arrow)"/>
+          <path class="edge" d="M146 88 C176 88 180 104 206 104" marker-end="url(#oclaw-mb-arrow)"/>
+          <path class="edge" d="M146 134 C178 134 182 118 206 118" marker-end="url(#oclaw-mb-arrow)"/>
+          <rect class="box-accent" x="210" y="74" width="150" height="72" rx="8"/><text class="t-strong" x="226" y="100">会话 mailbox</text><text class="t-small" x="226" y="120">一次放行一轮</text><text class="t-small" x="226" y="136">输入可先落库再排队</text>
+          <path class="edge" d="M360 110 H396" marker-end="url(#oclaw-mb-arrow)"/>
+          <rect class="box" x="400" y="84" width="140" height="52" rx="8"/><text class="t-strong" x="414" y="106">全局并发池</text><text class="t-small" x="414" y="124">不同会话可以并行</text>
+          <path class="edge" d="M540 110 H576" marker-end="url(#oclaw-mb-arrow)"/>
+          <rect class="box" x="580" y="84" width="130" height="52" rx="8"/><text class="t-strong" x="594" y="106">本会话的一轮</text><text class="t-small" x="594" y="124">正在运行</text>
+          <path class="edge-accent" d="M146 180 H645 V140" marker-end="url(#oclaw-mb-arrow-a)"/>
+          <text class="t-accent" x="200" y="206">steer：注入正在跑的这一轮，在下一个检查点被模型看到</text>
+          <text class="t-small" x="200" y="226">也可以改成 followup、collect 或 interrupt</text>
+        </svg>
+        <figcaption>不管从哪个入口来，同一会话的输入都先进同一个 mailbox，一次只放行一轮；插话走 steer，直接进正在跑的那一轮。</figcaption>
+      </figure>
+      <div class="cx-insight" data-reveal>
+        <p>这里最容易被忽略的一点，是 OpenClaw 把“同一个会话”拆成了好几种身份：逻辑上的会话键、数据库里存着的那一份会话实例、正在进行的一次回复操作，以及它背后的一次后端 attempt。重置可以换掉存储的会话，重试可以换掉后端 attempt，用户眼里却还是同一个对话。</p>
+        <p>所以延迟到达的取消、插话和完成信号，都只发给当初捕获的那一次操作，绝不按会话键去找“现在的那一个”。否则一个迟到的“取消”，会落在用户刚刚发起的新一轮上。</p>
+      </div>
+      <div class="prose" data-reveal><p>下面的接线板列出五种入口在 Gateway 眼里的角色。留意 Control UI 断线时会发生什么，以及 CLI / TUI 那一栏的协议角色写了什么。</p></div>
+      <div class="machine" id="oclaw-surface" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>运行表面接线板</strong></span><span class="label-mono" data-status>选择表面</span></div><div class="machine-body surface-layout"><div class="surface-choices"><button class="cbtn" type="button" data-key="telegram" aria-pressed="false">Telegram 通道</button><button class="cbtn" type="button" data-key="discord" aria-pressed="false">Discord 通道</button><button class="cbtn" type="button" data-key="ui" aria-pressed="false">Control UI (web)</button><button class="cbtn" type="button" data-key="cli" aria-pressed="false">CLI / TUI</button><button class="cbtn" type="button" data-key="macos" aria-pressed="false">macOS 伴生 app</button></div><dl class="surface-detail" data-detail><div><dt>协议角色</dt><dd>选一个入口，看它在 Gateway 眼里是什么角色</dd></div><div><dt>共同控制面</dt><dd>经过 Gateway 的入口共享同一套事件与状态</dd></div></dl></div></div>
+      <div class="fact-boundary" data-reveal><span class="label-mono">IMPORTANT EXCEPTION</span><strong>TUI 可以不经 Gateway，直接在进程里跑内置后端。</strong><span>所以在终端里聊过的记录在网页上找不到时，先查 TUI 是不是本地模式，再比对两端的 Gateway 地址、会话 ID 和历史。启用云 worker 时，回合循环可以在云端运行，凭证、转录和控制状态仍由 Gateway 掌管。</span></div>
+      <div class="prose" data-reveal id="wake">
+        <h3>助理默认是睡着的</h3>
+        <p>Gateway 常驻，不代表助理常驻。OpenClaw 里没有一个一直在转的 agent 循环，只有事件能发起一次运行。最常见的是通道消息。第二种是 <strong>Automations</strong>（旧名 cron）：持久化的作业到点后由调度器认领，可以是一次模型回合，也可以是一段命令或脚本，各有墙钟上限，模型回合默认 60 分钟，其他作业 10 分钟。第三种是<strong>巡检</strong>（Proactive check）：它也是一个普通作业，首次设置时生成但默认关着，打开后通常每 30 分钟一次，并且等主会话空闲才跑。第四种是重启恢复的输入，和子代理送回来的完成结果。</p>
+        <p>有两样东西看起来像唤醒，其实不是。Gateway 周期广播的 tick 只是给客户端看连接活性的，不会发起任何运行。<strong>常驻意图</strong>（standing intent）也不是闹钟：它在符合条件的用户回合里做关键词匹配，命中了就把提醒放进当前上下文，用的是那一轮的预算，默认还有 24 小时冷却、最多触发 3 次、90 天过期。所以助理“今天没主动干活”，先查有没有事件到达、作业开没开、是不是在等会话空闲，而不是先去怀疑模型。</p>
+      </div>
+      <div class="machine" id="oclaw-wake" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>谁叫醒了助理：事件源走查</strong></span><span class="label-mono" data-status>选择一个事件源</span></div><div class="machine-body atlas-layout"><div class="atlas-choices"><button class="layer-row" type="button" data-key="chat" aria-pressed="false">通道消息 chat</button><button class="layer-row" type="button" data-key="heartbeat" aria-pressed="false">Proactive check 巡检</button><button class="layer-row" type="button" data-key="cron" aria-pressed="false">automations（旧名 cron）</button><button class="layer-row" type="button" data-key="intent" aria-pressed="false">standing intent 命中</button><button class="layer-row" type="button" data-key="tick" aria-pressed="false">tick</button></div><div class="atlas-detail" data-detail aria-live="polite"><span class="label-mono">WAKE SOURCE</span><h3>它真的会发起一次运行吗？</h3><p>点一个事件源：答案会说明它是否唤醒助理、进哪条队列、用哪一份预算。</p></div></div></div>
+      <div class="prose cx-cost" data-reveal>
+        <h3>代价</h3>
+        <p>同一会话一次只跑一轮，意味着一个很长的回合会挡住这个会话后面的普通输入，插话除外；想并行，只能分到不同会话或派子代理。常驻 Gateway 也把所有鸡蛋放进了一个篮子：一台主机只有一个，通道连接、会话和审批都押在它身上。所以后面几章的大部分设计，都在回答同一个问题：它重启了怎么办。</p>
+      </div>
+      <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“在终端里聊完退出，Control UI 里找不到那段记录，先查什么？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">先确认终端那一侧有没有连 Gateway：TUI 可以用本地内置后端，那段记录根本不在 Gateway 里。如果连了，再比对两端的 Gateway 地址、会话 ID 和历史。客户端只是投影，断开一个前端不会删除 Gateway 里的持久状态。</div></details></div></div>
+      <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/concepts/architecture.md">Gateway 与客户端、节点</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/gateway/protocol/handshake.md">连接握手与角色</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/concepts/queue.md#L22-L23">mailbox 与先落库</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/concepts/queue.md#L47-L54">队列模式</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/concepts/session-controller.md#L58-L66">会话的几种身份</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/sessions/session-controller.mailbox-dispatch.ts#L52">mailbox 选择器</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/web/tui.md#local-mode">TUI 本地模式</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/gateway/cloud-workers.md#what-runs-where">云执行位置</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/cron/service/scheduler-actor.ts#L335">Automations 调度循环</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/cron/service/timeout-policy.ts">作业墙钟</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/gateway/heartbeat.md">巡检迁移与首次设置</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/extensions/memory-core/index.ts#L375-L414">常驻意图钩子</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/extensions/memory-core/src/standing-intents-model.ts#L1-L3">常驻意图默认限量</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/gateway/server-maintenance.ts#L369-L372">tick 广播</a></p></details>
+      <p class="lesson-result" data-reveal><strong>本章小结：</strong>Gateway 一台主机一个、常驻运行，持有会话、审批和事件，客户端只是投影；同一会话的输入都进一个 mailbox，一次放行一轮。助理本身默认睡着，只有通道消息、到期作业、恢复输入和子代理完成能发起运行。</p>
     </section>
 
-    <section class="chapter band-deep" id="approval" data-spy><div class="shell">
-      <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 10 · FOUR INDEPENDENT DEFENSES</span><p class="chapter-maxim"><span class="maxim-no">心法 10</span><span class="maxim-text">第一个词只说明启动了谁</span></p><h2>场景：命令通过 allowlist，却借解释器内联代码做了完全不同的事。</h2><p class="lede">你给宿主 exec 配了 allowlist，只放行 python 开头的命令。结果模型跑了一条 <code>python -c</code>，带着一段内联代码，做了一件完全不同的事。直觉上，命令第一个词在 allowlist 里，就是安全的。可第一个词只说明启动了哪个解释器，不说明它要执行什么。同一次操作，可能要经过容器配置、路径解析、宿主审批和网络访问四道防线。哪一道会盯住内联代码？审批通过之后，命令就一定会执行吗？</p></header>
-      <article class="lesson-brief" data-reveal><span class="label-mono">一次交互式命令审批 · 六道闸门</span><h3>本例：Telegram 互动审批，无人响应时默认拒绝。</h3><ol class="source-route"><li><span><code>G1 · 消息进 Gateway</code>已获通道访问权限的发送者发来消息。会话路由定位目标会话，再准入 run。</span></li><li><span><code>G2 · agent 提案</code>模型提出命令。工具执行入口先按本轮权限检查，并运行相关钩子；钩子可以在调用前阻断。</span></li><li><span><code>G3 · 审批策略裁决</code>宿主 exec 按 tools.exec.mode、执行位置和当前审批策略裁决。启用严格内联代码检查时，还有独立的要求。本例策略要求人审。</span></li><li><span><code>G4 · 转发进通道</code>审批请求送到已配置的 Telegram 审批目标，那里有授权的审批人。</span></li><li><span><code>G5 · 等待决议</code>授权人批准、拒绝，或者无人响应。无响应时由宿主的 askFallback 决定，本例是拒绝。</span></li><li><span><code>G6 · 执行或拒绝</code>批准之后，宿主仍要按当前策略和请求绑定复核，再尝试执行，结果回填。</span></li></ol></article>
-      <div class="custom-stack" data-reveal><div><span class="custom-key">SANDBOX</span><strong>容器与配置守卫</strong><p>危险挂载、host 网络和弱化隔离配置应在创建前拒绝。</p></div><div><span class="custom-key">PATH</span><strong>词法 + realpath</strong><p>目标先规范化，再沿已存在祖先解析真实路径，抵御符号链接逃逸。</p></div><div><span class="custom-key">APPROVAL</span><strong>决策流</strong><p>宿主 exec 支持 <code>tools.exec.mode</code> 的 deny / allowlist / ask / auto / full，按执行位置与当前审批策略裁决。启用严格内联代码检查时还有独立要求。</p></div><div><span class="custom-key">NETWORK</span><strong>DNS pinning</strong><p>对启用 DNS 固定的受管 Fetch，先验证解析结果，再用已验证的地址建连。跨域跳转会剥离敏感请求头。</p></div></div>
-      <div class="prose" data-reveal><p><strong>先猜：</strong>推进到 G5，分别试批准、拒绝和等待超时。三种决议里，哪一种的结果说明里，命令仍然不一定执行？</p></div>
-      <div class="machine" id="oclaw-approval" data-reveal><div class="machine-bar"><span class="title"><span class="led" data-led></span><strong>一次交互式命令审批</strong></span><span class="label-mono" data-status>闸门 0/6 · idle</span></div><div class="machine-body loop-layout"><ol class="m-steps" data-steps><li data-no="G1">消息进 Gateway</li><li data-no="G2">agent 提案工具调用</li><li data-no="G3">审批策略裁决</li><li data-no="G4">审批转发进通道</li><li data-no="G5">授权人给出决议</li><li data-no="G6">执行或拒绝并回填</li></ol><div><div class="m-controls"><button class="cbtn primary" type="button" data-gate aria-pressed="false">下一闸门 →</button><button class="cbtn" type="button" data-verdict="allow" aria-pressed="false">✓ 批复执行</button><button class="cbtn" type="button" data-verdict="deny" aria-pressed="false">✗ 批复拒绝</button><button class="cbtn" type="button" data-verdict="timeout" aria-pressed="false">等待超时</button><button class="cbtn" type="button" data-reset aria-pressed="false">重置</button></div><p class="stage-note" data-note>先猜：批准之后，命令就一定会执行吗？推进到等待决议，再比较批准、拒绝和超时。</p></div><div class="loop-logwrap stream-log elog" data-log aria-live="polite"></div></div></div>
-      <div class="prose" data-reveal><p><strong>看完注意：</strong>批准只结束了人工等待；命令是否执行，以宿主校验和执行回执为准。拒绝时，工具结果带着原因交给模型，它可以换路或停下。超时时，本例的 askFallback 是 deny，工具返回拒绝结果。</p><h3>为什么要四道独立的防线</h3><p>每道防线挡的是不同的逃逸方式。容器与配置守卫，在创建前拒绝危险挂载、host 网络和弱化隔离的配置。路径检查先规范化目标，再沿已存在的祖先解析真实路径，挡住符号链接逃逸。审批决定这一次能不能做。网络侧对启用 DNS 固定的受管 Fetch，先验证解析结果，再用已验证的地址建连；如果建连时重新解析，验证过的地址可能已经换了。</p><p>四道防线互相不替代：通过了审批，路径照样要检查；allowlist 放行了解释器，内联代码照样要过严格检查。</p></div>
-      <div class="decision" data-reveal><span class="label-mono">TRUST BOUNDARY</span><p>工具钩子可以在调用前阻断，宿主 exec 还有独立的人审与执行前复核。交互审批可按配置送达控制界面或支持的通道。Gateway 宿主的自动化审批只发给在线且具备审批能力的客户端。普通询问无响应时由宿主的 <code>askFallback</code> 决定，默认拒绝。</p></div>
-      <p class="lesson-result" data-reveal><strong>带走一句话：</strong>第一个词只说明启动了谁，不说明要做什么；批准只是结束等待，执行前宿主还要再复核一次。<br><strong>学习检验：</strong>解释为什么“命令第一词在 allowlist”不足以放行解释器，并为审批超时、明确拒绝、通道断线分别写终局。</p>
-      <details class="course-evidence" data-reveal><summary>第 10 章源码与文档</summary><ul><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/tools/exec-approvals.md#toolsexecmode">宿主 exec 策略</a></li><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/gateway/exec-approval-manager.ts#L64">审批对象生命周期</a></li><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/extensions/telegram/src/approval-native.ts">Telegram 审批接入</a></li><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/agents/sandbox/validate-sandbox-security.ts#L355">沙箱配置校验</a></li><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/infra/net/fetch-guard.ts#L591">受管 Fetch 的连接保护</a></li></ul></details>
-    </div></section>
+    <!-- ============ 03 三层循环 ============ -->
+    <section class="chapter shell" id="loop-stack" data-spy>
+      <header class="chapter-head" data-reveal>
+        <span class="label-mono">DESIGN 02 · THREE OWNERS OF CONTINUE</span>
+        <p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">每一层只按自己的继续键</span></p><h2>三层循环，各管一种“再来一次”</h2>
+        <p class="lede">你让助理查一件事。模型答完、停了，几秒后它又跑了一轮；翻日志一看，这一轮还换了一个 API key。紧接着你发了句“先别弄了”，它手上那批工具里有一个照常跑完，另外两个却被记成“已跳过”。这些“继续”和“不继续”，是同一个开关决定的吗？</p>
+      </header>
+      <div class="prose" data-reveal>
+        <h3>朴素做法的问题：一个 maxTurns 管所有继续</h3>
+        <p>最小循环只有一个 while 和一个 maxTurns。读工具结果要再问模型，算一次；请求失败了重试，算一次；换个凭证或模型再试，又算一次。三种继续挤在同一个计数里：工具用多了，就没机会重试；重试多了，又挤掉正常的推进。插话也没有地方放，要么被丢掉，要么硬塞进正在进行的请求，让模型上一轮提出的工具调用和下一轮请求里的结果对不上。</p>
+        <h3>OpenClaw 的做法：三层循环，各管一个继续键</h3>
+        <p>内置运行时把“继续”拆成三层。最内层是 <strong>turn 循环</strong>：模型提出工具调用，执行完，带着结果再问一次模型；模型不再调用工具、输入队列也空了，内层发出 <code>agent_end</code>。中间是 <strong>logical prompt</strong> 层：<code>agent_end</code> 之后，会话层做一次收束裁决，决定这条请求是结束、续跑还是移交。最外层是 <strong>attempt</strong> 层：供应商、凭证或模型出了问题，由它决定换一个候选再试，还是放弃。</p>
+        <p>所以开头那两件事分属两层。停了又跑一轮，多半是中层的收束裁决判了续跑，比如有排队消息，或者触发了压缩恢复；换了 API key，是外层在轮换凭证。每层只管自己的继续权，也只花自己那一份预算，最后一章会讲这几本账怎么记。</p>
+      </div>
+      <div class="prose" data-reveal><p>下面的步进机把一条 Telegram 消息走成十步。单步走一遍，数一数哪几步属于外层，哪几步属于中层和内层。</p></div>
+      <div class="machine" id="oclaw-loop" data-reveal><div class="machine-bar"><span class="title"><span class="led" data-led></span><strong>三层循环步进机</strong></span><span class="label-mono" data-phase>idle</span></div><div class="machine-body loop-layout"><ol class="m-steps" data-steps><li data-no="01">唤醒</li><li data-no="02">预算开闸</li><li data-no="03">会话层起跑</li><li data-no="04">模型回合</li><li data-no="05">工具批执行</li><li data-no="06">运行中插话</li><li data-no="07">自然停</li><li data-no="08">续跑裁决</li><li data-no="09">会话收束</li><li data-no="10">落库休眠</li></ol><div><div class="m-controls"><button class="cbtn primary" type="button" data-run>▶ 连续</button><button class="cbtn" type="button" data-step>单步 →</button><button class="cbtn" type="button" data-reset>重置</button></div><p class="stage-note" data-note>单步走一遍：这一轮里，哪几步是外层、中层、内层在做决定？</p></div><div class="loop-logwrap stream-log elog" data-log aria-live="polite"></div></div></div>
+      <div class="prose" data-reveal><p>第 2 步属于外层，它开始第一个 attempt，并为失败恢复建立独立的预算；第 3 步由会话层启动；第 4 到 7 步在内层，包括模型回合、工具批、插话和 <code>agent_end</code>；第 8、9 步回到会话层做收束裁决。</p></div>
+      <div class="prose" data-reveal id="settle">
+        <h3>收束裁决：六条规则，按顺序短路</h3>
+        <p><code>agent_end</code> 之后，会话层按固定顺序检查六件事：这一轮是不是已经移交给外部投递，是不是被中止或没有产出，错误能不能重试，重试是不是用完了，要不要压缩，还有没有排队消息。前面一条命中，后面的就不再看。移交排第一，因为控制权已经交出去了，后面的检查都不该再动它；中止排第二，用户叫停了，就不该再重试或续跑。</p>
+        <p>还有一个细节值得留意：只有响应成功时，排队消息才会让这条请求续跑。如果最后一次仍是错误，排队的输入留给执行所有者去处理，不会越过一个失败的请求往下走。下面的裁决机有六个场景，试试“重试次数耗尽”和“上下文溢出错误”各停在哪一条。</p>
+      </div>
+      <div class="machine" id="oclaw-decision" data-reveal><div class="machine-bar"><span class="title"><span class="led" data-led></span><strong>收束裁决机</strong></span><span class="label-mono" data-phase>idle</span></div><div class="machine-body loop-layout"><ol class="m-steps" data-steps><li data-no="R1">是否移交</li><li data-no="R2">是否中止</li><li data-no="R3">错误能否恢复</li><li data-no="R4">恢复是否耗尽</li><li data-no="R5">是否需要压缩</li><li data-no="R6">是否还有排队消息</li></ol><div><div class="m-controls"><button class="cbtn primary" type="button" data-scen="handoff">转交外部投递</button><button class="cbtn" type="button" data-scen="abort">用户 abort</button><button class="cbtn" type="button" data-scen="overloaded">overloaded 错误</button><button class="cbtn" type="button" data-scen="exhausted">重试次数耗尽</button><button class="cbtn" type="button" data-scen="overflow">上下文溢出错误</button><button class="cbtn" type="button" data-scen="queued">钩子排队的消息</button></div><p class="stage-note" data-note>点一个场景，看它停在第几条规则。</p></div><div class="loop-logwrap stream-log elog" data-log aria-live="polite"></div></div></div>
+      <div class="prose" data-reveal>
+        <h3>插话可以改变未来，不能假装过去没发生</h3>
+        <p>回到开头那句“先别弄了”。它作为插话（steering）排进队列，在下一个检查点被消费。如果手上是一个顺序工具批，第一个可执行的调用已经启动，它照常跑完、收回结果；还没开始的调用不再执行，但每一个都补一条合成结果，写明是因为插话被跳过。下一次模型请求里，模型上一轮提出的每个调用都有一条对应的结果，你的新指令排在这些结果之后。并行批则不会为了插话跳过调用，整批结算之后，插话在停止钩子之前生效。</p>
+      </div>
+      <figure class="cx-figure" data-reveal>
+        <svg viewBox="0 0 720 222" role="img" aria-labelledby="oclaw-skip-title">
+          <title id="oclaw-skip-title">顺序工具批中途插话：已启动的跑完，未开始的补一条合成结果</title>
+          <defs><marker id="oclaw-skip-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrow-head" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+          <text class="t-mono" x="20" y="20">模型提出（顺序批）</text>
+          <text class="t-mono" x="240" y="20">插话到达之后</text>
+          <text class="t-mono" x="500" y="20">下一次请求里的历史</text>
+          <rect class="box" x="20" y="34" width="180" height="40" rx="6"/><text class="t-strong" x="34" y="52">call_a</text><text class="t-small" x="34" y="67">读取告警日志</text>
+          <rect class="box" x="20" y="88" width="180" height="40" rx="6"/><text class="t-strong" x="34" y="106">call_b</text><text class="t-small" x="34" y="121">给客户发周报</text>
+          <rect class="box" x="20" y="142" width="180" height="40" rx="6"/><text class="t-strong" x="34" y="160">call_c</text><text class="t-small" x="34" y="175">在日历上建会议</text>
+          <path class="edge" d="M200 54 H236" marker-end="url(#oclaw-skip-arrow)"/>
+          <path class="edge" d="M200 108 H236" marker-end="url(#oclaw-skip-arrow)"/>
+          <path class="edge" d="M200 162 H236" marker-end="url(#oclaw-skip-arrow)"/>
+          <rect class="box-accent" x="240" y="34" width="220" height="40" rx="6"/><text class="t-strong" x="254" y="52">已启动 · 照常跑完</text><text class="t-small" x="254" y="67">收回真实结果</text>
+          <rect class="box-soft" x="240" y="88" width="220" height="40" rx="6"/><text class="t-strong" x="254" y="106">未开始 · 不再执行</text><text class="t-small" x="254" y="121">补一条合成结果：因插话跳过</text>
+          <rect class="box-soft" x="240" y="142" width="220" height="40" rx="6"/><text class="t-strong" x="254" y="160">未开始 · 不再执行</text><text class="t-small" x="254" y="175">补一条合成结果：因插话跳过</text>
+          <path class="edge" d="M460 54 H496" marker-end="url(#oclaw-skip-arrow)"/>
+          <path class="edge" d="M460 108 H496" marker-end="url(#oclaw-skip-arrow)"/>
+          <path class="edge" d="M460 162 H496" marker-end="url(#oclaw-skip-arrow)"/>
+          <rect class="box" x="500" y="34" width="200" height="148" rx="8"/>
+          <text x="514" y="58">a 的真实结果</text>
+          <text x="514" y="112">b：因插话跳过</text>
+          <text x="514" y="138">c：因插话跳过</text>
+          <path class="edge-dash" d="M512 150 H688"/>
+          <text class="t-accent" x="514" y="170">用户：先别弄了</text>
+          <text class="t-small" x="20" y="210">调用与结果一一配对：模型提出了三个调用，历史里就有三条结果，新指令排在它们之后。</text>
+        </svg>
+        <figcaption>已经启动的调用照常跑完；没开始的不再执行，但每个都补一条写明原因的结果。</figcaption>
+      </figure>
+      <div class="cx-insight" data-reveal>
+        <p>被跳过的调用也要有一条结果，看起来只是格式要求，其实在保护两件事。一是请求本身：多数模型接口要求每个工具调用都有配对的结果，缺一条，下一次请求可能直接被拒。二是审计：历史里明明写着模型提出了三个调用，如果只留下一条结果，读历史的人，包括重启后的助理自己，就分不清另外两个是没跑、跑了一半，还是结果丢了。写明“因插话跳过”，就把一个模糊的缺口变成了一条确定的事实。</p>
+      </div>
+      <div class="prose cx-cost" data-reveal>
+        <h3>代价</h3>
+        <p>三层分开，排查时就得先定层：同样是“多跑了一轮”，要分清是内层在读工具结果、中层判了续跑，还是外层在换路。插话最快也要等到下一个检查点；顺序批为了给插话留下跳过后续调用的机会，放弃了一部分并行吞吐。</p>
+      </div>
+      <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“重试次数耗尽之后，这条请求是续跑还是收束？上下文溢出呢？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">重试耗尽时，第三条“能否重试”不成立，第四条清掉这一层的重试计数；后面不需要压缩，最后一次响应仍是错误，所以收束，排队输入留给执行所有者处理。上下文溢出不走重试，交给第五条的压缩恢复，结果是续跑；会话负责的溢出恢复最多三次。</div></details></div></div>
+      <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/agents/embedded-agent-runner/run-loop.ts#L66">外层 attempt</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/agents/sessions/agent-session-prompting.ts#L116-L148">会话续跑</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/agents/sessions/agent-session-prompting.ts#L194-L223">收束裁决</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/packages/agent-core/src/agent-loop.ts#L147-L214">模型与工具循环</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/packages/agent-core/src/agent-loop.ts#L598-L626">工具批与插话检查点</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/packages/agent-core/src/agent-loop.ts#L687-L702">未启动调用补合成结果</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/concepts/queue.md#L49">steer 语义</a></p></details>
+      <p class="lesson-result" data-reveal><strong>本章小结：</strong>turn 层读工具结果，logical prompt 层在 <code>agent_end</code> 后按六条规则短路裁决，attempt 层换凭证或换模型，每层只按自己的继续键。插话在检查点生效，被跳过的调用也补一条写明原因的结果。</p>
+    </section>
 
+    <!-- ============ 04 证据落盘 ============ -->
+    <section class="chapter shell" id="state" data-spy>
+      <header class="chapter-head" data-reveal>
+        <span class="label-mono">DESIGN 03 · RECORD BEFORE EFFECT</span>
+        <p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">先落盘再动手，缺回执就是未知</span></p><h2>先把记录写下，再让副作用发生</h2>
+        <p class="lede">凌晨三点，Gateway 因为自动更新重启了。重启之前，助理正在给一个客户发确认邮件，再在日历上建一个会议。重启之后，内存里什么都没了：重试了几次、做到第几步、邮件发没发。早上你醒来，助理会接着做吗？如果接着做，那封邮件会不会发两遍？</p>
+      </header>
+      <div class="prose" data-reveal>
+        <h3>朴素做法的问题：进度在内存里，副作用先于记录</h3>
+        <p>最小版本把进度放在进程里：一个计数器，一个 messages 数组，偶尔存一下盘。进程一死，计数清零，只能从头再来，或者干脆丢掉任务。更隐蔽的问题是顺序：工具先执行，记录后写。进程如果恰好死在两者之间，邮件已经发出，历史里却没有任何痕迹，恢复时没人知道它发生过。</p>
+        <h3>OpenClaw 的做法：转录是事件树，记录先于副作用</h3>
+        <p>OpenClaw 不靠内存记进度。每个会话的转录是一棵按追加顺序保存的事件树：消息、工具调用、工具结果、状态变化依次写入，当前的叶子节点决定哪条分支是活跃路径。它默认存在 SQLite 里，一个全局状态库，加上每个代理一个会话库；部分数据类别也可以选 PostgreSQL。重启之后，“做到了哪里”从已提交的记录里读。</p>
+        <p>写入的顺序也被钉死了。一次运行开始流式输出之前，先在库里登记自己是这个会话转录的写入者；之后每一次追加或改写都要带上这个登记，提交事务时核对它是否仍然有效。被取代的旧运行就算还在跑，也写不进过期的数据。工具这边，流式的异步工具在模型还在输出时就可以启动，但必须先等这一段调用记录落盘。源码里的注释说得很直白：模型可以继续采样，但每一个被执行的调用都要有一个持久的主人。</p>
+      </div>
+      <figure class="cx-figure" data-reveal>
+        <svg viewBox="0 0 720 240" role="img" aria-labelledby="oclaw-order-title">
+          <title id="oclaw-order-title">两种写入顺序，崩溃发生在中间时各留下什么</title>
+          <defs><marker id="oclaw-order-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrow-head" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+          <text class="t-mono" x="20" y="22">朴素顺序：先做，后记</text>
+          <rect class="box" x="20" y="34" width="150" height="44" rx="6"/><text class="t-strong" x="34" y="53">执行工具</text><text class="t-small" x="34" y="70">发出确认邮件</text>
+          <path class="edge" d="M170 56 H236" marker-end="url(#oclaw-order-arrow)"/>
+          <path class="edge-deny" d="M205 30 V84"/>
+          <text class="t-deny" x="176" y="100">✕ 崩溃</text>
+          <rect class="box-soft" x="240" y="34" width="150" height="44" rx="6"/><text class="t-strong" x="254" y="53">写进历史</text><text class="t-small" x="254" y="70">来不及写</text>
+          <text class="t-deny" x="420" y="53">邮件已发出，历史里没有痕迹</text>
+          <text class="t-small" x="420" y="72">恢复时没人知道，可能再发一遍</text>
+          <text class="t-mono" x="20" y="124">OpenClaw：先记，后做</text>
+          <rect class="box-accent" x="20" y="136" width="150" height="44" rx="6"/><text class="t-strong" x="34" y="155">提交调用记录</text><text class="t-small" x="34" y="172">先登记写入者</text>
+          <path class="edge" d="M170 158 H192" marker-end="url(#oclaw-order-arrow)"/>
+          <rect class="box" x="196" y="136" width="150" height="44" rx="6"/><text class="t-strong" x="210" y="155">执行工具</text><text class="t-small" x="210" y="172">发出确认邮件</text>
+          <path class="edge" d="M346 158 H368" marker-end="url(#oclaw-order-arrow)"/>
+          <path class="edge-deny" d="M359 132 V186"/>
+          <text class="t-deny" x="330" y="202">✕ 崩溃</text>
+          <rect class="box-soft" x="372" y="136" width="150" height="44" rx="6"/><text class="t-strong" x="386" y="155">按调用 ID 写回</text><text class="t-small" x="386" y="172">来不及写</text>
+          <text class="t-accent" x="540" y="155">调用已记录，结果缺失</text>
+          <text class="t-small" x="540" y="174">恢复时按“未知”核对</text>
+          <text class="t-small" x="20" y="228">先记后做，最坏的情况也只是“有调用、缺结果”：一个能被发现、能被核对的缺口。</text>
+        </svg>
+        <figcaption>同样崩在中间，先做后记留下的是看不见的副作用，先记后做留下的是一个看得见的缺口。</figcaption>
+      </figure>
+      <div class="prose" data-reveal id="tools">
+        <h3>一批调用不是一个事务</h3>
+        <p>同一批里的每个调用各算各的。每个调用单独过执行入口的权限检查，被策略挡下的那个得到一条带原因的结果；已经启动的调用各自跑完，结果用调用 ID 配对写回。允许并行的调用一起准备、一起启动，结果按模型提出它们的顺序提交；接入文件操作队列的内置读写工具按真实文件排队，同一个文件的两次写入依次执行，不同文件可以并行。</p>
+        <p>“全成或全不成”在这里做不到：外部世界没有回滚按钮，发出去的邮件收不回来。能做到的是诚实：每个调用各自记录开始与结果，已经启动的结果不会被另一个调用的失败抹掉。还有一道兜底：同名同参数的工具连续调到第 3 次时提示模型，第 20 次在执行前拦下，回合以 <code>tool_repeat_limit</code> 结束；声明可重复的轮询调用可以豁免。</p>
+      </div>
+      <div class="prose" data-reveal><p>下面的投影台把进程内计数和已提交的证据放在一起。点几次“+ message_in”“+ 会话重试”“+ 会话溢出压缩”和“intent 命中”，再点“进程崩溃”，看五个计数里哪几个归零。</p></div>
+      <div class="machine" id="oclaw-state" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>内存会消失，证据不会：状态投影台</strong></span><span class="label-mono">EVENT LEDGER</span></div><div class="machine-body state-layout"><div><div class="state-counters"><div><span class="label-mono">retryCount</span><strong data-events-retry>0</strong></div><div><span class="label-mono">预算 used</span><strong data-budget>0</strong></div><div><span class="label-mono">溢出压缩</span><strong data-overflow>0</strong></div><div><span class="label-mono">transcript 行</span><strong data-transcript>0</strong></div><div><span class="label-mono">intent fires</span><strong data-fires>0</strong></div></div><div class="state-actions"><button class="cbtn primary" type="button" data-event="message">+ message_in</button><button class="cbtn" type="button" data-event="turn">+ turn_end</button><button class="cbtn" type="button" data-event="settle">agent_settled</button><button class="cbtn" type="button" data-event="session-retry">+ 会话重试</button><button class="cbtn" type="button" data-event="recovery">+ 外层失败 attempt</button><button class="cbtn" type="button" data-event="progress">+ 进度续跑</button><button class="cbtn" type="button" data-event="overflow">+ 会话溢出压缩</button><button class="cbtn" type="button" data-event="intent">intent 命中</button><button class="cbtn" type="button" data-event="crash">进程崩溃</button><button class="cbtn" type="button" data-event="restart">↻ 重启读账本</button><button class="cbtn" type="button" data-event="reset">重置</button></div></div><div class="stream-log elog" data-log aria-live="polite"></div></div></div>
+      <div class="prose" data-reveal>
+        <p>崩溃清掉的是 retryCount、外层失败计数和溢出压缩这三个进程内计数；转录行和意图触发数留了下来，因为它们是已提交的事件和持久的意图状态。顺手把“会话溢出压缩”点到第 4 次：它会显形报错，这个上限用来阻止压缩死循环。</p>
+        <h3>重启之后：核对，而不是重放</h3>
+        <p>重启分两种。正常关停或重启时，Gateway 给每个正在运行的根会话写一个小标记，记下当时还在排队、已经被接受的用户消息，然后尽快中止手上的工作。启动后，它清掉标记，给这个会话发一条普通的系统输入，请助理先核对当前的文件、进程、子代理和外部动作，再决定怎么继续；那些排队消息随后按原顺序重新投递，并按发送者当前的权限重新校验。正在跑的子代理不会各自恢复，统一由根会话决定是检查结果、补发指令还是重新派生。</p>
+        <p>崩溃或被强杀时来不及写标记。启动流程从启动账本里找出尚未恢复的崩溃时间窗；非终态的运行要落在这个窗口里、没有活动执行者、符合当前的恢复范围，才会收到那条恢复输入。</p>
+      </div>
+      <div class="cx-insight" data-reveal>
+        <p>恢复输入的措辞很说明问题：它不是“继续刚才的任务”，而是“先核对文件、进程、子代理和外部动作”。被中断的工具没有结果，它可能还没启动，可能执行了一半，也可能已经完成、只是结果没来得及落库。自动算成功是在编造事实，自动重跑可能让邮件发两遍。OpenClaw 把这个判断交还给醒来的助理，同时给它足够的证据：最后一条已提交的事件，和那个还悬着的调用。</p>
+      </div>
+      <div class="prose cx-cost" data-reveal>
+        <h3>代价</h3>
+        <p>每一步都先落盘，写入路径更长，同一代理的修改还要在写队列里排队；一个状态目录同一时间只能被一个 Gateway 持有。恢复也不是全自动的：缺回执的动作要由醒来的助理去核对，外部动作是否幂等，仍要靠工具和对方系统自己保证。</p>
+      </div>
+      <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“进程崩溃之后，哪些计数会归零，哪些事实还在？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">进程内的计数会丢：会话重试次数、外层失败计数、溢出压缩次数。已提交的转录事件、作业定义和意图触发数这类持久状态还在。被中断、没有结果的工具既不算成功也不算失败，是“未知”，恢复时先核对外部状态，再决定要不要重做。</div></details></div></div>
+      <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/infra/database-engine/registry.ts#L23-L61">数据库选择</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/concepts/agent-loop.md#L82">写入者登记与提交核对</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/packages/agent-core/src/agent-stream-response.ts#L486-L490">先落盘再放行副作用</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/packages/agent-core/src/agent-loop.ts#L632-L633">并行组按源顺序提交</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/agents/agent-tool-availability.ts#L82">工具执行权限入口</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/agents/sessions/tools/file-mutation-queue.ts#L43">文件操作按目标排队</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/packages/agent-core/src/tool-repeat-guard.ts#L12-L14">重复守卫阈值</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/gateway/session-restart-resume.ts#L65">关停写标记</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/gateway/session-restart-resume-discovery.ts#L182-L202">崩溃时间窗判定</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/concepts/session.md#gateway-restart-recovery">重启恢复规则</a></p></details>
+      <p class="lesson-result" data-reveal><strong>本章小结：</strong>转录是持久的事件树，运行先登记写入者、先提交调用记录，再让副作用发生；一批调用里每个调用各自记录结果。重启后进程计数归零，已提交的事实还在，缺回执的动作按“未知”核对，而不是直接重放。</p>
+    </section>
+
+    <!-- ============ 05 四种记忆 ============ -->
+    <section class="chapter shell" id="memory" data-spy>
+      <header class="chapter-head" data-reveal>
+        <span class="label-mono">DESIGN 04 · FOUR THINGS CALLED MEMORY</span>
+        <p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">缓存、压缩、重放、记忆，是四件事</span></p><h2>让助理“记得”，其实是四个不同的问题</h2>
+        <p class="lede">团队想让助理记性更好：加大缓存，开更频繁的压缩，再把所有历史都塞进长期记忆。一个月后账单涨了，助理还是会忘记上周定下的事。这几个机制听上去都是“记住过去”，为什么叠在一起反而更糟？</p>
+      </header>
+      <div class="prose" data-reveal>
+        <h3>朴素做法的问题：把“记住”当成一件事</h3>
+        <p>最小版本只有一个手段：把历史整段发给模型。窗口满了就删最早的消息，想跨会话记住就把旧对话也拼进来。删消息会丢事实，拼旧对话会撑爆窗口，而且每次请求的开头都在变，供应商的前缀缓存一次也命中不了。</p>
+        <h3>OpenClaw 的做法：四个机制，各管一个问题</h3>
+        <p>OpenClaw 把“记住”拆成四件事，各有各的判断问题。<strong>缓存</strong>省的是重复输入的钱：支持前缀缓存的供应商会复用没变过的请求开头，所以工具目录、规则和稳定的工作区上下文放在前面，日期、审批状态、任务进展这类每轮都变的信息放到缓存边界之后。<strong>压缩</strong>腾的是窗口：用一段交接摘要替代旧历史在模型眼里的样子，保留最近的尾巴，原始事件仍在转录里。<strong>重放</strong>解决的是恢复：从已提交的事件重建选中的分支，就是上一章讲的那一套。<strong>记忆</strong>找的是别的会话里的旧事实：长期事实进入检索语料，模型需要时用 <code>memory_search</code> 和 <code>memory_get</code> 按需取用。</p>
+      </div>
+      <div class="environment-matrix" data-reveal><div class="matrix-head"><strong>机制</strong><span>它真正保存或改变什么</span><code>判断问题</code></div><div><strong>Cache</strong><span>支持前缀缓存的供应商复用稳定的请求前缀，易变状态放在后部才保得住命中。</span><code>前缀变了吗？</code></div><div><strong>Compaction</strong><span>用摘要边界替代旧历史的模型视图，保留最近的尾巴和原始事件。</span><code>窗口要满了吗？</code></div><div><strong>Replay</strong><span>从已提交的事件重建选中的会话分支，再核对外部动作的结果。</span><code>能安全重建吗？</code></div><div><strong>Memory</strong><span>长期事实进入检索语料，按需 search / get；耐久内容再经来源与预算门晋升。</span><code>需要哪条旧事实？</code></div></div>
+      <code class="trace-line" data-reveal>stable prefix | CACHE BOUNDARY | dynamic context → budget → retrieve / compact → provider</code>
+      <div class="prose" data-reveal>
+        <p>为什么易变的信息要放在边界之后？前缀缓存只复用“没变过的开头”。把日期写在最前面，每天第一个字节就变了，后面整段都要重算；挪到尾部，前缀才保得住。</p>
+        <p>长期记忆的索引默认在 SQLite 里，也可以放进合格的 PostgreSQL；配置了嵌入模型时，<code>memory_search</code> 把向量相似度和关键词匹配合在一起检索。新会话启动时还会预载最近两天的日记，默认每份最多 1,200 字符、总共 2,800 字符，其余靠检索。内置的 Dreaming 默认开启，每天凌晨 3 点按有效时区整理记忆，只把同时通过分数、召回次数和查询多样性三道门槛的候选晋升为耐久内容。下面的追踪台让你选一类证据和一个触发源，看这一轮请求会读到什么。</p>
+      </div>
+      <div class="machine" id="oclaw-memory" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>一次请求会读哪些历史和记忆？</strong></span><span class="label-mono" data-status>选择要追踪的证据</span></div><div class="machine-body sim-layout"><div><div class="sim-group" data-carrier><span class="label-mono">01 · 查哪类证据</span><div class="seg-row"><button class="cbtn" type="button" data-v="sqlite" aria-pressed="false">会话转录</button><button class="cbtn" type="button" data-v="files" aria-pressed="false">文件记忆</button></div></div><div class="sim-group" data-wake><span class="label-mono">02 · 什么触发这轮请求</span><div class="seg-row"><button class="cbtn" type="button" data-v="chat" aria-pressed="false">通道消息</button><button class="cbtn" type="button" data-v="heartbeat" aria-pressed="false">Proactive check</button><button class="cbtn" type="button" data-v="dream" aria-pressed="false">记忆整理后的新消息</button></div></div><p class="stage-note">两组各选一个。会话转录与文件记忆可以同时用于一次请求。</p></div><div><div class="atlas-detail" data-detail aria-live="polite"><span class="label-mono">RESUME PROJECTION</span><h3>这轮请求会读到哪些证据？</h3><p>查“做到了哪里”和查“过去记住了什么”，各看哪一类？两组各选一个再核对。</p></div></div></div></div>
+      <div class="prose" data-reveal id="compaction">
+        <h3>压缩要真的变小，次数要有上限</h3>
+        <p>四件事里，压缩最容易出错。一次内置压缩要选切点，把工具调用和它的结果当成一个原子块，分块摘要，合并成固定结构的交接文本，最后追加一个摘要边界。新的模型视图由边界摘要、近期尾部和新消息构成，原始转录一行不删。</p>
+        <p>切点只能落在助手消息或一轮的开头（用户消息、摘要这类），不能落在工具结果上；选出来的切点还会再调整一次，保证不拆开一对调用和结果。</p>
+      </div>
+      <figure class="cx-figure" data-reveal>
+        <svg viewBox="0 0 720 180" role="img" aria-labelledby="oclaw-cut-title">
+          <title id="oclaw-cut-title">一个工具调用后跟两条结果时，合法与非法的压缩切点</title>
+          <text class="t-mono" x="20" y="20">切点只能落在助手消息或一轮的开头</text>
+          <rect class="edge-dash" x="132" y="42" width="340" height="60" rx="8"/>
+          <rect class="box" x="20" y="50" width="100" height="44" rx="6"/><text x="70" y="77" text-anchor="middle">用户消息</text>
+          <rect class="box" x="136" y="50" width="100" height="44" rx="6"/><text x="186" y="77" text-anchor="middle">助手 · 调用 A</text>
+          <rect class="box-soft" x="252" y="50" width="100" height="44" rx="6"/><text x="302" y="77" text-anchor="middle">结果 A1</text>
+          <rect class="box-soft" x="368" y="50" width="100" height="44" rx="6"/><text x="418" y="77" text-anchor="middle">结果 A2</text>
+          <rect class="box" x="484" y="50" width="100" height="44" rx="6"/><text x="534" y="77" text-anchor="middle">助手 · 回复</text>
+          <rect class="box" x="600" y="50" width="100" height="44" rx="6"/><text x="650" y="77" text-anchor="middle">用户消息</text>
+          <path class="edge-accent" d="M128 32 V114"/><text class="t-accent" x="128" y="132" text-anchor="middle">✓</text>
+          <path class="edge-deny" d="M244 32 V114"/><text class="t-deny" x="244" y="132" text-anchor="middle">✗</text>
+          <path class="edge-deny" d="M360 32 V114"/><text class="t-deny" x="360" y="132" text-anchor="middle">✗</text>
+          <path class="edge-accent" d="M476 32 V114"/><text class="t-accent" x="476" y="132" text-anchor="middle">✓</text>
+          <path class="edge-accent" d="M592 32 V114"/><text class="t-accent" x="592" y="132" text-anchor="middle">✓</text>
+          <text class="t-small" x="132" y="160">原子块：调用 A 和它的两条结果，要么一起保留，要么一起摘要</text>
+        </svg>
+        <figcaption>切在调用 A 与结果之间、两条结果之间都非法，会把一个原子块拆开；切在调用 A 之前或结果 A2 之后才合法。</figcaption>
+      </figure>
+      <div class="prose" data-reveal>
+        <p>那个“越压越贵”的死循环怎么挡？压缩有三个入口：请求前预检，回合后的阈值维护，以及供应商报上下文溢出之后的恢复。会话负责的溢出恢复最多三次，第三次还不够，就向用户显形报错，建议缩短上下文或换大窗口的模型。还有一种情况很能体现设计取向：工具已经执行完、请求才被供应商拒绝时，内置运行时可以压缩之后从已记录的工具结果继续，不重放已经完成的动作。</p>
+        <p>为什么文件读写要走旁路？摘要是给模型读的交接说明，难免概括；哪些文件读过、改过是机械事实，压缩时从结构化的工具结果里提取。连“改了没有”都很保守：只有工具结果明确报告没有改动，才把它从修改清单里去掉，单凭一次报错不能证明文件没被改过。</p>
+      </div>
+      <div class="cx-insight" data-reveal>
+        <p>四个机制里，只有重放出错的代价是重复副作用。缓存没命中只是贵一点，压缩丢了细节、检索没找到只是笨一点。所以它们不能互相顶替：拿交接摘要去判断一个动作做没做，等于拿交接说明当回执。外部动作是否生效，要回到原始事件和回执去核对。</p>
+      </div>
+      <div class="prose cx-cost" data-reveal>
+        <h3>代价</h3>
+        <p>拆成四件事，排查“它忘了”时就得先问是哪一件：前缀变了导致缓存失效，压缩裁掉了细节，还是长期记忆根本没检索到。压缩本身也要花一次摘要的钱，而且会丢中间细节：超长的工具输出进摘要时只保留开头和结尾，全文留在转录里。</p>
+      </div>
+      <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“每一轮都在重算一大段 prompt，该归哪个机制管？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">先看缓存：比较相邻两次请求的稳定前缀有没有变，易变内容是不是落在了缓存边界之前，工具目录的指纹有没有变。再用供应商报告的缓存用量确认命中。只有前缀稳定而窗口确实快满了，才轮到压缩；忘了上周的决定，则是长期记忆和检索的问题。</div></details></div></div>
+      <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/reference/prompt-caching.md">请求缓存边界</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/extensions/memory-core/src/tools.ts#L215">记忆检索工具</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/concepts/memory.md#postgresql-memory-search">PostgreSQL 记忆检索</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/auto-reply/reply/startup-context.ts#L169-L189">日记预载</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/concepts/dreaming.md">Dreaming 流程</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/packages/agent-core/src/harness/compaction/compaction-cut-point.ts#L103-L115">可作切点的消息</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/packages/agent-core/src/harness/compaction/compaction-cut-point.ts#L320-L322">切点按工具配对调整</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/agents/sessions/agent-session-compaction.ts#L535-L548">溢出恢复上限</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/concepts/compaction.md#L21-L25">文件改动与长输出投影</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/concepts/compaction.md#L122">压缩后不重放已完成动作</a></p></details>
+      <p class="lesson-result" data-reveal><strong>本章小结：</strong>缓存看前缀，压缩看窗口，重放看已提交的事件，记忆看检索。压缩只换模型视图，切点不拆工具调用与结果，会话负责的溢出恢复最多三次；外部动作是否生效，回到原始回执核对。</p>
+    </section>
+
+    <!-- ============ 06 四道防线 ============ -->
+    <section class="chapter shell" id="approval" data-spy>
+      <header class="chapter-head" data-reveal>
+        <span class="label-mono">DESIGN 05 · INDEPENDENT DEFENSES</span>
+        <p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">第一个词只说明启动了谁</span></p><h2>命令放行靠几道互不替代的防线</h2>
+        <p class="lede">你给宿主执行配了 allowlist，只放行 python 开头的命令。模型跑了一条 <code>python -c</code>，带着一段内联代码，做了一件和你想的完全不同的事。另一次，你在 Telegram 上批准了一条命令，它却在执行前被拒了。这两件事指向同一个问题：一条命令从被提出到真正执行，中间到底有几道关？</p>
+      </header>
+      <div class="prose" data-reveal>
+        <h3>朴素做法的问题：看第一个词，问一次人</h3>
+        <p>最小版本的安全通常只有两样：按命令开头的程序名做白名单，必要时弹窗问人。可第一个词只说明启动了哪个程序，不说明它要做什么：python、node、bash 后面跟一段内联代码，可以做任何事。问人也只问一次，而人批准的那一刻和命令真正执行的那一刻之间，PATH 上可能多了一个同名程序，脚本文件也可能被改了。</p>
+        <h3>OpenClaw 的做法：几道防线，加一次执行前复核</h3>
+        <p>OpenClaw 让一次操作依次面对几道彼此独立的防线。模型提出的工具调用先经过<strong>工具入口</strong>：按这一轮的权限检查，并运行相关钩子，钩子可以在调用前直接阻断。宿主命令再经过<strong>执行策略</strong>：按 <code>tools.exec.mode</code>（deny、allowlist、ask、auto、full）、执行位置和当前审批策略裁决要不要问人。需要问人时，审批请求可以按配置送到 Control UI、伴生应用或支持的通道，比如 Telegram；普通询问没人回应，由宿主的 <code>askFallback</code> 决定，缺省是拒绝。</p>
+        <p>另外几个入口各有自己的防线。沙箱容器在创建前拒绝危险挂载、host 网络和弱化隔离的配置；挂载的宿主路径先规范化，再沿最深的已存在祖先解析真实路径，挡住借符号链接跳出去。受管的网络请求在启用 DNS 固定时，先验证解析结果，再用验证过的地址建连，跨域跳转时只保留安全的请求头。</p>
+        <p>解释器内联代码有专门的开关：打开 <code>strictInlineEval</code> 后，<code>python -c</code>、<code>node -e</code> 这类内联求值一律只能经审批执行，即使解释器本身在 allowlist 里，即使策略是 full。它默认关着，所以开头那条 <code>python -c</code> 能直接跑。</p>
+        <p>审批通过也不等于执行。Gateway 在请人审批之前，把命令每一段解析出来的可执行文件绑定下来，执行前再核对一次；直接调用脚本或解释器文件时，还会尽力绑定那一个本地文件。批准之后、执行之前，PATH 上冒出一个新的同名程序，或者脚本内容变了，这次执行直接被拒。如果连唯一的那个文件都确定不了，它宁可不签发这次审批，也不假装覆盖完整。</p>
+      </div>
+      <figure class="cx-figure" data-reveal>
+        <svg viewBox="0 0 720 244" role="img" aria-labelledby="oclaw-gates-title">
+          <title id="oclaw-gates-title">一条宿主命令从提出到执行经过的关口，以及其他入口各自的防线</title>
+          <defs>
+            <marker id="oclaw-gates-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrow-head" d="M0 0 L10 5 L0 10 z"/></marker>
+            <marker id="oclaw-gates-arrow-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrow-head-accent" d="M0 0 L10 5 L0 10 z"/></marker>
+          </defs>
+          <text class="t-mono" x="20" y="20">模型提出的一条宿主命令，从左往右</text>
+          <rect class="box" x="20" y="34" width="122" height="56" rx="8"/><text class="t-strong" x="34" y="57">工具入口</text><text class="t-small" x="34" y="76">本轮权限 · 钩子</text>
+          <path class="edge" d="M142 62 H156" marker-end="url(#oclaw-gates-arrow)"/>
+          <rect class="box" x="160" y="34" width="122" height="56" rx="8"/><text class="t-strong" x="174" y="57">执行策略</text><text class="t-small" x="174" y="76">mode · 内联检查</text>
+          <path class="edge" d="M282 62 H296" marker-end="url(#oclaw-gates-arrow)"/>
+          <rect class="box" x="300" y="34" width="122" height="56" rx="8"/><text class="t-strong" x="314" y="57">人工审批</text><text class="t-small" x="314" y="76">无人回应默认拒绝</text>
+          <path class="edge" d="M422 62 H436" marker-end="url(#oclaw-gates-arrow)"/>
+          <rect class="box-accent" x="440" y="34" width="122" height="56" rx="8"/><text class="t-strong" x="454" y="57">执行前复核</text><text class="t-small" x="454" y="76">核对绑定的文件</text>
+          <path class="edge" d="M562 62 H576" marker-end="url(#oclaw-gates-arrow)"/>
+          <rect class="box" x="580" y="34" width="122" height="56" rx="8"/><text class="t-strong" x="594" y="57">执行</text><text class="t-small" x="594" y="76">结果回填</text>
+          <path class="edge-accent" d="M501 90 V116 H81 V96" marker-end="url(#oclaw-gates-arrow-a)"/>
+          <text class="t-accent" x="100" y="138">任何一关说不：结果带着原因交回模型，它可以换路或停下</text>
+          <text class="t-mono" x="20" y="174">其他入口，各有自己的防线</text>
+          <rect class="box-soft" x="20" y="184" width="210" height="50" rx="8"/><text class="t-strong" x="34" y="205">沙箱配置守卫</text><text class="t-small" x="34" y="223">创建前拒绝危险挂载</text>
+          <rect class="box-soft" x="255" y="184" width="210" height="50" rx="8"/><text class="t-strong" x="269" y="205">挂载路径检查</text><text class="t-small" x="269" y="223">沿已存在祖先解析真实路径</text>
+          <rect class="box-soft" x="490" y="184" width="210" height="50" rx="8"/><text class="t-strong" x="504" y="205">受管 Fetch</text><text class="t-small" x="504" y="223">DNS 固定 · 跨域只留安全头</text>
+        </svg>
+        <figcaption>几道关彼此不替代：过了审批，执行前还要复核；allowlist 放行了解释器，内联代码照样可以被单独要求审批。</figcaption>
+      </figure>
+      <div class="cx-insight" data-reveal>
+        <p>这套设计最值得注意的地方，是它把“批准”和“执行”之间的那段时间当成了攻击面。人审批通常要几秒到几分钟，这段时间里世界可以变：PATH 上多出一个程序，脚本被改了一行。很多系统只在提问前检查一次；OpenClaw 在执行前再查一次，而且查的是解析后的真实身份，不是命令字符串。人批准的是“这个文件、这些参数”，不是“一句看起来一样的命令”。</p>
+      </div>
+      <div class="prose" data-reveal><p>下面把一次 Telegram 互动审批走成六道闸门。推进到 G5，分别试批准、拒绝和等待超时，留意哪一种结果的说明里，命令仍然不一定执行。</p></div>
+      <div class="machine" id="oclaw-approval" data-reveal><div class="machine-bar"><span class="title"><span class="led" data-led></span><strong>一次交互式命令审批</strong></span><span class="label-mono" data-status>闸门 0/6 · idle</span></div><div class="machine-body loop-layout"><ol class="m-steps" data-steps><li data-no="G1">消息进 Gateway</li><li data-no="G2">agent 提案工具调用</li><li data-no="G3">审批策略裁决</li><li data-no="G4">审批转发进通道</li><li data-no="G5">授权人给出决议</li><li data-no="G6">执行或拒绝并回填</li></ol><div><div class="m-controls"><button class="cbtn primary" type="button" data-gate aria-pressed="false">下一闸门 →</button><button class="cbtn" type="button" data-verdict="allow" aria-pressed="false">✓ 批复执行</button><button class="cbtn" type="button" data-verdict="deny" aria-pressed="false">✗ 批复拒绝</button><button class="cbtn" type="button" data-verdict="timeout" aria-pressed="false">等待超时</button><button class="cbtn" type="button" data-reset aria-pressed="false">重置</button></div><p class="stage-note" data-note>批准之后，命令就一定会执行吗？推进到等待决议，再比较批准、拒绝和超时。</p></div><div class="loop-logwrap stream-log elog" data-log aria-live="polite"></div></div></div>
+      <div class="prose cx-cost" data-reveal>
+        <h3>代价</h3>
+        <p>防线多，一次“被拒”就得先问是哪一道：钩子、执行策略、审批超时，还是执行前复核发现文件变了。严格内联检查会让常见的 <code>python -c</code> 写法每次都要人批；文件绑定是尽力而为，覆盖不了每一种解释器的加载路径，所以拿不准时它选择拒绝签发审批。</p>
+      </div>
+      <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“命令第一个词在 allowlist 里，为什么还不足以放行解释器？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">第一个词只说明启动了哪个解释器，<code>python -c</code> 后面的内联代码可以做任何事。需要时打开 strictInlineEval，让内联求值一律走审批；审批通过后，执行前还会核对绑定的可执行文件和脚本，发生变化就拒绝。审批超时按 askFallback 处理，缺省拒绝；明确拒绝的结果带着原因交回模型。</div></details></div></div>
+      <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/packages/agent-core/src/types.ts#L49">工具钩子合同</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/tools/exec-approvals.md#toolsexecmode">宿主执行策略</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/tools/exec-approvals.md#L319-L330">严格内联检查</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/tools/exec-approvals.md#L68-L70">审批绑定与执行前复核</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/tools/exec-approvals.md#askfallback">无人回应的回退</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/gateway/exec-approval-manager.ts#L64">审批对象生命周期</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/extensions/telegram/src/approval-native.ts">Telegram 审批接入</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/agents/sandbox/validate-sandbox-security.ts#L355">沙箱配置校验</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/agents/sandbox/host-paths.ts#L72-L84">挂载路径真实解析</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/infra/net/fetch-guard.ts#L591">受管 Fetch 的连接保护</a></p></details>
+      <p class="lesson-result" data-reveal><strong>本章小结：</strong>工具入口、执行策略、人工审批和执行前复核依次把关，沙箱配置、挂载路径和受管网络各守自己的入口。第一个词只说明启动了谁；人批准的是绑定下来的文件和参数，执行前还要再核对一次。</p>
+    </section>
+
+    <!-- ============ 07 子代理回执 ============ -->
     <section class="chapter shell" id="soul" data-spy>
-      <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 11 · ACCEPTED IS NOT THE RESULT</span><p class="chapter-maxim"><span class="maxim-no">心法 11</span><span class="maxim-text">accepted 不是结果</span></p><h2>场景：父代理收到 accepted 就宣布完成；孩子稍后失败，结果再也没人接。</h2><p class="lede">父代理派出一个子代理，spawn 立刻返回 accepted，父代理就对用户说“已完成”。半小时后孩子失败了，失败的结果却没有人接。直觉上，accepted 就是“办好了”。可 accepted 只说明任务已经创建、子代理有了自己的持久会话；它做成了什么，要等子代理走到终态，再经过异步 announce 把结果送回来。从 accepted 到父会话真正读到结果，中间要经过几站？</p></header><aside class="course-update"><span>源码更新 · 取消权限</span><h3>看得到任务，不等于有权取消它。</h3><p>当前子任务取消要求调用方拥有现时控制权；历史读取权和完成通知接收权不会自动授予取消权。对于已变更父关系的任务，还要核对实际执行实例与当前控制者。</p><p><strong>面试追问：</strong>子代理迁移到另一父节点后，谁能取消它，为什么？</p><a href="/#topic-agents">返回「多代理编排」主题 ↗</a></aside>
-      <div class="spread"><article class="prose" data-reveal><h3>announce 的最短 trace</h3><code class="trace-line">spawn accepted → durable child → terminal lifecycle → claim → bounded capture → announce / outbox → parent admission → transcript commit → consumed</code><p>把这条线拆开走一遍。accepted 之后，子代理在自己的持久会话里运行，直到进入终态。终态被认领，捕获一份有界的结果证据，经 announce 或 outbox 送往父会话。</p><p>父会话怎样接收，取决于它当时在做什么：活跃的父回合可以在就绪后以 steering 接收，空闲时可以开启一轮。父转录一旦提交，就登记 <code>consumed</code>；出站回复另有自己的投递结果。</p><p>为什么要分这么多站？每一站都可能失败，失败的含义也不同：没进终态，是孩子还在跑；终态没被认领，结果就没人接手；投递失败，是结果在路上丢了。分开记录，重启后才能补投：待接收的完成可以再次投递，已提交的输入只追加一次。</p></article><aside class="decision" data-reveal><span class="label-mono">CAPABILITY FLOWS DOWN</span><p>默认最大派生深度为 5，每父会话最多 5 个活跃孩子，普通子 run 并发默认 8。异步准备前先占名额，叶节点无派生工具。取消另查当前控制权。</p></aside></div>
-      <div class="prose" data-reveal><p>扩展子代理和能力的方式有四种，它们改变的东西各不相同。最容易混淆的是最后一种：人格只影响说话的方式，不改变持久化准入、控制域或工具权限。</p></div>
-      <div class="custom-stack" data-reveal><div><span class="custom-key">PLUGIN</span><strong>提供能力</strong><p>通道、模型、工具、harness 等扩展先读 manifest 再惰性加载代码。</p></div><div><span class="custom-key">SKILL</span><strong>教授方法</strong><p>以提示词资产描述工作流与依赖，不等同于插件权限。</p></div><div><span class="custom-key">HARNESS</span><strong>替换运行时</strong><p>模型级 <code>agentRuntime.id</code> 覆盖 provider 级。<code>auto</code> 看有效路由与 harness 支持范围，符合条件的官方 OpenAI Responses 路由可选 Codex。</p></div><div><span class="custom-key">SOUL</span><strong>塑造声音</strong><p>人格影响表达，不改变持久化准入、控制域或工具权限。</p></div></div>
-      <div class="fact-boundary" data-reveal><span class="label-mono">COST BOUNDARY</span><strong>并发上限不等于 token 预算。</strong><span>深度约束派生层数，每父会话的孩子数约束挂起规模，执行并发约束同时运行的数量。重试和递归仍会累积成本，需按用量记录估算。</span></div>
-      <p class="lesson-result" data-reveal><strong>带走一句话：</strong>accepted 只说明任务已创建；结果要等孩子走到终态，再经 announce 被父会话接收并登记 consumed。<br><strong>学习检验：</strong>设计父代理并发委派三项检查的流程，必须包含 accepted、yield、终态证据、批量唤醒与去重策略。</p>
-      <details class="course-evidence" data-reveal><summary>第 11 章源码与文档</summary><ul><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/tools/subagents/announce.md">子代理结果交付与回执</a></li><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/tools/subagents/nesting.md">委派深度与并发</a></li><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/agents/model-runtime-policy.ts#L277">模型运行时策略</a></li></ul></details>
+      <header class="chapter-head" data-reveal>
+        <span class="label-mono">DESIGN 06 · ACCEPTED IS NOT THE RESULT</span>
+        <p class="chapter-maxim"><span class="maxim-no">心法 07</span><span class="maxim-text">accepted 不是结果</span></p><h2>子代理的结果，要一站一站送回父会话</h2>
+        <p class="lede">父代理派出一个子代理去做调研，spawn 立刻返回 accepted，父代理就对你说“已完成”。半小时后子代理真的做完了，可父会话这时正在处理你的另一条消息；又过了一会儿，Gateway 重启了。那份调研结果，最后有没有人接？</p>
+      </header>
+      <aside class="course-update" data-reveal><span>源码更新 · 取消权限</span><h3>看得到任务，不等于有权取消它。</h3><p>当前子任务取消要求调用方拥有现时控制权；历史读取权和完成通知接收权不会自动授予取消权。对于已变更父关系的任务，还要核对实际执行实例与当前控制者。</p><p><strong>面试追问：</strong>子代理迁移到另一父节点后，谁能取消它，为什么？</p><a href="/#topic-agents">返回「多代理编排」主题 ↗</a></aside>
+      <div class="prose" data-reveal>
+        <h3>朴素做法的问题：把子代理当成一次函数调用</h3>
+        <p>最小版本把子代理写成一次阻塞调用：父代理等着，子代理跑完，把结果当返回值交回来。可常驻助理的子任务动辄几十分钟，父会话不可能一直占着。改成异步之后又有新问题：结果回来时，父会话可能在忙、在睡，或者刚重启过，“谁来接”和“接没接到”都没有记录。</p>
+        <h3>OpenClaw 的做法：accepted、终态、送达、consumed，各是一站</h3>
+        <p>在 OpenClaw 里，accepted 只说明子会话的启动请求被接受了，子代理有了自己的持久会话。它在自己的会话里运行，直到进入终态；终态被认领后，捕获一份有界的结果，作为一次完成投递送往父会话。父会话怎么接，取决于它当时在做什么：正在跑的父回合在就绪后以插话的方式接收，空闲的父会话会开启新的一轮。</p>
+        <p>父会话接收时，先把子代理的结果提交进自己的转录，然后才调用模型；提交那一刻就登记为 <code>consumed</code>，这份结果再也不会被重复投递。还没有被任何一轮提交的结果一直“欠着”：投递前被取消、worker 超时这类可重试的拒绝，会让它带着最后一次错误继续挂起，由清扫器再次唤醒。“父会话已接收”和“用户已经收到回复”也是两件事，后者有自己的送达结果，没确认的通道发送一直记为不确定。</p>
+      </div>
+      <div class="prose" data-reveal><p>下面的走查台把这条链路画成八站。先点“收到 accepted 就宣布完成”，再依次试父会话正忙、投递被取消、Gateway 重启，看结果每次停在哪一站、记下了什么。</p></div>
+      <div class="machine" id="oclaw-announce" data-reveal>
+        <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>完成投递走查</strong></span><span class="label-mono" data-status>station — / 8</span></div>
+        <div class="machine-body ov-layout">
+          <div>
+            <div class="diagram-frame">
+              <svg class="an-svg" viewBox="0 0 720 136" role="img" aria-labelledby="oclaw-an-title oclaw-an-desc">
+                <title id="oclaw-an-title">子代理结果从 accepted 到回复用户的八站</title>
+                <desc id="oclaw-an-desc">左边四站在子代理一侧：已受理、运行、终态、认领捕获；右边四站在父会话一侧：等待投递、提交父转录、登记消费、回复用户。</desc>
+                <text class="t-mono" x="14" y="24">子代理这一侧</text>
+                <text class="t-mono" x="366" y="24">父会话这一侧</text>
+                <line class="an-divider" x1="361" y1="32" x2="361" y2="104"/>
+                <line class="an-link" x1="92" y1="68" x2="102" y2="68"/><line class="an-link" x1="180" y1="68" x2="190" y2="68"/><line class="an-link" x1="268" y1="68" x2="278" y2="68"/><line class="an-link" x1="356" y1="68" x2="366" y2="68"/><line class="an-link" x1="444" y1="68" x2="454" y2="68"/><line class="an-link" x1="532" y1="68" x2="542" y2="68"/><line class="an-link" x1="620" y1="68" x2="630" y2="68"/>
+                <g class="an-station" data-an-station="1"><rect x="14" y="40" width="78" height="56" rx="8"/><text class="t-mono" x="22" y="58">ACCEPTED</text><text x="22" y="82">已受理</text></g>
+                <g class="an-station" data-an-station="2"><rect x="102" y="40" width="78" height="56" rx="8"/><text class="t-mono" x="110" y="58">RUNNING</text><text x="110" y="82">子代理在跑</text></g>
+                <g class="an-station" data-an-station="3"><rect x="190" y="40" width="78" height="56" rx="8"/><text class="t-mono" x="198" y="58">TERMINAL</text><text x="198" y="82">进入终态</text></g>
+                <g class="an-station" data-an-station="4"><rect x="278" y="40" width="78" height="56" rx="8"/><text class="t-mono" x="286" y="58">CAPTURED</text><text x="286" y="82">认领捕获</text></g>
+                <g class="an-station" data-an-station="5"><rect x="366" y="40" width="78" height="56" rx="8"/><text class="t-mono" x="374" y="58">WAITING</text><text x="374" y="82">等待投递</text></g>
+                <g class="an-station" data-an-station="6"><rect x="454" y="40" width="78" height="56" rx="8"/><text class="t-mono" x="462" y="58">COMMITTED</text><text x="462" y="82">提交父转录</text></g>
+                <g class="an-station" data-an-station="7"><rect x="542" y="40" width="78" height="56" rx="8"/><text class="t-mono" x="550" y="58">CONSUMED</text><text x="550" y="82">登记消费</text></g>
+                <g class="an-station" data-an-station="8"><rect x="630" y="40" width="78" height="56" rx="8"/><text class="t-mono" x="638" y="58">REPLY</text><text x="638" y="82">回复用户</text></g>
+                <text class="t-small" x="14" y="124">≠ 结果</text>
+                <text class="t-small" x="454" y="124">提交即 consumed，绝不重投</text>
+                <text class="t-small" x="636" y="124">另记送达</text>
+              </svg>
+            </div>
+            <div class="m-controls an-picks" role="group" aria-label="选择投递场景">
+              <button class="cbtn" type="button" data-an-scen="early" aria-pressed="false">accepted 就宣布完成</button>
+              <button class="cbtn" type="button" data-an-scen="normal" aria-pressed="false">父会话空闲</button>
+              <button class="cbtn" type="button" data-an-scen="busy" aria-pressed="false">父会话正忙</button>
+              <button class="cbtn" type="button" data-an-scen="cancelled" aria-pressed="false">投递被取消</button>
+              <button class="cbtn" type="button" data-an-scen="restart" aria-pressed="false">Gateway 重启</button>
+              <button class="cbtn" type="button" data-an-scen="fallback" aria-pressed="false">回复前失败</button>
+            </div>
+          </div>
+          <div class="ov-panel" aria-live="polite">
+            <h4 data-an-title>选一个场景</h4>
+            <dl>
+              <div><dt>发生了什么</dt><dd data-an-body>左图是子代理结果要走的八站。每个场景会点亮结果停在哪一站。</dd></div>
+              <div><dt>记下的事实</dt><dd data-an-fact>—</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+      <div class="cx-insight" data-reveal>
+        <p>这条链路分得这么细，是因为每一站失败的含义都不同：没进终态，是孩子还在跑；终态没被认领，是结果没人接手；投递卡住，是结果还在路上；提交了却没回复用户，是父会话自己的事。分开记录之后，重启才有东西可补：等待中的完成可以再次投递，已提交的输入只追加一次。“恰好一次”在分布式系统里很难，OpenClaw 的办法是把“送到”定义成一个可以核对的事实：结果已经提交进父转录。</p>
+      </div>
+      <div class="prose" data-reveal>
+        <h3>规模的上限，和四种扩展方式</h3>
+        <p>派生默认最多 5 层深，每个父会话最多同时有 5 个活跃的孩子，普通子运行的并发默认是 8。异步准备之前先占名额，叶节点没有派生工具。取消要另查当前的控制权，见上面的源码更新。</p>
+        <p>子代理之外，扩展 OpenClaw 的方式有四种，它们改变的东西各不相同。最容易混淆的是最后一种：人格只影响说话的方式，不改变持久化准入、控制域或工具权限。</p>
+      </div>
+      <div class="custom-stack" data-reveal><div><span class="custom-key">PLUGIN</span><strong>提供能力</strong><p>通道、模型、工具、harness 等扩展先读 manifest，再惰性加载代码。</p></div><div><span class="custom-key">SKILL</span><strong>教授方法</strong><p>以提示词资产描述工作流与依赖，不等同于插件权限。</p></div><div><span class="custom-key">HARNESS</span><strong>替换运行时</strong><p>模型级 <code>agentRuntime.id</code> 覆盖供应商级；<code>auto</code> 按有效路由与 harness 支持范围选择。</p></div><div><span class="custom-key">SOUL</span><strong>塑造声音</strong><p>人格影响表达，不改变持久化准入、控制域或工具权限。</p></div></div>
+      <div class="prose cx-cost" data-reveal>
+        <h3>代价</h3>
+        <p>异步投递让父会话不必干等，代价是“完成”被拆成了好几个状态，排查“子任务完成了、父会话却没结果”时要逐站查。并发上限也不是成本上限：深度、每父会话的孩子数和并发数限制的是规模，重试和递归仍会累积 token 花费，要按用量记录去估算。</p>
+      </div>
+      <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“孩子显示 complete，但父会话没有结果，怎么查？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">先分清执行终态和投递完成：终态有没有被认领，捕获里有没有可见结果；再看投递记录是不是停在 waiting，有没有记下挡住 mailbox 的那一轮，或者带着最后一次错误挂起；最后核对父转录里有没有这份结果、有没有登记 consumed。父会话接收了结果，也不代表用户已经收到回复。</div></details></div></div>
+      <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/concepts/agent-loop.md#L20">accepted 立即返回</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/tools/subagents/announce.md#L20-L40">等待、consumed 与回复的区别</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/tools/subagents/announce.md#L53-L64">先提交再调用模型</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/tools/subagents/announce.md#L73-L78">未提交的结果一直欠着</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/tools/subagents/nesting.md">委派深度与并发</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/config/agent-limits.ts#L18-L23">默认配额</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/agents/subagents/registry/subagent-registry-execution-cleanup.ts#L222">子代理控制所有者</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/agents/model-runtime-policy.ts#L277">模型运行时策略</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/concepts/agent-workspace.md">工作区资源</a></p></details>
+      <p class="lesson-result" data-reveal><strong>本章小结：</strong>accepted 只说明子会话已创建。结果要经过终态、认领捕获、等待投递，被父会话提交进转录并登记 consumed 才算送到；没提交的一直欠着，提交过的绝不重投，回复用户另有送达结果。</p>
     </section>
 
-    <section class="chapter band-edge" id="practice" data-spy><div class="shell">
-      <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 12 · DIAGNOSE FROM EVIDENCE</span><p class="chapter-maxim"><span class="maxim-no">心法 12</span><span class="maxim-text">先定层，再找最后确认的事件</span></p><h2>综合场景：助理不回复、费用上涨、子任务完成却没有结果。先查哪一层？</h2><p class="lede">三个用户同时来找你：一个说助理不回消息了，一个说同一个任务反复重跑、费用越来越高，一个说子任务显示完成，父会话却没有结果。直觉上，你会先打开最近的错误日志。可这三个症状停在三个不同的层：唤醒、预算、投递。“助理不回消息”，你第一步查什么？</p></header>
-      <article class="lesson-brief" data-reveal><span class="label-mono">五遍分诊 · 用在“不回消息”上</span><h3>把前十一章压成一套流程：定层、找事件、对预算、查副作用、验证恢复。</h3><ol class="source-route"><li><span><code>1 · 定层</code>先看唤醒：Gateway 在线吗？有没有事件到达这个会话？</span></li><li><span><code>2 · 找事件</code>作业启用了吗、到期了吗、是不是在等主会话空闲？最后一条确认的事件是什么？</span></li><li><span><code>3 · 对预算</code>如果 run 起来了，是不是某个预算触顶：外层 attempt、idle 连击，还是 48 小时墙钟？</span></li><li><span><code>4 · 查副作用</code>中断之前，有没有已经发出的消息、建好的计划或派出的孩子？</span></li><li><span><code>5 · 验证恢复</code>用最小的操作证明：是继续、换路、显形报错，还是安全停止。</span></li></ol></article>
-      <div class="prose" data-reveal><p><strong>先猜：</strong>“同一任务反复重跑”和“模型重复调同一工具不被掐断”，先查的是同一个计数吗？</p></div>
-      <div class="machine" id="oclaw-atlas" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>症状定位器</strong></span><span class="label-mono" data-status>选择症状</span></div><div class="machine-body atlas-layout"><div class="atlas-choices"><button class="layer-row" type="button" data-key="silent" aria-pressed="false">助理“不回消息”了</button><button class="layer-row" type="button" data-key="expensive" aria-pressed="false">同一任务反复重跑、越来越贵</button><button class="layer-row" type="button" data-key="dreaming" aria-pressed="false">凌晨记忆文件突然变大 / 被改写</button><button class="layer-row" type="button" data-key="loopy" aria-pressed="false">模型重复调同一工具不被掐断</button></div><div class="atlas-detail" data-detail><span class="label-mono">FIRST EVIDENCE</span><h3>这个症状先查哪份证据？</h3><p>先猜，再点击：答案会给出决定性证据和修复层。</p></div></div></div>
-      <div class="prose" data-reveal><p><strong>看完注意：</strong>不是同一个计数。反复重跑先分账：单请求重试、run 内 recovery、跨 run 探测和凭证冷却，外层连续计数遇到完整模型响应会回到 1。重复调用则看重复守卫：连续同名同参第 3 次提示，第 20 次执行前拦截，回合以 tool_repeat_limit 结束。下面的模板和练习，先写下你的判断再展开。</p></div>
-      <div class="interview" data-reveal><span class="label-mono">CAPSTONE · FIVE-PASS TRIAGE</span><h4>一张表完成第一次故障分诊</h4><div class="qa"><details><summary>展开诊断模板</summary><div class="ans"><p><strong>1. 找到故障所在的层：</strong>先区分 Gateway 连接、外层 attempt、中层 logical prompt、内层 turn 和持久化。哪一层留下了最后一条能核对的记录？</p><p><strong>2. 找事件：</strong>最后确认事件是什么，缺口发生前还是发生后？</p><p><strong>3. 对预算：</strong>哪个 owner 在计费，次数、墙钟、并发还是字符预算触顶？</p><p><strong>4. 查副作用：</strong>消息、计划、spawn、文件写是否已提交或结果不明？</p><p><strong>5. 验证恢复：</strong>用最小操作证明是继续、换路、显形报错还是安全停止。</p></div></details></div></div>
-      <div class="interview" data-reveal><span class="label-mono">EXERCISE · ASYNC DELIVERY</span><h4>孩子显示 complete，但父会话没有结果，怎么查？</h4><div class="qa"><details><summary>先写下判断，再展开骨架</summary><div class="ans"><p>区分 execution terminal 与 delivery complete；再查终态是否被认领、捕获是否有可见结果、投递属于 delivered / queued / retryable / ambiguous / permanent failure 哪类；最后核对父回合正在运行、已 yield 还是需要新唤醒。</p></div></details></div></div>
-      <div class="interview" data-reveal><span class="label-mono">EXERCISE · CONTEXT COST</span><h4>每一轮都在重算大段 prompt，怎么查？</h4><div class="qa"><details><summary>先写下判断，再展开骨架</summary><div class="ans"><p>比较稳定前缀是否变化；再看运行时载体是否位于边界后和请求尾部；检查工具目录指纹；最后区分缓存失效、消息预算不足，还是确实需要 compaction。</p></div></details></div></div>
-      <dl class="gloss" data-reveal><div><dt>turn</dt><dd>一次模型响应及其工具结果；只知道当前请求与工具批。</dd></div><div><dt>logical prompt</dt><dd>围绕一条请求的续跑区间，可因恢复、压缩或排队消息包含多个 turn。</dd></div><div><dt>attempt</dt><dd>外层针对 provider、凭证与模型组合的一次运行尝试。</dd></div><div><dt>cache</dt><dd>复用未变化的请求前缀；不等于保存全部对话。</dd></div><div><dt>compaction</dt><dd>将较早上下文压缩成摘要，让下一次请求携带摘要和近期尾部。</dd></div><div><dt>replay safety</dt><dd>重建或重试前确认副作用是否已提交、是否可能重复。</dd></div><div><dt>announce</dt><dd>子代理结束后向父会话推送状态与有界证据的异步流程。</dd></div><div><dt>Gateway</dt><dd>负责连接、控制、会话与事件的常驻进程；不是模型。</dd></div></dl>
-      <p class="lesson-result" data-reveal><strong>带走一句话：</strong>先定层，再找最后一条确认的事件；对上预算、查清副作用，最后用最小操作证明恢复路径。</p>
-      <section class="source-notes" aria-labelledby="openclaw-sources" data-reveal><span class="label-mono">EVIDENCE BOUNDARY</span><h3 id="openclaw-sources">这门课能证明到哪里</h3><p>代码与版本默认值以本地快照 <code>3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd</code> 为准，包版本为 <code>2026.11.6</code>。每章链接固定到这次提交，实验是教学模拟，生效配置以实际部署为准。 <a href="https://github.com/openclaw/openclaw/commit/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd">核对本次提交</a></p></section>
-      <p class="lesson-result" data-reveal><strong>课程验收标准：</strong>任选症状定位器中的问题，按“五步分诊”写一页 runbook；每一步都要有可观察证据和停止条件。</p>
-      <details class="course-evidence" data-reveal><summary>第 12 章源码与文档</summary><ul><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/gateway/restart-recovery.md">重启诊断</a></li><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/tools/loop-detection.md">工具重复诊断</a></li><li><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/releases/2026.11.6.md">版本说明</a></li></ul></details>
-    </div></section>
+    <!-- ============ 08 失败与全貌 ============ -->
+    <section class="chapter shell" id="practice" data-spy>
+      <header class="chapter-head" data-reveal>
+        <span class="label-mono">CLOSING · FAILURE &amp; THE WHOLE PICTURE</span>
+        <p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">重试之前，先问外部状态变了没有</span></p><h2>失败时它信什么，再回头看全局</h2>
+        <p class="lede">供应商返回一次 429 限流。会话层想重试，外层 attempt 想换凭证，凭证轮换之后又换了一个模型；更糟的是，失败之前助理已经通过消息工具给你回了一句话，重试之后又回了一遍。重试之前，OpenClaw 手里有哪些“确实发生过”的事实？</p>
+      </header>
+      <div class="prose" data-reveal id="budget">
+        <h3>重试是一个安全决定</h3>
+        <p>OpenClaw 的重试先分流。供应商和传输层的失败，比如限流、过载、认证失败，走故障转移；工具失败通常变成一条模型看得见的错误结果，让模型自己换办法。然后问两件事：上一次调用有没有改变外部状态，以及这类故障归哪一层管、那一层还剩几次。已经发出的消息、建好的计划、派出的子代理，或者结果可能已被消费，只要不能证明重放安全，就停止重放。</p>
+        <p>预算分账。单次请求的重试、一次运行内的 attempt、跨运行的探测、凭证冷却，各有自己的账本。外层 attempt 的上限在运行开始时定下：24 次，加上每个候选凭证 8 次，最少 32、最多 160。一个凭证是 32，两个是 40，五个是 64，二十个算出来 184，被压到 160。一次完成的模型响应把连续计数收回到 1；有进展的续跑会退回一次计数，不占失败恢复预算；只有部分输出或只有工具推进，不能重置这本账。另外还有两道墙：默认 48 小时的运行墙钟，和首个有效输出之前最多连续 5 次的空闲超时。同模型重试用带随机抖动的指数退避；采用供应商返回的 <code>Retry-After</code> 时，等待至少达到建议值，而且要落在这一层剩余的预算之内。</p>
+      </div>
+      <div class="prose" data-reveal><p>下面的模拟器把外层预算画成一根条。先点几次“429 限流”，再点一次“模型响应完成”，看“已计入 attempt”变成多少；再连点“idle 无输出”，看第几次跳闸。</p></div>
+      <div class="machine" id="oclaw-budget" data-reveal><div class="machine-bar"><span class="title"><span class="led" data-led></span><strong>重试预算模拟器</strong></span><span class="label-mono" data-status>候选 profile = 2</span></div><div class="machine-body state-layout"><div><div class="state-counters"><div><span class="label-mono">预算 MAX</span><strong data-max>40</strong></div><div><span class="label-mono">已计入 attempt</span><strong data-used>0</strong></div><div><span class="label-mono">余量</span><strong data-remain>40</strong></div><div><span class="label-mono">限流连击</span><strong data-rl>0</strong></div><div><span class="label-mono">IDLE 连击</span><strong data-idle>0</strong></div></div><div class="oclaw-bar" aria-hidden="true"><div class="oclaw-bar-fill" data-bar-fill></div><div class="oclaw-bar-tail" data-bar-tail></div></div><div class="state-actions" data-profile><span class="label-mono">profileCandidates</span><div class="seg-row"><button class="cbtn" type="button" data-v="1" aria-pressed="false">1</button><button class="cbtn" type="button" data-v="2" aria-pressed="true">2</button><button class="cbtn" type="button" data-v="5" aria-pressed="false">5</button><button class="cbtn" type="button" data-v="20" aria-pressed="false">20</button></div></div><div class="state-actions"><button class="cbtn primary" type="button" data-evt="ok">模型响应完成</button><button class="cbtn" type="button" data-evt="rate">429 限流</button><button class="cbtn" type="button" data-evt="auth">auth 失败</button><button class="cbtn" type="button" data-evt="switch">profile 轮换</button><button class="cbtn" type="button" data-evt="compact">外层溢出恢复</button><button class="cbtn" type="button" data-evt="progress">进度续跑</button><button class="cbtn" type="button" data-evt="idle">idle 无输出</button><button class="cbtn" type="button" data-evt="wall">48h 墙钟</button><button class="cbtn" type="button" data-evt="reset">重置</button></div></div><div class="stream-log elog" data-log aria-live="polite"></div></div></div>
+      <div class="cx-insight" data-reveal>
+        <p>开头那句重复的回复，OpenClaw 用一条很具体的规则挡住：一次已经确认送达当前对话的最终回复，在供应商重试之间仍然算作“已完成”的证据。只发了进度、发送失败或只发了一部分、发到了别处，都不算。反过来，被拒的发送、还没冲刷出去的文本、缺失的投递回调，也都不能当作送达证明。重试的依据不是“刚才大概发过了”，而是一条能核对的回执。</p>
+      </div>
+      <div class="prose" data-reveal>
+        <h3>排查任何症状，都先定层</h3>
+        <p>把前面几章合起来，任何一个症状都可以走同一套顺序：先定层，是 Gateway 连接、mailbox、attempt、logical prompt、turn、投递还是存储；再找最后一条确认的事件；对上负责的那本预算；查清中断之前有没有已经提交或结果不明的副作用；最后用最小的操作证明，是继续、换路、显形报错还是安全停止。下面的定位器列了四个常见症状。</p>
+      </div>
+      <div class="machine" id="oclaw-atlas" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>症状定位器</strong></span><span class="label-mono" data-status>选择症状</span></div><div class="machine-body atlas-layout"><div class="atlas-choices"><button class="layer-row" type="button" data-key="silent" aria-pressed="false">助理“不回消息”了</button><button class="layer-row" type="button" data-key="expensive" aria-pressed="false">同一任务反复重跑、越来越贵</button><button class="layer-row" type="button" data-key="dreaming" aria-pressed="false">凌晨记忆文件突然变大 / 被改写</button><button class="layer-row" type="button" data-key="loopy" aria-pressed="false">模型重复调同一工具不被掐断</button></div><div class="atlas-detail" data-detail><span class="label-mono">FIRST EVIDENCE</span><h3>这个症状先查哪份证据？</h3><p>点一个症状：答案会给出决定性证据和该修的那一层。</p></div></div></div>
+      <div class="interview" data-reveal><span class="label-mono">CAPSTONE · FIVE-PASS TRIAGE</span><h4>“助理不回消息、费用上涨、子任务完成却没有结果，各先查哪一层？”</h4><div class="qa"><details><summary>展开诊断模板</summary><div class="ans"><p><strong>1. 定层：</strong>不回消息先看唤醒，Gateway 在线吗，有没有事件到达这个会话；费用上涨先看预算；子任务没结果先看投递。</p><p><strong>2. 找事件：</strong>最后一条确认的事件是什么，缺口在它之前还是之后？</p><p><strong>3. 对预算：</strong>是哪一本在扣，外层 attempt、空闲连击、作业墙钟，还是 48 小时运行墙钟？</p><p><strong>4. 查副作用：</strong>消息、计划、派生、文件写入，是已提交还是结果不明？</p><p><strong>5. 验证恢复：</strong>用最小的操作证明是继续、换路、显形报错还是安全停止。</p></div></details></div></div>
+      <div class="prose" data-reveal>
+        <h3>回到全局图：OpenClaw 强在哪</h3>
+        <p>把前面七章合起来看，OpenClaw 的强处不是某个单点技巧，而是第一章那条原则在每一层都执行到底：长期存在的是会话和证据，每一次运行都可以被替换。</p>
+      </div>
+      <figure class="cx-figure" data-reveal>
+        <svg viewBox="0 0 720 340" role="img" aria-labelledby="oclaw-recap-title">
+          <title id="oclaw-recap-title">八个问题分别由谁说了算</title>
+          <defs><marker id="oclaw-recap-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrow-head-accent" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+          <text class="t-mono" x="30" y="22">问题</text><text class="t-mono" x="300" y="22">谁说了算</text><text class="t-mono" x="548" y="22">不是谁</text>
+          <g><text class="t-strong" x="30" y="56">同一会话下一轮是谁</text><path class="edge-accent" d="M206 52 H286" marker-end="url(#oclaw-recap-arrow)"/><text x="300" y="56">会话 mailbox</text><text class="t-small" x="548" y="56">哪个通道先到</text></g>
+          <g><text class="t-strong" x="30" y="94">什么时候干活</text><path class="edge-accent" d="M206 90 H286" marker-end="url(#oclaw-recap-arrow)"/><text x="300" y="94">到达的事件与到期作业</text><text class="t-small" x="548" y="94">一个常驻的 agent 循环</text></g>
+          <g><text class="t-strong" x="30" y="132">要不要再来一次</text><path class="edge-accent" d="M206 128 H286" marker-end="url(#oclaw-recap-arrow)"/><text x="300" y="132">各层自己的继续键</text><text class="t-small" x="548" y="132">一个共享的 maxTurns</text></g>
+          <g><text class="t-strong" x="30" y="170">做到哪一步了</text><path class="edge-accent" d="M206 166 H286" marker-end="url(#oclaw-recap-arrow)"/><text x="300" y="170">已提交的转录</text><text class="t-small" x="548" y="170">进程内存</text></g>
+          <g><text class="t-strong" x="30" y="208">模型该知道什么</text><path class="edge-accent" d="M206 204 H286" marker-end="url(#oclaw-recap-arrow)"/><text x="300" y="208">缓存、压缩、检索各管一件</text><text class="t-small" x="548" y="208">把历史整段塞进去</text></g>
+          <g><text class="t-strong" x="30" y="246">命令能不能跑</text><path class="edge-accent" d="M206 242 H286" marker-end="url(#oclaw-recap-arrow)"/><text x="300" y="246">执行前复核过的真实身份</text><text class="t-small" x="548" y="246">命令的第一个词</text></g>
+          <g><text class="t-strong" x="30" y="284">子任务算不算送到</text><path class="edge-accent" d="M206 280 H286" marker-end="url(#oclaw-recap-arrow)"/><text x="300" y="284">父转录里的 consumed</text><text class="t-small" x="548" y="284">spawn 返回的 accepted</text></g>
+          <g><text class="t-strong" x="30" y="322">能不能重试</text><path class="edge-accent" d="M206 318 H286" marker-end="url(#oclaw-recap-arrow)"/><text x="300" y="322">已确认的回执与剩余预算</text><text class="t-small" x="548" y="322">“刚才大概发过了”</text></g>
+        </svg>
+        <figcaption>八个问题，八个各自的事实源。进程可以死，模型可以犯错，但它们都不会直接变成系统状态。</figcaption>
+      </figure>
+      <div class="prose" data-reveal>
+        <p>这让助理可以犯错、进程可以死，而系统不会因此失控：进程重启了，转录还在，醒来的助理先核对现场；模型想多跑几轮，每一层的预算各自兜底；命令在批准之后被换了包，执行前复核会发现；子代理回来时父会话在忙，结果挂在那里，等着被提交。也正因为如此，OpenClaw 才敢让一个助理在你的聊天软件里常驻几个月。</p>
+        <p>读下一个 harness 时，可以带着同样的八个问题去读：谁定先后，谁叫醒它，谁按继续键，进度从哪读，模型看到什么，命令凭什么放行，子任务怎么算送到，重试信什么。答案不同的地方，就是那个项目的设计取舍。</p>
+      </div>
+      <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/agents/embedded-agent-runner/run/helpers.ts#L52-L63">外层预算公式</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/agents/embedded-agent-runner/run/retry-budget.ts#L13-L32">attempt 预算记账</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/agents/embedded-agent-runner/run/failover-retry-controller.ts#L34">原地退避与切换</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/agents/timeout.ts#L13">运行墙钟</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/src/agents/embedded-agent-runner/run/idle-timeout-breaker.ts">空闲断路器</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/concepts/agent-loop.md#L178">已送达回复跨重试仍算完成</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/concepts/agent-loop.md#L191">什么不算送达证明</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/gateway/restart-recovery.md">重启诊断</a> · <a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/tools/loop-detection.md">工具重复诊断</a></p></details>
+      <p class="lesson-result" data-reveal><strong>课程完成：</strong>重试之前先分流，再问副作用证据和预算主人；已确认的回执才是“做过了”的依据。OpenClaw 的六个设计押注，都是“长期存在的是会话和证据，每次运行都可替换”的落地。</p>
+      <section aria-labelledby="oclaw-glossary-title" data-reveal><h3 id="oclaw-glossary-title">速查术语</h3><dl class="gloss"><div><dt>Gateway</dt><dd>一台主机一个的常驻控制进程，持有连接、会话、审批、作业与事件投影；不是模型。</dd></div><div><dt>mailbox</dt><dd>每个会话的输入入口，一次只放行一轮，内置、CLI 与 Codex 运行时共用。</dd></div><div><dt>turn</dt><dd>一次模型响应及其工具结果；只知道当前请求与工具批。</dd></div><div><dt>logical prompt</dt><dd>围绕一条请求的续跑区间，可因恢复、压缩或排队消息包含多个 turn。</dd></div><div><dt>attempt</dt><dd>外层针对供应商、凭证与模型组合的一次运行尝试。</dd></div><div><dt>transcript</dt><dd>会话里已提交事件组成的事件树；进度、恢复和审计都从它读。</dd></div><div><dt>compaction</dt><dd>用摘要边界替换旧历史的模型视图，下一次请求携带摘要和近期尾部；原始转录保留。</dd></div><div><dt>replay safety</dt><dd>重建或重试前确认副作用是否已提交、是否可能重复。</dd></div><div><dt>announce</dt><dd>子代理结束后把有界结果送回父会话的异步投递；提交进父转录即登记 consumed。</dd></div></dl></section>
+      <section class="source-notes" aria-labelledby="openclaw-sources" data-reveal><span class="label-mono">EVIDENCE BOUNDARY · OPENCLAW 3c8c7bf781fb</span><h3 id="openclaw-sources">这门课能证明到哪里</h3><p>代码与版本默认值以源码快照 <code>3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd</code> 为准，包版本为 <code>2026.11.6</code>。每章链接固定到这次提交；实验是教学模拟，生效配置以实际部署为准。</p><div><a href="https://github.com/openclaw/openclaw/commit/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd">核对本次提交</a><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/releases/2026.11.6.md">版本说明</a><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/concepts/agent-loop.md">Agent 循环</a><a href="https://github.com/openclaw/openclaw/blob/3c8c7bf781fbf3e2c614a446eee0ad3a87b400fd/docs/concepts/session-controller.md">会话控制器</a></div></section>
+    </section>
   </main>
-  <footer class="site"><div class="shell"><span>Agent Harness 教学系列 · OpenClaw</span><div><a href="/codex">Codex</a> · <a href="/grok">Grok Build</a> · <a href="/deepseek">DeepSeek Harness</a> · <a href="/pi">Pi Agent</a> · <a href="/opencode">OpenCode</a> · <a href="/openclaw">OpenClaw</a> · <a href="/hermes">Hermes Agent</a> · <a href="#top">返回顶部 ↑</a></div></div></footer>
+  <footer class="site"><div class="shell"><span>OpenClaw 是怎么设计的</span><div><a href="/codex">Codex</a> · <a href="/grok">Grok Build</a> · <a href="/deepseek">DeepSeek Harness</a> · <a href="/pi">Pi Agent</a> · <a href="/opencode">OpenCode</a> · <a href="/openclaw">OpenClaw</a> · <a href="/hermes">Hermes Agent</a> · <a href="#top">返回顶部 ↑</a></div></div></footer>
   <script type="module" src="/src/openclaw.ts"></script>
 </body>
 </html>

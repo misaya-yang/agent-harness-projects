@@ -113,6 +113,12 @@ function prepareTokens(tokens, env) {
       question++;
       token.meta = { question };
     }
+    // 自测题下以"答："开头的段落折叠起来：先想，再点开对答案。
+    if (quizSection && token.type === "paragraph_open" && token.level === 2 && /^答[：:]/.test(text(tokens[i + 1].children).trim())) {
+      token.meta = { answer: true };
+      const close = tokens.slice(i).find(t => t.type === "paragraph_close" && t.level === 2);
+      if (close) close.meta = { answer: true };
+    }
     if (token.type === "inline") {
       let linked = false;
       for (const part of token.children) {
@@ -124,6 +130,10 @@ function prepareTokens(tokens, env) {
   }
 }
 
+md.renderer.rules.paragraph_open = (tokens, index, options, env, self) =>
+  tokens[index].meta?.answer ? `<details class="quiz-answer"><summary>看答案</summary><p>` : self.renderToken(tokens, index, options);
+md.renderer.rules.paragraph_close = (tokens, index, options, env, self) =>
+  tokens[index].meta?.answer ? `</p></details>` : self.renderToken(tokens, index, options);
 md.renderer.rules.literal_text = (tokens, index) => escape(tokens[index].content);
 md.renderer.rules.list_item_open = (tokens, index) => {
   const question = tokens[index].meta?.question;

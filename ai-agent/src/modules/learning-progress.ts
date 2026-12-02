@@ -1,4 +1,4 @@
-import { topicCourses } from "../topic-catalog";
+import { courseGroups } from "../course-groups";
 
 export type CourseStats = {
   completedCount: number;
@@ -17,12 +17,10 @@ type ProgressState = {
 };
 
 const STORAGE_KEY = "agent-learning-progress-v1";
-const PROJECT_IDS = ["codex", "grok", "deepseek", "pi", "opencode", "openclaw", "hermes"];
-const COURSE_IDS = [...topicCourses.map((course) => course.id), ...PROJECT_IDS];
-const COURSE_CHAPTER_COUNTS: Record<string, number> = {
-  codex: 12, grok: 12, deepseek: 12, pi: 12, opencode: 12, openclaw: 12, hermes: 12,
-  ...Object.fromEntries(topicCourses.map((course) => [course.id, course.chapters.length])),
-};
+const COURSE_IDS = Object.keys(courseGroups);
+const chaptersByCourse = Object.fromEntries(
+  Object.entries(courseGroups).map(([id, groups]) => [id, new Set(groups.flatMap(group => group.ids))]),
+);
 let storageAvailable = true;
 let memoryState = emptyState();
 
@@ -85,15 +83,10 @@ function writeState(state: ProgressState, courseId: string): void {
 }
 
 export function getCourseProgress(courseId: string): CourseStats {
-  const currentCourse = document.body.dataset.agent === courseId;
-  const chapterIds = currentCourse
-    ? Array.from(document.querySelectorAll<HTMLElement>("section.chapter[data-spy]"), (section) => section.id)
-    : [];
-  const totalCount = chapterIds.length || COURSE_CHAPTER_COUNTS[courseId] || 0;
+  const chapters = chaptersByCourse[courseId];
+  const totalCount = chapters?.size ?? 0;
   const saved = readState().courses[courseId]?.completedChapters ?? [];
-  const completedCount = currentCourse
-    ? saved.filter((id) => chapterIds.includes(id)).length
-    : Math.min(saved.length, totalCount);
+  const completedCount = saved.filter(id => chapters?.has(id)).length;
   return {
     completedCount,
     totalCount,
@@ -134,7 +127,7 @@ function updateProgressUI(courseId: string): void {
   const state = readState();
   const progress = state.courses[courseId] ?? emptyCourse();
   const stats = getCourseProgress(courseId);
-  const unit = courseId === "codex" ? "模块" : "课";
+  const unit = courseId === "codex" ? "章" : "课";
   const completed = new Set(progress.completedChapters);
 
   document.querySelectorAll<HTMLAnchorElement>("#reader-map .reader-phase-list a").forEach((link) => {

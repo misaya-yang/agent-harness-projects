@@ -25,4 +25,13 @@ export default {
     paper("Mastering Diverse Domains through World Models（DreamerV3）", "2301.04104"),
     direct("OpenAI · Video generation models as world simulators", "https://openai.com/index/video-generation-models-as-world-simulators/"),
   ],
+  "4.7": [
+    paper("Nie et al. · Large Language Diffusion Models（LLaDA）", "2502.09992"),
+    paper("Sahoo et al. · Simple and Effective Masked Diffusion Language Models（MDLM）", "2406.07524"),
+    paper("Lou, Meng & Ermon · Discrete Diffusion Modeling by Estimating the Ratios of the Data Distribution（SEDD）", "2310.16834"),
+    paper("Arriola et al. · Block Diffusion: Interpolating Between Autoregressive and Diffusion Language Models", "2503.09573"),
+    paper("Fast-dLLM: Training-free Acceleration of Diffusion LLM by Enabling KV Cache and Parallel Decoding", "2505.22618"),
+    paper("Inception Labs · Mercury: Ultra-Fast Language Models Based on Diffusion", "2506.17298"),
+    paper("Lu et al. · The Bitter Lesson of Diffusion Language Models for Agentic Workflows: A Comprehensive Reality Check", "2601.12979"),
+  ],
 };

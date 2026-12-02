@@ -51,3 +51,29 @@
   .opencode-page .topbar .brand-long { display: none; }
   .opencode-page .topbar .brand-short { display: inline; }
 }
+
+/* ---- 收件箱边界台（oc-inbox） ---- */
+.ib-svg text { font-family: var(--ff-body); font-size: 12.5px; fill: var(--text-on-console); }
+.ib-svg .t-mono { font-family: var(--ff-mono); font-size: 10px; letter-spacing: .05em; fill: var(--text-on-console-mute); }
+.ib-svg .ib-head { font-weight: 700; font-size: 13.5px; }
+.ib-svg .ib-state { font-weight: 700; font-size: 14px; }
+.ib-svg .ib-col { fill: color-mix(in oklch, var(--surface-console-raised) 40%, transparent); stroke: var(--line-on-console); stroke-dasharray: 4 4; }
+.ib-svg .ib-runner rect { fill: color-mix(in oklch, var(--surface-console-raised) 72%, transparent); stroke: var(--line-on-console); }
+.ib-svg .ib-row rect { fill: color-mix(in oklch, var(--surface-console-raised) 80%, transparent); stroke: var(--line-on-console); }
+.ib-svg .ib-row.ib-steer rect { stroke: var(--accent-glow); }
+.ib-svg .ib-row.ib-queue rect { stroke: oklch(0.72 0.12 70); stroke-dasharray: 4 3; }
+.ib-svg .ib-row.ib-report rect { stroke: oklch(0.7 0.12 250); }
+.ib-svg .ib-row.ib-control rect { fill: color-mix(in oklch, var(--status-deny) 14%, transparent); stroke: var(--status-deny); }
+.ib-svg .ib-row.ib-checkpoint rect { fill: color-mix(in oklch, var(--accent-glow) 22%, transparent); stroke: var(--accent-glow); }
+.ib-svg .ib-row.ib-step text { fill: var(--text-on-console-mute); }
+.ib-svg .ib-row.is-new rect { stroke-width: 2; }
+.ib-svg .ib-tag { font-family: var(--ff-mono); font-size: 9.5px; fill: var(--text-on-console-mute); }
+.ib-svg .ib-more { font-family: var(--ff-mono); font-size: 10px; fill: var(--text-on-console-mute); }
+.ib-svg .ib-arrow { fill: var(--line-on-console); }
+.ib-svg .ib-flow { fill: none; stroke: var(--line-on-console); stroke-width: 1.4; transition: stroke var(--dur-base) var(--ease-out); }
+.ib-svg .ib-flow.is-lit { stroke: var(--accent-glow); stroke-width: 2.2; }
+.ib-counters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-block: var(--s-3); }
+.ib-counters div { padding: 8px 12px; border: 1px solid var(--line-on-console); border-radius: var(--r-control); }
+.ib-counters span { display: block; font-family: var(--ff-mono); font-size: .66rem; letter-spacing: .08em; color: var(--text-on-console-mute); }
+.ib-counters strong { font-family: var(--ff-mono); font-size: .95rem; color: var(--text-on-console); }
+#oc-inbox .m-controls + .m-controls { margin-block-start: 8px; }

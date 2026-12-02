@@ -103,6 +103,19 @@ export const topicCourses: TopicCourse[] = [
       { title: "工程判断", note: "评审一个多 Agent 研究系统。", ids: ["practice"] },
     ],
   },
+  {
+    id: "personal",
+    name: "Personal Agent",
+    code: "TOPIC / PERSONAL",
+    description: "常驻唤醒、跨应用会话、个人信息流向、确认与 computer use 沙箱",
+    chapters: [["always-on", "常驻与唤醒"], ["channels", "跨应用入口"], ["context", "个人上下文"], ["trust", "权限与确认"], ["computer-use", "操作电脑与沙箱"], ["practice", "设计评审"]],
+    groups: [
+      { title: "常驻与入口", note: "它怎样醒来，消息从哪个应用进来、该听谁的？", ids: ["always-on", "channels"] },
+      { title: "知道多少，能做多少", note: "个人信息流向哪里，哪些动作要停下来问？", ids: ["context", "trust"] },
+      { title: "动手", note: "替你操作电脑时，怎样少出错、出了错怎样兜底？", ids: ["computer-use"] },
+      { title: "工程判断", note: "评审一个替你处理杂事的个人助手。", ids: ["practice"] },
+    ],
+  },
 ];
 
 export const topicIds = topicCourses.map((course) => course.id);

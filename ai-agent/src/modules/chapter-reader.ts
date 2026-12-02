@@ -5,7 +5,7 @@ import {
   getCurrentCourseId,
 } from "./learning-progress";
 import { initMachineFullscreen } from "./machine-fullscreen";
-import { topicCourses } from "../topic-catalog";
+import { courseGroups } from "../course-groups";
 
 type Chapter = {
   id: string;
@@ -16,61 +16,6 @@ type Chapter = {
   maxim?: string;
   view: HTMLElement;
 };
-
-type ModuleGroup = { title: string; note: string; ids: string[] };
-
-const courseGroups: Record<string, ModuleGroup[]> = {
-  codex: [
-    { title: "运行内核", note: "循环、状态与工具如何推进一次任务。", ids: ["loop", "protocol", "tools"] },
-    { title: "控制与上下文", note: "副作用、模型输入与平台职责如何分层。", ids: ["safety", "context", "platform"] },
-    { title: "连续性系统", note: "恢复、记忆与扩展如何跨时间工作。", ids: ["state", "extensions", "customization"] },
-    { title: "生产治理", note: "子任务在哪里运行，客户端如何确认成功、取消或失败？", ids: ["environments", "surfaces", "practice"] },
-  ],
-  grok: [
-    { title: "内核运行", note: "谁保存会话状态，谁决定继续或停止？", ids: ["architecture", "turn", "protocol"] },
-    { title: "工具与副作用", note: "从一次工具请求追到工作区的实际改动。", ids: ["tools", "workspace", "safety"] },
-    { title: "连续性", note: "会话持久化、上下文与记忆。", ids: ["sessions", "context"] },
-    { title: "扩展与协作", note: "谁可以注册新工具，子任务怎样把结果交回父任务？", ids: ["extensions", "agents"] },
-    { title: "产品化", note: "客户端如何接入，进程中断后从哪里排查？", ids: ["surfaces", "practice"] },
-  ],
-  deepseek: [
-    { title: "组合与控制", note: "启用的插件如何决定宿主可以执行哪些步骤？", ids: ["composition", "loop"] },
-    { title: "事实与请求", note: "同一段运行记录如何变成下一次模型请求？", ids: ["session", "prompt"] },
-    { title: "工具与执行", note: "工具由哪个组件执行，执行前在哪里检查权限？", ids: ["tools", "capabilities", "safety"] },
-    { title: "配置与窗口", note: "作用域、预算和压缩事务。", ids: ["profiles", "context"] },
-    { title: "协作与恢复", note: "子任务、终端和服务端如何共享一次执行？", ids: ["extensions", "surfaces", "practice"] },
-  ],
-  pi: [
-    { title: "最小内核", note: "如何从事件还原状态，并决定下一步是否请求模型？", ids: ["layers", "state", "loop"] },
-    { title: "输入与工具", note: "新输入何时送达，工具结果怎样按调用顺序写回？", ids: ["queues", "providers", "tools"] },
-    { title: "持久上下文", note: "分支会话与模型窗口。", ids: ["sessions", "compaction"] },
-    { title: "扩展与表面", note: "扩展权限、TUI 与协议接入。", ids: ["extensions", "tui", "protocol"] },
-    { title: "工程判断", note: "从事故反推实现边界。", ids: ["practice"] },
-  ],
-  opencode: [
-    { title: "循环与宿主", note: "从请求入队追到模型步骤完成，再看状态如何留存。", ids: ["loop", "server", "projection"] },
-    { title: "工具与指令", note: "工具视图、审批和提示词。", ids: ["tools", "permission", "system"] },
-    { title: "长会话与协作", note: "压缩和子会话的取舍。", ids: ["compaction", "subagent"] },
-    { title: "资源治理", note: "模型、扩展和预算控制。", ids: ["models", "extensions", "governance"] },
-    { title: "工程判断", note: "从持久状态定位失败。", ids: ["practice"] },
-  ],
-  openclaw: [
-    { title: "控制与状态", note: "运行中插话和进程重启时，同一会话由谁接手？", ids: ["loop-stack", "settle", "state"] },
-    { title: "长期运行", note: "记忆、唤醒和重试预算。", ids: ["memory", "wake", "budget"] },
-    { title: "上下文与工具", note: "历史何时压缩，工具的实际效果何时可以确认？", ids: ["compaction", "tools"] },
-    { title: "网关与防线", note: "多客户端接入与权限分层。", ids: ["gateway", "approval"] },
-    { title: "协作与诊断", note: "异步子任务与综合排障。", ids: ["soul", "practice"] },
-  ],
-  hermes: [
-    { title: "回合内核", note: "模型失败与工具调度。", ids: ["loop", "transports", "tools"] },
-    { title: "执行与状态", note: "后端、转录与学习闭环。", ids: ["environments", "state", "learning"] },
-    { title: "扩展与窗口", note: "扩展权力、缓存和压缩。", ids: ["skills", "compaction"] },
-    { title: "宿主与投递", note: "多客户端和后台消息回流。", ids: ["gateway", "cron", "surfaces"] },
-    { title: "工程判断", note: "从已保存的回合状态判断由谁恢复、何时可以重试。", ids: ["practice"] },
-  ],
-};
-
-for (const course of topicCourses) courseGroups[course.id] = course.groups;
 
 function coverageFor(view: HTMLElement): string[] {
   const coverage = ["概念"];
@@ -93,7 +38,7 @@ function chapterLabel(id: string): string {
 function buildCourseMap(chapters: Chapter[], courseId: string): HTMLElement {
   const groups = courseGroups[courseId] ?? [{ title: "全部模块", note: "按自己的问题选择入口。", ids: chapters.map((chapter) => chapter.id) }];
   const structure = courseId === "codex"
-    ? `${chapters.length} MODULES · ${groups.length} TRACKS`
+    ? `${chapters.length} CHAPTERS · ${groups.length} PARTS`
     : `${groups.length} MODULES · ${chapters.length} LESSONS`;
   // 页面里的“心法”总览在阅读模式下并入目录：每一章的入口直接带着它的那句心法。
   const board = document.querySelector<HTMLElement>(".maxim-board");

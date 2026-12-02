@@ -37,7 +37,7 @@
 .hermes-page .state-counters { grid-template-columns: repeat(3, 1fr); }
 .hermes-page .surface-detail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
-/* lineage-compare：两代对照的 detail 面板节奏（.machine .atlas-layout 装置内） */
+/* atlas-detail：判定器、后端交换台、症状定位器的 detail 面板节奏（.machine .atlas-layout 装置内） */
 .hermes-page .atlas-detail .label-mono + p { margin-block-start: 6px; }
 .hermes-page .atlas-detail > .label-mono:not(:first-child) { margin-block-start: var(--s-4); display: inline-block; }
 .hermes-page .atlas-detail .decision { margin-block-start: var(--s-4); }
@@ -62,3 +62,24 @@
   .hermes-page .topbar .brand-long { display: none; }
   .hermes-page .topbar .brand-short { display: inline; }
 }
+
+/* hm-recovery：崩溃时刻实验台（时间线 SVG + 三组切换 + 三行结论） */
+.rc-svg text { font-family: var(--ff-body); font-size: 13px; fill: var(--text-on-console); }
+.rc-svg .t-mono { font-family: var(--ff-mono); font-size: 10px; letter-spacing: .05em; fill: var(--text-on-console-mute); }
+.rc-svg .t-small { font-size: 11px; fill: var(--text-on-console-mute); }
+.rc-svg .rc-slot rect { fill: color-mix(in oklch, var(--surface-console-raised) 60%, transparent); stroke: var(--line-on-console); stroke-width: 1.2; transition: fill var(--dur-base) var(--ease-out), stroke var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out); }
+.rc-svg .rc-slot { transition: opacity var(--dur-base) var(--ease-out); }
+.rc-svg .rc-slot.rc-done rect { fill: color-mix(in oklch, var(--accent-glow) 18%, transparent); stroke: var(--accent-glow); stroke-width: 1.6; }
+.rc-svg .rc-slot.rc-partial rect { fill: color-mix(in oklch, var(--status-deny) 14%, transparent); stroke: var(--status-deny); stroke-dasharray: 5 4; stroke-width: 1.6; }
+.rc-svg .rc-slot.rc-skip { opacity: .45; }
+.rc-svg .rc-edge { fill: none; stroke: var(--line-on-console); stroke-width: 1.4; }
+.rc-svg .rc-head { fill: var(--line-on-console); }
+.rc-svg .rc-kill { stroke: var(--status-deny); stroke-width: 2; stroke-dasharray: 5 4; }
+.rc-svg .rc-kill-text { font-family: var(--ff-mono); font-size: 11px; font-weight: 700; fill: var(--status-deny); }
+.hermes-page #hm-recovery .rc-controls { margin-block-start: var(--s-4); }
+.hermes-page #hm-recovery .rc-verdict { margin-block-start: var(--s-4); }
+.hermes-page .rc-out { display: grid; gap: var(--s-3); margin: var(--s-4) 0 0; }
+.hermes-page .rc-out > div { padding: var(--s-3); border: 1px solid var(--line-on-console); border-radius: 8px; background: color-mix(in oklch, var(--surface-console-raised) 50%, transparent); }
+.hermes-page .rc-out dt { font-family: var(--ff-mono); font-size: 10.5px; letter-spacing: .05em; color: var(--text-on-console-mute); }
+.hermes-page .rc-out dd { margin: 6px 0 0; color: var(--text-on-console); font-size: 14px; line-height: 1.6; }
+@media (min-width: 900px) { .hermes-page .rc-out { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

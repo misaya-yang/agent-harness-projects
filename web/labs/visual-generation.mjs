@@ -1,3 +1,4 @@
+import { figure, text } from "./math-kit.mjs";
 import { parameterStudy } from "./parameter-study.mjs";
 
 // The axes measure explicitly stated toy models, not benchmarked runtime or quality.
@@ -110,6 +111,136 @@ const rolloutError = /* @__PURE__ */ parameterStudy({
   digits: 3,
 });
 
+/* ---------- 4.7 A toy masked-diffusion decoder over three complete tool calls ---------- */
+// The "model" is an explicit joint distribution, so every marginal below is computed exactly by enumeration.
+const callPositions = ["工具", "参数名", "参数值"];
+function callJoint(pSearch) {
+  const rest = 1 - pSearch;
+  return [
+    { tokens: ["search", "query", "北京天气"], p: pSearch },
+    { tokens: ["weather", "city", "北京"], p: rest * .52 },
+    { tokens: ["weather", "date", "明天"], p: rest * .48 },
+  ];
+}
+function marginal(joint, revealed, i) {
+  const alive = joint.filter(row => revealed.every((tok, j) => tok == null || row.tokens[j] === tok));
+  const total = alive.reduce((sum, row) => sum + row.p, 0);
+  const mass = new Map();
+  for (const row of alive) mass.set(row.tokens[i], (mass.get(row.tokens[i]) ?? 0) + row.p / total);
+  return [...mass].sort((a, b) => b[1] - a[1])[0];
+}
+function decodeCalls(joint, tau) {
+  let revealed = [null, null, null];
+  const rounds = [];
+  while (revealed.some(tok => tok == null)) {
+    const guesses = revealed.map((tok, i) => tok == null ? marginal(joint, revealed, i) : null);
+    const open = guesses.map((g, i) => g ? i : -1).filter(i => i >= 0);
+    // tau = 0 reveals everything at once; otherwise reveal all above tau, and always at least the most confident one.
+    let pick = tau === 0 ? open : open.filter(i => guesses[i][1] > tau);
+    if (!pick.length) pick = [open.reduce((a, b) => guesses[b][1] > guesses[a][1] ? b : a)];
+    const next = revealed.slice();
+    for (const i of pick) next[i] = guesses[i][0];
+    rounds.push({ before: revealed, guesses, pick, after: next });
+    revealed = next;
+  }
+  const valid = joint.find(row => row.tokens.every((tok, i) => tok === revealed[i]));
+  return { rounds, output: revealed, valid };
+}
+
+const maskedReplay = {
+  title: "一次揭开几个位置，工具调用还完整吗？",
+  question: "玩具“模型”只认识三条完整调用。先预测“一次全揭”会拼出什么，再改用 0.9 阈值逐轮揭开；最后调高 search 那条的概率，看结果怎样变化。",
+  controls: [
+    { key: "tau", label: "揭开规则", options: [{ label: "一次全揭", value: 0 }, { label: "阈值 0.5", value: .5 }, { label: "阈值 0.9", value: .9 }], initial: 0 },
+    { key: "pSearch", label: "search 这条调用的概率", min: .2, max: .6, step: .01, initial: .35 },
+  ],
+  check: { question: "search 的概率为 0.35 时，“一次全揭”为什么会拼出 weather(query=北京天气)？", answer: "每个位置各取边际最可能的词：工具位 weather 合计 0.65，而参数名 query 0.35 高于 city 0.338 和 date 0.312。三个各自最可能的词并不来自同一条调用。" },
+  evaluate({ tau, pSearch }) {
+    const joint = callJoint(pSearch), run = decodeCalls(joint, tau);
+    const X = [150, 300, 450], W = 132, rowH = 64, top = 58;
+    const head = callPositions.map((name, i) => text(X[i] + W / 2, 40, name, "lab-fig-note", "middle")).join("");
+    const rows = run.rounds.map((round, r) => {
+      const y = top + r * rowH;
+      const cells = callPositions.map((_, i) => {
+        const fresh = round.pick.includes(i), known = round.before[i] != null;
+        const guess = round.guesses[i];
+        const cls = fresh ? "lab-fill-amber" : known ? "lab-fill-blue" : "lab-fill-muted";
+        const opacity = fresh ? .3 : known ? .2 : .35;
+        const word = known ? round.before[i] : fresh ? guess[0] : "[MASK]";
+        const conf = guess ? `p=${guess[1].toFixed(2)}` : "已揭开";
+        const ring = fresh ? ` stroke="var(--lab-amber)" stroke-width="2"` : "";
+        return `<rect x="${X[i]}" y="${y}" width="${W}" height="36" rx="9" class="${cls}" fill-opacity="${opacity}"${ring}/>
+          ${text(X[i] + W / 2, y + 23, word, "lab-fig-mono", "middle")}${text(X[i] + W / 2, y + 52, conf, "lab-fig-note", "middle")}`;
+      }).join("");
+      return `${text(24, y + 23, `第 ${r + 1} 轮`, "lab-fig-label")}${cells}`;
+    }).join("");
+    const y = top + run.rounds.length * rowH + 14;
+    const verdict = run.valid ? `完整调用：${run.output.join(" · ")}（联合概率 ${run.valid.p.toFixed(2)}）` : `拼出的组合不在模型认识的调用里：${run.output.join(" · ")}`;
+    const body = `${text(24, 22, "每轮：琥珀色 = 这一轮揭开，蓝色 = 之前已揭开，灰色 = 仍是掩码", "lab-fig-title")}${head}${rows}
+      ${text(24, y + 8, verdict, run.valid ? "lab-fig-value" : "lab-fig-value is-accent")}`;
+    return {
+      type: "svg", svg: figure(640, y + 24, "玩具掩码扩散解码器逐轮揭开工具调用的过程", body),
+      readout: `${run.rounds.length} 轮 · ${run.valid ? "得到完整调用" : "格式错配"} · ${run.output.join(" / ")}`,
+      explanation: "三条调用的概率是手设的；每个位置的 p 是在已揭开词的条件下，对三条调用精确求和得到的边际概率。阈值规则揭开所有超过阈值的位置，一个都不超过时只揭最确定的那一个。真实模型的分布由网络给出，这里只演示规则本身。",
+    };
+  },
+};
+
+const parallelUnmask = {
+  title: "置信度阈值能担保一步揭开几个位置？",
+
+  question: "每个被揭开位置的最高概率都超过阈值 τ。先预测 τ=0.9 时最多能并行揭开几个仍保证结果是联合分布里最可能的组合，再拖动 n 看担保在哪里失效。",
+  controls: [
+    { key: "n", label: "一步并行揭开的位置数 n", min: 1, max: 24, step: 1, initial: 5 },
+    { key: "tau", label: "置信度阈值 τ", options: [{ label: "0.8", value: .8 }, { label: "0.9", value: .9 }, { label: "0.95", value: .95 }], initial: .9 },
+  ],
+  scrub: { key: "n" },
+  check: { question: "τ=0.9 时一步揭开 12 个位置，结果一定是错的吗？", answer: "不一定。(n+1)ε≤1 只在 n≤9 时给出担保；超过后存在让并行结果出错的分布，但具体某一步未必出错。" },
+  evaluate({ n, tau }) {
+    const eps = Math.round((1 - tau) * 1e6) / 1e6, limit = Math.floor(1 / eps + 1e-9) - 1;
+    const bound = k => Math.max(0, 1 - k * eps);
+    const points = Array.from({ length: 24 }, (_, i) => i + 1);
+    return {
+      type: "lines", xLabel: "一步并行揭开的位置数 n", yLabel: "组合的概率", domainY: [0, 1],
+      series: [
+        { label: "各自最可能的组合：概率下界 1−nε", points: points.map(k => [k, bound(k)]) },
+        { label: "任何其他组合：概率上界 ε", points: points.map(k => [k, eps]) },
+      ],
+      point: { x: n, y: bound(n), label: "当前 n 的下界" },
+      readout: `τ=${tau} · ε=${eps} · 最多 ${limit} 个有担保 · 当前 n=${n}：${n <= limit ? "担保成立" : "超出担保"}`,
+      explanation: "两条线相交处就是 (n+1)ε=1。下界用并集界得到，上界来自“至少有一个位置偏离”。这只说明取各位置的最可能词时何时与联合最优一致，不涉及采样或模型本身是否预测正确。",
+    };
+  },
+};
+
+const diffusionThroughput = {
+  title: "batch 变大，AR 与扩散谁的总吞吐更高？",
+  question: "8B 模型、BF16、H100。扩散每步算整块 32 个位置、揭开 k 个；AR 每步算 1 个位置。先预测 k=4 时从多大的 batch 起 AR 反超，再改 k。",
+  controls: [
+    { key: "batch", label: "并发请求数 batch", min: 1, max: 128, step: 1, initial: 16 },
+    { key: "k", label: "扩散每步揭开 k 个", options: [{ label: "2", value: 2 }, { label: "4", value: 4 }, { label: "8", value: 8 }], initial: 4 },
+  ],
+  scrub: { key: "batch" },
+  check: { question: "k=4、batch=1 时扩散是 AR 的几倍？为什么 batch=64 时反过来？", answer: "约 4 倍：两者都受权重读取限制，一次前向时间相同。batch=64 时扩散每步要算 64×32 个位置，早已撞上算力上限，而 AR 只算 64 个位置，仍在读权重。" },
+  evaluate({ batch, k }) {
+    const P = 8e9, memory = 2 * P / 3.35e12, peak = 989e12, block = 32;
+    const step = (b, positions) => Math.max(memory, 2 * P * b * positions / peak);
+    const ar = b => b / step(b, 1), diffusion = b => b * k / step(b, block);
+    const cross = Array.from({ length: 1000 }, (_, i) => i + 1).find(b => ar(b) > diffusion(b));
+    const points = Array.from({ length: 128 }, (_, i) => i + 1);
+    return {
+      type: "lines", xLabel: "并发请求数 batch", yLabel: "总吞吐（千 token/s）",
+      series: [
+        { label: "AR：每步 1 个位置", points: points.map(b => [b, ar(b) / 1e3]) },
+        { label: `扩散：每步算 32 个位置、揭开 ${k} 个`, points: points.map(b => [b, diffusion(b) / 1e3]) },
+      ],
+      point: { x: batch, y: diffusion(batch) / 1e3, label: "当前扩散" },
+      readout: `batch=${batch} · AR ${Math.round(ar(batch)).toLocaleString("en-US")} tok/s · 扩散 ${Math.round(diffusion(batch)).toLocaleString("en-US")} tok/s · 从 batch=${cross} 起 AR 反超`,
+      explanation: "前向时间取“读一遍 16 GB 权重”与“线性层乘加”中较大者；注意力、KV cache 读取、近似缓存的重算和调度都不计，所以交叉点只属于这个玩具模型。",
+    };
+  },
+};
+
 export {
   patchCost as "4.4",
   adaptiveGate as "4.4-adaln",
@@ -117,4 +248,7 @@ export {
   discreteBitrate as "4.5-bitrate",
   spaceTimeAttention as "4.6",
   rolloutError as "4.6-rollout",
+  maskedReplay as "4.7",
+  parallelUnmask as "4.7-threshold",
+  diffusionThroughput as "4.7-throughput",
 };

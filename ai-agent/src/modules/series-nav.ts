@@ -21,49 +21,49 @@ const projectCourses: Omit<AgentCourse, "track">[] = [
     name: "Codex",
     path: "/codex",
     code: "OPENAI / RUST",
-    description: "模型步骤、ThreadStore 与权限配置",
+    description: "回合判停、两份账与安全三轴",
   },
   {
     id: "grok",
     name: "Grok Build",
     path: "/grok",
     code: "XAI / RUST",
-    description: "会话 Actor、ACP 和工作区快照",
+    description: "单写者会话与两道安全门",
   },
   {
     id: "deepseek",
     name: "DeepSeek Harness",
     path: "/deepseek",
     code: "DEEPSEEK / TYPESCRIPT",
-    description: "Cordis 插件、事件投影与工具管线",
+    description: "插件树、事件日志与可恢复循环",
   },
   {
     id: "pi",
     name: "Pi Agent",
     path: "/pi",
     code: "PI / TYPESCRIPT",
-    description: "工具批次、会话树与进程内扩展",
+    description: "小内核守不变量，策略交给宿主",
   },
   {
     id: "opencode",
     name: "OpenCode",
     path: "/opencode",
     code: "OPENCODE / BUN",
-    description: "持久收件箱、执行协调与事件流",
+    description: "持久收件箱与写前恢复",
   },
   {
     id: "openclaw",
     name: "OpenClaw",
     path: "/openclaw",
     code: "OPENCLAW / TYPESCRIPT",
-    description: "会话邮箱、运行预算与自动化",
+    description: "常驻网关、证据落盘与回执",
   },
   {
     id: "hermes",
     name: "Hermes Agent",
     path: "/hermes",
     code: "HERMES / PYTHON",
-    description: "回合租约、执行后端与后台学习",
+    description: "回合租约、先记账与后台学习",
   },
 ];
 
@@ -86,7 +86,7 @@ function courseItems(currentId: string, track: Track): string {
       </span>
       <span class="series-meta">
         <small>${course.code}</small>
-        <b>${stats.totalCount} ${course.id === "codex" ? "模块" : "章"}</b>
+        <b>${stats.totalCount} 章</b>
         <span class="series-progress-pill ${stats.percent === 100 ? "is-complete" : ""}" data-course-progress="${course.id}">${stats.completedCount}/${stats.totalCount} (${stats.percent}%)</span>
       </span>
     </a>`;

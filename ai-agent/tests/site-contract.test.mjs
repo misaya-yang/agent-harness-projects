@@ -129,7 +129,11 @@ describe("published course contract", () => {
   it("keeps the Codex curriculum modular and preserves its context-memory boundaries", () => {
     const html = read("codex.html");
     const contextMeter = read("src/modules/context-meter.ts");
-    assert.equal((html.match(/>MODULE \d{2} ·/g) ?? []).length, 12);
+    assert.equal((html.match(/<section class="chapter\b[^"]*" id="/g) ?? []).length, 8);
+    assert.equal((html.match(/>DESIGN \d{2} ·/g) ?? []).length, 6);
+    for (const anchor of ["protocol", "state", "extensions", "surfaces", "environments", "kernel-atlas"]) {
+      assert.match(html, new RegExp(`id="${anchor}"`), `old Codex anchor #${anchor} must still resolve`);
+    }
     for (const concept of [
       "Base Instructions",
       "Dynamic Context",
@@ -235,8 +239,8 @@ describe("technique topic track", () => {
     return [...list.matchAll(/\["([a-z-]+)", "[^"]+"\]/g)].map((match) => match[1]);
   };
 
-  it("lists seven topics in the catalog, routes and home page", () => {
-    assert.equal(topics.length, 7);
+  it("lists eight topics in the catalog, routes and home page", () => {
+    assert.equal(topics.length, 8);
     const worker = read("scripts/embed-worker.mjs");
     const vite = read("vite.config.ts");
     const home = read("index.html");
@@ -245,7 +249,7 @@ describe("technique topic track", () => {
       assert.match(vite, new RegExp(`"${id}\\.html"`), `vite input for ${id}`);
       assert.match(home, new RegExp(`class="topic-card" href="/${id}"`), `home card for ${id}`);
     }
-    for (const [, route, hash] of home.matchAll(/href="\/(harness|tools|context|memory|rag|eval|multi-agent)#([^"]+)"/g)) {
+    for (const [, route, hash] of home.matchAll(/href="\/(harness|tools|context|memory|rag|eval|multi-agent|personal)#([^"]+)"/g)) {
       assert.match(read(`${route}.html`), new RegExp(`id="${hash}"`), `broken home link to ${route}#${hash}`);
     }
   });
@@ -276,7 +280,7 @@ describe("technique topic track", () => {
       assert.match(html, new RegExp(`https://harness\\.lvy-u\\.chatgpt\\.site/${id}`));
       assert.doesNotMatch(text, /白话|先解决：|SOURCE ROUTE|MINIMAL RUNNABLE/);
       assert.doesNotMatch(text, /\b(?:codex-rs|packages|crates|src|tests|tools|agent|gateway)\/[\w./-]+\.(?:rs|ts|tsx|py|md|json|jsonl|toml)\b/i);
-      for (const [, route, hash] of html.matchAll(/href="\/(codex|grok|deepseek|pi|opencode|openclaw|hermes|harness|tools|context|memory|rag|eval|multi-agent)#([^"]+)"/g)) {
+      for (const [, route, hash] of html.matchAll(/href="\/(codex|grok|deepseek|pi|opencode|openclaw|hermes|harness|tools|context|memory|rag|eval|multi-agent|personal)#([^"]+)"/g)) {
         const page = `${route}.html`;
         assert.match(read(page), new RegExp(`id="${hash}"`), `broken cross link to ${route}#${hash}`);
       }

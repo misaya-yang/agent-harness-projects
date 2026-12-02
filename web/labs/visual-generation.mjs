@@ -1,3 +1,4 @@
+import { figure, text } from "./math-kit.mjs";
 import { parameterStudy } from "./parameter-study.mjs";
 
 // The axes measure explicitly stated toy models, not benchmarked runtime or quality.
@@ -110,8 +111,83 @@ const rolloutError = /* @__PURE__ */ parameterStudy({
   digits: 3,
 });
 
+/* ---------- 4.7 A toy masked-diffusion decoder over three complete tool calls ---------- */
+// The "model" is an explicit joint distribution, so every marginal below is computed exactly by enumeration.
+const callPositions = ["工具", "参数名", "参数值"];
+function callJoint(pSearch) {
+  const rest = 1 - pSearch;
+  return [
+    { tokens: ["search", "query", "北京天气"], p: pSearch },
+    { tokens: ["weather", "city", "北京"], p: rest * .52 },
+    { tokens: ["weather", "date", "明天"], p: rest * .48 },
+  ];
+}
+function marginal(joint, revealed, i) {
+  const alive = joint.filter(row => revealed.every((tok, j) => tok == null || row.tokens[j] === tok));
+  const total = alive.reduce((sum, row) => sum + row.p, 0);
+  const mass = new Map();
+  for (const row of alive) mass.set(row.tokens[i], (mass.get(row.tokens[i]) ?? 0) + row.p / total);
+  return [...mass].sort((a, b) => b[1] - a[1])[0];
+}
+function decodeCalls(joint, tau) {
+  let revealed = [null, null, null];
+  const rounds = [];
+  while (revealed.some(tok => tok == null)) {
+    const guesses = revealed.map((tok, i) => tok == null ? marginal(joint, revealed, i) : null);
+    const open = guesses.map((g, i) => g ? i : -1).filter(i => i >= 0);
+    // tau = 0 reveals everything at once; otherwise reveal all above tau, and always at least the most confident one.
+    let pick = tau === 0 ? open : open.filter(i => guesses[i][1] > tau);
+    if (!pick.length) pick = [open.reduce((a, b) => guesses[b][1] > guesses[a][1] ? b : a)];
+    const next = revealed.slice();
+    for (const i of pick) next[i] = guesses[i][0];
+    rounds.push({ before: revealed, guesses, pick, after: next });
+    revealed = next;
+  }
+  const valid = joint.find(row => row.tokens.every((tok, i) => tok === revealed[i]));
+  return { rounds, output: revealed, valid };
+}
+
+const maskedReplay = {
+  title: "一次揭开几个位置，工具调用还完整吗？",
+  question: "玩具“模型”只认识三条完整调用。先预测“一次全揭”会拼出什么，再改用 0.9 阈值逐轮揭开；最后调高 search 那条的概率，看结果怎样变化。",
+  controls: [
+    { key: "tau", label: "揭开规则", options: [{ label: "一次全揭", value: 0 }, { label: "阈值 0.5", value: .5 }, { label: "阈值 0.9", value: .9 }], initial: 0 },
+    { key: "pSearch", label: "search 这条调用的概率", min: .2, max: .6, step: .01, initial: .35 },
+  ],
+  check: { question: "search 的概率为 0.35 时，“一次全揭”为什么会拼出 weather(query=北京天气)？", answer: "每个位置各取边际最可能的词：工具位 weather 合计 0.65，而参数名 query 0.35 高于 city 0.338 和 date 0.312。三个各自最可能的词并不来自同一条调用。" },
+  evaluate({ tau, pSearch }) {
+    const joint = callJoint(pSearch), run = decodeCalls(joint, tau);
+    const X = [150, 300, 450], W = 132, rowH = 64, top = 58;
+    const head = callPositions.map((name, i) => text(X[i] + W / 2, 40, name, "lab-fig-note", "middle")).join("");
+    const rows = run.rounds.map((round, r) => {
+      const y = top + r * rowH;
+      const cells = callPositions.map((_, i) => {
+        const fresh = round.pick.includes(i), known = round.before[i] != null;
+        const guess = round.guesses[i];
+        const cls = fresh ? "lab-fill-amber" : known ? "lab-fill-blue" : "lab-fill-muted";
+        const opacity = fresh ? .9 : known ? .35 : .35;
+        const word = known ? round.before[i] : fresh ? guess[0] : "[MASK]";
+        const conf = guess ? `p=${guess[1].toFixed(2)}` : "已揭开";
+        return `<rect x="${X[i]}" y="${y}" width="${W}" height="36" rx="9" class="${cls}" fill-opacity="${opacity}"/>
+          ${text(X[i] + W / 2, y + 23, word, "lab-fig-mono", "middle")}${text(X[i] + W / 2, y + 52, conf, "lab-fig-note", "middle")}`;
+      }).join("");
+      return `${text(24, y + 23, `第 ${r + 1} 轮`, "lab-fig-label")}${cells}`;
+    }).join("");
+    const y = top + run.rounds.length * rowH + 14;
+    const verdict = run.valid ? `完整调用：${run.output.join(" · ")}（联合概率 ${run.valid.p.toFixed(2)}）` : `拼出的组合不在模型认识的调用里：${run.output.join(" · ")}`;
+    const body = `${text(24, 22, "每轮：琥珀色 = 这一轮揭开，蓝色 = 之前已揭开，灰色 = 仍是掩码", "lab-fig-title")}${head}${rows}
+      ${text(24, y + 8, verdict, run.valid ? "lab-fig-value" : "lab-fig-value is-accent")}`;
+    return {
+      type: "svg", svg: figure(640, y + 24, "玩具掩码扩散解码器逐轮揭开工具调用的过程", body),
+      readout: `${run.rounds.length} 轮 · ${run.valid ? "得到完整调用" : "格式错配"} · ${run.output.join(" / ")}`,
+      explanation: "三条调用的概率是手设的；每个位置的 p 是在已揭开词的条件下，对三条调用精确求和得到的边际概率。阈值规则揭开所有超过阈值的位置，一个都不超过时只揭最确定的那一个。真实模型的分布由网络给出，这里只演示规则本身。",
+    };
+  },
+};
+
 const parallelUnmask = {
-  title: "置信度阈值能担保一步揭开几个 token？",
+  title: "置信度阈值能担保一步揭开几个位置？",
+
   question: "每个被揭开位置的最高概率都超过阈值 τ。先预测 τ=0.9 时最多能并行揭开几个仍保证结果是联合分布里最可能的组合，再拖动 n 看担保在哪里失效。",
   controls: [
     { key: "n", label: "一步并行揭开的位置数 n", min: 1, max: 24, step: 1, initial: 5 },
@@ -171,6 +247,7 @@ export {
   discreteBitrate as "4.5-bitrate",
   spaceTimeAttention as "4.6",
   rolloutError as "4.6-rollout",
-  parallelUnmask as "4.7",
+  maskedReplay as "4.7",
+  parallelUnmask as "4.7-threshold",
   diffusionThroughput as "4.7-throughput",
 };

@@ -8,10 +8,11 @@ import { initSandboxSim } from "./modules/sandbox-sim";
 import { initContextMeter } from "./modules/context-meter";
 import { initPlatformMap } from "./modules/platform-map";
 import { initTheme } from "./modules/theme";
-import { initStateModel } from "./modules/state-model";
 import { initExtensionAtlas } from "./modules/extension-atlas";
 import { initSurfaceSwitchboard } from "./modules/surface-switchboard";
 import { initSeriesNav } from "./modules/series-nav";
+import { initCodexOverview } from "./modules/codex-overview";
+import { initCodexLedgers } from "./modules/codex-ledgers";
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -23,20 +24,26 @@ function boot(): void {
   initHeroPause();
 
   initChapterReader({
-    "loop": () => initLoopMachine(document.querySelector("#machine-loop"), reducedMotion),
-    "protocol": () => initEventStream(document.querySelector("#machine-stream"), reducedMotion),
-    "safety": () => initSandboxSim(document.querySelector("#machine-sandbox")),
-    "context": () => {
-      initContextMeter(document.querySelector("#machine-context"));
-      initCxPromptLayers(document.querySelector("#cx-prompt"));
+    "overview": () => initCodexOverview(document.querySelector("#cx-overview")),
+    "loop": () => {
+      initLoopMachine(document.querySelector("#machine-loop"), reducedMotion);
+      initEventStream(document.querySelector("#machine-stream"), reducedMotion);
     },
-    "platform": () => initPlatformMap(document.querySelector("#machine-platform")),
-    "state": () => initStateModel(document.querySelector("#machine-state")),
-    "extensions": () => initExtensionAtlas(document.querySelector("#machine-extensions")),
-    "surfaces": () => initSurfaceSwitchboard(document.querySelector("#machine-surfaces")),
+    "context": () => {
+      initCodexLedgers(document.querySelector("#cx-ledgers"));
+      initContextMeter(document.querySelector("#machine-context"));
+      initExtensionAtlas(document.querySelector("#machine-extensions"));
+    },
+    "safety": () => initSandboxSim(document.querySelector("#machine-sandbox")),
     "tools": () => initCxToolPipeline(document.querySelector("#cx-tools")),
-    "customization": () => initCxConfigOrder(document.querySelector("#cx-customization")),
-    "environments": () => initCxMultiAgent(document.querySelector("#cx-environments")),
+    "platform": () => {
+      initPlatformMap(document.querySelector("#machine-platform"));
+      initSurfaceSwitchboard(document.querySelector("#machine-surfaces"));
+    },
+    "customization": () => {
+      initCxConfigOrder(document.querySelector("#cx-customization"));
+      initCxMultiAgent(document.querySelector("#cx-environments"));
+    },
   });
 }
 
@@ -63,63 +70,6 @@ function syncPressed(scope: Element | null | undefined, current: string): void {
   scope?.querySelectorAll<HTMLButtonElement>("[data-v]").forEach((btn) => {
     btn.setAttribute("aria-pressed", String(btn.dataset.v === current));
   });
-}
-
-const CX_PROMPT_LAYERS: Record<string, { title: string; role: string; wire: string; boundary: string }> = {
-  base: {
-    title: "Base Instructions",
-    role: "会话级行为基线。通常作为请求的基础指令提供；启用增量目录时，请求采用另一种布局。",
-    wire: "request.instructions / BaseInstructions",
-    boundary: "会话配置或明确的模型设置改变；普通 compaction 不把它折进摘要。",
-  },
-  dynamic: {
-    title: "Dynamic Context",
-    role: "将项目指令、环境、权限和扩展状态按区块组装。若知道上次模型看到了什么，可只注入变化。",
-    wire: "request.input[] · contextual fragments",
-    boundary: "看更新入口的作用域。已开始的采样可沿用捕获时的环境选择。",
-  },
-  history: {
-    title: "Active History",
-    role: "用户消息、模型输出、工具调用与回执的当前工作集，由完整 transcript 或最新 compaction checkpoint 派生。",
-    wire: "request.input[] · normalized history",
-    boundary: "已消费的 steer、工具回注和新压缩检查点会更新工作集；分页线程 revert 后按保留历史重建。",
-  },
-  tools: {
-    title: "Tool Specs",
-    role: "本步工具定义作为结构化字段。延迟工具先登记，发现后才向模型公布；启用增量目录时也可能通过输入更新。",
-    wire: "request.tools[]",
-    boundary: "以本步工具路由暴露的定义为准。旧调用依然保留原调用事实。",
-  },
-  schema: {
-    title: "Output Schema",
-    role: "需要结构化结果时，指定本次模型响应应返回的形状。",
-    wire: "request.text.format / output_schema",
-    boundary: "只作用于对应请求；Guardian 等专用会话可能选择自由文本或不同 schema。",
-  },
-};
-
-function initCxPromptLayers(root: HTMLElement | null): void {
-  if (!root) return;
-  const title = root.querySelector<HTMLElement>("[data-prompt-title]");
-  const role = root.querySelector<HTMLElement>("[data-prompt-role]");
-  const wire = root.querySelector<HTMLElement>("[data-prompt-wire]");
-  const boundary = root.querySelector<HTMLElement>("[data-prompt-boundary]");
-  const select = (id: string): void => {
-    const layer = CX_PROMPT_LAYERS[id];
-    if (!layer || !title || !role || !wire || !boundary) return;
-    title.textContent = layer.title;
-    role.textContent = layer.role;
-    wire.textContent = layer.wire;
-    boundary.textContent = layer.boundary;
-    root.querySelectorAll<HTMLButtonElement>("[data-prompt-layer]").forEach((button) =>
-      button.setAttribute("aria-pressed", String(button.dataset.promptLayer === id)),
-    );
-  };
-  root.addEventListener("click", (event) => {
-    const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-prompt-layer]");
-    if (button?.dataset.promptLayer) select(button.dataset.promptLayer);
-  });
-  select("base");
 }
 
 /* ========== 机器一：cx-tools 工具管线步进器 ========== */

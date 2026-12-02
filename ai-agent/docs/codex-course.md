@@ -2,6 +2,21 @@
 
 本轮以 `openai/codex` 主线的 `6fd58416e3134633539641d74755b177b0342a5a` 为准。Git 记录的提交时间为 2026-11-22 02:21 UTC，即纽约时间 11 月 21 日 21:21。本地是浅检出，该提交没有精确匹配的发行标签。课程上一版基线为 `498d40b29f60`，2026-09-23 的源码增量审校另有历史记录。 [本轮源码提交](https://github.com/openai/codex/commit/6fd58416e3134633539641d74755b177b0342a5a)
 
+
+## 课程结构
+
+课程按“先全局、再押注”组织，共 8 章、12 个实验。第 01 章给出最小 agent 循环的七个故障点和 Codex 的四层结构（客户端、App Server、Core、执行宿主，加每个会话一本 rollout）。第 02 至 07 章各讲一个设计押注：回合由内核判停、两份账、安全三轴、工具按需公布与有序回填、一核多壳、扩展与子代理只收紧边界。每章都按“问题、朴素做法的失败、Codex 的做法、代价”展开。第 08 章讲失败与重试，再回到全局图。旧版的 `protocol`、`state`、`extensions`、`surfaces`、`environments` 锚点保留为章内小节，旧链接仍可到达。
+
+本轮重写新增的论断及其依据：
+
+| 论断 | 固定源码 |
+| --- | --- |
+| 续跑条件是 `model_needs_follow_up \|\| has_pending_input`。 | [续跑等式](https://github.com/openai/codex/blob/6fd58416e3134633539641d74755b177b0342a5a/codex-rs/core/src/session/turn.rs#L757) |
+| Linux 沙箱由 seccomp、no_new_privs 与 bubblewrap 文件系统隔离组成；macOS 使用 Seatbelt；Windows 有独立的沙箱 crate。 | [Linux 沙箱](https://github.com/openai/codex/blob/6fd58416e3134633539641d74755b177b0342a5a/codex-rs/linux-sandbox/src/lib.rs#L1-L5) · [Seatbelt](https://github.com/openai/codex/blob/6fd58416e3134633539641d74755b177b0342a5a/codex-rs/protocol/src/sandbox.rs#L41) · [Windows 沙箱](https://github.com/openai/codex/tree/6fd58416e3134633539641d74755b177b0342a5a/codex-rs/windows-sandbox-rs) |
+| App Server 协议结构体同时派生 JSON Schema 与 TypeScript 类型。 | [协议类型派生](https://github.com/openai/codex/blob/6fd58416e3134633539641d74755b177b0342a5a/codex-rs/app-server-protocol/src/protocol/v2/turn.rs#L31) |
+| Guardian 准备不出审查证据时按拒绝处理。 | [审查准备失败](https://github.com/openai/codex/blob/6fd58416e3134633539641d74755b177b0342a5a/codex-rs/core/src/guardian/review_request.rs#L243-L248) |
+| 凭据代管时，子进程环境里是占位值，出口处再替换成真实凭据。 | [占位值替换](https://github.com/openai/codex/blob/6fd58416e3134633539641d74755b177b0342a5a/codex-rs/network-proxy/src/credential_broker/replacement.rs#L9-L40) |
+
 ## 动手核对
 
 | 问题 | 看什么 | 固定源码 |
@@ -27,9 +42,10 @@
 
 | 章节与动作 | 观察结论 |
 | --- | --- |
-| 模块 02/07 · 提交 Steer，推进到下一次采样 | 受理时仍是同一个 Turn。工作集到后续采样才采用新增约束；定向取消与工具是否产生实际副作用还需分别核对。 |
-| 模块 03/04 · 运行离线测试示例，再选择受限沙箱、跨界写入和 `on-request` | 离线测试示例在现有权限下执行；普通越界尝试先失败，只有另行请求才进入审批。 |
-| 模块 05 · 连续追加示例回合，多次触发压缩 | 手动压缩和达到阈值进入同一教学模型，但有独立触发日志。替换旧检查点，近期示例回合保留，累计日志刻度不随压缩下降。 |
-| 模块 10 · 选择已卸载的目标，切换排队与唤醒 | 在该本地卸载情形下，排队可保留来信，唤醒走恢复与交付。任务留在主线时，实验不会显示虚构的派生流程。 |
+| 第 02 章 · 提交 Steer，推进到下一次采样 | 受理时仍是同一个 Turn。工作集到后续采样才采用新增约束；定向取消与工具是否产生实际副作用还需分别核对。 |
+| 第 04/05 章 · 运行离线测试示例，再选择受限沙箱、跨界写入和 `on-request` | 离线测试示例在现有权限下执行；普通越界尝试先失败，只有另行请求才进入审批。 |
+| 第 03 章 · 在两份账实验台写入长输出、压缩、断线恢复 | 长输出原样进入 rollout，写进活跃历史时截断；压缩只在 rollout 追加一行事件，活跃历史整段换成检查点；恢复时界面读全部记录，Core 只从最新检查点重放。 |
+| 第 03 章 · 连续追加示例回合，多次触发压缩 | 手动压缩和达到阈值进入同一教学模型，但有独立触发日志。替换旧检查点，近期示例回合保留，累计日志刻度不随压缩下降。 |
+| 第 07 章 · 选择已卸载的目标，切换排队与唤醒 | 在该本地卸载情形下，排队可保留来信，唤醒走恢复与交付。任务留在主线时，实验不会显示虚构的派生流程。 |
 
 异步用户交互工具和跨 Agent 消息是不同链路。前者给客户端产生异步 Item，并返回 `accepted`；后者在代理间转交输入，分入队和触发 Turn 两种。MCP HTTP 表单回复还要区分 App Server 的反向请求关联、MCP 侧等待项和传输层 HTTP 确认。 [异步用户输入](https://github.com/openai/codex/blob/6fd58416e3134633539641d74755b177b0342a5a/codex-rs/core/src/tools/handlers/request_user_input_async.rs#L131-L148) · [代理消息](https://github.com/openai/codex/blob/6fd58416e3134633539641d74755b177b0342a5a/codex-rs/core/src/agent/control/api.rs#L135-L190) · [MCP HTTP 回复处理](https://github.com/openai/codex/blob/6fd58416e3134633539641d74755b177b0342a5a/codex-rs/rmcp-client/src/http_client_adapter.rs#L327-L359)

@@ -14,7 +14,7 @@
 
 七门项目课程：
 
-- **Codex**：ThreadStore、双向 App Server 请求与权限配置；压缩工作集和持久历史分开。
+- **Codex**：先给全局图，再讲六个设计押注：内核判停、rollout 与活跃历史两份账、安全三轴、工具按需公布与有序回填、一核多壳、扩展与子代理只收紧边界。
 - **Grok Build**：单写者会话 Actor；工具规则拒绝和用户拒绝影响批次的方式不同。
 - **DeepSeek Harness**：实时帧与持久结算分开；POSIX SSH Provider 可组成远程执行环境。该版本是开发者预览。
 - **Pi Agent**：JSONL 分支会话、MCP、Tool Search 与 Codemode；Durable、SDK 和 RPC 各有边界。
@@ -51,7 +51,7 @@ npm run preview    # 预览 Sites 构建产物
 - `harness.html`、`tools.html`、`context.html`、`memory.html`、`rag.html`、`eval.html`、`multi-agent.html`、`personal.html` —— 八个技术专题（前七个各 9 章，Personal Agent 6 章），交互逻辑在 `src/topics/`
 - `src/topic-catalog.ts` —— 技术专题的章节 id、名称与分组；导航、学习进度与课程目录都从这里读取
 - `src/modules/topic-kit.ts`、`src/styles/topic.css` —— 专题共用的步进机、选择题、参数实验与代码草图样式；写作规范见 [docs/topic-authoring.md](docs/topic-authoring.md)
-- `codex.html` —— Codex 课程（12 个模块、12 个交互实验）
+- `codex.html` —— Codex 课程（8 章、12 个交互实验）
 - `grok.html` —— Grok Build 课程（12 章、10 个交互实验）
 - `deepseek.html` —— DeepSeek Harness 课程（12 章、10 个交互实验）
 - `pi.html` —— Pi Agent 课程（12 章、12 个交互实验）
@@ -59,25 +59,25 @@ npm run preview    # 预览 Sites 构建产物
 - `openclaw.html` —— OpenClaw 课程（12 章、9 个交互实验）
 - `hermes.html` —— Hermes Agent 课程（12 章、9 个交互实验）
 - `src/styles/` —— 设计令牌（tokens）→ 基础（base）→ 版式（layout）→ 装置（machine）
-- `src/modules/` —— 各交互教学装置（回合步进机、事件流、沙箱模拟器、上下文计量、平台架构图、Thread 状态机、扩展图谱与客户端交换台）
+- `src/modules/` —— 各交互教学装置（回合步进机、事件流、沙箱模拟器、上下文计量、平台架构图、两份账实验台、扩展图谱与客户端交换台）
 
 ## 教学装置
 
 | 装置 | 章节 | 讲什么 |
 |---|---|---|
 | 首屏循环图 | Hero | Agent Loop 的常驻直觉 |
-| 回合循环步进机 | 第一章 | 一轮对话从提交到完成的九个阶段 |
-| 协议事件流 | 第二章 | Submission / Event 的 JSONL 观感 |
-| 工具管线步进器 | 第三章 | 一次工具调用从发现到回注的六个检查点 |
-| 沙箱 × 审批模拟器 | 第四章 | 有效权限配置、审批与执行隔离 |
-| Prompt 分层检查器 | 第五章 | Base Instructions、动态上下文、活跃历史、工具与输出约束 |
-| Transcript × Active Context 实验台 | 第五章 | 独立 rollout、replacement history 与 checkpoint 替换 |
-| 平台架构图 | 第六章 | HTTP → 能力/审批/工具 → 内核 → 事件存储 → 租约 |
-| Thread 状态实验台 | 第七章 | Thread / Turn / Item 与 start、resume、fork、steer、interrupt |
-| 扩展边界图谱 | 第八章 | AGENTS、Memories、Skills、MCP、Apps、Hooks、Subagents |
-| 配置覆盖判定器 | 第九章 | 同名配置键在打包默认 / 用户 / 项目 / 会话等来源层里谁赢 |
-| 环境 × 沙箱 × 审批对比台 | 第十章 | 同一条命令换一种组合，裁决就换一张面孔 |
-| 客户端表面交换台 | 第十一章 | CLI、IDE、App Server、SDK、codex exec 与 GitHub Action |
+| 最小循环 × Codex 分层 | 第一章 | 最小循环的七个故障点分别由哪一层接住 |
+| 回合循环步进机 | 第二章 | 一轮对话从提交到完成的九个阶段 |
+| 协议事件流 | 第二章 | steer 与 interrupt 的事件顺序 |
+| 两份账实验台 | 第三章 | rollout 与活跃历史在写入、压缩、恢复时怎样分开 |
+| Transcript × Active Context 实验台 | 第三章 | replacement history 与 checkpoint 替换 |
+| 扩展边界图谱 | 第三章 | 授权证据、验证回答与长期记忆各存在哪 |
+| 沙箱 × 审批模拟器 | 第四章 | 命令规则、审批策略与系统沙箱三根轴 |
+| 工具管线步进器 | 第五章 | 一次工具调用从发现到回注的六个检查点 |
+| 平台架构图 | 第六章 | 客户端、App Server、Core 与执行宿主的分工 |
+| 客户端表面交换台 | 第六章 | CLI、IDE、App Server、SDK、codex exec 与 GitHub Action |
+| 配置覆盖判定器 | 第七章 | 配置覆盖与项目指令拼接 |
+| 子代理编排台 | 第七章 | fork_turns、信箱排队与唤醒、权限只收紧 |
 
 Grok Build 课程另含架构责任探针、Grok 回合步进机、ACP 事件流、工具管线检查器、副作用路由台、权限与沙箱实验台、Session 演化台、上下文压力表、扩展边界图谱与运行表面交换台。
 

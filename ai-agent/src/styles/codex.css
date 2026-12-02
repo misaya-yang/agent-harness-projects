@@ -1,0 +1,85 @@
+/* Codex 课程专用：全局图、两份账实验台与正文静态图。 */
+
+/* ---- 正文静态图（纸面语境） ---- */
+.cx-figure {
+  margin-block: var(--s-6);
+  padding: clamp(14px, 2.4vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: var(--r-surface);
+  background: var(--paper-panel);
+}
+.cx-figure svg { display: block; inline-size: 100%; block-size: auto; max-inline-size: 860px; margin-inline: auto; }
+.cx-figure figcaption { max-inline-size: var(--measure-prose); margin: var(--s-3) auto 0; color: var(--text-2); font-size: .88rem; line-height: 1.75; text-align: center; }
+.cx-figure text { font-family: var(--ff-body); font-size: 13px; fill: var(--text); }
+.cx-figure .t-mono { font-family: var(--ff-mono); font-size: 10.5px; letter-spacing: .04em; fill: var(--text-3); }
+.cx-figure .t-small { font-size: 11.5px; fill: var(--text-2); }
+.cx-figure .t-strong { font-weight: 700; }
+.cx-figure .t-accent { fill: var(--accent); font-weight: 700; }
+.cx-figure .t-deny { fill: var(--status-deny); font-weight: 700; }
+.cx-figure .box { fill: var(--canvas); stroke: var(--line-strong); stroke-width: 1.2; }
+.cx-figure .box-soft { fill: var(--paper-sunk); stroke: var(--line); stroke-width: 1; }
+.cx-figure .box-accent { fill: var(--accent-wash); stroke: var(--accent); stroke-width: 1.4; }
+.cx-figure .box-deny { fill: color-mix(in oklch, var(--status-deny) 10%, transparent); stroke: var(--status-deny); stroke-width: 1.2; }
+.cx-figure .edge { fill: none; stroke: var(--text-3); stroke-width: 1.3; }
+.cx-figure .edge-accent { fill: none; stroke: var(--accent); stroke-width: 1.8; }
+.cx-figure .edge-dash { fill: none; stroke: var(--text-3); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.cx-figure .arrow-head { fill: var(--text-3); }
+.cx-figure .arrow-head-accent { fill: var(--accent); }
+.cx-figure .bar { fill: var(--accent); opacity: .85; }
+.cx-figure .bar-mute { fill: var(--text-3); opacity: .45; }
+
+/* ---- 全局图实验 ---- */
+.ov-layout { display: grid; gap: var(--s-4); }
+@media (min-width: 980px) { .ov-layout { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: start; } }
+.ov-svg text { font-family: var(--ff-body); font-size: 13px; fill: var(--text-on-console); }
+.ov-svg .t-mono { font-family: var(--ff-mono); font-size: 10px; letter-spacing: .05em; fill: var(--text-on-console-mute); }
+.ov-svg .t-small { font-size: 11px; fill: var(--text-on-console-mute); }
+.ov-svg .ov-node rect { fill: color-mix(in oklch, var(--surface-console-raised) 72%, transparent); stroke: var(--line-on-console); stroke-width: 1.2; }
+.ov-svg .ov-edge { fill: none; stroke: var(--line-on-console); stroke-width: 1.4; }
+.ov-svg .ov-head { fill: var(--line-on-console); }
+.ov-svg .ov-core { stroke: var(--line-on-console); stroke-width: 1.2; }
+.ov-svg .ov-divider { stroke: var(--line-on-console); stroke-dasharray: 3 5; }
+.ov-svg .ov-layer rect { fill: color-mix(in oklch, var(--surface-console-raised) 60%, transparent); stroke: var(--line-on-console); stroke-width: 1.2; transition: fill var(--dur-base) var(--ease-out), stroke var(--dur-base) var(--ease-out); }
+.ov-svg .ov-layer.is-lit rect { fill: color-mix(in oklch, var(--accent-glow) 18%, transparent); stroke: var(--accent-glow); stroke-width: 1.8; }
+.ov-svg .ov-layer.is-lit text { fill: var(--text-on-console); }
+.ov-svg .ov-fault { cursor: pointer; }
+.ov-svg .ov-fault circle { fill: color-mix(in oklch, var(--status-deny) 30%, var(--surface-console)); stroke: var(--status-deny); stroke-width: 1.4; transition: fill var(--dur-base) var(--ease-out); }
+.ov-svg .ov-fault text { font-family: var(--ff-mono); font-size: 11px; font-weight: 700; fill: var(--text-on-console); pointer-events: none; }
+.ov-svg .ov-fault:hover circle, .ov-svg .ov-fault:focus-visible circle { fill: color-mix(in oklch, var(--status-deny) 55%, var(--surface-console)); }
+.ov-svg .ov-fault.is-lit circle { fill: var(--accent-glow); stroke: var(--accent-glow); }
+.ov-svg .ov-fault.is-lit text { fill: var(--surface-console); }
+.ov-svg .ov-fault:focus { outline: none; }
+.ov-picks { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: var(--s-3); }
+.ov-panel { display: grid; gap: 12px; padding: var(--s-4); border: 1px solid var(--line-on-console); border-radius: var(--r-control); background: color-mix(in oklch, var(--surface-console-raised) 50%, transparent); }
+.ov-panel h4 { margin: 0; font-size: 1.02rem; color: var(--text-on-console); }
+.ov-panel dl { display: grid; gap: 10px; margin: 0; }
+.ov-panel dt { font-family: var(--ff-mono); font-size: .7rem; letter-spacing: .08em; color: var(--text-on-console-mute); }
+.ov-panel dd { margin: 2px 0 0; color: var(--text-on-console); font-size: .9rem; line-height: 1.7; }
+.ov-panel a { color: var(--accent-glow); font-weight: 700; font-size: .86rem; text-decoration: none; }
+.ov-panel a:hover { text-decoration: underline; }
+
+/* ---- 两份账实验 ---- */
+.lg-svg text { font-family: var(--ff-body); font-size: 12.5px; fill: var(--text-on-console); }
+.lg-svg .t-mono { font-family: var(--ff-mono); font-size: 10px; letter-spacing: .05em; fill: var(--text-on-console-mute); }
+.lg-svg .lg-head { font-weight: 700; font-size: 13.5px; }
+.lg-svg .lg-col { fill: color-mix(in oklch, var(--surface-console-raised) 40%, transparent); stroke: var(--line-on-console); stroke-dasharray: 4 4; }
+.lg-svg .lg-reader rect { fill: color-mix(in oklch, var(--surface-console-raised) 72%, transparent); stroke: var(--line-on-console); }
+.lg-svg .lg-row rect { fill: color-mix(in oklch, var(--surface-console-raised) 80%, transparent); stroke: var(--line-on-console); }
+.lg-svg .lg-row.lg-long rect { stroke: oklch(0.72 0.12 70); }
+.lg-svg .lg-row.lg-checkpoint rect { fill: color-mix(in oklch, var(--accent-glow) 22%, transparent); stroke: var(--accent-glow); }
+.lg-svg .lg-row.lg-event text { fill: var(--text-on-console-mute); }
+.lg-svg .lg-row.is-new rect { stroke-width: 2; }
+.lg-svg .lg-more { font-family: var(--ff-mono); font-size: 10px; fill: var(--text-on-console-mute); }
+.lg-svg .lg-arrow { fill: var(--line-on-console); }
+.lg-svg .lg-flow { fill: none; stroke: var(--line-on-console); stroke-width: 1.4; transition: stroke var(--dur-base) var(--ease-out); }
+.lg-svg .lg-flow.is-lit { stroke: var(--accent-glow); stroke-width: 2.2; }
+.lg-counters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-block: var(--s-3); }
+.lg-counters div { padding: 8px 12px; border: 1px solid var(--line-on-console); border-radius: var(--r-control); }
+.lg-counters span { display: block; font-family: var(--ff-mono); font-size: .66rem; letter-spacing: .08em; color: var(--text-on-console-mute); }
+.lg-counters strong { font-family: var(--ff-mono); font-size: .95rem; color: var(--text-on-console); }
+
+/* 长文正文里的一句话结论 */
+.cx-insight { max-inline-size: var(--measure-prose); margin-block: var(--s-5); padding: 14px 18px; border-inline-start: 3px solid var(--accent); background: var(--accent-wash); border-radius: 0 var(--r-control) var(--r-control) 0; }
+.cx-insight p { margin: 0; line-height: 1.85; }
+.cx-insight p + p { margin-block-start: 8px; }
+.cx-cost { max-inline-size: var(--measure-prose); }

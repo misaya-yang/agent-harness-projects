@@ -20,7 +20,7 @@ const STORAGE_KEY = "agent-learning-progress-v1";
 const PROJECT_IDS = ["codex", "grok", "deepseek", "pi", "opencode", "openclaw", "hermes"];
 const COURSE_IDS = [...topicCourses.map((course) => course.id), ...PROJECT_IDS];
 const COURSE_CHAPTER_COUNTS: Record<string, number> = {
-  codex: 12, grok: 12, deepseek: 12, pi: 12, opencode: 12, openclaw: 12, hermes: 12,
+  codex: 8, grok: 12, deepseek: 12, pi: 12, opencode: 12, openclaw: 12, hermes: 12,
   ...Object.fromEntries(topicCourses.map((course) => [course.id, course.chapters.length])),
 };
 let storageAvailable = true;
@@ -134,7 +134,7 @@ function updateProgressUI(courseId: string): void {
   const state = readState();
   const progress = state.courses[courseId] ?? emptyCourse();
   const stats = getCourseProgress(courseId);
-  const unit = courseId === "codex" ? "模块" : "课";
+  const unit = courseId === "codex" ? "章" : "课";
   const completed = new Set(progress.completedChapters);
 
   document.querySelectorAll<HTMLAnchorElement>("#reader-map .reader-phase-list a").forEach((link) => {

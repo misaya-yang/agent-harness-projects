@@ -129,7 +129,11 @@ describe("published course contract", () => {
   it("keeps the Codex curriculum modular and preserves its context-memory boundaries", () => {
     const html = read("codex.html");
     const contextMeter = read("src/modules/context-meter.ts");
-    assert.equal((html.match(/>MODULE \d{2} ·/g) ?? []).length, 12);
+    assert.equal((html.match(/<section class="chapter\b[^"]*" id="/g) ?? []).length, 8);
+    assert.equal((html.match(/>DESIGN \d{2} ·/g) ?? []).length, 6);
+    for (const anchor of ["protocol", "state", "extensions", "surfaces", "environments", "kernel-atlas"]) {
+      assert.match(html, new RegExp(`id="${anchor}"`), `old Codex anchor #${anchor} must still resolve`);
+    }
     for (const concept of [
       "Base Instructions",
       "Dynamic Context",

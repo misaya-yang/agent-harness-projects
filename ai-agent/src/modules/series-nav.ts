@@ -21,7 +21,7 @@ const projectCourses: Omit<AgentCourse, "track">[] = [
     name: "Codex",
     path: "/codex",
     code: "OPENAI / RUST",
-    description: "模型步骤、ThreadStore 与权限配置",
+    description: "回合判停、两份账与安全三轴",
   },
   {
     id: "grok",
@@ -86,7 +86,7 @@ function courseItems(currentId: string, track: Track): string {
       </span>
       <span class="series-meta">
         <small>${course.code}</small>
-        <b>${stats.totalCount} ${course.id === "codex" ? "模块" : "章"}</b>
+        <b>${stats.totalCount} 章</b>
         <span class="series-progress-pill ${stats.percent === 100 ? "is-complete" : ""}" data-course-progress="${course.id}">${stats.completedCount}/${stats.totalCount} (${stats.percent}%)</span>
       </span>
     </a>`;

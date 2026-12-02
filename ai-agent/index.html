@@ -15,7 +15,7 @@
     <script>
       document.documentElement.classList.add("js");
       try { const t = localStorage.getItem("codex-atlas-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
-      const oldCodexHashes = new Set(["top", "loop", "protocol", "tools", "safety", "context", "platform", "state", "extensions", "customization", "environments", "surfaces", "practice", "kernel-atlas", "reader-map"]);
+      const oldCodexHashes = new Set(["top", "overview", "loop", "protocol", "tools", "safety", "context", "platform", "state", "extensions", "customization", "environments", "surfaces", "practice", "kernel-atlas", "reader-map"]);
       if (oldCodexHashes.has(location.hash.slice(1))) location.replace("/codex" + location.hash);
     </script>
   </head>
@@ -87,7 +87,7 @@
           <label class="catalog-search"><span class="sr-only">筛选项目或机制</span><input type="search" placeholder="搜索项目或机制" data-case-search autocomplete="off"></label>
         </div>
         <div class="atlas-case-list">
-          <a class="project-card" href="/codex" data-keywords="Thread、Turn、App Server、审批"><span class="project-top"><i aria-hidden="true" class="lang-rust"></i>Rust<code>6fd58416e3</code></span><strong>Codex</strong><span class="project-question">工具完成后由宿主决定是否再次请求模型，客户端通过协议跟踪回合。</span><span class="project-arrow" aria-hidden="true">↗</span></a>
+          <a class="project-card" href="/codex" data-keywords="Thread、Turn、App Server、审批"><span class="project-top"><i aria-hidden="true" class="lang-rust"></i>Rust<code>6fd58416e3</code></span><strong>Codex</strong><span class="project-question">一张全局图加六个设计押注：谁判停、两份账、安全三轴，以及一个内核怎样驱动多个外壳。</span><span class="project-arrow" aria-hidden="true">↗</span></a>
           <a class="project-card" href="/grok" data-keywords="Session Actor、ACP、压缩、快照"><span class="project-top"><i aria-hidden="true" class="lang-rust"></i>Rust<code>2bdd1d6a63</code></span><strong>Grok Build</strong><span class="project-question">会话状态交给单个 Actor 修改，工作区工具可以按约束并行执行。</span><span class="project-arrow" aria-hidden="true">↗</span></a>
           <a class="project-card" href="/deepseek" data-keywords="Cordis、插件、会话事件、工具"><span class="project-top"><i aria-hidden="true" class="lang-typescript"></i>TypeScript<code>2e39e70496</code></span><strong>DeepSeek Harness</strong><span class="project-question">插件协作执行任务。实时显示的输出和可用于恢复的消息分别处理。</span><span class="project-arrow" aria-hidden="true">↗</span></a>
           <a class="project-card" href="/pi" data-keywords="Session Tree、扩展、RPC、Durable"><span class="project-top"><i aria-hidden="true" class="lang-typescript"></i>TypeScript<code>9c46526885</code></span><strong>Pi Agent</strong><span class="project-question">运行循环处理工具批次，树形会话记录让用户能从旧消息分支继续。</span><span class="project-arrow" aria-hidden="true">↗</span></a>

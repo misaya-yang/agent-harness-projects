@@ -21,10 +21,10 @@ type ModuleGroup = { title: string; note: string; ids: string[] };
 
 const courseGroups: Record<string, ModuleGroup[]> = {
   codex: [
-    { title: "运行内核", note: "循环、状态与工具如何推进一次任务。", ids: ["loop", "protocol", "tools"] },
-    { title: "控制与上下文", note: "副作用、模型输入与平台职责如何分层。", ids: ["safety", "context", "platform"] },
-    { title: "连续性系统", note: "恢复、记忆与扩展如何跨时间工作。", ids: ["state", "extensions", "customization"] },
-    { title: "生产治理", note: "子任务在哪里运行，客户端如何确认成功、取消或失败？", ids: ["environments", "surfaces", "practice"] },
+    { title: "全局", note: "Codex 在模型外面加了什么，四层各自拥有什么事实。", ids: ["overview"] },
+    { title: "内核的三个押注", note: "谁判停，模型看到什么，命令碰得到什么。", ids: ["loop", "context", "safety"] },
+    { title: "把内核接进真实世界", note: "工具怎样公布，界面怎样接入，扩展和子代理怎样收紧。", ids: ["tools", "platform", "customization"] },
+    { title: "收束", note: "失败时信什么，再回到全局图。", ids: ["practice"] },
   ],
   grok: [
     { title: "内核运行", note: "谁保存会话状态，谁决定继续或停止？", ids: ["architecture", "turn", "protocol"] },
@@ -93,7 +93,7 @@ function chapterLabel(id: string): string {
 function buildCourseMap(chapters: Chapter[], courseId: string): HTMLElement {
   const groups = courseGroups[courseId] ?? [{ title: "全部模块", note: "按自己的问题选择入口。", ids: chapters.map((chapter) => chapter.id) }];
   const structure = courseId === "codex"
-    ? `${chapters.length} MODULES · ${groups.length} TRACKS`
+    ? `${chapters.length} CHAPTERS · ${groups.length} PARTS`
     : `${groups.length} MODULES · ${chapters.length} LESSONS`;
   // 页面里的“心法”总览在阅读模式下并入目录：每一章的入口直接带着它的那句心法。
   const board = document.querySelector<HTMLElement>(".maxim-board");

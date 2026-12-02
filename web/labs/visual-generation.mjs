@@ -110,6 +110,60 @@ const rolloutError = /* @__PURE__ */ parameterStudy({
   digits: 3,
 });
 
+const parallelUnmask = {
+  title: "置信度阈值能担保一步揭开几个 token？",
+  question: "每个被揭开位置的最高概率都超过阈值 τ。先预测 τ=0.9 时最多能并行揭开几个仍保证结果是联合分布里最可能的组合，再拖动 n 看担保在哪里失效。",
+  controls: [
+    { key: "n", label: "一步并行揭开的位置数 n", min: 1, max: 24, step: 1, initial: 5 },
+    { key: "tau", label: "置信度阈值 τ", options: [{ label: "0.8", value: .8 }, { label: "0.9", value: .9 }, { label: "0.95", value: .95 }], initial: .9 },
+  ],
+  scrub: { key: "n" },
+  check: { question: "τ=0.9 时一步揭开 12 个位置，结果一定是错的吗？", answer: "不一定。(n+1)ε≤1 只在 n≤9 时给出担保；超过后存在让并行结果出错的分布，但具体某一步未必出错。" },
+  evaluate({ n, tau }) {
+    const eps = Math.round((1 - tau) * 1e6) / 1e6, limit = Math.floor(1 / eps + 1e-9) - 1;
+    const bound = k => Math.max(0, 1 - k * eps);
+    const points = Array.from({ length: 24 }, (_, i) => i + 1);
+    return {
+      type: "lines", xLabel: "一步并行揭开的位置数 n", yLabel: "组合的概率", domainY: [0, 1],
+      series: [
+        { label: "各自最可能的组合：概率下界 1−nε", points: points.map(k => [k, bound(k)]) },
+        { label: "任何其他组合：概率上界 ε", points: points.map(k => [k, eps]) },
+      ],
+      point: { x: n, y: bound(n), label: "当前 n 的下界" },
+      readout: `τ=${tau} · ε=${eps} · 最多 ${limit} 个有担保 · 当前 n=${n}：${n <= limit ? "担保成立" : "超出担保"}`,
+      explanation: "两条线相交处就是 (n+1)ε=1。下界用并集界得到，上界来自“至少有一个位置偏离”。这只说明取各位置的最可能词时何时与联合最优一致，不涉及采样或模型本身是否预测正确。",
+    };
+  },
+};
+
+const diffusionThroughput = {
+  title: "batch 变大，AR 与扩散谁的总吞吐更高？",
+  question: "8B 模型、BF16、H100。扩散每步算整块 32 个位置、揭开 k 个；AR 每步算 1 个位置。先预测 k=4 时从多大的 batch 起 AR 反超，再改 k。",
+  controls: [
+    { key: "batch", label: "并发请求数 batch", min: 1, max: 128, step: 1, initial: 16 },
+    { key: "k", label: "扩散每步揭开 k 个", options: [{ label: "2", value: 2 }, { label: "4", value: 4 }, { label: "8", value: 8 }], initial: 4 },
+  ],
+  scrub: { key: "batch" },
+  check: { question: "k=4、batch=1 时扩散是 AR 的几倍？为什么 batch=64 时反过来？", answer: "约 4 倍：两者都受权重读取限制，一次前向时间相同。batch=64 时扩散每步要算 64×32 个位置，早已撞上算力上限，而 AR 只算 64 个位置，仍在读权重。" },
+  evaluate({ batch, k }) {
+    const P = 8e9, memory = 2 * P / 3.35e12, peak = 989e12, block = 32;
+    const step = (b, positions) => Math.max(memory, 2 * P * b * positions / peak);
+    const ar = b => b / step(b, 1), diffusion = b => b * k / step(b, block);
+    const cross = Array.from({ length: 1000 }, (_, i) => i + 1).find(b => ar(b) > diffusion(b));
+    const points = Array.from({ length: 128 }, (_, i) => i + 1);
+    return {
+      type: "lines", xLabel: "并发请求数 batch", yLabel: "总吞吐（千 token/s）",
+      series: [
+        { label: "AR：每步 1 个位置", points: points.map(b => [b, ar(b) / 1e3]) },
+        { label: `扩散：每步算 32 个位置、揭开 ${k} 个`, points: points.map(b => [b, diffusion(b) / 1e3]) },
+      ],
+      point: { x: batch, y: diffusion(batch) / 1e3, label: "当前扩散" },
+      readout: `batch=${batch} · AR ${Math.round(ar(batch)).toLocaleString("en-US")} tok/s · 扩散 ${Math.round(diffusion(batch)).toLocaleString("en-US")} tok/s · 从 batch=${cross} 起 AR 反超`,
+      explanation: "前向时间取“读一遍 16 GB 权重”与“线性层乘加”中较大者；注意力、KV cache 读取、近似缓存的重算和调度都不计，所以交叉点只属于这个玩具模型。",
+    };
+  },
+};
+
 export {
   patchCost as "4.4",
   adaptiveGate as "4.4-adaln",
@@ -117,4 +171,6 @@ export {
   discreteBitrate as "4.5-bitrate",
   spaceTimeAttention as "4.6",
   rolloutError as "4.6-rollout",
+  parallelUnmask as "4.7",
+  diffusionThroughput as "4.7-throughput",
 };

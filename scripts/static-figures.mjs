@@ -29,17 +29,17 @@ const figures = {
   "4.7-order": () => {
     const words = ["明天", "北京", "会", "下雨", "吗", "，", "要", "带伞"];
     const tones = ["var(--c-amber)", "var(--c-blue)", "var(--c-sage)", "var(--c-violet)"];
-    const lane = (y, label, steps, note) => {
+    const lane = (y, label, steps, note, byStep) => {
       const cells = words.map((w, i) => {
         const x = 132 + i * 66, step = steps[i];
-        return `<rect x="${x}" y="${y}" width="58" height="34" rx="8" fill="${tones[(step - 1) % 4]}" fill-opacity="${0.18 + 0.14 * ((step - 1) % 4)}"/>
+        return `<rect x="${x}" y="${y}" width="58" height="34" rx="8" fill="${byStep ? tones[step - 1] : "var(--c-blue)"}" fill-opacity=".3"/>
           ${text(x + 29, y + 22, w, "figure-text ink", "middle")}${text(x + 29, y + 50, `第 ${step} 步`, "figure-mono", "middle")}`;
       }).join("");
       return `${text(0, y + 15, label, "figure-text ink")}${text(0, y + 33, note, "figure-mono")}${cells}`;
     };
     const svg = `<svg viewBox="0 0 680 168" role="img" aria-label="同一句话：自回归每步写一个词共 8 步；掩码扩散每步揭开多个位置共 3 步，顺序不必从左到右">
-      ${lane(8, "自回归", [1, 2, 3, 4, 5, 6, 7, 8], "8 次前向")}
-      ${lane(96, "掩码扩散", [1, 2, 3, 1, 3, 1, 2, 3], "3 次前向")}
+      ${lane(8, "自回归", [1, 2, 3, 4, 5, 6, 7, 8], "8 次前向", false)}
+      ${lane(96, "掩码扩散", [1, 2, 3, 1, 3, 1, 2, 3], "3 次前向", true)}
     </svg>`;
     return { svg, caption: "同一句话的两种写法（示意）。自回归每次前向只写下一个词；掩码扩散从全是 [MASK] 开始，每次前向揭开几个最有把握的位置，标点和句尾可能先于中间的词出现。" };
   },

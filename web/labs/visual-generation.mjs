@@ -165,10 +165,11 @@ const maskedReplay = {
         const fresh = round.pick.includes(i), known = round.before[i] != null;
         const guess = round.guesses[i];
         const cls = fresh ? "lab-fill-amber" : known ? "lab-fill-blue" : "lab-fill-muted";
-        const opacity = fresh ? .9 : known ? .35 : .35;
+        const opacity = fresh ? .3 : known ? .2 : .35;
         const word = known ? round.before[i] : fresh ? guess[0] : "[MASK]";
         const conf = guess ? `p=${guess[1].toFixed(2)}` : "已揭开";
-        return `<rect x="${X[i]}" y="${y}" width="${W}" height="36" rx="9" class="${cls}" fill-opacity="${opacity}"/>
+        const ring = fresh ? ` stroke="var(--lab-amber)" stroke-width="2"` : "";
+        return `<rect x="${X[i]}" y="${y}" width="${W}" height="36" rx="9" class="${cls}" fill-opacity="${opacity}"${ring}/>
           ${text(X[i] + W / 2, y + 23, word, "lab-fig-mono", "middle")}${text(X[i] + W / 2, y + 52, conf, "lab-fig-note", "middle")}`;
       }).join("");
       return `${text(24, y + 23, `第 ${r + 1} 轮`, "lab-fig-label")}${cells}`;

@@ -1,4 +1,34 @@
-# Misaya Academy
+# Misaya Academy · AI 算法与 Agent 工程
+
+Two Chinese-language learning sites share this repository. The AI curriculum covers Transformer architecture, reinforcement learning, generative models and inference in 62 lessons across 10 modules. Each lesson has browser-based experiments. The Agent Engineering Handbook follows seven agent systems through their source code, including Codex, Pi and OpenCode.
+
+**[Read the AI course](https://misaya-academy.netlify.app/) · [Open the Agent Engineering Handbook](https://misaya-agent-atlas.netlify.app/)**
+
+## Choose a learning path
+
+- **AI algorithms** — [Browse the curriculum](content/00_AI_Algorithm_Roadmap.md) or [try the KV cache lesson](content/1.3_KV_Cache_GQA_MLA.md) to see how attention-head sharing changes the memory needed for a long context.
+- **Agent engineering** — [Read the handbook guide](ai-agent/README.md) for the project courses, source references, and instructions for running the second site.
+
+## Run locally
+
+For the AI course, use Node.js 22 or later from the repository root:
+
+```sh
+npm ci
+npm run build
+npm run preview
+```
+
+Open `http://127.0.0.1:4173`. To run the companion handbook instead:
+
+```sh
+npm --prefix ai-agent ci
+npm --prefix ai-agent run dev
+```
+
+Open the address printed by the development server (normally `http://127.0.0.1:5173`).
+
+## 中文课程与开发说明
 
 AI 算法研习平台。路线图 v3 的 10 个模块共 62 篇课文（最新一篇是 4.7 扩散语言模型），全部可从课程库、学习路线和站内搜索进入。每篇至少有两个就地互动实验。复习卡页（`/review.html`）把每个实验的检验题做成间隔重复卡片，默认只考已标记学完的课。本轮补齐的三节核心课是 5.5 应用经验与算法面试、6.2 预训练数据工程、8.1 Embedding 与向量检索。原始讲义存放在 `content/`。
 

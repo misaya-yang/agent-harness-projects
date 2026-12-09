@@ -6,7 +6,7 @@ Two Chinese-language learning sites share this repository. The AI curriculum cov
 
 ## Choose a learning path
 
-- **AI algorithms** — [Browse the curriculum](content/00_AI_Algorithm_Roadmap.md) or [try the KV cache lesson](content/1.3_KV_Cache_GQA_MLA.md) to see how attention-head sharing changes the memory needed for a long context.
+- **AI algorithms** — [Browse the curriculum](content/00_AI_Algorithm_Roadmap.md) or [try the KV cache lesson](https://misaya-academy.netlify.app/lessons/1-3.html) ([lesson source](content/1.3_KV_Cache_GQA_MLA.md)) to see how attention-head sharing changes the memory needed for a long context.
 - **Agent engineering** — [Read the handbook guide](ai-agent/README.md) for the project courses, source references, and instructions for running the second site.
 
 ## Run locally

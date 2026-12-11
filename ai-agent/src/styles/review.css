@@ -16,9 +16,9 @@
 .review-page .atlas-head .series-panel .series-panel-head a { color: var(--text-2); }
 
 /* ---- Hero ---- */
-.review-title { display: block; padding-block: clamp(34px, 5vw, 60px) clamp(20px, 3vw, 30px); }
+.review-title { display: block; padding-block: clamp(24px, 4vw, 46px) 22px; }
 .qa-eyebrow { font: .78rem/1.5 var(--ff-mono); color: var(--accent); letter-spacing: .05em; margin-bottom: 10px; }
-.review-title .atlas-lede { max-width: 40em; margin-top: 14px; }
+.review-title .atlas-lede { max-width: 40em; margin-top: 10px; }
 .qa-hook {
   max-width: 42em;
   margin-top: 14px;
@@ -226,3 +226,53 @@
   .review-group .atlas-topic > summary { padding: 14px 14px; gap: 8px; }
   .review-group .atlas-topic-body { padding: 0 16px 18px; font-size: .98rem; line-height: 1.85; }
 }
+
+
+.review-page .review-title h1 { font-size: clamp(2rem, 3.7vw, 3rem); }
+.qa-practice-launch { display: flex; align-items: center; gap: 10px 20px; flex-wrap: wrap; margin-top: 18px; font-size: .91rem; }
+.qa-practice-launch a, .qa-weak { color: var(--text-2); text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--line-strong); }
+.qa-practice-launch a:hover, .qa-weak:hover { color: var(--accent); }
+.qa-toolbar { scroll-margin-top: 86px; }
+.qa-reading { display: flex; gap: 5px 14px; flex-wrap: wrap; margin-top: 10px; color: var(--text-3); font-size: .86rem; }
+.qa-reading a, .qa-practice .topic-links a { color: var(--accent); text-decoration-color: var(--accent-line); text-underline-offset: 4px; }
+html.in-practice { overflow: hidden; scrollbar-gutter: stable; }
+.qa-practice {
+  margin: auto;
+  border-radius: 18px;
+  width: min(700px, 100% - 28px);
+  max-height: min(88dvh, 950px);
+  color: var(--text-2);
+  background: var(--canvas);
+  border: 1px solid var(--line-strong);
+  padding: 0 clamp(20px, 4vw, 36px) clamp(20px, 4vw, 36px);
+  font: 1rem/1.85 var(--ff-body);
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+.qa-practice::backdrop { background: rgb(0 0 0 / 58%); }
+.qa-practice-top {
+  position: sticky; inset-block-start: 0; z-index: 1;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 18px 0 14px;
+  font-size: .85rem; background: var(--canvas); border-bottom: 1px solid var(--line);
+}
+.qa-practice-top span { color: var(--accent); }
+.qa-practice h2 { color: var(--text); font: 600 clamp(1.25rem, 2.7vw, 1.55rem)/1.55 var(--ff-display); margin: 20px 0 14px; outline: none; }
+.qa-practice .qa-answer { margin-top: 20px; }
+.qa-practice .qa-anchor-text { font-size: 1.1rem; }
+.qa-practice .qa-rate, .qa-practice .qa-reveal, .qa-practice .atlas-primary { margin-top: 22px; }
+.qa-practice .qa-rate span { flex-basis: 100%; }
+.qa-practice .qa-rate button { min-height: 40px; font-size: .9rem; }
+.qa-practice .qa-rate button:hover { background: var(--accent-wash); }
+.qa-practice .topic-links { font-size: .87rem; line-height: 1.7; }
+.qa-practice strong { color: var(--text); }
+.qa-practice a:focus-visible, .qa-practice button:focus-visible { scroll-margin-top: 72px; }
+@media (max-width: 580px) {
+  .qa-practice { max-height: 94dvh; padding-inline: 17px; }
+  .qa-practice .qa-rate { gap: 6px; }
+  .qa-practice .qa-rate button { font-size: .84rem; padding-inline: 10px; }
+}
+
+.qa-speaking summary { width: fit-content; color: var(--text-3); font-size: .88rem; cursor: pointer; }
+.qa-speaking summary:hover { color: var(--text); }
+.qa-speaking .qa-think { margin-top: 8px; }

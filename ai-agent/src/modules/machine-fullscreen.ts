@@ -1,8 +1,61 @@
 let initialized = false;
 
+// Each project compares the same minimal loop (left) with its own runtime
+// (right). Stack the two halves without cloning interactive nodes or SVG ids.
+function stackOverview(svg: SVGSVGElement, frame: HTMLElement): void {
+  const divider = svg.querySelector(":scope > .ov-divider");
+  if (!divider || !divider.nextElementSibling) return;
+  const { width, height } = svg.viewBox.baseVal;
+  const layers = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  layers.classList.add("ov-implementation");
+  while (divider.nextElementSibling) layers.append(divider.nextElementSibling);
+  svg.append(layers);
+  const layout = (available: number) => {
+    if (!available) return; // A chapter hidden behind the directory has no layout yet.
+    const stacked = available < 610;
+    svg.classList.toggle("is-stacked", stacked);
+    if (stacked) {
+      layers.setAttribute("transform", `translate(${-width / 2} ${height})`);
+      divider.setAttribute("visibility", "hidden");
+    } else {
+      layers.removeAttribute("transform");
+      divider.removeAttribute("visibility");
+    }
+    svg.setAttribute("viewBox", stacked ? `0 0 ${width / 2} ${height * 2}` : `0 0 ${width} ${height}`);
+  };
+  new ResizeObserver(([entry]) => layout(entry.contentRect.width)).observe(frame);
+}
+
+// Keep the original SVG and its event listeners. A fullscreen phone is still
+// narrow, so let the reader inspect the drawing at its authored scale too.
+function initDiagramReader(): void {
+  document.querySelectorAll<SVGSVGElement>(".cx-figure > svg, .diagram-frame > svg").forEach(svg => {
+    const frame = document.createElement("div");
+    frame.className = "diagram-window";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "diagram-scale";
+    button.setAttribute("aria-expanded", "false");
+    button.textContent = "放大读图";
+    svg.before(button, frame);
+    frame.append(svg);
+    if (svg.classList.contains("ov-svg")) stackOverview(svg, frame);
+    frame.setAttribute("role", "region");
+    frame.setAttribute("aria-label", "图表放大后可以左右滚动");
+    button.addEventListener("click", () => {
+      const zoom = button.getAttribute("aria-expanded") !== "true";
+      button.setAttribute("aria-expanded", String(zoom));
+      button.textContent = zoom ? "适应宽度" : "放大读图";
+      frame.tabIndex = zoom ? 0 : -1;
+    });
+  });
+}
+
 export function initMachineFullscreen(): void {
-  if (initialized || !document.fullscreenEnabled) return;
+  if (initialized) return;
   initialized = true;
+  initDiagramReader();
+  if (!document.fullscreenEnabled) return;
 
   document.querySelectorAll<HTMLElement>(".machine").forEach((machine) => {
     const bar = machine.querySelector<HTMLElement>(".machine-bar");

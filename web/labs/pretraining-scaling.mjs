@@ -103,7 +103,11 @@ const overtrain = {
     const px = n => X0 + (Math.log10(n) - nLo) / (nHi - nLo) * (X1 - X0);
     const py = d => Y1 - (Math.log10(d) - dLo) / (dHi - dLo) * (Y1 - Y0);
     const clipId = "ot-clip";
-    const isoC = [20, 22, 24, 26].map(c => { const a = 10 ** c / 6; return `<path d="M${xy(px(10 ** nLo))} ${xy(py(a / 10 ** nLo))} L${xy(px(10 ** nHi))} ${xy(py(a / 10 ** nHi))}" class="lab-fig-gridline is-faint"/>${text(px(a / 10 ** 13.6) + 4, py(10 ** 13.6) + 4, `10${supE(c)}`, "lab-fig-note")}`; }).join("");
+    const isoC = [20, 22, 24, 26].map(c => {
+      const a = 10 ** c / 6;
+      const n = clamp(a / 10 ** 13.6, 10 ** 8.12, 10 ** 11.58);
+      return `<path d="M${xy(px(10 ** nLo))} ${xy(py(a / 10 ** nLo))} L${xy(px(10 ** nHi))} ${xy(py(a / 10 ** nHi))}" class="lab-fig-gridline is-faint"/>${text(px(n) + 4, py(a / n) - 3, `10${supE(c)}`, "lab-fig-note")}`;
+    }).join("");
     const contour = l => {
       const pts = [];
       for (let e = nLo; e <= nHi + 1e-9; e += 0.02) {
@@ -121,8 +125,8 @@ const overtrain = {
     const ticksX = [8, 9, 10, 11, 12].map(e => text(px(10 ** e), Y1 + 16, e === 9 ? "1B" : e === 12 ? "1T" : e === 8 ? "100M" : e === 10 ? "10B" : "100B", "lab-fig-note", "middle")).join("");
     const ticksY = [10, 11, 12, 13, 14].map(e => text(X0 - 6, py(10 ** e) + 4, e === 12 ? "1T" : e === 13 ? "10T" : e === 14 ? "100T" : e === 11 ? "100B" : "10B", "lab-fig-note", "end")).join("");
     const sx = 450;
-    const rows = [["训练算力", sci(C)], ["预测 loss", f3(Lhere)], ["token / 参数", (D / N).toFixed(0)], ["同 loss 的最优模型", `${fmtN(twin.N)} × ${fmtD(twin.D)}`], ["训练算力倍数", `${f2(tax)}×`], ["推理回本点", breakeven > 0 ? `${fmtD(breakeven)} token` : "—"]]
-      .map(([a, b], i) => `${text(sx, 58 + i * 34, a, "lab-fig-label")}${text(632, 58 + i * 34, b, "lab-fig-value", "end")}`).join("");
+    const rows = [["训练算力", sci(C)], ["预测 loss", f3(Lhere)], ["token / 参数", sci(D / N)], ["最优参数量", fmtN(twin.N)], ["最优 token 数", fmtD(twin.D)], ["算力倍数", `${f2(tax)}×`], ["推理回本点", breakeven > 0 ? `${fmtD(breakeven)} token` : "—"]]
+      .map(([a, b], i) => `${text(sx, 56 + i * 29, a, "lab-fig-label")}${text(632, 56 + i * 29, b, "lab-fig-value", "end")}`).join("");
     const body = `<defs><clipPath id="${clipId}"><rect x="${X0}" y="${Y0}" width="${X1 - X0}" height="${Y1 - Y0}"/></clipPath></defs>
       <rect x="${X0}" y="${Y0}" width="${X1 - X0}" height="${Y1 - Y0}" rx="8" class="lab-fig-plane"/>
       <g clip-path="url(#${clipId})">${isoC}${levels}<path d="${contour(Lhere)}" class="lab-fig-path lab-stroke-blue"/><path d="M${path.join(" L")}" class="lab-fig-cut"/>
@@ -131,7 +135,8 @@ const overtrain = {
       ${ticksX}${ticksY}${text((X0 + X1) / 2, Y1 + 34, "参数量 N（对数轴）", "lab-fig-note", "middle")}
       ${text(X0, 18, "训练 token 数 D（对数轴）", "lab-fig-note")}
       ${text(sx, 30, "你的选择（橙点）", "lab-fig-title")}${rows}
-      ${text(sx, 286, "绿点：同 loss 的算力最优；红虚线：最优路径", "lab-fig-note")}`;
+      ${text(sx, 265, "绿点为同等损失下的最优解", "lab-fig-note")}
+      ${text(sx, 284, "红虚线连接各算力下的最优解", "lab-fig-note")}`;
     const side = tax < 1.05 ? "接近算力最优路径" : twin.N > N ? "在最优路径的左上方（小模型、多数据）" : "在最优路径的右下方（大模型、少数据）";
     return {
       type: "svg", svg: figure(640, 330, "参数量与训练数据平面上的等 loss 线、等算力线与算力最优路径", body),

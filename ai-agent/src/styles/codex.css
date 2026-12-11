@@ -30,10 +30,15 @@
 
 /* ---- 全局图实验 ---- */
 .ov-layout { display: grid; gap: var(--s-4); }
-@media (min-width: 980px) { .ov-layout { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: start; } }
+.machine:has(.ov-layout) { container-type: inline-size; }
+@container (min-width: 1050px) { .ov-layout { grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr); align-items: start; } }
 .ov-svg text { font-family: var(--ff-body); font-size: 13px; fill: var(--text-on-console); }
 .ov-svg .t-mono { font-family: var(--ff-mono); font-size: 10px; letter-spacing: .05em; fill: var(--text-on-console-mute); }
 .ov-svg .t-small { font-size: 11px; fill: var(--text-on-console-mute); }
+.ov-svg.is-stacked text { font-size: 14px; }
+.ov-svg.is-stacked .t-mono { font-size: 12px; }
+.ov-svg.is-stacked .t-small { font-size: 12px; }
+.ov-svg > .ov-implementation { transition-property: none; }
 .ov-svg .ov-node rect { fill: color-mix(in oklch, var(--surface-console-raised) 72%, transparent); stroke: var(--line-on-console); stroke-width: 1.2; }
 .ov-svg .ov-edge { fill: none; stroke: var(--line-on-console); stroke-width: 1.4; }
 .ov-svg .ov-head { fill: var(--line-on-console); }

@@ -3,8 +3,11 @@ import { lessonTopics } from "./lesson-topics.mjs";
 import { labAnchor, labDefinitions } from "./lesson-labs.mjs";
 import { lessonSources, sourceSection } from "./lesson-sources.mjs";
 import { atlasLinks, atlasOrigin, atlasSection } from "./atlas-links.mjs";
-import { available, lessons, modules, learningOrder, stages } from "./curriculum.mjs";
-import { techMapSection } from "./tech-map.mjs";
+import { available, lessons, lessonById, modules, learningOrder, stages } from "./curriculum.mjs";
+import { prerequisites, techMapSection } from "./tech-map.mjs";
+import { primerBody } from "./primer.mjs";
+import { readings } from "./research.mjs";
+import { recap } from "./prerequisite-notes.mjs";
 
 const themeScript = readFileSync(new URL("../web/theme.js", import.meta.url), "utf8");
 const title = "Misaya Academy";
@@ -22,7 +25,8 @@ function icon(name, size = 18) {
 }
 
 function courseLinks(activeModule, showResume) {
-  return `<div class="course-links">${modules.map(module =>
+  return `<div class="course-links"><a href="/start.html">${icon("notebook-pen", 16)}入门算例 · 从一句话开始</a>
+    <a href="/research.html">${icon("book-open", 16)}前沿研读</a>${modules.map(module =>
     `<a href="${module.url}"${module === activeModule ? ' class="current-module"' : ""}><span class="module-code">${module.id}</span>${module.title}</a>`
   ).join("")}<a class="all-courses" href="/#modules">${icon("library-big", 16)}全部课程${icon("arrow-right", 14)}</a>
     ${showResume ? `<a class="resume-course" data-resume href="${learningOrder[0].url}">${icon("book-open", 16)}<span>开始学习</span></a>` : ""}</div>`;
@@ -56,6 +60,7 @@ function shell({ name, summary = description, url, type = "public", activeModule
   <link rel="stylesheet" href="/academy.css">
   ${id ? '<link rel="stylesheet" href="/labs.css">' : ""}
   ${type === "roadmap" ? '<link rel="stylesheet" href="/tech-map.css">' : ""}
+  ${type === "primer" ? '<link rel="stylesheet" href="/primer.css"><script type="module" src="/primer.js"></script>' : ""}
   ${hasLabs ? `<link rel="modulepreload" href="/labs/client.js"><script type="module" src="/labs/lesson-${id}.js"></script>` : ""}
   <script type="module" src="/app.js"></script>
   ${type === "roadmap" ? '<script type="module" src="/tech-map.js"></script>' : ""}
@@ -148,14 +153,13 @@ function collection(items, { title, label, open = false, study = false }) {
 }
 
 export function homePage() {
-  const first = learningOrder[0];
   return shell({ url: "/", type: "home", body: `<main id="main" class="study-home">
     <section class="study-hero" aria-labelledby="hero-title">
       <div class="study-hero-copy">
         <h1 id="hero-title">AI 算法研习</h1>
-        <p>从推理为什么慢，到后训练怎样学会偏好。用算例、公式和代码读懂模型的设计。</p>
-        <div class="study-actions">${start(first.url, "开始学习", "data-resume")}${softLink("/roadmap.html", "查看学习路线")}</div>
-        <p class="hero-facts">${modules.length} 个模块 · ${available.length} 篇课文 · 建议投入 ${studyHours(available)} 小时</p>
+        <p>“只查退票费，先别退票。”模型怎么读出这层区别？从两个数开始，亲手算一次注意力，再看它怎样从错误中学习。</p>
+        <div class="study-actions">${start("/start.html", "从算例开始", "data-resume data-intro")}${softLink("/roadmap.html", "学习路线")}${softLink("/research.html", "前沿研读")}</div>
+        <p class="hero-facts">${modules.length} 个模块 · ${available.length} 篇课文 · ${Object.keys(labDefinitions).length} 个互动实验</p>
       </div>
       <div class="rose-anchor rose-anchor--home" data-rose-anchor data-rose-follow="0.8" aria-hidden="true"></div>
     </section>
@@ -166,6 +170,39 @@ export function homePage() {
         return `<li><a href="${module.url}"><span class="row-id">${module.id}</span><span class="directory-text"><strong>${module.title}</strong><small>${module.description}</small></span><span class="directory-count">${items.length} 篇课文</span></a></li>`;
       }).join("")}</ol>
     </section>
+  </main>` });
+}
+
+export function primerPage() {
+  return shell({ name: "从一句话算到注意力", url: "/start.html", type: "primer",
+    summary: "用退票咨询串起向量、注意力、交叉熵与参数更新，最后算一算长对话的缓存开销。",
+    body: primerBody(atlasOrigin) });
+}
+
+function readingLink(reading) {
+  return `<a href="/research.html#${reading.id}">${escape(reading.title)}</a>`;
+}
+
+export function researchPage() {
+  const overview = readings.map(item => `<li><span>${escape(item.topic)}</span>${readingLink(item)}</li>`).join("");
+  const essays = readings.map(item => {
+    const sources = item.refs.map(([ref, label]) => `<a href="https://arxiv.org/abs/${ref}" target="_blank" rel="noreferrer">${escape(label)} ↗</a>`);
+    const courses = item.lessons.map(id => {
+      const lesson = lessonById.get(id);
+      return `<a href="${lesson.url}">${id} ${escape(lesson.name)}</a>`;
+    });
+    return `<article class="research-essay article-prose" id="${item.id}">
+      <h2>${escape(item.title)}</h2><p>${escape(item.observation)}</p><p>${escape(item.finding)}</p>
+      <p class="research-refs">${sources.join(" · ")}</p>
+      <details><summary>${escape(item.question)} ${icon("chevron-down", 16)}</summary><p>${escape(item.answer)}</p></details>
+      <div class="research-courses">相关课程 ${courses.join("")}</div>
+      <a class="research-back" href="#contents">↑ 返回选题</a>
+    </article>`;
+  }).join("");
+  return shell({ name: "前沿研读", summary: "用可以手算的反例和对照实验读懂 AI 研究，辨别论文结论的适用条件。",
+    url: "/research.html", type: "research", body: `<main class="academy-page research-page" id="main">
+    ${pageHeading("前沿研读", "选一个问题，先读研究发现，再做一道边界题。题目用教学算例检验推理，论文数据可从原文核对。")}
+    <nav aria-label="选题目录" id="contents"><ol>${overview}</ol></nav>${essays}
   </main>` });
 }
 
@@ -184,13 +221,15 @@ export function modulePage(module) {
 
 export function roadmapPage(rendered) {
   return shell({ name: "学习路线", url: "/roadmap.html", type: "roadmap", math: true, body: `<main class="academy-page" id="main">
-    ${pageHeading("学习路线", "先从推理成本切入，再看后训练的目标。每个阶段围绕一个问题，课文按建议顺序排列。")}
-    <div class="study-actions">${start(learningOrder[0].url, "开始学习", "data-resume")}${softLink("/#modules", "按模块浏览")}</div>
+    ${pageHeading("学习路线", "从模型怎样读一句话开始，遇到新算法前先补用得上的数学。学到一半也可以从下面任一问题进入。")}
+    <div class="study-actions">${start(learningOrder[0].url, "开始学习", "data-resume")}${softLink("/start.html", "入门算例")}${softLink("#map", "查前置关系")}</div>
+    <section class="collection-list" aria-label="学习阶段">${stages.map((stage, i) => collection(stage.lessons, { title: stage.title, label: stage.label, open: i === 0 })).join("")}</section>
+    <div id="map">
     ${techMapSection({ labTitles: Object.entries(labDefinitions).reduce((titles, [labId, lab]) => {
       (titles[labId.split("-")[0]] ??= []).push(lab.title);
       return titles;
     }, {}) })}
-    <section class="collection-list" aria-label="学习阶段">${stages.map((stage, i) => collection(stage.lessons, { title: stage.title, label: stage.label, open: i === stages.findIndex(item => item.lessons.some(lesson => lesson.url)) })).join("")}</section>
+    </div>
     <details class="roadmap-original"><summary>完整路线图与术语约定</summary><div class="article-prose">${rendered.html}</div></details>
   </main>` });
 }
@@ -276,17 +315,25 @@ export function reviewPage() {
 }
 
 export function lessonPage(lesson, rendered) {
-  const index = available.indexOf(lesson);
-  const sequence = [available[index - 1], available[index + 1]];
+  const index = learningOrder.indexOf(lesson);
+  const sequence = [learningOrder[index - 1], learningOrder[index + 1]];
+  const support = prerequisites[lesson.id].map(ref => {
+    const item = lessonById.get(ref.replace("~", ""));
+    if (!recap[item.id]) throw new Error(`前置知识缺少回顾材料：${item.id}`);
+    return `<div><a href="${item.url}">${escape(item.name)}${ref.startsWith("~") ? "（选读）" : ""}</a>
+      <p>${escape(recap[item.id])}</p></div>`;
+  }).join("");
   const completed = `<button type="button" class="study-button" data-complete aria-pressed="false">${icon("check", 16)}<span>标记学完</span></button>`;
   const topic = lessonTopics(lesson.id);
   const labs = rendered.labs.map(id=>({ id: labAnchor(id), title: labDefinitions[id].title }));
   const sources = lessonSources[lesson.id] ?? [];
+  const related = readings.filter(item => item.lessons.includes(lesson.id));
   const outline = `<nav class="lesson-outline" aria-label="本课目录"><h2>本课目录</h2><ol>${rendered.parts.map(part =>
     `<li><a href="#${part.id}">${escape(part.title)}</a></li>`
   ).join("")}</ol>${labs.length ? '<h2 class="outline-lab-title">互动实验</h2>' : ""}<ol>${labs.map(lab=>`<li><a href="#${lab.id}">${escape(lab.title)}</a></li>`).join("")}
     ${atlasLinks[lesson.id] ? `<li><a href="#atlas">放进 Agent 里看</a></li>` : ""}
-    ${sources.length ? `<li><a href="#sources">参考来源 · ${sources.length}</a></li>` : ""}</ol></nav>`;
+    ${sources.length ? `<li><a href="#sources">参考来源 · ${sources.length}</a></li>` : ""}</ol>
+    ${related.length ? `<h2 class="outline-lab-title">前沿研读</h2><ol>${related.map(item => `<li>${readingLink(item)}</li>`).join("")}</ol>` : ""}</nav>`;
   const sections = rendered.parts.map(part => {
     const heading = escape(part.title);
     if (part.groups) {
@@ -315,17 +362,24 @@ export function lessonPage(lesson, rendered) {
         ${labs.length ? `<a class="lab-skip" href="#${labs[0].id}">${icon("sliders-horizontal",14)}动手实验</a>` : ""}
         ${rendered.intro && topic ? `<details class="intro-notes"><summary id="course-notes">课前笔记${icon("chevron-down", 13)}</summary><div class="article-prose lesson-intro">${rendered.intro}</div></details>` : ""}</div>
         ${!topic ? `<div class="article-prose lesson-intro" id="course-notes">${rendered.intro}</div>` : ""}
+        ${support ? `<details class="lesson-support"><summary>用到的前置知识</summary>${support}</details>` : ""}
       </header>
-
+      <div class="reading-switch" data-reading-switch hidden>
+        <span data-reading-place></span>
+        <div role="group" aria-label="阅读方式"><button type="button" data-mode="step">分节读</button><button type="button" data-mode="all">读全文</button></div>
+      </div>
       ${sections}
       ${atlasSection(lesson.id)}
       ${sourceSection(lesson.id)}
-      <div class="lesson-end">${completed}<a class="cosmos-link" href="${lesson.module.url}">返回模块</a></div>
+      <nav class="reading-turn" data-reading-turn aria-label="本课翻节" hidden><a data-before></a><a data-after></a></nav>
+      <div class="lesson-end">${completed}<a class="cosmos-link" href="/review.html?lesson=${lesson.id}">练本课复习卡</a><a class="cosmos-link" href="${lesson.module.url}">返回模块</a>
+        ${related.length ? `<div class="lesson-research">前沿研读 ${related.map(readingLink).join("")}</div>` : ""}
+      </div>
       <nav aria-label="前后课文" class="lesson-sequence">${sequence.map((other, i) => other
-        ? `<a href="${other.url}"><span>${i ? "下一篇" : "上一篇"}</span><strong>${other.id} ${escape(other.name)}</strong></a>`
+        ? `<a href="${other.url}"><span>学习路线 · ${i ? "下一课" : "上一课"}</span><strong>${other.id} ${escape(other.name)}</strong></a>`
         : "<span></span>").join("")}</nav>
     </article>
   </main>` });
 }
 
-export const allPaths = ["/", "/roadmap.html", "/review.html", "/progress.html", ...modules.map(module => module.url), ...lessons.filter(lesson => lesson.url).map(lesson => lesson.url)];
+export const allPaths = ["/", "/start.html", "/research.html", "/roadmap.html", "/review.html", "/progress.html", ...modules.map(module => module.url), ...lessons.filter(lesson => lesson.url).map(lesson => lesson.url)];

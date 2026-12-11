@@ -87,13 +87,13 @@
           <div class="maxim-board-head"><span class="label-mono">一张图 · 七个押注 · 一个收束</span><p>每章讲 Hermes 的一个设计决定，标题上方那句话就是这一章的结论。读法很简单：先看它要解决的问题，朴素做法错在哪里，再看 Hermes 的答案和代价。术语用到时才出现，函数名和源码位置都收在每章末尾的“查证源码”里。</p></div>
           <ol class="maxim-list">
             <li><a href="#overview"><span class="maxim-no">01</span><span class="maxim-text">模型只管下一步，其余由 harness 负责</span></a></li>
-            <li><a href="#loop"><span class="maxim-no">02</span><span class="maxim-text">回合只有一个主人，插话按意图分流</span></a></li>
-            <li><a href="#state"><span class="maxim-no">03</span><span class="maxim-text">先落盘再动手，没有回执就记 UNKNOWN</span></a></li>
-            <li><a href="#tools"><span class="maxim-no">04</span><span class="maxim-text">坏调用只坏自己，并行看真实路径</span></a></li>
-            <li><a href="#compaction"><span class="maxim-no">05</span><span class="maxim-text">已发出的前缀不改写，压缩是唯一例外</span></a></li>
+            <li><a href="#loop"><span class="maxim-no">02</span><span class="maxim-text">先确认谁持有回合租约，再按意图交付输入</span></a></li>
+            <li><a href="#state"><span class="maxim-no">03</span><span class="maxim-text">可能有副作用的调用缺回执时保留 UNKNOWN</span></a></li>
+            <li><a href="#tools"><span class="maxim-no">04</span><span class="maxim-text">坏调用只坏自己，并行要核对实际访问的资源</span></a></li>
+            <li><a href="#compaction"><span class="maxim-no">05</span><span class="maxim-text">保持已发出的前缀稳定，压缩后核对新请求</span></a></li>
             <li><a href="#learning"><span class="maxim-no">06</span><span class="maxim-text">复盘在后台，生效在下一次重建</span></a></li>
             <li><a href="#gateway"><span class="maxim-no">07</span><span class="maxim-text">客户端只是窗口，回合语义只有一份</span></a></li>
-            <li><a href="#cron"><span class="maxim-no">08</span><span class="maxim-text">后台结果等空闲回流，分身只带回句柄</span></a></li>
+            <li><a href="#cron"><span class="maxim-no">08</span><span class="maxim-text">后台结果等空闲回流，先用句柄追踪后台任务</span></a></li>
             <li><a href="#practice"><span class="maxim-no">09</span><span class="maxim-text">先问失败原因，再问谁有权重试</span></a></li>
           </ol>
         </div>
@@ -111,6 +111,7 @@
           <p>第一处是<strong>归属</strong>。你在桌面应用里接着聊，CLI 里还有一个恢复起来的进程在跑同一个会话，两边各自读历史、跑工具、写回，后写的覆盖先写的，谁也不报错。你中途补一句话，循环也只会“打断”或“排到最后”二选一。第二处是<strong>崩溃</strong>：进程恰好在工具执行时被杀，重启后历史里只剩一个没有结果的调用，模型自然会再调一次。第三处是<strong>工具</strong>：模型一次发来七个调用，有一个是坏的，有的读、有的写，还可能落在远端容器里执行。第四处是<strong>成本</strong>：会话聊了几百轮，每轮都整段重发，缓存一失效，费用成倍上涨。</p>
           <p>后四处来自“常驻”。它要<strong>学习</strong>：把你的偏好、做事的套路记下来，却不能拖慢当前的回答。它有<strong>多个入口</strong>：终端、桌面和消息平台同时指向同一个会话。它有<strong>后台工作</strong>：子代理和定时任务的结果要回到主会话。最后是<strong>失败</strong>：provider 返回 429、网络断开，重试由谁来做、做几次。</p>
           <p>Hermes 的整套设计，可以看成对这八处的回答。下面把最小循环和 Hermes 的组成画在一起。点左边任何一个红点，右边会亮出接住它的部分。</p>
+          <p><strong>先分清哪个进程可以消失</strong>　终端关掉之后，想知道任务能不能继续，先问这一次运行由终端自己托管还是交给共享网关。再查 profile、会话、执行记录和后端工件。能重新打开聊天记录，只能说明找到了会话，不能证明原先的命令还活着。</p>
         </div>
         <div class="machine" id="hm-overview" data-reveal>
           <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>最小循环 × Hermes 组成</strong></span><span class="label-mono" data-status>fault — / 8</span></div>
@@ -206,8 +207,8 @@
       <section class="chapter shell" id="loop" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">DESIGN 01 · WHO OWNS THE TURN</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">回合只有一个主人，插话按意图分流</span></p><h2>一个回合归谁，中途的话交给谁</h2>
-          <p class="lede">你在 Telegram 里让 Hermes 改写 <code>config.yaml</code>，它刚开始写文件；你又打开桌面应用，想在同一个会话里接着说；几秒后你在 Telegram 补了一句“顺便把测试也跑一下”。这里藏着两个问题：两个入口同时碰这个会话时，谁的写入算数？那句补充，是该打断写文件，还是等它写完？</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">先确认谁持有回合租约，再按意图交付输入</span></p><h2>一个回合归谁，中途的话交给谁</h2>
+          <p class="lede">终端和另一个客户端几乎同时发消息。回合租约决定谁能推进会话，输入意图决定后来一句是补充、排队还是打断。两者分别保护写入秩序和用户的控制权。</p>
         </header>
         <div class="prose" data-reveal>
           <h3>朴素做法的问题：谁加载了会话谁就写，插话只有一种处理</h3>
@@ -217,6 +218,7 @@
           <p>回合进入通用循环之前，回合门面先在 state.db 里拿一份<strong>回合租约</strong>：同一时刻只有一个进程能对这个会话“加载、运行、写回”。租约有效期 300 秒，执行期间由定时器续租；别的进程想跑同一个会话，最多等 1,800 秒，等不到就拿回一个“超时”或“被中断”的提前结果。租约中途丢了，正在跑的回合会被停下，原因记为“租约丢失”，而不是“用户中断”。</p>
           <p>拿到租约以后，回合分三段。<strong>序章</strong>恢复冻结的系统提示和历史，必要时先做上下文预检。<strong>循环</strong>重复“装配请求、调用模型、执行工具、回填结果”。<strong>尾声</strong>持久化结果，再看后台复盘能否派发。循环本身有护栏：调用上限、和子代理共享的迭代预算（默认 500），以及预算用完之后的一次收尾机会。</p>
           <p>在途的消息有四条通道。<strong>steer</strong> 是补充：当前工具继续执行，补充排到下一个安全边界，再以一条独立的用户消息进入循环。<strong>redirect</strong> 是换目标：取消正在生成的模型请求，带着修正重试。<strong>interrupt</strong> 是硬停：请求活动执行停止并记录中断。<strong>queue</strong> 是下回合再说：等这一轮完整结束，再作为新回合处理。同一条通道，落在回合的不同阶段，效果也不一样。</p>
+          <p><strong>用两条输入测试租约</strong>　终端开始编辑时，桌面端补一句“先别发布”。租约负责阻止两个执行者同时推进同一会话；新要求走哪条通道，还要看输入意图和当前阶段。若发布动作已经发出，先核对真实结果，单靠后续插话无法撤回它。</p>
         </div>
         <figure class="cx-figure" data-reveal>
           <svg viewBox="0 0 720 250" role="img" aria-labelledby="hm-lanes-title">
@@ -257,8 +259,8 @@
       <section class="chapter shell" id="state" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">DESIGN 02 · RECORD BEFORE YOU ACT</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">先落盘再动手，没有回执就记 UNKNOWN</span></p><h2>工具执行到一半进程被杀，恢复后它怎么知道做没做</h2>
-          <p class="lede">你让 Hermes 重启网关所在的 Docker 容器。命令发出去，容器真的重启了，Hermes 自己的网关进程也跟着没了。重新起来之后，会话历史的末尾是一条“调用 terminal 执行 docker restart”，后面没有结果。模型看到一个没有回答的调用，最自然的反应是什么？</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">可能有副作用的调用缺回执时保留 UNKNOWN</span></p><h2>工具执行到一半进程被杀，恢复后它怎么知道做没做</h2>
+          <p class="lede">恢复看到“工具已开始”，却没找到结果。对纯读工具和已可能改变外部状态的动作，Hermes 给不同的结算。把未知状态保留下来，后续才有机会按真实效果处理。</p>
         </header>
         <div class="prose" data-reveal>
           <h3>朴素做法的问题：没有结果，就当没发生</h3>
@@ -266,7 +268,8 @@
           <p>另一种朴素做法是先执行、后记录。崩溃恰好落在两者之间时，库里什么都没有，外部世界却已经变了，恢复逻辑连“该去核实什么”都不知道。</p>
           <h3>Hermes 的做法：先记账再动手，按副作用决定怎样补</h3>
           <p>工具批真正执行之前，Hermes 先把这一轮 assistant 的调用块写进 state.db。这一步写失败，整批就停在执行之前，回合以“会话持久化失败”退出，什么副作用都不会发生。这样一来，最坏的情况只剩一种：记下了，但不知道执行到了哪里。</p>
-          <p>恢复时，对这种“有调用、没回执”的尾巴，Hermes 按工具有没有副作用分别处理。如果整批都是只读调用，这段尾巴直接丢掉，重读一次没有代价。只要批里有一个可能产生副作用的调用，整块就保留下来，每个调用补上一条结果：可能有副作用的写明“效果未知”（UNKNOWN），只读的写明“没有副作用”。模型在恢复回合里读到 UNKNOWN，会先去检查外部状态，再决定要不要重做，而不是把它当成“没执行”或者“失败了”。</p>
+          <p>恢复时，对这种“有调用、没回执”的尾巴，Hermes 按工具有没有副作用分别处理。如果整批都是只读调用，这段悬空尾部可从重放历史里丢弃。再次读取仍有成本，也可能得到更新后的内容。只要批里有一个可能产生副作用的调用，整块就保留下来，每个调用补上一条结果：可能有副作用的写明“效果未知”（UNKNOWN），只读的写明“没有副作用”。模型在恢复回合里读到 UNKNOWN，会先去检查外部状态，再决定要不要重做，而不是把它当成“没执行”或者“失败了”。</p>
+          <p><strong>最容易判错的是混合批次</strong>　假设读取文件与创建工单都悬空。若整段只有明确只读的调用，恢复时可去掉悬空部分。混合批次要保留，缺失的只读项标为无副作用，创建工单标为效果未知。先按业务引用查工单，查到就补证据，不再创建第二张。</p>
         </div>
         <div class="cx-insight" data-reveal>
           <p>判断“有没有副作用”时，Hermes 用的是白名单而不是黑名单：只有 read_file、search_files、web_search、browser_snapshot 等十二个明确只读的工具算作可以安全丢弃，其余一律当作可能有副作用，插件工具和 MCP 工具也不例外。一个新接进来的工具，哪怕作者忘了声明，恢复时也会被保守地当成“可能改过世界”。宁可多核实一次，也不要重复一次部署。</p>
@@ -307,6 +310,7 @@
         </div>
         <div class="prose" data-reveal>
           <h3>两份记录：发生了什么，和当时发给模型的是什么</h3>
+          <p>例如一个有副作用的调用留下了已开始记录和 <code>UNKNOWN</code>，这说明恢复时缺回执。先查外部系统是否已经产生对应对象，再把查证结果交给模型。这个步骤也能避免崩溃后无条件重复运行同一个动作。</p>
           <p>规范转录按 user、assistant、tool 的顺序记录实际发生的事；临时召回、中断脚手架这类只为某一次请求准备的内容不进这里。另一份是消息上的 <code>api_content</code>，保存当时提交给模型的消息内容副本，用来恢复相同的上下文。为某个 provider 修补请求形状时，只改本次发送的副本，不回写规范转录。两份分开，一份负责事实，一份负责重放。</p>
           <p>这些记录默认存在每个 profile 自己的 SQLite state.db 里，历史可以通过 FTS5 和 trigram 全文搜索。上一章的回合租约也存在同一个库里：哪个进程拥有回合、调用块写到了哪、回执有没有回来，恢复时都从这里读。</p>
         </div>
@@ -323,8 +327,8 @@
       <section class="chapter shell" id="tools" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">DESIGN 03 · A BATCH, NOT A LIST</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">坏调用只坏自己，并行看真实路径</span></p><h2>一批工具调用怎么排，落到哪台机器上跑</h2>
-          <p class="lede">模型一口气发来五个调用：读 <code>a.py</code>、读 <code>b.py</code>、写 <code>a.py</code>、搜索整个目录，外加一个工具名是空字符串的调用。最省事的写法是“有一个非法就整批拒绝”，或者干脆全部并行。前者浪费四个有用的调用，后者让写 <code>a.py</code> 和读 <code>a.py</code> 撞在一起。这批调用该怎么跑，又跑在哪里？</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">坏调用只坏自己，并行要核对实际访问的资源</span></p><h2>一批工具调用怎么排，落到哪台机器上跑</h2>
+          <p class="lede">调度看工具碰到的实际资源。两个名字不一样的写工具，如果都指向同一个目标文件，就仍需要隔开。等工具真的完成后，还要决定哪些结果 inline 返回，哪些经压缩或落盘再交给模型。</p>
         </header>
         <div class="prose" data-reveal>
           <h3>朴素做法的问题：整批作废，或者全部并行</h3>
@@ -332,6 +336,7 @@
           <h3>Hermes 的做法：先整理，再按真实路径切段</h3>
           <p>执行前先整理：去掉重复项，纠正常见的参数格式，标出非法调用。空名字那一条只换来一条属于它自己的失败结果，其余四个保留。模型下一轮看到的是“四条成功、一条失败，失败原因是工具名为空”，只需要修那一条。</p>
           <p>然后按工具声明和实际的文件作用域规划并行。两次读互不冲突，并成一段并行跑；写 <code>a.py</code> 和读 <code>a.py</code> 路径重叠且含写入，于是另起一段；覆盖 <code>a.py</code> 的目录搜索，要等写入完成再跑。能确定路径的写入只要互不相交，照样可以并行；参数解析不了、作用域说不清，或者声明了必须串行的工具，才会成为屏障。每个结果按调用 id 配对回注。</p>
+          <p><strong>两个路径名，可能是一份文件</strong>　假设一个读取用相对路径，另一个编辑用解析后指向相同文件的路径。先核对规范化后的资源范围，再决定是否冲突。若执行后端从本机换成远端，还要查两边的工作目录和挂载。相同路径字符串也可能指向不同版本。</p>
         </div>
         <figure class="cx-figure" data-reveal>
           <svg viewBox="0 0 720 230" role="img" aria-labelledby="hm-batch-title">
@@ -357,10 +362,10 @@
             <rect class="box-deny" x="300" y="170" width="410" height="28" rx="5"/><text class="t-deny" x="312" y="189">只换来一条属于它自己的失败结果</text>
             <text class="t-small" x="20" y="222">写 a.py 与读 a.py 路径重叠且含写入，所以另起一段；搜索覆盖 a.py，等写入完成再跑。</text>
           </svg>
-          <figcaption>后面的调用永远不越过前面的屏障，所以并行只是更快，结果顺序和副作用边界都与完全串行执行一致。</figcaption>
+          <figcaption>排在后面的调用不能越过屏障。对已识别的资源依赖，调度器保留先后关系，独立调用才有重叠运行的机会。</figcaption>
         </figure>
         <div class="cx-insight" data-reveal>
-          <p>这套切段规则最值得记住的是它的承诺：调用顺序被严格保留，后面的调用永远不越过前面的屏障，所以结果顺序和副作用边界与完全串行执行一模一样。并行在这里只是一个加速手段，不改变语义。模型、恢复逻辑和审计看到的，都是一份“好像一个一个跑出来”的历史。</p>
+          <p>这里能验证的是分段边界和回填次序。一个工具若还在后台更新共享服务，仅靠文件路径无法推断这个隐藏依赖。审查并行是否合适，要核实工具声明实际覆盖了哪些资源，再用同一份初始数据比较并行和串行的最终状态。</p>
         </div>
         <div class="prose" data-reveal>
           <h3>结果本身也要管</h3>
@@ -385,15 +390,15 @@
         </div>
         <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“同一批里是‘读 A、读 B、写 A、搜索目录 X’，X 和 A 不相交。怎么分段？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">两次读并成第一段并行；写 A 与读 A 路径重叠且含写入，关掉第一段，自己开第二段；搜索 X 不碰 A，作用域可以确定，就并进写 A 那一段一起并行。前提是这些工具都声明了可判定的作用域；只要有一个参数解析不了或作用域说不清，它就会成为屏障，前后都得等它。</div></details></div></div>
         <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/NousResearch/hermes-agent/blob/c7a3fe245d6bf610f73ff555d57e4ed632f8ded8/agent/turn_tool_round.py#L50-L231">工具批的执行与回注</a> · <a href="https://github.com/NousResearch/hermes-agent/blob/c7a3fe245d6bf610f73ff555d57e4ed632f8ded8/agent/tool_dispatch_helpers.py#L184-L260">按作用域切段，顺序等价串行</a> · <a href="https://github.com/NousResearch/hermes-agent/blob/c7a3fe245d6bf610f73ff555d57e4ed632f8ded8/tools/budget_config.py#L8-L21">结果阈值与 read_file 例外</a> · <a href="https://github.com/NousResearch/hermes-agent/blob/c7a3fe245d6bf610f73ff555d57e4ed632f8ded8/tools/tool_result_storage.py#L1-L6">大结果溢写为预览</a> · <a href="https://github.com/NousResearch/hermes-agent/blob/c7a3fe245d6bf610f73ff555d57e4ed632f8ded8/agent/tool_dispatch_helpers.py#L440-L483">不可信结果的分隔标记</a> · <a href="https://github.com/NousResearch/hermes-agent/blob/c7a3fe245d6bf610f73ff555d57e4ed632f8ded8/tools/registry.py#L483-L552">探测缓存与最近成功结果</a> · <a href="https://github.com/NousResearch/hermes-agent/blob/c7a3fe245d6bf610f73ff555d57e4ed632f8ded8/tools/tool_search.py#L153-L225">Tool Search 激活与目录预算</a> · <a href="https://github.com/NousResearch/hermes-agent/blob/c7a3fe245d6bf610f73ff555d57e4ed632f8ded8/AGENTS.md#L58-L60">占用阶梯</a> · <a href="https://github.com/NousResearch/hermes-agent/blob/c7a3fe245d6bf610f73ff555d57e4ed632f8ded8/tools/terminal_tool_backends.py#L281-L324">执行后端选择</a> · <a href="https://github.com/NousResearch/hermes-agent/blob/c7a3fe245d6bf610f73ff555d57e4ed632f8ded8/tools/approval.py#L1298-L1329">普通审批之前的硬阻断</a> · <a href="https://github.com/NousResearch/hermes-agent/blob/c7a3fe245d6bf610f73ff555d57e4ed632f8ded8/tools/environments/docker_egress.py#L221-L234">Docker 出口代理注入凭据</a> · <a href="https://github.com/NousResearch/hermes-agent/blob/c7a3fe245d6bf610f73ff555d57e4ed632f8ded8/hermes_cli/left_core_migration.py#L605-L615">Singularity 迁到插件</a></p></details>
-        <p class="lesson-result" data-reveal><strong>本章小结：</strong>一批调用先整理，坏的只换来自己的失败结果；按真实路径切段，后面的调用不越过前面的屏障，语义等同串行。大结果溢写成预览，外部结果包进不可信边界，目录按预算披露。执行后端可换，隔离强度要逐层查配置。</p>
+        <p class="lesson-result" data-reveal><strong>本章小结：</strong>一批调用先整理，坏的只换来自己的失败结果；按真实路径切段，后面的调用不越过前面的屏障，显式依赖按序处理。大结果溢写成预览，外部结果包进不可信边界，目录按预算披露。执行后端可换，隔离强度要逐层查配置。</p>
       </section>
 
       <!-- ============ 05 缓存前缀 ============ -->
       <section class="chapter shell" id="compaction" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">DESIGN 04 · THE CACHED PREFIX</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">已发出的前缀不改写，压缩是唯一例外</span></p><h2>为什么 Hermes 宁可让模型晚一点知道，也不改写已经发出的提示</h2>
-          <p class="lede">同一个会话，昨天每轮几分钱，今天突然翻倍。模型没换、路由没换，对话长度也差不多。排查下来，是一个插件每轮都往系统提示里写一行当前时间。只是一行字，为什么能让费用翻倍？</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">保持已发出的前缀稳定，压缩后核对新请求</span></p><h2>为什么 Hermes 宁可让模型晚一点知道，也不改写已经发出的提示</h2>
+          <p class="lede">后台记下了一条新偏好，旧会话的下一步可能还不采用。这个快照会保持系统提示前缀稳定。要找生效点，查下一次会话构造读取了哪份偏好，以及中途是否发生了压缩换段。</p>
         </header>
         <div class="prose" data-reveal>
           <h3>朴素做法的问题：系统提示随时更新</h3>
@@ -401,6 +406,7 @@
           <h3>Hermes 的做法：系统提示在整个会话里字节不变</h3>
           <p>Hermes 把“提示缓存神圣不可侵犯”定为第一条不变量。系统提示分三层组装：<strong>stable</strong> 是身份（SOUL.md）和工具、模型方面的指导；<strong>context</strong> 是项目上下文文件、工作区快照和平台提示；<strong>volatile</strong> 是技能索引、记忆快照、用户画像、时间和运行环境。三层按这个顺序拼接，会话建立时生成一次，之后在整个会话里保持字节不变。</p>
           <p>会话中途必须加进去的东西，只能搭<strong>用户消息或工具结果</strong>的便车。外部记忆的召回和插件 <code>pre_llm_call</code> 返回的上下文，追加到当前回合用户消息的发送副本里；技能的斜杠命令作为一条用户消息注入；会话中途在子目录里发现的 AGENTS.md 提示，追加在工具结果后面。会改变系统提示状态的斜杠命令推迟到下一个会话生效，想立刻生效要显式加 <code>--now</code>。</p>
+          <p><strong>哪一项读数才说明压缩省了空间</strong>　压缩前本地估计 80k，摘要器输出 5k。不能直接说下一轮少了 75k，系统说明、工具、保留尾部和新输入还在。把压缩前后两次真实请求的用量排在一起，单列缓存读取与写入，再检查关键约束有没有丢。</p>
         </div>
         <figure class="cx-figure" data-reveal>
           <svg viewBox="0 0 720 300" role="img" aria-labelledby="hm-prefix-title">
@@ -450,7 +456,7 @@
         <header class="chapter-head" data-reveal>
           <span class="label-mono">DESIGN 05 · LEARNING WITHOUT BLOCKING</span>
           <p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">复盘在后台，生效在下一次重建</span></p><h2>它会自己总结经验，但不拖慢你，也不改写当前会话</h2>
-          <p class="lede">聊到第十轮，你说了一句“以后提交信息都用英文写”。过了一会儿，Hermes 的记忆文件里多了这一条，它还顺手把你们这几轮反复做的发版步骤写成了一个技能。可你接着在同一个会话里让它提交代码，提交信息还是中文。它到底记住了没有？</p>
+          <p class="lede">复盘完成与当前回合使用新经验是两个事件。查学习功能时，顺着当前会话的快照、后台产物、下一次构造和实际读入的 Skill 逐一对照。</p>
         </header>
         <div class="prose" data-reveal>
           <h3>朴素做法的问题：同步总结，立刻生效</h3>
@@ -459,6 +465,7 @@
           <p>Hermes 有两条复盘计数，默认间隔都是 10。记忆按符合条件的<strong>用户回合</strong>计数，技能按循环的<strong>迭代</strong>计数：一个回合里模型连续调了八次工具，技能计数可能涨 8，记忆计数最多涨 1。技能计数只在管理技能的工具 <code>skill_manage</code> 在本会话可用时才涨，重置时机也不同：技能在到期的收尾阶段重置，记忆在回合开头判定到期时重置。</p>
           <p>计数到了，复盘也不在回答之前跑。它排在回合收尾：回合要有最终回复，没有被中断，也没有被 veto，全局开关、cron 的派发抑制和委派子代理的范围都没拦它，才派发到后台。后台复盘按回合快照运行，可以等本地模型空闲再跑；用户马上发来新消息时，新回合可以取消排队中的复盘，或者中断正在跑的复盘。前台永远优先。</p>
           <p>复盘写回的地方有两类：MEMORY.md 和 USER.md 分别记环境经验和用户偏好，SKILL.md 记可复用的操作步骤。写入仍受对应工具的保护和写入审批约束；读取失败不能当成空文件，外部修改无法往返时拒绝覆盖，并留下可恢复的副本。</p>
+          <p><strong>复盘写完了，为什么当轮仍会犯错</strong>　把完成一次工作、后台生成笔记、下次重建提示分成三个时刻。第二步已经成功，第三步还没发生时，磁盘上能看到新经验，当前请求却可能没有。再查这次复盘按回合还是迭代到期，避免把十次工具往返当成十轮用户对话。</p>
         </div>
         <figure class="cx-figure" data-reveal>
           <svg viewBox="0 0 720 220" role="img" aria-labelledby="hm-learn-title">
@@ -520,6 +527,7 @@
           <p>Hermes 让 classic CLI、Ink TUI 和桌面应用都作为共享网关的会话客户端。原生客户端先通过引导流程拿到一张一次性 ticket，再连上网关的 WebSocket，请求优先交给代表会话所有者的连接。会话、提交、订阅和活动执行都归 SessionAuthority 管，客户端只是窗口。</p>
           <p>一次接续是这样走的。TUI 用 <code>session.create</code> 建会话，网关发布一个逻辑会话 id；请求带着请求 id，确认包丢了重发一次，也不会建出第二个会话。<code>prompt.submit</code> 的回执表示输入已被耐久准入，不只是“网关收到了”。你在 TUI 里 <code>session.detach</code>，只撤销它的订阅，回合本身不停；停止回合另有独立的控制。桌面应用用同一个逻辑 id 调 <code>session.resume</code>，接上仍在活跃的执行，看到那条待审批的请求。</p>
           <p>审批请求带着两个编号：<strong>执行世代</strong>标明是哪一次执行，<strong>prompt id</strong> 标明是哪一个请求。桌面应用具备审批能力、已经订阅，回复里的两个编号都和当前一致，审批才生效。</p>
+          <p><strong>一张旧审批卡还能不能点</strong>　逻辑会话仍叫 S，旧执行已结束，新执行也在等待批准。核对执行世代和 prompt ID，两个都指向当前等待项，且回答者具备审批能力，才能接受决定。仅凭会话名和相似的命令文字匹配，会把上一轮的同意交给下一轮。</p>
         </div>
         <figure class="cx-figure" data-reveal>
           <svg viewBox="0 0 720 240" role="img" aria-labelledby="hm-auth-title">
@@ -569,8 +577,8 @@
       <section class="chapter shell" id="cron" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">DESIGN 07 · RESULTS THAT WAIT THEIR TURN</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">后台结果等空闲回流，分身只带回句柄</span></p><h2>后台任务做完的时候，主会话正在说话</h2>
-          <p class="lede">父会话派了一个子代理去跑基准测试，自己接着和你讨论方案。十分钟后子代理完成了，而父会话此刻刚发出一个工具调用，还没拿到结果。同一时刻，一个每天早上的定时任务也到点了，要把日报发到 Telegram。这些结果该在什么时候、以什么形式回到会话里？</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">后台结果等空闲回流，先用句柄追踪后台任务</span></p><h2>后台任务做完的时候，主会话正在说话</h2>
+          <p class="lede">后台任务结束时，主会话还在生成一段回复。先区分“作业已经结束”“结果进入待交付队列”“目标已收到”，再判断是否应该在主会话空闲后另开一轮。</p>
         </header>
         <div class="prose" data-reveal>
           <h3>朴素做法的问题：结果一到就插进当前对话</h3>
@@ -578,6 +586,7 @@
           <h3>Hermes 的做法：结果排进完成队列，等空闲另起一回合</h3>
           <p>后台委派立刻返回一个句柄，父回合继续。子代理完成后，结果写进耐久的完成记录，排进一个共享的完成队列；CLI 和网关在会话空闲时才取出它，作为一个<strong>新回合</strong>出现，从不在回合中途插入。投递前先认领；完成记录最多尝试投递 8 次，网关重启时会重放 48 小时内的记录。如果目标根本没有能接收结果的耐久消费者，委派降级为同步执行，不发一个永远没人收的句柄。</p>
           <p>cron 走另一条路，遵守的是同一个原则。定时任务在自己的会话里运行，正是为了不往别人的会话中途插消息。到期、执行与发送分别追踪：一次性任务有常规 120 秒宽限，可以显式 rearm；交付之前先识别目标平台，固定名单里只有 <code>webhook</code> 和 <code>wecom_callback</code> 两个，其余平台要由插件声明 cron 交付时用哪个环境变量找目标，比如 Telegram 声明了 TELEGRAM_HOME_CHANNEL。</p>
+          <p><strong>同一份简报有三个完成时间</strong>　定时任务生成了简报，通道已确认发送，父会话却正在忙。先查任务本身的交付目标，另查是否还欠一条面向父会话的后台完成通知。外部发送和父会话吸收结果是两条路径，不能靠重跑定时任务来修复聊天里少一条消息。</p>
         </div>
         <figure class="cx-figure" data-reveal>
           <svg viewBox="0 0 720 210" role="img" aria-labelledby="hm-queue-title">
@@ -630,13 +639,14 @@
         <header class="chapter-head" data-reveal>
           <span class="label-mono">CLOSING · FAILURE &amp; THE WHOLE PICTURE</span>
           <p class="chapter-maxim"><span class="maxim-no">心法 09</span><span class="maxim-text">先问失败原因，再问谁有权重试</span></p><h2>失败时它信什么，再回头看全局</h2>
-          <p class="lede">凌晨两点，Hermes 连续收到几个 HTTP 429。其中一个意味着这把 key 的额度用完了，另一个只是聚合服务后面的上游模型在限流，key 本身没问题。直觉的写法是“遇到 429 就等一会儿再试”。可前一种越等越浪费，后一种如果因此冷却了这把 key，反而白白废掉一把好凭据。</p>
+          <p class="lede">遇到“跑完了吗”的工单，拿会话 ID 核对租约与终态，再分开查工具回执、目标环境和通知投递。同一个成功标志通常只回答其中一项。</p>
         </header>
         <div class="prose" data-reveal id="transports">
           <h3>先分类，再恢复</h3>
           <p>Hermes 不在调用点判断“错误信息里有没有 429”，而是先把异常归成一个失败原因（FailoverReason），再由原因决定动作。原因一共三十一种：普通限流是先退避、再轮换凭据；上游限流说明 key 是健康的，该切到备用模型；认证失败先刷新或轮换，刷新后仍失败就终止；上下文溢出不切 provider，而是去压缩。分类结果带着四个恢复提示：能不能重试、要不要压缩、要不要轮换凭据、要不要走备用路由，重试循环直接读这些提示，不再重新分类。</p>
           <p>重试也只有一个主人。SDK 自己也会退避重试，两层都开着，次数会相乘。所以主 OpenAI 兼容客户端和 Anthropic 客户端把重试交给 Hermes，由它统一遵守 Retry-After 和请求级配额；普通调用的重试次数由 <code>agent.api_max_retries</code> 约束，默认 3。transport 层只负责说哪种方言，四种内置方言是 Chat Completions、Anthropic Messages、Codex Responses 和 Bedrock Converse，插件还能注册更多。为某个 provider 修补请求形状，只改本次发送的副本，不回写规范转录。</p>
           <p>还有一条特殊路径：显式启用 <code>codex_app_server</code> 时，整个回合交给 Codex 子进程执行，Hermes 只把事件投影回本地会话。这时出错默认不退回通用循环；只有未中断的限流、上游限流和计费失败，而且有一条可以激活的备用路由，才由通用循环重试同一个用户回合。排查这条路径，先问这一回合的执行所有者是谁。</p>
+          <p><strong>从“已请求中断”写一份准确交接</strong>　记录子任务标识、最后确认的执行状态和仍未核实的产物。若只有中断请求，先查执行者是否实际退出，再检查文件或下游记录。可以先向用户说明已停止新派发，不能提前承诺原子任务已停止或效果已撤销。</p>
         </div>
         <div class="cx-insight" data-reveal>
           <p>这张分类表把“出了什么错”和“该做什么”拆成两步。接入新 provider 时只需要补一条分类规则，恢复动作是现成的。它也解释了为什么 429 不能一概而论：同一个状态码可以对应 rate_limit 和 upstream_rate_limit 两种原因，前者怪 key，后者 key 是健康的。状态码只是症状。</p>

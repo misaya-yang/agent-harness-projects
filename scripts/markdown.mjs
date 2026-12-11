@@ -37,7 +37,9 @@ for (const name of Object.keys(md.renderer.rules)) {
 
 const text = tokens => (tokens ?? []).map(token => token.type === "link_open" || token.type === "link_close" ? "" : token.content).join("");
 function sectionInfo(title, topic) {
-  const name = title.replace(/^\d+[.、]\s*/, "");
+  // Section names also appear in plain-text navigation and the search index.
+  const name = title.replace(/^\d+[.、]\s*/, "")
+    .replace(/\\sqrt\{(\w)\}/g, "√$1").replaceAll("\\approx", "≈");
   if (/^痛点与钩子/.test(name)) return { title: topic?.problem ?? name, kind: "text" };
   if (/^第一性原理/.test(name)) return { title: topic?.concepts ?? name, kind: "text" };
   if (/^承重墙推导/.test(name)) return { title: topic?.derivation ?? "数学推导", kind: "proof" };
@@ -64,10 +66,15 @@ md.renderer.rules.text = (tokens, index, options, env, self) => {
   if (env.roadmap) return originalText(tokens, index, options, env, self);
   let result = "";
   let offset = 0;
-  const references = /→\s*(\d+\.\d+)(?:\s*§\s*(\d+))?|arXiv[：:\s]+(\d{4}\.\d{4,5}(?:v\d+)?)/gi;
+  const references = /→\s*(\d+\.\d+)(?:\s*§\s*(\d+))?|arXiv[：:\s]+(\d{4}\.\d{4,5}(?:v\d+)?)|§(\d+(?:\.\d+)?)/gi;
   for (const match of value.matchAll(references)) {
     let url, citation;
-    if (match[3]) {
+    if (match[4]) {
+      // “5.1 §3” refers to a different lesson. Standalone “§3” is local.
+      if (/\d+\.\d+\s*$/.test(value.slice(0, match.index))) continue;
+      const target = "section-" + match[4].replace(".", "-");
+      if (env.headingIds.has(target)) url = "#" + target;
+    } else if (match[3]) {
       citation = env.arxiv.get(match[3]);
       url = citation?.url;
     } else {
@@ -159,6 +166,7 @@ export function renderMarkdown(markdown, { isRoadmap = false, id } = {}) {
   const labs = tokens.filter(t => t.type === "fence" && t.info.trim() === "academy-lab").map(t=>t.content.trim());
   if (new Set(labs).size !== labs.length) throw Error("Duplicate lab in "+id);
   prepareTokens(tokens, env);
+  env.headingIds = new Set(tokens.filter(t => t.type === "heading_open").map(t => t.attrGet("id")));
   const plain = tokens.filter(token => token.type === "inline" && token.level < 3).map(token => text(token.children)).join(" ");
   const render = group => md.renderer.render(group, md.options, env);
   if (isRoadmap) return { html: render(tokens), outline: env.outline, plain };

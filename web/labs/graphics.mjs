@@ -4,7 +4,8 @@ export const escapeText = value => String(value ?? "").replace(/[&<>"']/g, char 
 const fmt = new Intl.NumberFormat("en", { maximumSignificantDigits: 3 });
 function tickLabel(value) {
   const n = Math.abs(value);
-  if (n && (n < 0.001 || n >= 1e7)) return value.toExponential(0).replace("e+", "e");
+  if (n && (n < 0.001 || n >= 1e9)) return value.toExponential(2).replace(/\.?0+e/, "e").replace("e+", "e");
+  if (n >= 1e6) return fmt.format(value / 1e6) + "M";
   if (n >= 1000) return fmt.format(value / 1000) + "k";
   return fmt.format(value === 0 ? 0 : value);
 }
@@ -35,17 +36,39 @@ function axis(domain, values, log, start, end) {
   return { lo, hi, to: value => start + ((log ? Math.log(value) : value) - a) / (b - a) * (end - start) };
 }
 const legend = entries => `<div class="lab-key">${entries.map(([name, color]) => `<span><i style="--swatch:var(--${color})"></i>${escapeText(name)}</span>`).join("")}</div>`;
-function linePlot(model, width, key, paired = false, panelIndex = 0) {
+function linePlot(model, width, key, paired = false, panelIndex = 0, inspect) {
   const w = Math.max(180, Math.round(width)), h = paired ? 172 : w < 380 ? 200 : 230;
-  const l = w < 330 ? 39 : 48, r = w - 14, t = 14, b = h - 25;
+  const t = 14, b = h - 25;
   const logX = model.scaleX === "log", logY = model.scaleY === "log";
   const valid = ([x,y]) => Number.isFinite(x) && Number.isFinite(y) && (!logX || x > 0) && (!logY || y > 0);
   const points = model.series.flatMap(s => s.points.filter(valid));
-  const x = axis(model.domainX, points.map(p => p[0]), logX, l, r);
   const y = axis(model.domainY, points.map(p => p[1]), logY, b, t);
+  const yticks = ticks(y.lo, y.hi, 4, logY);
+  // Size the gutters from the actual labels. Small probabilities and negative
+  // exponents need more room than a short integer, particularly on phones.
+  const l = Math.max(30, ...yticks.map(v => 9 + 7.5 * tickLabel(v).length));
+  const domain = axis(model.domainX, points.map(p => p[0]), logX, 0, 1);
+  const xticks = ticks(domain.lo, domain.hi, w < 380 ? 4 : 6, logX);
+  const r = w - Math.max(12, 4 + 3.75 * tickLabel(xticks.at(-1)).length);
+  const x = axis([domain.lo, domain.hi], [], logX, l, r);
   const colors = model.series.map((_, i) => paired && model.series.length === 2 ?
     (i === 0 ? "lab-neutral" : panelIndex === 0 ? "lab-blue" : "lab-teal") : ["lab-blue","lab-teal","lab-amber","lab-violet","lab-neutral"][i % 5]);
   const clip = 'clip-' + key;
+  // The reader can inspect the exact plotted samples without serializing
+  // another copy of the data in every static page. No interpolation across
+  // gaps, clipped values, or curves sampled on a different x grid.
+  if (inspect) inspect(() => {
+    const columns = new Map();
+    model.series.forEach(({ points }, i) => {
+      for (const point of points) {
+        const [u, v] = point;
+        if (!valid(point) || u < x.lo || u > x.hi || v < y.lo || v > y.hi) continue;
+        if (!columns.has(u)) columns.set(u, { u, left: x.to(u), top: t, bottom: b, samples: [] });
+        columns.get(u).samples.push({ i, v, y: y.to(v), color: colors[i] });
+      }
+    });
+    return [...columns.values()].sort((a, b) => a.left - b.left);
+  });
   const regions = (model.regions ?? []).map((region, i) => {
     const left = x.to(region.from), right = x.to(region.to);
     const color = i ? "lab-teal" : "lab-blue";
@@ -67,7 +90,6 @@ function linePlot(model, width, key, paired = false, panelIndex = 0) {
   const point = model.point;
   const pin = point && valid([point.x,point.y]) && point.x >= x.lo && point.x <= x.hi && point.y >= y.lo && point.y <= y.hi ?
     `<g><path d="M${l} ${y.to(point.y)} H${x.to(point.x)} V${b}" class="lab-guide"/><circle cx="${x.to(point.x)}" cy="${y.to(point.y)}" r="5" class="lab-point"><title>${escapeText(point.label)}</title></circle></g>` : "";
-  const xticks=ticks(x.lo,x.hi,w<300?4:6,logX), yticks=ticks(y.lo,y.hi,4,logY);
   const keyItems = [...model.series.map((s,i)=>[s.label,colors[i]]), ...marks.filter(m=>m.label).map(m=>[`${m.label} (${tickLabel(m.x)})`,"lab-neutral"])];
   if(pin && point.label) keyItems.push([point.label,"lab-amber"]);
   const ridge = model.regions?.length === 2 ? model.series[0].points[1] : null;
@@ -158,10 +180,10 @@ export function needsPlotWidth(model) {
     !model.panels.every(panel => panel.shape === "vectors" || panel.shape === "matrix"));
 }
 
-export function drawModel(model, width = 620, key = "model") {
+export function drawModel(model, width = 620, key = "model", inspect) {
   // A lab may draw its whole figure itself (custom SVG built from the same evaluate() call).
   if (model.type === "svg") return model.svg;
-  if (model.type==="lines") return linePlot(model,width,key);
+  if (model.type==="lines") return linePlot(model,width,key,false,0,inspect);
   if (model.type==="panels") return compare(model,width,key);
   if (model.type==="bars") return bars(model);
   if (model.type === "diagram" && model.shape === "token-track") {

@@ -107,8 +107,8 @@ const computationGraph = {
       ${box(60, 130, 80, `w = ${f2(w)}`, "", 7)}${op(190, 130, "×", 1)}${op(320, 130, "+", 2)}
       ${box(450, 130, 88, A.label, on(3) ? `a = ${f3(v.a)}` : "", 3)}${box(585, 130, 70, "L", on(4) ? f3(v.L) : "", 4)}
       ${fwd(255, 120, `m = ${f2(v.m)}`, 1)}${fwd(373, 120, `z = ${f2(v.z)}`, 2)}
-      ${bwd(521, 152, `∂L/∂a = ${g3(v.gA)}`, 5)}${bwd(373, 152, `∂L/∂z = ${g3(v.gZ)}`, 6)}
-      ${bwd(255, 152, `∂L/∂m = ${g3(v.gZ)}`, 7)}${bwd(134, 152, `∂L/∂w = ${g3(v.gW)}`, 7)}
+      ${bwd(521, 171, `∂L/∂a = ${g3(v.gA)}`, 5)}${bwd(373, 171, `∂L/∂z = ${g3(v.gZ)}`, 6)}
+      ${bwd(255, 171, `∂L/∂m = ${g3(v.gZ)}`, 7)}${bwd(134, 171, `∂L/∂w = ${g3(v.gW)}`, 7)}
       ${bwd(200, 88, `∂L/∂x = ${g3(v.gX)}`, 7, "start")}${bwd(330, 88, `∂L/∂b = ${g3(v.gB)}`, 7, "start")}
       ${text(20, 196, `局部导数：∂m/∂w = x　∂z/∂m = 1　∂a/∂z = ${A.dText}　∂L/∂a = a − y`, "lab-fig-note")}
       ${text(20, 216, on(5) ? "反向要用到的缓存：x、w、z（或 a）、a" : "前向时把 x、w、z、a 记下来，反向会用到", "lab-fig-note")}`;
@@ -136,36 +136,43 @@ const detector = {
   ],
   presets: [
     { label: "论文抽查：基率 1%", values: { logBase: -2, tpr: 0.95, fpr: 0.05 } },
-    { label: "作业批改：基率 20%", values: { logBase: -0.7, tpr: 0.95, fpr: 0.05 } },
-    { label: "调严阈值：误报 1%", values: { logBase: -2, tpr: 0.8, fpr: 0.01 } },
+    { label: "作业批改：基率约 20%", values: { logBase: -0.7, tpr: 0.95, fpr: 0.05 } },
+    { label: "只降误报率至 1%", values: { logBase: -2, tpr: 0.95, fpr: 0.01 } },
   ],
   check: {
-    question: "检出率和误报率都是 95% / 5%，基率 1% 时报警的可信度只有约 16%。要把它提高到 50% 左右，改哪个参数最有效？",
+    question: "检出率为 95%，误报率为 5%。基率 1% 时报警的可信度只有约 16%。要把它提高到 50% 左右，改哪个参数最有效？",
     answer: "后验 = p·TPR ÷ (p·TPR + (1 − p)·FPR)。基率低时分母被 (1 − p)·FPR 主导，所以要压误报率：FPR 降到 1% 时后验约 49%，降到 0.5% 时约 66%。把检出率从 95% 提到 99%，后验只从 16.1% 变成 16.7%。",
   },
   evaluate({ logBase, tpr, fpr }) {
     const p = 10 ** logBase, post = p * tpr / (p * tpr + (1 - p) * fpr);
     const miss = p * (1 - tpr) / (p * (1 - tpr) + (1 - p) * (1 - fpr));
-    const pos = Math.round(1000 * p), tp = Math.round(pos * tpr), fp = Math.round((1000 - pos) * fpr);
-    const kinds = Array.from({ length: 1000 }, (_, i) => i < tp ? "tp" : i < pos ? "fn" : i < pos + fp ? "fp" : "tn");
+    // Keep the same 10,000 documents as the worked example. Only the dots
+    // are binned into tens. Compute the posterior before rounding counts.
+    const pos = 10000 * p, tp = pos * tpr, fp = (10000 - pos) * fpr;
+    const count = n => n < 10 ? n.toFixed(2) : String(Math.round(n));
+    const kinds = Array.from({ length: 1000 }, (_, i) => {
+      const midpoint = 10 * i + 5;
+      return midpoint < tp ? "tp" : midpoint < pos ? "fn" : midpoint < pos + fp ? "fp" : "tn";
+    });
     const dots = kinds.map((kind, i) => `<circle cx="${xy(20 + (i % 50) * 9)}" cy="${xy(44 + Math.floor(i / 50) * 9)}" r="3.2" class="lab-dot-${kind}"/>`).join("");
     const barTop = 44, barH = 171, tpH = barH * post;
-    const body = `${text(16, 24, "1000 篇待检文本", "lab-fig-title")}${dots}
+    const body = `${text(16, 24, "10,000 篇待检文本，每点约 10 篇", "lab-fig-title")}${dots}
       ${text(500, 24, "报警的文本里", "lab-fig-title")}
       <rect x="500" y="${barTop}" width="44" height="${barH}" rx="10" class="lab-bar-fp"/>
       <rect x="500" y="${xy(barTop + barH - tpH)}" width="44" height="${xy(Math.max(tpH, 0.01))}" rx="10" class="lab-bar-tp"/>
       ${text(556, xy(barTop + barH - tpH / 2 + 4), `真 AI ${pct(post)}`, "lab-fig-value")}
       ${text(556, xy(barTop + (barH - tpH) / 2 + 4), `误报 ${pct(1 - post)}`, "lab-fig-note")}
       <g class="lab-fig-note">
-        <circle cx="22" cy="242" r="4" class="lab-dot-tp"/>${text(32, 246, `AI 写、被抓到 ${tp}`)}
-        <circle cx="152" cy="242" r="4" class="lab-dot-fn"/>${text(162, 246, `AI 写、漏掉 ${pos - tp}`)}
-        <circle cx="282" cy="242" r="4" class="lab-dot-fp"/>${text(292, 246, `人写、误报 ${fp}`)}
-        <circle cx="412" cy="242" r="4" class="lab-dot-tn"/>${text(422, 246, `人写、放过 ${1000 - pos - fp}`)}
+        <circle cx="22" cy="242" r="4" class="lab-dot-tp"/>${text(32, 246, `真阳性 ${count(tp)}`)}
+        <circle cx="152" cy="242" r="4" class="lab-dot-fn"/>${text(162, 246, `漏报 ${count(pos - tp)}`)}
+        <circle cx="282" cy="242" r="4" class="lab-dot-fp"/>${text(292, 246, `误报 ${count(fp)}`)}
+        <circle cx="412" cy="242" r="4" class="lab-dot-tn"/>${text(422, 246, `真阴性 ${count(10000 - pos - fp)}`)}
       </g>`;
     return {
-      type: "svg", svg: figure(640, 256, "1000 篇文本的检测结果点阵与报警样本构成", body),
-      readout: `检测器报警时，真是 AI 写的概率：${pct(post)}`,
-      explanation: `1000 篇里约 ${pos} 篇是 AI 写的，抓到 ${tp} 篇；另有 ${fp} 篇人写的被误报。报警的 ${tp + fp} 篇里，真阳性只占约 ${pct(post, 0)}。基率越低，(1 − p)·误报率 这一项越会淹没真阳性。反过来，没报警的文本里仍有 ${pct(miss, 2)} 是 AI 写的。`,
+      type: "svg", svg: figure(640, 256, "一万篇文本的预期检测结果点阵与报警样本构成", body),
+      readout: `检测器报警时，真是 AI 写的概率为 ${pct(post)}`,
+      caption: "图例列出各类文章的预期篇数，经过取整或保留两位小数。概率按未舍入的期望值计算。",
+      explanation: `一万篇里，预计有 ${count(pos)} 篇由 AI 生成，其中 ${count(tp)} 篇会触发报警。人写的文章还会带来约 ${count(fp)} 次误报。只看报警的文章，真阳性占 ${pct(post)}。基率越低，人写的文章越多，同样的误报率就越能左右结果。没报警的文章里，仍有 ${pct(miss, 2)} 由 AI 生成。`,
     };
   },
 };
@@ -254,6 +261,7 @@ const covariance = {
       ${text(px(4.3), py(0) - 6, "x₁", "lab-fig-note", "end")}${text(px(0) + 6, py(4.2), "x₂", "lab-fig-note")}
       ${dots}<path d="${ring(2)}" class="lab-fig-ring lab-fig-ring-2"/><path d="${ring(1)}" class="lab-fig-ring"/>
       ${axis(e1, l1)}${axis(e2, l2)}${condition}
+      <g data-stack="342 -344 340 656">
       <g transform="translate(372 30)">
         ${text(0, 0, "协方差矩阵 Σ", "lab-fig-title")}
         ${text(0, 28, `⎡ ${f2(a).padStart(5)}   ${f2(b).padStart(5)} ⎤`, "lab-fig-mono")}
@@ -265,6 +273,7 @@ const covariance = {
         ${cond === "on" ? `${text(0, 184, "x₂ | x₁ = 1 仍是高斯", "lab-fig-title")}
         ${text(0, 206, `均值 ρσ₂/σ₁ = ${f2(cm)}`, "lab-fig-value")}${text(0, 226, `标准差 σ₂√(1 − ρ²) = ${f2(csd)}（原来 ${f2(s2)}）`, "lab-fig-note")}` : ""}
         ${text(0, 270, "实线：1σ 等高线　虚线：2σ", "lab-fig-note")}
+      </g>
       </g>`;
     return {
       type: "svg", svg: figure(640, 344, "二维高斯的样本、等高线椭圆与主轴", body),

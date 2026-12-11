@@ -11,7 +11,8 @@ export default defineConfig(({ mode }) => {
       {
         name: "atlas-canonical-origin",
         transformIndexHtml(html: string) {
-          return html.replaceAll("https://harness.lvy-u.chatgpt.site", origin);
+          return html.replaceAll("https://harness.lvy-u.chatgpt.site", origin)
+            .replaceAll("https://misaya-academy.netlify.app", netlify ? "https://misaya-academy.netlify.app" : "https://ai-algorithm-academy.lvy-u.chatgpt.site");
         },
       },
       {
@@ -38,7 +39,7 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         preserveEntrySignatures: "strict",
         input: {
-          app: "index.html", codex: "codex.html", grok: "grok.html", deepseek: "deepseek.html",
+          app: "index.html", start: "start.html", codex: "codex.html", grok: "grok.html", deepseek: "deepseek.html",
           pi: "pi.html", opencode: "opencode.html", openclaw: "openclaw.html", hermes: "hermes.html",
           harness: "harness.html", tools: "tools.html", context: "context.html", memory: "memory.html",
           rag: "rag.html", eval: "eval.html", "multi-agent": "multi-agent.html", personal: "personal.html",

@@ -50,26 +50,25 @@ if (lessonById.size !== lessons.length || [...sources.keys()].some(id => !lesson
 export const available = lessons.filter(lesson => lesson.url);
 for (const module of modules) module.lessons = lessons.filter(lesson => lesson.module === module);
 
+// Math appears just before the first method that uses it. IDs remain stable for saved progress.
 export const stages = [
-  { label: "数学地基 · 按需", title: "AIGC 和后训练的公式靠哪些数学？", ids: ["0.1", "0.2", "0.3", "0.4", "0.5", "0.6", "0.7", "0.8", "0.9"], optional: true },
-  { label: "模型地基 · 按需", title: "注意力、Tokenizer 与强化学习的最小基础是什么？", ids: ["1.0", "1.8", "2.0"], optional: true },
-  { label: "第 1 周", title: "推理为什么慢、为什么贵？", ids: ["5.1", "1.3", "1.5", "1.2"] },
-  { label: "第 2–3 周", title: "后训练的核心目标是什么？", ids: ["2.3", "2.5", "2.6", "2.2", "2.4", "2.1", "2.8", "2.7", "2.9"] },
-  { label: "第 4 周", title: "基座模型的底子从哪来？", ids: ["6.1", "6.2", "6.3", "6.4", "6.5"] },
-  { label: "第 5 周", title: "怎样诊断与验证训练？", ids: ["5.4", "5.3", "1.1", "1.7", "1.4", "1.6", "5.2", "5.6"] },
-  { label: "第 6 周", title: "怎样让模型又快又省地服务？", ids: ["7.1", "7.4", "7.2", "7.3", "7.5"] },
-  { label: "第 7–8 周", title: "怎样串起生成与多模态？", ids: ["4.2", "4.3", "3.2", "3.1", "3.3", "4.1", "4.5", "4.4", "4.6", "4.7", "3.4"] },
-  { label: "第 9 周", title: "怎样把模型接进真实系统，并让它可信？", ids: ["8.1", "8.2", "8.3", "8.4", "9.1", "9.3", "9.2"] },
-  { label: "收尾", title: "如何用算法语言解释应用经验？", ids: ["5.5"] },
+  { label: "输入与预测", title: "一句话怎样变成下一步的预测？", ids: ["0.1", "0.3", "0.5", "1.8", "0.2", "1.0"] },
+  { label: "模型内部", title: "模型把信息写到哪里，长对话又慢在哪里？", ids: ["1.1", "1.7", "5.1", "1.3", "1.2", "1.5", "1.6"] },
+  { label: "推理服务", title: "怎样让同一台机器服务更多人？", ids: ["7.1", "7.4", "7.2", "7.3"] },
+  { label: "训练基座", title: "数据、算力和学习率怎样一起决定训练效果？", ids: ["0.6", "6.1", "6.2", "6.3", "6.4", "6.5", "5.3"] },
+  { label: "后训练", title: "从模仿示范到利用反馈，模型学到了什么？", ids: ["2.1", "2.8", "2.0", "2.3", "2.2", "2.4", "2.5"] },
+  { label: "推理与评测", title: "如何验证多想几步真的有用？", ids: ["5.4", "2.6", "2.7", "2.9", "7.5"] },
+  { label: "并行计算", title: "从一个算子到一组显卡，时间花在哪里？", ids: ["1.4", "5.2", "5.6"] },
+  { label: "生成原理", title: "一团噪声怎样变成一张图？", ids: ["0.4", "0.7", "0.8", "4.5", "0.9", "4.1", "4.2", "4.3"] },
+  { label: "多模态", title: "图像、声音和文字可以共享哪些计算？", ids: ["3.1", "3.2", "3.3", "3.4", "4.4", "4.6", "4.7"] },
+  { label: "系统与可信性", title: "怎样让模型用得上证据，也知道何时该停？", ids: ["8.1", "8.2", "8.3", "8.4", "9.3", "9.1", "9.2", "5.5"] },
 ].map(stage => ({ ...stage, lessons: stage.ids.map(id => {
   const lesson = lessonById.get(id);
   if (!lesson) throw new Error(`路线中有未知课文 ${id}`);
   return lesson;
 }) }));
 
-// "按需" stages are read when a later lesson needs them, so the default path starts at the first required stage.
-export const learningOrder = [...stages.filter(stage => !stage.optional), ...stages.filter(stage => stage.optional)]
-  .flatMap(stage => stage.lessons).filter(lesson => lesson.url);
+export const learningOrder = stages.flatMap(stage => stage.lessons).filter(lesson => lesson.url);
 const staged = stages.flatMap(stage => stage.ids);
 if (new Set(staged).size !== staged.length || staged.length !== lessons.length) {
   throw new Error("学习路线必须恰好包含每篇课文一次");

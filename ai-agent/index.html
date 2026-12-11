@@ -31,12 +31,12 @@
         <div class="atlas-hero-copy">
           <p class="atlas-kicker" lang="en">Agent Kernel Atlas</p>
           <h1 id="atlas-title">Agent Harness<br>工程手册</h1>
-          <p class="atlas-lede">模型可以提出下一步动作。Harness 是围绕模型运行的程序。它准备输入、按权限调用工具、保存运行状态，并决定何时继续或结束。技术专题先讲通用做法和背后的数量关系，项目课程再用七个开源实现说明这些决定由谁做、依据是什么。</p>
-          <div class="atlas-hero-actions"><a class="atlas-primary" href="#topics">从技术专题开始</a><a class="atlas-text-link" href="#route">按推荐路线学 <span aria-hidden="true">→</span></a></div>
+          <p class="atlas-lede">用户只问退票费，模型却要把票退掉。谁来拦？如果钱已经退了，回执却丢了，又该从哪儿接着做？接手一张模拟订单，试着给 Agent 写下执行规则。</p>
+          <div class="atlas-hero-actions"><a class="atlas-primary" href="/start" data-case-start>从退票案例开始</a><a class="atlas-text-link" href="#route">按推荐路线学 <span aria-hidden="true">→</span></a></div>
         </div>
         <figure class="run-figure" data-run-figure data-step="model">
-          <figcaption><strong>让 Agent 跑一次测试</strong><span>正常完成的示例</span></figcaption>
-          <svg viewBox="0 0 448 150" role="img" aria-label="宿主把测试请求交给模型，将工具的退出码交回模型。在本例中，模型给出最终答复，宿主随后结束回合。">
+          <figcaption><strong>查一次退票费</strong><span>订单 T17</span></figcaption>
+          <svg viewBox="0 0 448 150" role="img" aria-label="模型接到询价请求，宿主核对动作后只允许查价工具执行。结果回到模型，用户得到报价，原票仍然有效。">
             <defs><marker id="run-head" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="6" refY="4" orient="auto"><path d="M1 1 7 4 1 7" fill="none" stroke="context-stroke"/></marker></defs>
             <g class="paths" fill="none" stroke-width="1.7" marker-end="url(#run-head)">
               <path data-route="model" d="M80 72 H147"/><path data-route="tools" d="M232 58 C267 58 266 36 308 36"/>
@@ -45,20 +45,20 @@
             </g>
             <g class="node small" transform="translate(8 56)"><rect width="72" height="32" rx="8"/><text x="36" y="21">用户请求</text></g>
             <g class="node" data-node="model" transform="translate(148 49)"><rect width="85" height="45" rx="10"/><text x="42.5" y="28">模型</text></g>
-            <g class="node" data-node="tools" transform="translate(310 18)"><rect width="82" height="36" rx="8"/><text x="41" y="23">工具执行</text></g>
-            <g class="node" data-node="finish" transform="translate(310 108)"><rect width="95" height="33" rx="8"/><text x="47.5" y="22">回合结束</text></g>
+            <g class="node" data-node="tools" transform="translate(310 18)"><rect width="82" height="36" rx="8"/><text x="41" y="23">查价工具</text></g>
+            <g class="node" data-node="finish" transform="translate(310 108)"><rect width="95" height="33" rx="8"/><text x="47.5" y="22">返回报价</text></g>
           </svg>
-          <div class="run-steps" aria-label="查看运行阶段"><button type="button" data-step-key="model" aria-pressed="true">模型请求</button><button type="button" data-step-key="tools" aria-pressed="false">工具返回</button><button type="button" data-step-key="finish" aria-pressed="false">结束回合</button></div>
-          <p class="run-explanation" aria-live="polite">用户请求运行测试。宿主准备可用工具，模型据此提出一条测试命令。</p>
+          <div class="run-steps" aria-label="查看运行阶段"><button type="button" data-step-key="model" aria-pressed="true">用户意图</button><button type="button" data-step-key="tools" aria-pressed="false">授权与查价</button><button type="button" data-step-key="finish" aria-pressed="false">交付结果</button></div>
+          <p class="run-explanation" aria-live="polite">“只查退票费，先别退票。”用户允许查询费用，还要保留原票。</p>
         </figure>
       </section>
       <section class="atlas-route atlas-wrap" id="route" aria-labelledby="route-title">
-        <div class="atlas-section-head"><div><h2 id="route-title">推荐路线</h2><p>从一个能跑的循环出发，每一站给它补一个部件，最后装到一个人身上。点一站，看它为什么排在这里；带小圆点的站有算法课支线。</p></div><p class="route-progress" data-route-progress>9 站 · 进度记在本浏览器</p></div>
+        <div class="atlas-section-head"><div><h2 id="route-title">推荐路线</h2><p>每一站读一个关键章节，再用不同项目的实现验证自己的判断。选择站点，查看本节和相关算法课。</p></div><p class="route-progress" data-route-progress>9 站 · 进度记在本浏览器</p></div>
         <div class="route-layout">
           <figure class="route-map">
           <svg viewBox="0 0 640 232" role="group" aria-label="推荐学习路线，共 9 站：最小循环、工具、上下文、权限与沙箱、记忆、对照 Codex、评测、多 Agent、Personal Agent。选中一站查看为什么排在这里。">
             <path class="route-track" d="M56 62 H576 C632 62 632 176 576 176 H132"/><path class="route-done" d="M56 62 H576 C632 62 632 176 576 176 H132" pathLength="100" stroke-dasharray="0 100"/>
-            <a class="route-node" href="/harness#minimal-loop" data-route-key="loop" aria-current="step"><circle class="route-dot" cx="56" cy="62" r="17"/><text class="route-no" x="56" y="67">1</text><text class="route-label" x="56" y="99">最小循环</text></a><a class="route-node" href="/tools#anatomy" data-route-key="tools"><circle class="route-dot" cx="186" cy="62" r="17"/><text class="route-no" x="186" y="67">2</text><text class="route-label" x="186" y="99">工具</text></a><a class="route-node" href="/context#anatomy" data-route-key="context"><circle class="route-dot" cx="316" cy="62" r="17"/><text class="route-no" x="316" y="67">3</text><circle class="route-branch" cx="331" cy="47" r="4.5"/><text class="route-label" x="316" y="99">上下文</text></a><a class="route-node" href="/harness#permissions" data-route-key="permissions"><circle class="route-dot" cx="446" cy="62" r="17"/><text class="route-no" x="446" y="67">4</text><text class="route-label" x="446" y="99">权限与沙箱</text></a><a class="route-node" href="/memory#taxonomy" data-route-key="memory"><circle class="route-dot" cx="576" cy="62" r="17"/><text class="route-no" x="576" y="67">5</text><circle class="route-branch" cx="591" cy="47" r="4.5"/><text class="route-label" x="576" y="99">记忆</text></a><a class="route-node" href="/codex" data-route-key="codex"><circle class="route-dot" cx="576" cy="176" r="17"/><text class="route-no" x="576" y="181">6</text><text class="route-label" x="576" y="213">对照 Codex</text></a><a class="route-node" href="/eval#why" data-route-key="eval"><circle class="route-dot" cx="436" cy="176" r="17"/><text class="route-no" x="436" y="181">7</text><circle class="route-branch" cx="451" cy="161" r="4.5"/><text class="route-label" x="436" y="213">评测</text></a><a class="route-node" href="/multi-agent#when" data-route-key="multi"><circle class="route-dot" cx="296" cy="176" r="17"/><text class="route-no" x="296" y="181">8</text><text class="route-label" x="296" y="213">多 Agent</text></a><a class="route-node" href="/personal" data-route-key="personal"><circle class="route-dot" cx="132" cy="176" r="22"/><text class="route-no" x="132" y="181">9</text><text class="route-label" x="132" y="218">Personal Agent</text></a>
+            <a class="route-node" href="/harness#minimal-loop" data-route-key="loop" aria-current="step"><circle class="route-dot" cx="56" cy="62" r="17"/><text class="route-no" x="56" y="67">1</text><text class="route-label" x="56" y="99">最小循环</text></a><a class="route-node" href="/tools#anatomy" data-route-key="tools"><circle class="route-dot" cx="186" cy="62" r="17"/><text class="route-no" x="186" y="67">2</text><text class="route-label" x="186" y="99">工具</text></a><a class="route-node" href="/context#anatomy" data-route-key="context"><circle class="route-dot" cx="316" cy="62" r="17"/><text class="route-no" x="316" y="67">3</text><circle class="route-branch" cx="331" cy="47" r="4.5"/><text class="route-label" x="316" y="99">上下文</text></a><a class="route-node" href="/harness#permissions" data-route-key="permissions"><circle class="route-dot" cx="446" cy="62" r="17"/><text class="route-no" x="446" y="67">4</text><text class="route-label" x="446" y="99">权限与沙箱</text></a><a class="route-node" href="/memory#taxonomy" data-route-key="memory"><circle class="route-dot" cx="576" cy="62" r="17"/><text class="route-no" x="576" y="67">5</text><circle class="route-branch" cx="591" cy="47" r="4.5"/><text class="route-label" x="576" y="99">记忆</text></a><a class="route-node" href="/codex#overview" data-route-key="codex"><circle class="route-dot" cx="576" cy="176" r="17"/><text class="route-no" x="576" y="181">6</text><text class="route-label" x="576" y="213">对照 Codex</text></a><a class="route-node" href="/eval#why" data-route-key="eval"><circle class="route-dot" cx="436" cy="176" r="17"/><text class="route-no" x="436" y="181">7</text><circle class="route-branch" cx="451" cy="161" r="4.5"/><text class="route-label" x="436" y="213">评测</text></a><a class="route-node" href="/multi-agent#when" data-route-key="multi"><circle class="route-dot" cx="296" cy="176" r="17"/><text class="route-no" x="296" y="181">8</text><text class="route-label" x="296" y="213">多 Agent</text></a><a class="route-node" href="/personal#always-on" data-route-key="personal"><circle class="route-dot" cx="132" cy="176" r="22"/><text class="route-no" x="132" y="181">9</text><text class="route-label" x="132" y="218">Personal Agent</text></a>
           </svg>
           </figure>
           <article class="route-detail" data-route-detail aria-live="polite">
@@ -97,7 +97,7 @@
         </div><p data-case-empty role="status" hidden>没有匹配的课程。可以试试「工具」或「记忆」。</p>
       </section>
       <section class="atlas-topics atlas-wrap" id="interview-qa" aria-labelledby="interview-qa-title">
-        <div class="atlas-section-head"><div><h2 id="interview-qa-title">面试 QA</h2><p>每页先给出几条好记的心法，再分层练每一道题：先想、一句话记住、参考答案、常见误答和追问。答完自评，下次只练没掌握的。</p></div></div>
+        <div class="atlas-section-head"><div><h2 id="interview-qa-title">面试 QA</h2><p>选一个方向练五题，先说出判断和依据，再用追问检验。上次卡住的题会优先出现。</p></div></div>
         <div class="atlas-topic-cards">
           <a class="topic-card" href="/agent-applications/harness">
             <span class="topic-card-top">27 道问答 · 8 条心法</span>
@@ -135,10 +135,10 @@
             <span class="project-arrow" aria-hidden="true">↗</span>
           </a>
           <a class="topic-card" href="/agent-applications/frontier">
-            <span class="topic-card-top">20 道问答 · 7 条心法</span>
+            <span class="topic-card-top">30 道问答 · 7 条心法</span>
             <strong>前沿资讯</strong>
             <span class="topic-card-question">MCP 文件传输草案、工具网关公测和记忆实验，各自能说明什么？</span>
-            <span class="topic-card-chapters">2026 年 11 月 · MCP · LangSmith · Agent 记忆</span>
+            <span class="topic-card-chapters">2026 年 12 月 · 工具协议 · 托管任务 · 评测与微调</span>
             <span class="project-arrow" aria-hidden="true">↗</span>
           </a>
         </div>

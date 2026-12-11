@@ -161,3 +161,16 @@
 .route-branches a{color:var(--accent);text-underline-offset:3px}
 .route-detail .atlas-primary{align-self:flex-start;margin-top:auto}
 @media (max-width: 860px){.route-layout{grid-template-columns:1fr}}
+
+
+/* On phones, present the same route as a selectable list instead of a panning diagram. */
+.route-options { display: none; }
+@media (max-width: 620px) {
+  .route-map:has(.route-options) svg { display: none; }
+  .route-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .route-options button { min-height: 43px; padding: 5px 2px; font-size: .85rem; color: var(--text-2); border-radius: 8px; }
+  .route-options button[aria-current] { color: var(--accent); background: var(--accent-wash); }
+  .route-options button.is-done::after { content: " ✓"; color: var(--atlas-green); }
+  .route-layout { gap: 10px; }
+  .route-map { padding: 6px; }
+}

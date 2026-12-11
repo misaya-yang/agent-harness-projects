@@ -53,3 +53,14 @@ test("streak continues only across consecutive days", () => {
   assert.deepEqual(nextStreak({ days: 4, last: 10 }, 10), { days: 4, last: 10 });
   assert.deepEqual(nextStreak({ days: 4, last: 7 }, 10), { days: 1, last: 10 });
 });
+
+test("extra practice before a due date cannot promote a card or postpone review", () => {
+  const missed = grade(undefined, false, 20);
+  assert.equal(missed.due, 20);
+  const retried = grade(missed, true, 20);
+  assert.deepEqual([retried.box, retried.due], [1, 21]);
+  const next = grade(retried, true, 21);
+  assert.deepEqual([next.box, next.due], [2, 23]);
+  const extra = grade(next, true, 22);
+  assert.deepEqual([extra.box, extra.due], [2, 23]);
+});

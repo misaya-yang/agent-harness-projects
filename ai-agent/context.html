@@ -57,7 +57,7 @@
         <ol class="maxim-list">
           <li><a href="#anatomy"><span class="maxim-no">01</span><span class="maxim-text">模型只看得见这一次请求</span></a></li>
           <li><a href="#budget"><span class="maxim-no">02</span><span class="maxim-text">窗口是上限，不是预算</span></a></li>
-          <li><a href="#cache"><span class="maxim-no">03</span><span class="maxim-text">只追加，别改前缀</span></a></li>
+          <li><a href="#cache"><span class="maxim-no">03</span><span class="maxim-text">稳定内容前置，动态信息按需追加</span></a></li>
           <li><a href="#instructions"><span class="maxim-no">04</span><span class="maxim-text">必须守住的规则，别只写成文字</span></a></li>
           <li><a href="#retrieval"><span class="maxim-no">05</span><span class="maxim-text">只留路径，用到再取</span></a></li>
           <li><a href="#compaction"><span class="maxim-no">06</span><span class="maxim-text">先做可还原的，再做摘要</span></a></li>
@@ -79,6 +79,7 @@
             <p>前三块在一次任务里基本不变，后两块每一步都在变长。这个区分贯穿全专题：不变的部分适合缓存，变长的部分需要预算、裁剪和压缩。</p>
             <h3>先测量，再优化</h3>
             <p>界面上显示的内容，和模型收到的输入不是一回事：工具结果可能被截断、被清理，历史可能被压缩成摘要。排查“模型没看到”之类的问题，第一步是把真实发出的请求记录下来，按块统计 token。Claude API 的响应里有 <code>input_tokens</code>、<code>cache_creation_input_tokens</code>、<code>cache_read_input_tokens</code> 和 <code>output_tokens</code>，第 3 章会用到它们。</p>
+            <p><strong>先还原那次回答的输入</strong>　把第 3 步和第 40 步的请求并排看。第 3 步有“不得改变公开接口”，第 40 步没有，就追它在哪次裁剪中消失。两次都在，再查有没有新旧两版要求同时出现。仅凭聊天窗口能翻到原话，无法区分这两种故障。</p>
           </article>
           <article class="lesson-brief">
             <span class="label-mono">ANSWER</span>
@@ -110,7 +111,7 @@
         <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol>
           <li>一个典型的编码 Agent 到第 40 步：系统提示 4k、工具定义 18k、指令文件与记忆 3k、历史 52k、工具结果 45k，输入共 122k。</li>
           <li>加上 16k 输出预留，占 200k 窗口的 69%，还剩 62k。再来两份 30k 的测试日志，就要压缩了。</li>
-          <li>历史加工具结果是 97k，占输入的 80%。只有系统提示、工具和指令文件这 25k 是稳定前缀。</li>
+          <li>历史加工具结果是 97k，占输入的 80%。系统提示、工具和指令文件合计 25k，构成这里的固定部分。只追加历史时，之前没变的历史也可能命中缓存。</li>
           <li>按每百万输入 3 美元的教学价格，这一次请求的输入约 0.37 美元；同样的请求在第 3 步大约只要 0.08 美元。</li>
         </ol></div>
         <p class="topic-note predict"><strong>先猜：</strong>把工具定义调到 55k（大约相当于接入 5 个 MCP 服务器），窗口还剩多少？最大的一块会变成谁？</p>
@@ -148,7 +149,7 @@
     </section>
 
     <section class="chapter band-deep" id="budget" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 02 · CONTEXT BUDGET</span><p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">窗口是上限，不是预算</span></p><h2>窗口有 200k，用到 120k 时，模型开始漏掉写在中间的约束。</h2><p class="lede">按窗口算，还剩 80k 空间，可那条“不要动数据库迁移”的约束，模型就是没照做。它没有被截掉，就躺在输入的正中间。把这条约束从中间挪到开头，和把整段上下文从 128k 裁到 32k，哪个改动帮助更大？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 02 · CONTEXT BUDGET</span><p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">窗口是上限，不是预算</span></p><h2>窗口有 200k，用到 120k 时，模型开始漏掉写在中间的约束。</h2><p class="lede">窗口说明 API 能接收多少 token。任务能否做对，要用自己的样本测。在同一批迁移题上，分别固定长度只挪动约束、固定位置只删无关日志，就能看出这次遗漏更像位置问题还是噪声问题。</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>标称窗口不等于有效长度</h3>
@@ -160,6 +161,7 @@
             <p>Anthropic 把这叫作<strong>注意力预算</strong>：n 个 token 之间有 n² 对关系，上下文越长，每一对分到的注意力越少。下降是渐进的，不是在某个长度突然断崖。</p>
             <h3>预算怎么定</h3>
             <p>不是“窗口能装多少就装多少”，而是“完成这一步需要的最小高信号集合”。固定部分（系统提示、工具、指令文件）要尽量小；输出要预留；历史和工具结果设上限，超过就压缩或落盘；关键约束放在开头的指令文件里，或者在末尾重述。</p>
+            <p><strong>怎样只测位置</strong>　准备三份等长请求，把同一条约束轮流放在开头、中间和结尾，空出来的位置换回等长材料。再做第二组，固定约束的相对位置，改变无关日志量。每组多跑几次，用最终补丁有没有改变接口判分。下方曲线演示变量关系，不能替代这两组测量。</p>
           </article>
           <article class="lesson-brief">
             <span class="label-mono">COST</span>
@@ -204,17 +206,18 @@
     </div></section>
 
     <section class="chapter shell" id="cache" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · ORDER &amp; PREFIX CACHE</span><p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">只追加，别改前缀</span></p><h2>在系统提示开头加了一行当前时间，账单涨了七倍。</h2><p class="lede">需求很合理：让模型知道现在几点。于是系统提示第一行变成了“当前时间：2026-11-28 14:03:27”。功能完全正常，只是这个月的账单突然高出一大截，而请求数和 token 数几乎没变。时间戳放在系统提示开头，和完全不用缓存相比，哪个更贵？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · ORDER &amp; PREFIX CACHE</span><p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">稳定内容前置，动态信息按需追加</span></p><h2>在系统提示开头加了一行当前时间，账单涨了七倍。</h2><p class="lede">本周请求的总 token 几乎不变，未缓存输入却突然上升。对比两次请求的前缀，第一行时钟每秒都变，后面原本可复用的稳定内容无法成为共同前缀。先从命中量查起，再核对生产模型的实际计价。</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>缓存只认完全相同的前缀</h3>
-            <p><strong>前缀缓存</strong>（prompt caching）把一段输入前缀算好的中间状态保存下来；下一次请求只要开头那一段逐字节相同，就能直接复用，便宜又快。关键词是“前缀”和“完全相同”：从第一个不同的 token 开始，后面的内容全部要重新计算。</p>
+            <p><strong>前缀缓存</strong>（prompt caching）复用满足服务方条件的共同请求前缀。想象两份请求有 30k 一样的说明和一个不同的时间戳。时间戳在开头时共同前缀很短，把它放在说明后面时，说明才具备被复用的条件。实际命中还取决于模型、最短前缀、有效期等，以用量返回的缓存字段为准。</p>
             <h3>Claude 的规则</h3>
-            <p>用 <code>cache_control</code> 标记断点，最多 4 个。前缀按 tools → system → messages 的顺序排列，某一层有改动，这一层和之后各层的缓存都会失效。默认有效期 5 分钟，每次命中都会刷新；也可以选 1 小时。价格上，写入 5 分钟缓存是基础输入价的 1.25 倍（1 小时为 2 倍），读取是 0.1 倍。能缓存的最短长度因模型而异。</p>
+            <p>用 <code>cache_control</code> 标记断点，最多 4 个。前缀按 tools → system → messages 的顺序排列，从首个变化位置起，后续内容通常无法继续命中原前缀。默认有效期 5 分钟，每次命中都会刷新；也可以选 1 小时。价格上，写入 5 分钟缓存是基础输入价的 1.25 倍（1 小时为 2 倍），本页选取读取为 0.1 倍的一档做推算。文档的模型表另列了其他读取倍率，能缓存的最短长度也因模型而异。</p>
             <h3>OpenAI 的规则</h3>
-            <p>1,024 token 以上的提示自动缓存，不需要标记。文档的建议是：把稳定内容（开发者指令、工具定义、共享资料）放在前面，把时间戳、用户相关文字等动态内容放在末尾或之后的消息里；历史只追加，不改写。命中的 token 数在 <code>usage.input_tokens_details.cached_tokens</code> 里。</p>
+            <p>缓存自动生效，无须显式标记。文档给 GPT-5.6 及后续模型的最低可缓存前缀为 1,024 token，更早模型还要看请求设置。达到门槛只表示有资格复用。文档的建议是：把稳定内容（开发者指令、工具定义、共享资料）放在前面，把时间戳、用户相关文字等动态内容放在末尾或之后的消息里；历史只追加，不改写。命中的 token 数在 <code>usage.input_tokens_details.cached_tokens</code> 里。</p>
             <h3>Manus 的四条经验</h3>
             <p>Manus 把 KV 缓存命中率称为生产环境 Agent 最重要的单一指标，因为它的输入和输出之比大约是 100:1。文中举的价格是 Claude Sonnet 缓存输入每百万 0.30 美元、未缓存 3 美元。经验有四条：系统提示开头不要放精确到秒的时间戳；上下文只追加，不修改之前的动作和观察；序列化要确定，JSON 键的顺序不稳定也会悄悄打破缓存；任务中途不要增删工具，改用屏蔽的办法限制可选动作。</p>
+            <p><strong>拿两轮先核账</strong>　本章算例第一轮 21.5k 全写，第二轮 23k 里最多复用 21.5k。若第二轮只命中 12k，先查紧随工具定义之后的系统提示。若连 12k 都没命中，还要查断点、路由与有效期。把“共同前缀长度”和实际用量字段都留下来。</p>
           </article>
           <article class="lesson-brief">
             <span class="label-mono">WHY 7×</span>
@@ -271,7 +274,7 @@ metrics.gauge(<span class="s">"prompt_cache_hit_ratio"</span>, u.cache_read_inpu
             </div>
           </div>
         </div>
-        <p class="topic-note">计算假设：基础输入价每百万 3 美元，写入 1.25 倍、读取 0.1 倍（Claude 5 分钟缓存的倍率）；每轮在末尾设一个断点；只计输入费用。</p>
+        <p class="topic-note">计算假设：基础输入价每百万 3 美元，写入 1.25 倍、读取 0.1 倍（示例模型的 5 分钟缓存费率）；每轮在末尾设一个断点；只计输入费用。</p>
         <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>模型确实需要知道精确时间。除了放进系统提示，还有什么更好的放法？</p><p><strong>答案：</strong>放进最新一条用户消息，或者提供一个返回当前时间的工具。消息只追加，所以这条带时间的消息进了历史之后也不会再变，前缀依然稳定。如果系统提示里非放不可，至少把精度降到日期，让缓存一天只失效一次。</p><p><strong>带走一句话：</strong>缓存只认完全相同的前缀：稳定的内容放前面，只追加不改写，动态信息放在最后。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/hermes#compaction">Hermes · 缓存与压缩</a><a href="/deepseek#prompt">DeepSeek · 相同输入得到相同字节</a><a href="/tools#selection">工具专题 · 工具列表也是前缀</a><a href="https://misaya-academy.netlify.app/lessons/7-4.html">算法站 7-4 · 推理服务</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 前缀缓存</summary><ul>
@@ -282,23 +285,24 @@ metrics.gauge(<span class="s">"prompt_cache_hit_ratio"</span>, u.cache_read_inpu
     </section>
 
     <section class="chapter band-edge" id="instructions" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · INSTRUCTION LAYERS</span><p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">必须守住的规则，别只写成文字</span></p><h2>根目录的 AGENTS.md 说用 npm，子目录的说用 pnpm，模型两个都想遵守。</h2><p class="lede">它先跑了 npm install，又跑了 pnpm install，锁文件冲突，安装失败。两份文件都没写错，各自在自己的目录里都对。问题在于没人告诉模型冲突时听谁的。用户在对话里说“这次先跳过测试”，而 AGENTS.md 写着“提交前必须跑全部测试”，模型该听谁？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · INSTRUCTION LAYERS</span><p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">必须守住的规则，别只写成文字</span></p><h2>根目录的 AGENTS.md 说用 npm，子目录的说用 pnpm，模型两个都想遵守。</h2><p class="lede">先问每条规则从哪来、管哪个目录、是硬约束还是默认约定。根目录和子目录可以有不同的包管理器。只看哪条更靠后，会把正常的局部覆盖和恶意内容混在一起。</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>指令来自很多层</h3>
-            <p>一次请求里的“指令”至少有五个来源：平台和开发者写的系统提示，项目里的指令文件，用户在对话里说的话，工具结果里出现的文字，以及从记忆里召回的偏好。它们的作者不同，权威也不同。</p>
+            <p>指令冲突要分开判断<strong>权限</strong>和<strong>作用域</strong>。仓库维护者可以给各目录规定自己的构建方式，某个 issue 的正文通常只提供待分析的材料。用户说“跳过测试”时，还要看测试要求是仓库建议、调用方明确授权的流程，还是更高层级强制策略。日志应足以查出当时采纳了哪条指令和适用范围。</p>
             <h3>指令链</h3>
             <p>OpenAI Model Spec 把权威从高到低排成：Root、System、Developer、User、Guideline。冲突时高层级优先；同一层级里，后来的指令可以取代先前的。助手自己的消息、工具输出和引用的文本默认没有权威，其中的指令只能当作信息。Wallace 等人的《The Instruction Hierarchy》用训练的方法让模型优先遵守高权限的指令，目的之一就是抵御藏在工具结果里的注入。</p>
             <h3>指令文件：越近越优先</h3>
-            <p>AGENTS.md 是给编码 Agent 看的项目说明，已有六万多个开源项目使用，现在由 Linux 基金会下的 Agentic AI Foundation 维护。它的约定是：离被编辑文件最近的 AGENTS.md 生效；用户在对话里给出的显式指令优先于 AGENTS.md。</p>
+            <p>AGENTS.md 为编码 Agent 提供项目约定。按其公开说明处理目录冲突时，离目标文件更近的规则优先，同一要求上用户的明确指示优先于项目建议。具体宿主从哪里开始发现文件、是否按目录动态加载，仍要核对最终请求。</p>
             <p>Claude Code 的 CLAUDE.md 按“从宽到窄”的顺序加载：组织策略、用户、项目，越具体的越晚进入上下文；工作目录上层的文件在启动时加载，子目录里的在用到时才加载。文档特别强调两点：CLAUDE.md 是上下文，不是强制配置；每个文件最好控制在 200 行以内，越长越占上下文、越难被遵守。</p>
             <h3>写在“正确的高度”</h3>
             <p>Anthropic 建议系统提示写在合适的高度：比写死的 if-else 灵活，又比空泛的“写好代码”具体。可验证的写法更容易被遵守，比如“用两个空格缩进”比“格式要规范”好。</p>
+            <p><strong>按文件分开执行</strong>　一个改动同时涉及根目录与子包。分别记录工作目录、适用指令和实际执行的命令。若根目录约定 npm、子包约定 pnpm，两条测试可以各用自己的命令。若上级禁止联网，下级建议在线安装就不能当成额外授权。</p>
           </article>
           <article class="lesson-brief">
             <span class="label-mono">ENFORCE</span>
             <h3>写成文字的规则可以被覆盖</h3>
-            <p>指令文件会被用户的显式要求覆盖，可能在压缩后丢失，也可能在长上下文里被稀释。真正不能违反的规则，比如禁止删除迁移目录、禁止 push 到 main，要放进权限规则、hook 或 CI，由代码来拦（见 <a href="/harness#permissions">Harness 专题 · 权限三层</a>）。</p>
+            <p>普通项目建议可能被适用的新指令覆盖，也可能因压缩或组装而丢失。真正不能违反的规则，比如禁止删除迁移目录、禁止 push 到 main，要放进权限规则、hook 或 CI，由代码来拦（见 <a href="/harness#permissions">Harness 专题 · 权限三层</a>）。</p>
           </article>
         </div>
         <div class="table-wrap" data-reveal>
@@ -337,6 +341,7 @@ metrics.gauge(<span class="s">"prompt_cache_hit_ratio"</span>, u.cache_read_inpu
             <h3>旧结果可以遮蔽</h3>
             <p>读进来的内容用完了，也不必一直留着。<strong>观察遮蔽</strong>（observation masking）把较早的工具结果换成一行占位，只保留最近几份原文。《The Complexity Trap》在 SWE-bench Verified 上用 SWE-agent 比较了五种模型配置：遮蔽让成本比原始 Agent 减半，解题率和用模型做摘要相当，有时略高；再把两者结合，成本比单独遮蔽再低 7%，比单独摘要低 11%。</p>
             <p>Claude API 的上下文编辑（context editing）提供了现成的版本 <code>clear_tool_uses_20250919</code>：输入超过阈值（默认 100,000 token）时，从最老的工具结果开始换成占位符，默认保留最近 3 组调用；可以用 <code>exclude_tools</code> 排除某些工具，用 <code>clear_at_least</code> 规定每次至少清掉多少。清理会让缓存前缀失效，所以每次清理要清得足够多，才值得那次缓存写入。</p>
+            <p><strong>路径和版本一起留</strong>　昨天读到文件第 80 行，今天同一路径已经改写。若问题是“现在怎样”，重读最新版本。若问题是“当时为什么失败”，要保留提交、工件摘要或不可变快照。只存会变的地址，做不到无损恢复。</p>
           </article>
           <article class="lesson-brief">
             <span class="label-mono">REVERSIBLE</span>
@@ -397,17 +402,18 @@ metrics.gauge(<span class="s">"prompt_cache_hit_ratio"</span>, u.cache_read_inpu
     </section>
 
     <section class="chapter band-deep" id="compaction" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 06 · COMPACTION</span><p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">先做可还原的，再做摘要</span></p><h2>压缩之后，Agent 忘了两小时前定下的约束，又把那个 bug 修了一遍。</h2><p class="lede">上下文快满时，系统自动做了一次摘要，窗口一下子空出了大半。摘要写得很流畅：“已完成支付模块重构，正在处理测试。”可它没写“不要改公开接口”，也没写“第 3 个测试失败是已知问题，别修”。一个 150 步的任务里，“摘要压缩”和“只遮蔽旧观察”，哪个总 token 更少？哪个更可能丢信息？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 06 · COMPACTION</span><p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">先做可还原的，再做摘要</span></p><h2>压缩之后，Agent 忘了两小时前定下的约束，又把那个 bug 修了一遍。</h2><p class="lede">摘要为“支付重构完成，继续跑测试”，却丢了“禁止更改公开接口”和一个已知失败。先比较压缩前后的接手材料。新 Agent 应能指出当前目标、仍有效的约束、最后一次可核实结果和下一步。</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>压缩是什么</h3>
-            <p><strong>压缩</strong>（compaction）在上下文接近上限时，让模型把历史总结成一段摘要，再用这段摘要开始新的上下文。Anthropic 介绍的 Claude Code 做法是：保留架构决定、未解决的 bug 和实现细节，丢弃重复的工具输出，然后带着压缩后的上下文和最近访问的 5 个文件继续。调摘要提示时，先保证召回（该留的都留下），再追求精简。</p>
+            <p><strong>压缩</strong>（compaction）把一段长历史替换成体积更小的工作上下文。摘要只是实现之一，也可以保留最近消息并用有出处的状态摘要替换更早部分。审计记录和原始工件应按各自的保留规则处理。验证压缩时，把接手人当作首次进入任务，检查它能否找到约束、失败证据和可恢复的工作状态。</p>
             <h3>它有三笔代价</h3>
-            <p><strong>一次额外调用：</strong>摘要请求本身要读一遍完整的上下文。<strong>信息损失：</strong>摘要是有损的，而且丢了什么不会提示你。<strong>缓存失效：</strong>历史被替换，之后的前缀全是新的，要重新写入缓存。所以压缩不该频繁发生：阈值太低，就会一次又一次地付摘要的钱。</p>
+            <p>摘要可能需要额外模型调用，成本取决于它需要阅读多少内容。省略的信息若恰好决定后续行动，还要重新查证或重做。压缩点之后的请求前缀通常会变化，先前保持相同的系统提示和工具定义仍可能命中。比较方案时同时记压缩耗时、压缩后缓存变化和真实的续跑成功率。</p>
             <h3>比摘要更轻的手段</h3>
             <p>清理旧工具结果是最轻的一种压缩，第 5 章的观察遮蔽也属于这一类：拿掉的内容可以重新取回。<strong>结构化笔记</strong>是另一种：Agent 把进度、决定和待办写进上下文之外的文件（比如 NOTES.md 或 todo 列表），需要时再读。Anthropic 举的例子是 Claude 玩宝可梦，靠笔记在上千步里记住了训练进度。</p>
             <h3>摘要里必须有的字段</h3>
             <p>与其让模型“自由总结”，不如给一份必填清单：任务目标和验收标准；用户给过的约束（原文照抄）；已做的决定和理由；改过的文件；已知问题和不该碰的地方；下一步。另外，切分点不能把工具调用和它的结果拆开（见 <a href="/pi#compaction">Pi · 上下文压缩</a>）。</p>
+            <p><strong>给下一位接手者一条能验证的记录</strong>　“付款解析改到 v7，外部接口仍接受元，内部存分。输入 12.34 应落成 1234，现为 12。不要改接口，下一步查截断位置。”让没有读过前文的人据此选测试。若他只能重复上一步，说明摘要省掉了决定下一步所需的信息。</p>
           </article>
           <article class="lesson-brief">
             <span class="label-mono">THRESHOLD</span>
@@ -489,10 +495,11 @@ metrics.gauge(<span class="s">"prompt_cache_hit_ratio"</span>, u.cache_read_inpu
             <h3>子代理：在别的窗口里读</h3>
             <p><strong>上下文隔离</strong>（context isolation）把一段需要大量阅读的子任务交给<strong>子代理</strong>（subagent）。子代理有自己的干净上下文，可以花几万 token 去探索，最后只把精简的结论交回主线。Anthropic 的描述是，交回的摘要通常在 1,000 到 2,000 token。</p>
             <h3>它买到什么，又花掉什么</h3>
-            <p>Anthropic 的多代理研究系统给了一组量级：单个 Agent 用的 token 大约是普通对话的 4 倍，多代理系统大约是 15 倍。在他们的内部研究评测上，Opus 4 做主代理、Sonnet 4 做子代理的系统比单代理 Opus 4 高出 90.2%；在 BrowseComp 上，token 用量一项就解释了 80% 的表现差异。也就是说，多代理的优势很大一部分来自“花更多 token、并行地探索更广”。</p>
+            <p>Anthropic 的多代理研究系统给了一组量级：单个 Agent 用的 token 大约是普通对话的 4 倍，多代理系统大约是 15 倍。在他们的内部研究评测上，Opus 4 做主代理、Sonnet 4 做子代理的系统比单代理 Opus 4 高出 90.2%；在 BrowseComp 上，token 用量一项就解释了 80% 的表现差异。前者是特定内部评测的相对差异，后者是统计关联。两者都没有单独控制探索预算，不能据此把收益全归给拆分。</p>
             <p>同一篇文章也说明了适用范围：需要所有代理共享同一份上下文、或者代理之间依赖很多的任务，目前不适合拆成多代理；大多数编码任务里真正能并行的部分比调研少。</p>
             <h3>交回什么</h3>
             <p>子代理的返回要有固定结构：结论、证据、置信度和没解决的问题。详细材料写进文件，只把路径交回主线；文章也提到让子代理把产出直接写进文件系统，避免层层转述走样。主代理需要细节时，再按路径读取。</p>
+            <p><strong>哪部分真的省了</strong>　四份各 40k 的笔记若一直留在主线，再走 20 步就会多发约 3.2M 输入。换成四份各 1.5k 的摘要，后续只多发 120k。这个差额只算主线后半程，还要把四次启动、背景复制和查阅原文的成本加回总账。</p>
           </article>
           <article class="lesson-brief">
             <span class="label-mono">WHEN</span>
@@ -550,22 +557,23 @@ metrics.gauge(<span class="s">"prompt_cache_hit_ratio"</span>, u.cache_read_inpu
     </section>
 
     <section class="chapter band-edge" id="failure" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 08 · FAILURE MODES</span><p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">先看真实请求，再谈修法</span></p><h2>跑到第 300 步，Agent 开始一遍遍重复几十步前试过的命令。</h2><p class="lede">没有报错，没有超出窗口，每一步看起来都“合理”，只是它在原地打转。重启一个新会话、把同样的任务交给它，十几步就做完了。这是上下文太长、里面混进了错误信息、工具太多，还是前后信息互相矛盾？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 08 · FAILURE MODES</span><p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">先看真实请求，再谈修法</span></p><h2>跑到第 300 步，Agent 开始一遍遍重复几十步前试过的命令。</h2><p class="lede">新会话成功，只能先说明故障与原运行的某些条件有关。用同一任务分别撤掉过长工具输出、修正错误事实和减少可见工具，观察哪一个改动消除了重复。一起改完虽然可能跑通，却找不到下一次怎样预防。</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>四种失败模式</h3>
             <p>Drew Breunig 把长上下文的失败归成四类。<strong>污染</strong>（context poisoning）：一个幻觉或错误进入上下文，之后不断被引用。<strong>分心</strong>（context distraction）：上下文太长，模型过度依赖它，而不是用训练中学到的能力。<strong>混淆</strong>（context confusion）：多余的内容拉低回答质量。<strong>冲突</strong>（context clash）：新加入的信息或工具和已有内容矛盾。</p>
-            <h3>文中引用的数字</h3>
-            <p>Gemini 玩宝可梦的 Agent，上下文远超 10 万 token 后，倾向于重复历史里的动作，而不是制定新计划。Databricks 的研究里，Llama 3.1 405b 的正确率在约 32k token 处开始下降，更小的模型更早。伯克利函数调用排行榜上，给的工具多于一个时，每个模型的表现都会下降。Microsoft 与 Salesforce 把完整提示拆成几轮依次给出，结果平均下降 39%，o3 从 98.1 降到 64.1。</p>
+            <h3>怎样读跨任务的实验</h3>
+            <p>这篇分类文章把游戏、问答、选工具和多轮对话的结果放在一起。它们改变的条件不同。有的加长输入，有的增加候选，有的把完整需求拆成多轮。把一段日志加长四倍，与把一个要求拆成四次提出，不能用同一条下降曲线来解释。把这些现象当成排查线索，再用自己的失败任务验证。</p>
             <h3>Manus 补充的两条</h3>
             <p><strong>保留失败：</strong>把错误和报错栈留在上下文里，模型会据此调整，少犯同样的错。注意这和“污染”不矛盾：要保留的是真实发生过的失败，要清除的是没被证实的结论。<strong>警惕模式惯性：</strong>历史里重复的动作和观察会让模型照着模仿；在序列化格式和措辞上加入少量受控的变化，可以打破这种惯性。</p>
             <h3>排查顺序</h3>
             <p>先把出问题那一步的真实请求导出来，按第 1 章的账本看每一块的大小；再找重复的动作序列和被反复引用的“事实”；最后试着裁掉一部分（比如去掉一半工具、只保留最近 20 步），看行为是否恢复。能复现、能二分，才能定位。</p>
+            <p><strong>用反例拆掉错误前提</strong>　模型反复搜索旧模块名。先只替换那条错误的路径映射，保持长历史不动。若搜索恢复，缩短窗口就不是首选修复。若映射无误，再固定路径、移除旧命令输出，比较重复调用和最终结果。</p>
           </article>
           <article class="lesson-brief">
             <span class="label-mono">ANSWER</span>
-            <h3>原地打转，多半是分心</h3>
-            <p>上下文很长、动作在重复、开新会话就好，这是分心的典型表现。处理方式是压缩或重开，并把目标和进度写成结构化笔记带过去。如果它重复的是同一个基于错误前提的方案，就要同时检查污染。</p>
+            <h3>重复动作可能有几种原因</h3>
+            <p>开新会话会同时改变历史、消息位置和模型采样。只有单独删掉重复材料后稳定改善，才有较强理由优先处理分心。处理方式是压缩或重开，并把目标和进度写成结构化笔记带过去。如果它重复的是同一个基于错误前提的方案，就要同时检查污染。</p>
           </article>
         </div>
         <div class="table-wrap" data-reveal>
@@ -600,6 +608,7 @@ metrics.gauge(<span class="s">"prompt_cache_hit_ratio"</span>, u.cache_read_inpu
             <p>系统提示 5k；工具定义 30k（接了 3 个 MCP 服务器，任务只用到文件读写、搜索和跑测试）；CLAUDE.md 6k（600 行，大部分是目录说明）；历史和工具结果约 120k，其中每次跑测试的完整输出约 20k。上下文在第 2 小时前后压缩过两次，摘要是自由格式的。“不要改导出签名”这句话只在第一轮的用户消息里出现过。</p>
             <h3>链条</h3>
             <p>规则只在对话里 → 第一次压缩后变成摘要里的半句话 → 第二次压缩后没了。同时，每次请求背着 30k 用不到的工具和 6k 的目录说明，测试输出原样留在历史里。没有任何机制检查导出签名，所以违规也没被拦下。</p>
+            <p><strong>把修复写成验收条件</strong>　保留同一迁移输入，在压缩前、压缩后及切换子目录后各检查一次实际请求。要求公开接口约束仍可见，并以独立兼容测试验证代码。若请求里有规则却仍然破坏接口，就转查执行限制和验收程序。</p>
           </article>
           <article class="lesson-brief">
             <span class="label-mono">ROOT CAUSE</span>

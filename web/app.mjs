@@ -193,6 +193,12 @@ function updateResumeLinks(readLesson) {
   for (const link of resumeLinks) {
     const order = link.dataset.scope ? link.dataset.scope.split(" ") : studyOrder;
     const index = order.indexOf(last);
+    if (link.hasAttribute("data-intro") && index < 0) {
+      const step = get("primer", {})?.step;
+      link.href = "/start.html" + (step ? "#" + encodeURIComponent(step) : "");
+      link.textContent = step ? "继续算例" : "从算例开始";
+      continue;
+    }
     let target = index < 0 ? order[0] : last;
     let label = index < 0 ? (link.dataset.scope ? "开始本模块" : "开始学习") : "继续学习";
     if (readLesson(target).done) {
@@ -232,7 +238,7 @@ if (collections.length) {
 window.addEventListener("storage", refreshStudy);
 window.addEventListener("pageshow", event => { if (event.persisted) refreshStudy(); });
 
-if (lessonId) setupLessonReader(record, writeLesson);
+if (lessonId) setupLessonReader(record, writeLesson, get, set);
 setupReview({ get, set });
 
 for (const button of selectAll("[data-copy]")) {
@@ -332,7 +338,7 @@ async function renderSearch() {
     const score = words.reduce((sum, word) => sum + (lesson.searchName.includes(word) ? 4 : lesson.searchBody.includes(word) ? 1 : -100), 0);
     return { lesson, score };
   }).filter(hit => hit.score > 0).sort((a, b) => b.score - a.score);
-  searchStatus.textContent = matches.length ? `找到 ${matches.length} 篇课文` : "没有找到匹配的课文。";
+  searchStatus.textContent = matches.length ? `找到 ${matches.length} 条结果` : "没有找到匹配的内容。";
   for (const { lesson } of matches.slice(0, 14)) {
     let section, offset = lesson.searchBody.indexOf(words[0]);
     if (!words.every(word => lesson.searchName.includes(word)) && lesson.sections?.length) {

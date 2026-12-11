@@ -82,18 +82,18 @@ const truncLab = {
       const x = bx(u.n) - GAP / 2;
       return `<path d="M${xy(x)} ${Y0 + 2 + j * 12} V${Y1}" class="${j === 1 ? "lab-fig-cut" : j === 0 ? "lab-fig-band" : "lab-fig-band is-mean"}"/>${text(x + 3, Y0 + 8 + j * 12, label, "lab-fig-note")}`;
     }).join("");
-    const beyond = r.rules.filter(u => u.n >= 48).map(u => u.name.split(" ")[0]).join("、");
+    const beyond = r.rules.filter(u => u.n > 48).map(u => u.name.split(" ")[0]).join("、");
     const sx = 452;
     const rows = r.rules.map((u, i) => `${text(sx, 60 + i * 58, u.name, "lab-fig-label")}${text(632, 60 + i * 58, `留 ${u.n.toLocaleString("en-US")} 个`, "lab-fig-value", "end")}${text(sx, 80 + i * 58, `其中尾部 ${u.tailCount >= 10000 ? (u.tailCount / 1e4).toFixed(1) + " 万" : u.tailCount} 个`, "lab-fig-note")}${text(632, 80 + i * 58, `尾部占 ${pct(u.tailShare)}`, u.tailShare > 0.01 ? "lab-fig-value is-accent" : "lab-fig-value", "end")}`).join("");
     const hit = 1 - (1 - r.tailAll) ** 500;
     const body = `${text(X0, 18, `${C.label} · T = ${T.toFixed(2)}`, "lab-fig-title")}${grid}${bars}${cuts}
       ${text(restX + BW * 1.2, Y1 + 16, "其余", "lab-fig-note", "middle")}${text(X0, Y1 + 16, "按概率排序的前 48 个 token", "lab-fig-note")}
-      ${beyond ? text(restX + BW * 2.4, 18, `${beyond} 截在第 48 名之后`, "lab-fig-note", "end") : ""}
+      ${beyond ? text(X0, 300, `${beyond} 保留的候选超过 48 个，超出部分计入“其余”。`, "lab-fig-note") : ""}
       ${text(sx, 30, "截断之后", "lab-fig-title")}${rows}
       ${text(sx, 238, `不截断：尾部质量 ${sci(r.tailAll)}`, "lab-fig-note")}${text(sx, 256, `500 token 内踩中尾部 ${pct(hit)}`, "lab-fig-note")}`;
     const [K, Pp, M] = r.rules;
     return {
-      type: "svg", svg: figure(640, 290, "按概率排序的 token 分布，以及 top-k、top-p、min-p 三种截断位置", body),
+      type: "svg", svg: figure(640, 314, "按概率排序的 token 分布，以及 top-k、top-p、min-p 三种截断位置", body),
       readout: `${K.name} 留 ${K.n} 个（尾部占 ${pct(K.tailShare)}）· ${Pp.name} 留 ${Pp.n.toLocaleString("en-US")} 个（尾部占 ${pct(Pp.tailShare)}）· ${M.name} 留 ${M.n} 个（尾部占 ${pct(M.tailShare)}）`,
       explanation: Pp.tailShare > 0.05
         ? `高温把头部的优势压平了，尾部总质量升到 ${pct(r.tailAll)}。top-p 为了凑够 ${pct(P, 0)} 的累计质量吃进了 ${Pp.tailCount.toLocaleString("en-US")} 个尾部 token，采样有 ${pct(Pp.tailShare)} 的概率落在尾部；min-p 的阈值跟着最大概率走，尾部进不来。`

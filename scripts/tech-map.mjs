@@ -5,7 +5,7 @@ const esc = value => String(value ?? "").replace(/[&<>"']/g, char =>
 
 // Direct prerequisites of each lesson. "~" marks a helpful but optional prerequisite.
 // Keep this in step with §4 of the roadmap.
-const prerequisites = {
+export const prerequisites = {
   "0.1": [], "0.2": [], "0.3": [], "0.4": ["0.3", "0.1"], "0.5": ["0.3"], "0.6": ["0.2", "~0.1"],
   "0.7": ["0.3", "~0.4"], "0.8": ["0.5", "0.4"], "0.9": ["0.4", "~0.7"],
   "1.0": ["0.2", "~0.1"], "1.1": ["1.0"], "1.2": ["1.0", "~1.3"], "1.3": ["5.1", "~0.1"], "1.4": ["1.3"], "1.5": ["5.1"],
@@ -31,10 +31,17 @@ const layers = [
   { label: "贯穿", modules: ["M5", "M9"] },
 ];
 
+const order = new Map(stages.flatMap(stage => stage.ids).map((id, index) => [id, index]));
 for (const lesson of lessons) {
   const list = prerequisites[lesson.id];
   if (!list) throw new Error(`技术地图缺少 ${lesson.id} 的前置课文`);
-  for (const ref of list) if (!lessonById.has(ref.replace("~", ""))) throw new Error(`${lesson.id} 的前置课文 ${ref} 不存在`);
+  for (const ref of list) {
+    const id = ref.replace("~", "");
+    if (!lessonById.has(id)) throw new Error(`${lesson.id} 的前置课文 ${ref} 不存在`);
+    if (!ref.startsWith("~") && order.get(id) >= order.get(lesson.id)) {
+      throw new Error(`请先安排前置课 ${id}，再学 ${lesson.id}`);
+    }
+  }
 }
 if (Object.keys(prerequisites).length !== lessons.length) throw new Error("技术地图里有路线图之外的课文");
 const placed = layers.flatMap(layer => layer.modules);
@@ -98,7 +105,7 @@ export function techMapSection({ labTitles = {} } = {}) {
     <header class="tech-map-heading">
       <div><h2 id="tech-map-title">技术地图</h2>
       <p>${lessons.length} 篇课文按技术栈从地基到应用分层排列。点选一篇课文，查看它依赖哪些课文、又通向哪里；切到"学习路线"，看每个阶段怎样穿过这张图。</p></div>
-      <dl class="tech-map-stats"><div><dt>已上线</dt><dd>${live}</dd></div><div><dt>规划中</dt><dd>${lessons.length - live}</dd></div><div><dt>总时长</dt><dd>${lessons.reduce((sum, lesson) => sum + lesson.hours, 0)}h</dd></div></dl>
+      <dl class="tech-map-stats"><div><dt>已上线</dt><dd>${live}</dd></div><div><dt>总时长</dt><dd>${lessons.reduce((sum, lesson) => sum + lesson.hours, 0)}h</dd></div></dl>
     </header>
     <div class="tech-map-toolbar" role="toolbar" aria-label="技术地图视图">
       <div class="map-modes" role="radiogroup" aria-label="视图">
@@ -106,10 +113,10 @@ export function techMapSection({ labTitles = {} } = {}) {
         <button type="button" role="radio" aria-checked="false" data-map-mode="route">学习路线</button>
       </div>
       <label class="map-filter"><input type="checkbox" data-map-filter="core"><span>只看核心课</span></label>
-      <div class="map-legend" aria-hidden="true"><span class="legend-live">已上线</span><span class="legend-planned">规划中</span><span class="legend-done">已学完</span></div>
+      <div class="map-legend" aria-hidden="true"><span class="legend-live">已上线</span>${live < lessons.length ? '<span class="legend-planned">规划中</span>' : ""}<span class="legend-done">已学完</span></div>
     </div>
     <div class="map-stages" data-map-stages hidden role="radiogroup" aria-label="学习阶段">${stages.map((stage, i) =>
-      `<button type="button" role="radio" aria-checked="${i === 1}" data-map-stage="${i}"><span>${esc(stage.label)}</span>${esc(stage.title)}</button>`).join("")}</div>
+      `<button type="button" role="radio" aria-checked="${i === 0}" data-map-stage="${i}"><span>${esc(stage.label)}</span>${esc(stage.title)}</button>`).join("")}</div>
     <div class="tech-map-body">
       <div class="map-canvas" data-map-canvas>
         <svg class="map-links" data-map-links aria-hidden="true"><defs>${["prereq", "next", "route"].map(kind =>

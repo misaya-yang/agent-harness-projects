@@ -119,6 +119,7 @@ export default {
   ],
   "3.1": [
     arxiv("Learning Transferable Visual Models From Natural Language Supervision（CLIP）", "2103.00020"),
+    arxiv("Sigmoid Loss for Language Image Pre-Training（SigLIP）", "2303.15343"),
     arxiv("Emerging Properties in Self-Supervised Vision Transformers（DINO）", "2104.14294"),
     arxiv("Masked Autoencoders Are Scalable Vision Learners（MAE）", "2111.06377"),
     arxiv("DINOv3", "2508.10104"),

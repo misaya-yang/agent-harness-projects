@@ -28,7 +28,19 @@ html:not(.dark) .learning-lab { --lab-grid: #e6e0d4; --lab-line: #cfc7b6; --lab-
   background-size: 18px 18px; background-position: 9px 9px;
 }
 .lab-scene svg { display: block; width: 100%; height: auto; overflow: visible; }
-.lab-cartesian text, .lab-cell-label { font: 11px var(--font-mono); fill: var(--muted); font-variant-numeric: tabular-nums; }
+.diagram-window { min-width: 0; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--muted) transparent; }
+.diagram-window svg { display: block; max-width: none; }
+.diagram-scale:not([hidden]) {
+  display: block; margin: 0 0 8px auto; padding: 5px 10px; line-height: 1.5;
+  background: var(--raised); border: 1px solid var(--line); border-radius: 9px;
+  font: 500 .83rem/1.6 var(--font-sans); color: var(--body); cursor: pointer;
+}
+.diagram-scale:hover, .diagram-scale[aria-expanded="true"] { color: var(--accent); }
+@media print {
+  .diagram-scale:not([hidden]) { display: none; }
+  .diagram-window svg { width: 100% !important; }
+}
+.lab-cartesian text, .lab-cell-label { font: 12px var(--font-mono); fill: var(--muted); font-variant-numeric: tabular-nums; }
 .lab-cell-label { font-size: 9px; }
 .lab-axis { fill: none; stroke: var(--lab-line); stroke-width: 1; }
 .lab-grid { fill: none; stroke: var(--lab-grid); stroke-width: 1; stroke-dasharray: 2 4; }
@@ -39,6 +51,10 @@ html:not(.dark) .learning-lab { --lab-grid: #e6e0d4; --lab-line: #cfc7b6; --lab-
 .lab-x-name { text-align: right; margin-top: 2px; }
 .lab-key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; }
 .lab-key span { display: inline-flex; align-items: center; gap: 7px; overflow-wrap: anywhere; }
+.lab-key strong:empty { display: none; }
+.lab-key strong { color: var(--ink); font: 520 .82rem var(--font-mono); }
+.lab-cartesian[tabindex] { cursor: crosshair; }
+.lab-cartesian[tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .lab-key i { flex: none; width: 16px; height: 4px; border-radius: 999px; background: var(--swatch); }
 .lab-caption { margin: 0; padding: 10px clamp(16px, 2.6vw, 26px) 0; background: var(--lab-stage); }
 .lab-panels { display: grid; gap: 20px; align-items: start; }

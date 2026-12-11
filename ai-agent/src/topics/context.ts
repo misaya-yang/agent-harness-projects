@@ -47,7 +47,7 @@ export function teachRecall(L: number, E: number, d: number, pos: number): numbe
 export function positionCalc(v: CalcValues): CalcResult {
   const L = v.len, E = v.eff, d = Math.round(v.dist), pos = v.pos / 100;
   const acc = teachRecall(L, E, d, pos), edge = teachRecall(L, E, d, 0), short = teachRecall(Math.min(L, E), E, d, pos);
-  const w = 520, h = 200, padL = 40, padR = 12, padT = 12, padB = 28;
+  const w = 520, h = 200, padL = 56, padR = 12, padT = 16, padB = 28;
   const x = (p: number) => padL + p * (w - padL - padR);
   const y = (a: number) => h - padB - a * (h - padB - padT);
   const curve = (len: number) => Array.from({ length: 41 }, (_, i) => i / 40).map((p) => `${fmt(x(p), 1)},${fmt(y(teachRecall(len, E, d, p)), 1)}`).join(" ");
@@ -180,7 +180,7 @@ export function sawSim(v: CalcValues): { series: number[]; total: number; events
 export function sawtoothCalc(v: CalcValues): CalcResult {
   const r = sawSim(v), N = Math.round(v.steps), strat = Math.round(v.strat);
   const names = ["不处理", "旧观察遮蔽", "摘要压缩", "遮蔽 + 摘要"];
-  const w = 520, h = 210, padL = 44, padR = 12, padT = 12, padB = 26, yMax = 210;
+  const w = 520, h = 210, padL = 56, padR = 12, padT = 16, padB = 26, yMax = 210;
   const x = (i: number) => padL + (i / Math.max(N - 1, 1)) * (w - padL - padR);
   const y = (c: number) => h - padB - (c / yMax) * (h - padB - padT);
   const pts = r.series.map((c, i) => `${fmt(x(i), 1)},${fmt(y(c), 1)}`).join(" ");

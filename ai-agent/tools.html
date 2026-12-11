@@ -55,13 +55,13 @@
     <div class="maxim-board" data-reveal>
         <div class="maxim-board-head"><span class="label-mono">九条心法</span><p>每章一句，先通读一遍。读到那一章时，它会在标题上方再出现一次，正文负责证明它。面试被问到这一块，可以先说这一句，再讲那一章的例子。</p></div>
         <ol class="maxim-list">
-          <li><a href="#anatomy"><span class="maxim-no">01</span><span class="maxim-text">模型只看得见名字、描述和 schema</span></a></li>
+          <li><a href="#anatomy"><span class="maxim-no">01</span><span class="maxim-text">把用途和边界写进工具定义</span></a></li>
           <li><a href="#design"><span class="maxim-no">02</span><span class="maxim-text">按意图合并，在宿主侧过滤</span></a></li>
           <li><a href="#schema"><span class="maxim-no">03</span><span class="maxim-text">schema 管结构，宿主管语义</span></a></li>
           <li><a href="#selection"><span class="maxim-no">04</span><span class="maxim-text">高频常驻，低频延迟加载</span></a></li>
           <li><a href="#execution"><span class="maxim-no">05</span><span class="maxim-text">进度按完成，历史按调用</span></a></li>
           <li><a href="#results"><span class="maxim-no">06</span><span class="maxim-text">长结果留在历史里，会反复占用输入预算</span></a></li>
-          <li><a href="#mcp"><span class="maxim-no">07</span><span class="maxim-text">换传输，凭据和授权一起换</span></a></li>
+          <li><a href="#mcp"><span class="maxim-no">07</span><span class="maxim-text">切换传输时重查身份、授权和协议版本</span></a></li>
           <li><a href="#security"><span class="maxim-no">08</span><span class="maxim-text">私密数据、不可信内容、对外通信，别凑齐</span></a></li>
           <li><a href="#practice"><span class="maxim-no">09</span><span class="maxim-text">分得清、身份清、凑不齐</span></a></li>
         </ol>
@@ -69,21 +69,22 @@
     </section>
 
     <section class="chapter shell" id="anatomy" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 01 · TOOL ANATOMY</span><p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">模型只看得见名字、描述和 schema</span></p><h2>模型总是选 search_docs，可用户要找的是代码。</h2><p class="lede">两个工具都叫 search，描述各只有一行，参数都叫 query。用户问“退款逻辑写在哪”，模型没有别的线索，只能靠这几十个字去猜。模型选工具时，到底能看到哪些东西？改哪一处最可能把它拉回 search_code？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 01 · TOOL ANATOMY</span><p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">把用途和边界写进工具定义</span></p><h2>模型总是选 search_docs，可用户要找的是代码。</h2><p class="lede">两个工具都叫 search，描述各只有一行，参数都叫 query。用户问“退款逻辑写在哪”，模型没有别的线索，只能靠这几十个字去猜。模型选工具时，到底能看到哪些东西？改哪一处最可能把它拉回 search_code？</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>模型看到的只是一段文本</h3>
             <p>一个工具定义有三部分：<strong>名字</strong>（name）、<strong>描述</strong>（description）和<strong>参数 schema</strong>（用 JSON Schema 写的 input_schema）。API 会把它们序列化进提示。Claude API 文档说明，传入 <code>tools</code> 时，API 会用工具定义和你的系统提示拼出一段专门的系统提示。OpenAI 文档的说法更直接：函数定义被注入系统消息，计入上下文长度，按输入 token 计费。</p>
-            <p>所以模型选工具，唯一的依据就是这段文字。它看不到工具的实现，也不知道哪个工具“更常用”。</p>
+            <p>用户问题、已有消息和工具定义都会影响选择。若实现细节没有放进请求，就别指望模型从函数名推断出工具究竟会搜哪些库、返回哪种证据。</p>
             <h3>描述是最重要的一环</h3>
             <p>Claude 的工具文档把“写极其详细的描述”列为影响工具表现的首要因素。描述要写清工具做什么、什么时候用、什么时候不该用、每个参数的含义、返回什么、有什么限制，并建议每个工具至少写三四句。参数名也要无歧义：Anthropic 的工具设计文章举的例子是用 <code>user_id</code>，而不是 <code>user</code>。</p>
             <h3>tool_choice：要不要强制调用</h3>
-            <p>Claude 的 <code>tool_choice</code> 有四种取值：<code>auto</code>（模型自己决定，默认）、<code>any</code>（必须调用某个工具）、<code>tool</code>（必须调用指定工具）、<code>none</code>（不调用）。OpenAI 对应的是 <code>auto</code>、<code>required</code>、指定函数、<code>allowed_tools</code> 与 <code>none</code>。强制调用会跳过工具前的说明文字；Claude 文档还提到，部分模型和 thinking 设置不支持强制调用，这时用 <code>auto</code> 配合严格模式（strict）。</p>
+            <p>Claude 的 <code>tool_choice</code> 有四种取值：<code>auto</code>（模型自己决定，默认）、<code>any</code>（必须调用某个工具）、<code>tool</code>（必须调用指定工具）、<code>none</code>（不调用）。OpenAI 对应的是 <code>auto</code>、<code>required</code>、指定函数、<code>allowed_tools</code> 与 <code>none</code>。强制调用在一些模式下会省略调用前的说明。若模型或 thinking 设置不支持强制调用，<code>auto</code> 仍可能不选工具。严格模式只约束已选工具的参数，业务上必须完成的查询应由宿主核对。</p>
+            <p><strong>把描述写到能做选择</strong>　给 <code>search_docs</code> 写“查面向用户的现行政策，返回条款和生效日”，给 <code>search_code</code> 写“查仓库实现，返回符号、版本和片段”。再问“页面承诺三天到账，代码在哪判断超期”。这一次应当允许两种工具接力，不能硬把所有题都标成单选。</p>
           </article>
           <article class="lesson-brief">
             <span class="label-mono">INCIDENT</span>
             <h3>为什么偏偏选 search_docs</h3>
-            <p>两个描述都只说了“搜索”。“退款逻辑写在哪”这句话，既可以理解为查文档，也可以理解为查代码。模型在两个几乎等价的选项里挑了排在前面的那个。问题不在模型，而在定义没有给出区分的依据。</p>
+            <p>两个描述都只说了“搜索”。“退款逻辑写在哪”这句话，既可以理解为查文档，也可以理解为查代码。这次选中了排在前面的工具。交换清单顺序再跑一遍，然后只改描述，才能区分位置影响和定义含糊。</p>
             <p class="lesson-result"><strong>修法：</strong>补“何时使用”与“不要用于”，写明返回格式，或者干脆合并成一个带 scope 参数的 search。</p>
           </article>
         </div>
@@ -135,6 +136,7 @@
             <h3>六条原则</h3>
             <p><strong>按用户意图建模。</strong>工具对应“找到退款代码”这样的意图，而不是“列目录”这样的底层操作。<strong>合并。</strong>经常连着用的几步合成一个工具；Claude 文档也建议把 <code>create_pr</code>、<code>review_pr</code>、<code>merge_pr</code> 这类操作合成一个带 action 参数的工具。<strong>返回高信号内容。</strong>返回名字、类型、路径，而不是 UUID 和 MIME 类型；可以提供 <code>response_format</code>（concise / detailed）让模型自己选详略，文章里的 Slack 例子中，concise 只用了约三分之一的 token。<strong>默认省 token。</strong>分页、范围、过滤、截断都要有合理的默认值；文章提到 Claude Code 默认把工具响应限制在 25,000 token。<strong>错误信息可操作。</strong>说清怎么改，而不是只给错误码。<strong>命名空间。</strong>按服务和资源加前缀，例如 <code>asana_projects_search</code>。</p>
             <p>《Building effective agents》还提到防呆（poka-yoke）：调整参数设计，让模型更难犯错。SWE-bench 的实践里，Agent 离开根目录后频繁用错相对路径，改成要求绝对路径后，这类错误就消失了。</p>
+            <p><strong>合并读取时保留缺口</strong>　一个检索接口可以先在两万行里筛出函数声明，只交回路径和上下文。若索引只覆盖主分支，结果要说明版本。否则“没找到本次新增的函数”看起来和“这个函数不存在”一模一样。</p>
           </article>
           <article class="lesson-brief">
             <span class="label-mono">TRADE-OFF</span>
@@ -185,25 +187,26 @@
     </div></section>
 
     <section class="chapter shell" id="schema" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · SCHEMA &amp; VALIDATION</span><p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">schema 管结构，宿主管语义</span></p><h2>模型传来了 "date": "下周三"，后端直接返回 500。</h2><p class="lede">schema 里写的是 <code>type: string</code>，所以“下周三”完全合法。后端期望的却是 2026-12-02 这样的日期，解析失败后抛出异常，模型只看到一句 Internal Server Error。打开严格模式（strict）以后，这个错误会消失吗？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · SCHEMA &amp; VALIDATION</span><p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">schema 管结构，宿主管语义</span></p><h2>模型传来了 "date": "下周三"，后端直接返回 500。</h2><p class="lede">字符串 <code>“下周三”</code> 通过了类型校验，后端却在解析日期时失败。把接口拆开看，模型负责给出参数，运行时负责解释业务时间并核对权限。只打开严格模式，解决的是第一段。</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>JSON Schema 能约束到哪一步</h3>
             <p>JSON Schema 可以约束类型（type）、枚举（enum）、格式（format，如 date、email）、正则（pattern）、取值范围（minimum / maximum）、必填字段（required），以及是否允许额外字段（additionalProperties）。有一个细节容易被忽略：按 JSON Schema 官方教程的说法，<code>format</code> 默认只是注解，不参与校验，除非校验器显式开启格式断言。只写 <code>"format": "date"</code>，很多校验器照样会放行“下周三”。</p>
             <h3>严格模式保证的是“合 schema”</h3>
-            <p>Claude 的严格工具调用（<code>strict: true</code>）用受语法约束的采样，保证工具输入符合你写的 schema，工具名也一定有效；它支持的是 JSON Schema 的一个子集，具体限制以文档为准。OpenAI 的严格模式要求每个对象设 <code>additionalProperties: false</code>，并把所有字段列入 <code>required</code>，可选字段用 null 类型表达。</p>
-            <p>两者保证的都是<strong>结构合法</strong>，不是<strong>语义正确</strong>。“2026-02-30”、一个已经过去的日期、工作区外的路径、一个不存在的订单号，都能通过 schema。这些检查只能放在宿主侧的校验层。</p>
+            <p>约束采样保证的是<strong>模型返回值符合已声明的结构</strong>。实际可用的 schema 子集随供应商而异。OpenAI 严格模式对对象要求 <code>additionalProperties: false</code>，所有字段列在 <code>required</code> 中，允许省略的语义可用可空类型表达。会议室预订服务还要按所在地时区解释日期、检查人数、空档和用户的预订权限。参数有效与操作获准分别记录错误，模型才能知道能否修正。</p>
+            <p>若只要求四位年、两位月和两位日，<code>2026-02-30</code> 也符合这个形状。日历合法性需要日期校验，房间是否刚被别人占用则要在提交时查询并锁定时段。</p>
             <h3>错误信息就是给模型的提示词</h3>
-            <p>校验失败时，按 MCP 规范，应该返回一个 <code>isError: true</code> 的工具执行结果，而不是协议错误，这样模型能读到原因并自我修正。规范给的例子是“出发日期必须在未来，当前日期是……”。好的错误信息包含五样东西：哪个字段、收到了什么、期望什么、一个示例，以及获取正确值的办法。</p>
+            <p>MCP 中，已识别工具的参数校验失败时，宜返回一个 <code>isError: true</code> 的工具执行结果，而不是协议错误，这样模型能读到原因并自我修正。规范给的例子是“出发日期必须在未来，当前日期是……”。好的错误信息包含五样东西：哪个字段、收到了什么、期望什么、一个示例，以及获取正确值的办法。</p>
+            <p><strong>拿三个输入试一下</strong>　“下周三”要先确定业务时区和参考日期。<code>2026-13-01</code> 会得到无效日期，直接调用 <code>toISOString()</code> 反而会抛异常。<code>2026-02-30</code> 可能被日期库顺延到三月，转回标准日期再比较，能把这种悄悄的改动抓出来。</p>
           </article>
           <article class="lesson-brief">
             <span class="label-mono">WHY 500</span>
-            <h3>500 把可修复的错误变成了不可修复的</h3>
+            <h3>500 隐藏了模型可以修正的字段</h3>
             <p>后端把参数解析异常当成服务端故障。harness 看到 500，可能按传输错误去重试（见 <a href="/harness#errors">Harness 专题 · 错误与重试</a>）。可这个请求重试一百次也不会成功，因为错的是参数，不是网络。</p>
           </article>
         </div>
         <figure class="sketch" data-reveal>
-          <figcaption><span class="label-mono">SKETCH</span>语义校验：每条错误都告诉模型怎么改。</figcaption>
+          <figcaption><span class="label-mono">SKETCH</span>会议室预订的部分校验。today 是按业务时区算出的日期，下例假设已完成对象结构校验，人数和时段冲突还需另查。</figcaption>
           <pre class="code-sketch"><code><span class="k">const</span> ROOMS = [<span class="s">"A1"</span>, <span class="s">"A2"</span>, <span class="s">"B1"</span>];
 
 <span class="k">function</span> checkBooking(x: Record&lt;<span class="n">string</span>, unknown&gt;, today: <span class="n">string</span>): { ok: <span class="n">true</span> } | { ok: <span class="n">false</span>; hint: <span class="n">string</span> } {
@@ -213,18 +216,18 @@
   <span class="k">const</span> d = x.date;
   <span class="k">if</span> (<span class="k">typeof</span> d !== <span class="s">"string"</span> || !<span class="s">/^\d{4}-\d{2}-\d{2}$/</span>.test(d))
     errs.push(<span class="s">`date 收到 ${</span>JSON.stringify(d)<span class="s">}，需要 YYYY-MM-DD。今天是 ${</span>today<span class="s">}，相对日期请先换算`</span>);
-  <span class="k">else if</span> (<span class="k">new</span> Date(d + <span class="s">"T00:00:00Z"</span>).toISOString().slice(<span class="n">0</span>, <span class="n">10</span>) !== d)      <span class="c">// 拦住 2026-02-30</span>
+  <span class="k">else if</span> (<span class="k">new</span> Date(d + <span class="s">"T00:00:00Z"</span>).toJSON()?.slice(<span class="n">0</span>, <span class="n">10</span>) !== d)      <span class="c">// 拦住 2026-02-30</span>
     errs.push(<span class="s">`date ${</span>d<span class="s">} 不是有效日期`</span>);
   <span class="k">else if</span> (d &lt; today) errs.push(<span class="s">`date ${</span>d<span class="s">} 已经过去；最早可订 ${</span>today<span class="s">}`</span>);
   <span class="k">if</span> (!ROOMS.includes(x.room <span class="k">as</span> <span class="n">string</span>))
     errs.push(<span class="s">`room 收到 ${</span>JSON.stringify(x.room)<span class="s">}，可选值 ${</span>ROOMS.join(<span class="s">" / "</span>)<span class="s">}`</span>);
   <span class="k">return</span> errs.length ? { ok: <span class="n">false</span>, hint: errs.join(<span class="s">"\n"</span>) } : { ok: <span class="n">true</span> };
 }
-<span class="c">// 失败时返回 { isError: true, content: hint }，交回模型；不要抛成 500</span></code></pre>
+<span class="c">// 把提示放进 MCP 的 content: [{ type: "text", text: hint }]，同时设 isError: true</span></code></pre>
         </figure>
         <p class="topic-note predict"><strong>先猜：</strong>四种错误信息里，哪一种能让模型下一次调用就把“下周三”改成正确的日期？</p>
         <div class="machine" id="tl-repair" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>错误信息与修复</strong></span><span class="label-mono" data-status>选择一种错误信息</span></div><div class="machine-body atlas-layout"><div class="atlas-choices"><button class="layer-row" type="button" data-key="e500" aria-pressed="false">500 Internal Server Error</button><button class="layer-row" type="button" data-key="invalid" aria-pressed="false">Invalid arguments</button><button class="layer-row" type="button" data-key="schema" aria-pressed="false">date: must match format "date"</button><button class="layer-row" type="button" data-key="hint" aria-pressed="false">字段 + 收到值 + 期望 + 示例 + 换算依据</button></div><div class="atlas-detail" data-detail><span class="label-mono">NEXT CALL</span><h3>点一种错误信息</h3><p>调用是 <code>{"date": "下周三", "room": "A3"}</code>，今天是 2026-11-28。看模型下一步大概会怎么做。</p></div></div></div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>打开 strict 以后，“下周三”的错误会消失吗？</p><p><strong>答案：</strong>schema 只写了 <code>type: string</code> 时不会，因为“下周三”本来就符合 schema。给字段加上 pattern 或 format 能把约束交给模型的采样过程，但各家严格模式支持哪些关键字要查文档；即便格式对了，“日期已过”“会议室不存在”这类语义问题还是要靠宿主侧的校验层，并且用可操作的错误信息交回模型。</p><p><strong>带走一句话：</strong>schema 保证结构合法，宿主侧校验保证语义正确；错误信息要写成模型能直接照着改的样子。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>打开 strict 以后，“下周三”的错误会消失吗？</p><p><strong>答案：</strong>schema 只写了 <code>type: string</code> 时不会，因为“下周三”本来就符合 schema。给字段加上 pattern 或 format 能把约束交给模型的采样过程，但各家严格模式支持哪些关键字要查文档；即便格式对了，“日期已过”“会议室不存在”这类语义问题还是要靠宿主侧的校验层，并且用可操作的错误信息交回模型。</p><p><strong>带走一句话：</strong>严格模式约束参数形状，宿主和业务服务核对语义与权限；错误信息要写成模型能直接照着改的样子。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/grok#tools">Grok · 结构化输出校验失败沿结果自纠</a><a href="/pi#tools">Pi · 截断响应整批不执行</a><a href="/harness#errors">Harness 专题 · 错误分三类</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · schema 与校验</summary><ul>
           <li><a href="https://json-schema.org/understanding-json-schema/reference/type#format">Understanding JSON Schema · Format：默认只是注解，不参与校验</a></li>
@@ -235,16 +238,18 @@
     </section>
 
     <section class="chapter band-edge" id="selection" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · SELECTION AT SCALE</span><p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">高频常驻，低频延迟加载</span></p><h2>接入 5 个 MCP 服务器、120 个工具之后，模型开始频繁选错。</h2><p class="lede">每个服务器单独测试都没问题。合在一起后，光工具定义就占了几万 token，名字相近的工具挤成一片：三个 search，两个 create_issue。把其中 90% 的工具改成按需加载，每次请求能省下多少 token？模型会不会因此找不到要用的工具？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · SELECTION AT SCALE</span><p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">高频常驻，低频延迟加载</span></p><h2>接入 5 个 MCP 服务器、120 个工具之后，模型开始频繁选错。</h2><p class="lede">工具按需加载可以只把少量签名交给模型。新的失败也会提前到“发现”这一步。模型可能知道该开工单，却搜不到那个低频的地区专用工具。要分别测正确工具能不能进候选、已经进候选时模型能不能选对。</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>工具多了，代价有两笔</h3>
             <p>第一笔是 token。Anthropic 介绍工具搜索时给过一个例子：5 个服务器、58 个工具，对话开始前就占了约 55k token。第二笔是选择准确率：可选项越多、越相似，选错的概率越高。同一篇文章报告，在他们的 MCP 评测上启用工具搜索后，Claude Opus 4 的准确率从 49% 提高到 74%，Opus 4.5 从 79.5% 提高到 88.1%。</p>
             <h3>四种应对</h3>
+            <p>假设 100 条测试里，发现阶段在 95 条中找到了正确工具，后续只有 80 条选对并执行。先把漏掉的 5 条拿去查索引、同义词和权限过滤，再用剩下的 15 条看描述、路由或参数。不分这两类，只看到 80% 总通过率，很容易反复改错一层。</p>
             <p><strong>按角色给静态子集。</strong>审查 Agent 只拿读取类工具，部署 Agent 只拿部署相关的工具。最简单，也最可预测。</p>
-            <p><strong>工具搜索与延迟加载</strong>（tool search / deferred loading）。把工具标记为延迟加载（Claude API 中是 <code>defer_loading: true</code>），完整定义就不进入初始上下文；模型先调用搜索工具，命中的工具定义再被加进来。前面那篇文章的例子里，token 从约 77k 降到约 8.7k，减少 85%。最常用的几个工具仍应常驻。</p>
+            <p><strong>工具搜索与延迟加载</strong>（tool search / deferred loading）。把工具标记为延迟加载（Claude API 中是 <code>defer_loading: true</code>），完整定义就不进入初始上下文；模型先调用搜索工具，命中的工具定义再被加进来。文中另一组示例从约 77k 降到约 8.7k。按这两个近似数计算，少了约 89%。作者另在正文概括为减少 85%，两者不能视为同一个精确比例。最常用的几个工具仍应常驻。</p>
             <p><strong>命名空间。</strong>MCP 规范指出，工具名只要求在单个服务器内唯一；聚合多个服务器的客户端应该自己消歧，比如加服务器前缀。</p>
             <p><strong>代码模式</strong>（code mode）。不把工具逐个暴露给模型，而是把它们包装成代码 API，让模型写一段代码调用。Cloudflare 把 MCP 工具转成 TypeScript API；Anthropic 的例子把 MCP 服务器呈现为文件系统里的代码模块，一个从 Google Drive 到 Salesforce 的流程，token 从约 15 万降到约 2,000。中间数据留在执行环境里，不经过模型。</p>
+            <p><strong>先看漏掉的是哪些题</strong>　若 95 次发现中有 80 次完成，后段通过率约为 84.2%。假设那 5 次漏掉的全是各地区的紧急停单工具，即使在平均账单上很划算，也要给这类任务保留确定入口。按损失分组，才能决定哪些低频工具值得常驻。</p>
           </article>
           <article class="lesson-brief">
             <span class="label-mono">CACHE</span>
@@ -292,21 +297,22 @@
     </div></section>
 
     <section class="chapter shell" id="execution" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 05 · EXECUTION</span><p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">进度按完成，历史按调用</span></p><h2>调用 B 比调用 A 先结束，结果被写进了错误的位置。</h2><p class="lede">模型一次发出 5 个调用：读 a.ts、全仓 grep、修改 a.ts、读 b.ts、跑测试。harness 全部并发执行，谁先完成就先写回。下一次请求里，模型先看到“测试通过”，再看到“文件已修改”，而那次测试跑的其实是旧代码。这 5 个调用里，哪些可以并行？结果应该按什么顺序写回？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 05 · EXECUTION</span><p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">进度按完成，历史按调用</span></p><h2>调用 B 比调用 A 先结束，结果被写进了错误的位置。</h2><p class="lede">模型在同一批次提出“读文件、改文件、跑测试”。结果都有可信的调用 ID，测试还是可能测了旧代码。先看调用在资源上有没有依赖，再定运行顺序，最后回到消息层核对结果配对。</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>能不能并行，看资源冲突</h3>
-            <p>两个调用碰到同一个资源，并且其中至少一个是写操作，就构成<strong>冲突</strong>，不能同时执行。读 a.ts 和改 a.ts 冲突；全仓 grep 读所有文件，所以和任何写操作都冲突；测试读整个工作区，也要等修改完成。两个只读调用之间永远不冲突。</p>
+            <p>给调用列出读写范围和前置条件。读 a.ts 与写 a.ts 要隔开，全仓搜索若覆盖 a.ts 也一样。验证修改的测试必须等写入完成，并且要记录被验证的版本。两个读调用只要不触发隐式写入、没有共享的限流或快照要求，就可以并行。</p>
             <p>最简单的调度是<strong>按冲突分段</strong>：按调用顺序往前扫，遇到与当前段冲突的调用就另起一段，段内并行，段与段之间串行。更精细的做法是建依赖图（DAG），每个调用只等它真正依赖的那几个。</p>
             <h3>完成顺序给界面，调用顺序给历史</h3>
-            <p>界面可以按完成顺序更新进度，用户能更早看到结果。写回历史时，结果一律按调用顺序排列，每条引用自己的调用 id。这样历史与执行时机无关，重放和缓存都是确定的。</p>
+            <p>界面可以先展示 B 已完成，规范历史仍用调用 ID 把 B 的结果归到 B。按调用顺序提交属于一种常见实现，可避免运行快慢改变消息顺序。目标 API 还可能要求一批结果连续出现。审查记录时同时看 ID、提交顺序和读取的资源版本，三个都对上才能解释“这一轮测了什么”。</p>
             <h3>超时、取消与并发上限</h3>
             <p>每个工具要有超时，超时后返回部分输出和一条说明；并发数要有上限，既保护机器，也避免撞上下游服务的限流。MCP 规范在安全建议里也要求客户端为工具调用设置超时。取消信号的传递方式见 <a href="/harness#steering">Harness 专题 · 插话与中断</a>。</p>
+            <p><strong>超时后资源还可能被占用</strong>　写文件 A 等了 5 秒超时，底层进程到第 8 秒才退出。若第 6 秒启动验证，依然可能读到半成品。下面的 <code>safeToStart</code> 要同时检查依赖结果和资源是否已释放。仅让 Promise 提前返回不会终止底层工作。</p>
           </article>
           <article class="lesson-brief">
             <span class="label-mono">PROVIDER</span>
             <h3>API 不替你决定执行顺序</h3>
-            <p>Claude 的并行工具文档写得很明确：一轮里的多个 <code>tool_use</code> 怎么执行由你决定，可以并发、按出现顺序串行，也可以混合；独立的只读操作通常可以并行，有副作用、共享状态或顺序要求的更适合串行。每个调用都要有一个 <code>tool_result</code>，全部放在同一条用户消息里。</p>
+            <p>Claude 的并行工具文档写得很明确：一轮里的多个 <code>tool_use</code> 怎么执行由你决定，可以并发、按出现顺序串行，也可以混合；独立的只读操作通常可以并行，有副作用、共享状态或顺序要求的更适合串行。每个调用的首个 <code>tool_result</code> 都放在下一条用户消息的文本之前。支持异步工具的入口还可以先交进行中状态，最终输出在后续消息里按 ID 补齐。</p>
             <p>也可以直接关掉并行：Claude 在 <code>tool_choice</code> 里设 <code>disable_parallel_tool_use: true</code>，OpenAI 设 <code>parallel_tool_calls: false</code>。代价是更多往返。通常更好的做法是让模型并行提出调用，由 harness 按冲突安排执行。</p>
           </article>
         </div>
@@ -325,12 +331,21 @@
 
 <span class="k">async function</span> runBatch(calls: Call[], limit = <span class="n">4</span>): Promise&lt;Result[]&gt; {
   <span class="k">const</span> results = <span class="k">new</span> Array&lt;Result&gt;(calls.length);
+  <span class="k">if</span> (!Number.isInteger(limit) || limit &lt; 1) throw new RangeError("limit");
   <span class="k">for</span> (<span class="k">const</span> seg <span class="k">of</span> segment(calls)) {
     <span class="k">let</span> next = <span class="n">0</span>;
     <span class="k">const</span> worker = <span class="k">async</span> () =&gt; {
       <span class="k">while</span> (next &lt; seg.length) {
         <span class="k">const</span> i = seg[next++];
-        results[i] = <span class="k">await</span> withTimeout(run(calls[i]), calls[i].timeoutMs ?? <span class="n">120_000</span>);
+        <span class="k">if</span> (!safeToStart(calls[i], results)) {
+          results[i] = skipped(calls[i]); <span class="c">// 前置失败或冲突资源仍在使用</span>
+          continue;
+        }
+        <span class="k">try</span> {
+          results[i] = <span class="k">await</span> withTimeout(run(calls[i]), calls[i].timeoutMs ?? <span class="n">120_000</span>);
+        } <span class="k">catch</span> (err) {
+          results[i] = describeFailure(calls[i], err);  <span class="c">// 断线时保留“效果未知”</span>
+        }
         emitProgress(calls[i].id);                         <span class="c">// 界面按完成顺序</span>
       }
     };
@@ -364,7 +379,7 @@
             </div>
           </div>
         </div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>默认参数下，全部并行比按冲突分段快 1.3 秒。为什么还要分段？</p><p><strong>答案：</strong>全部并行时，edit_file 和读 a.ts、全仓 grep 同时执行，读到的内容可能是旧的，也可能只写了一半；并发上限放到 5 时，测试甚至会在修改完成前开始，结果对应的不是新代码。模型拿着这样的结果做下一步判断，错误会一路传下去。整次运行由 8 秒的测试主导，分段只多花了 1.3 秒。</p><p><strong>带走一句话：</strong>只读调用尽量并行，写操作按资源串行；完成顺序用来显示进度，写回历史一律按调用顺序。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>默认参数下，全部并行比按冲突分段快 1.3 秒。为什么还要分段？</p><p><strong>答案：</strong>全部并行时，edit_file 和读 a.ts、全仓 grep 同时执行，读到的内容可能是旧的，也可能只写了一半；并发上限放到 5 时，测试甚至会在修改完成前开始，结果对应的不是新代码。模型拿着这样的结果做下一步判断，错误会一路传下去。整次运行由 8 秒的测试主导，分段只多花了 1.3 秒。</p><p><strong>带走一句话：</strong>只读调用尽量并行，写操作按资源串行；完成顺序用来显示进度，写回用 ID 配对，按所接协议组织批次。本例另按调用顺序排列。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/pi#tools">Pi · 并行进度与源序提交</a><a href="/grok#tools">Grok · 同路径写入的批内互斥</a><a href="/hermes#tools">Hermes · 按资源冲突分段</a><a href="/harness#steering">Harness 专题 · 取消信号</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 并行与调度</summary><ul>
           <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use">Claude API 文档 · Parallel tool use：执行顺序由调用方决定、结果放在同一条消息</a></li>
@@ -374,14 +389,15 @@
     </section>
 
     <section class="chapter band-deep" id="results" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 06 · RESULT SHAPING</span><p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">长结果留在历史里，会反复占用输入预算</span></p><h2>一次 grep 返回了 8 万 token，把上下文挤掉了一半。</h2><p class="lede">grep 没有出错，它找到了 3,200 处匹配，每处都如实返回。这 8 万 token 进入历史之后，之后每一步都要重新付一遍费，可模型真正需要的也许只是其中一行。原样返回、截断、分页、写入文件，哪一种丢的信息最少，哪一种最便宜？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 06 · RESULT SHAPING</span><p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">长结果留在历史里，会反复占用输入预算</span></p><h2>一次 grep 返回了 8 万 token，把上下文挤掉了一半。</h2><p class="lede">3,200 行找到的是事实，告诉模型多少行是另一个决定。给结果保留总数、范围、一个预览和明确的取回方式，模型才能区分“只找到十条”和“先给你看十条”。</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
-            <h3>结果的真实成本是“注入量 × 剩余步数”</h3>
-            <p>一份结果只要留在历史里，后面的每次请求都会把它再发一遍。在第 10 步注入 8 万 token，如果还有 20 步，这份结果一共会被计费 21 次，约 168 万 token。缓存能打折，但打折的前提是这段前缀不再变化。</p>
+            <h3>先算一个结果会被后续请求读几遍</h3>
+            <p>如果 8 万个 token 的结果在接下来的 20 次模型请求都保留，累计就有 160 万个输入 token。计算只从第一次把结果发给模型时开始。上下文占用、实际收费和新计算量要分开记，命中的缓存可以降低其中的费用。</p>
             <h3>五种处理方式</h3>
             <p><strong>头尾截断加说明。</strong>保留开头和结尾，中间写明“省略了 2,840 行，可用 offset 或更精确的 pattern 继续”。说明最关键：没有它，模型不知道还有内容。<strong>游标分页</strong>（cursor pagination）。返回第一页和 <code>next_cursor</code>，模型需要时再翻；MCP 的 <code>tools/list</code> 就用游标分页。<strong>摘要。</strong>再调一次模型做摘要，适合日志；代价是多一次调用，而且会丢掉精确的行号和原文。<strong>落盘并返回句柄。</strong>全文写进文件，只返回路径、统计和前 20 行预览，模型需要时再 grep 或按行读取。Manus 的经验是让压缩可以还原：留下 URL 或路径，内容随时能取回。<strong>结构化结果。</strong>MCP 的结果可以同时带 <code>structuredContent</code> 和一段文本，规范建议为了兼容也提供序列化后的文本。</p>
             <p>错误也是内容：失败的结果同样要截断、同样要写明下一步怎么做。</p>
+            <p><strong>先比较要回答的问题</strong>　问“共有几处”时，宿主扫描计数即可。问“哪一处改了退款单位”需要对照前后文，返回命中数、位置和相邻行。两种问题面对同一份 3,200 行结果，合适的回执大小截然不同。</p>
           </article>
           <article class="lesson-brief">
             <span class="label-mono">DEFAULTS</span>
@@ -390,9 +406,9 @@
           </article>
         </div>
         <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol>
-          <li>3,200 行，每行约 25 token：全部返回是 80,000 token。后面还有 20 步，原样返回共计费 80k × 20 = 160 万 token（不算本次）。</li>
+          <li>3,200 行，每行约 25 token：全部返回是 80,000 token。后面还有 20 步，原样保留共发送 80k × 20 = 160 万输入 token，费用另看缓存与计价。</li>
           <li>头尾截断到 8k（头 70%、尾 30%）：注入约 8.1k，20 步重付约 16.2 万。需要的那一行在 70% 处，落在被省略的中间段；说明里写了 offset，多一次往返取回约 2k，这 2k 之后也要重付，总计约 20 万。</li>
-          <li>分页，每页 8k：第一页看不到 70% 处的那一行，要再翻 7 页。翻过的每一页都留在历史里，总量回到约 122 万。分页要配合过滤，而不是让模型从头翻到尾。</li>
+          <li>分页每页 8k，目标按从零开始的偏移 56,000 计，正好在第 8 页开头。实验把追取的 7 页统一算进余下 19 步，得到 8,030 × 20 + 56,000 × 19 = 1,224,600。若每次只翻一页且总共仍是 20 步，各页实际保留 19 至 13 步，合计约 105.7 万。分页要配合过滤，而不是让模型从头翻到尾。</li>
           <li>落盘加预览：只注入约 580 token，20 步约 1.2 万；再 grep 一次文件取回目标行（约 300 token），总计约 1.7 万。</li>
         </ol></div>
         <figure class="sketch" data-reveal>
@@ -438,7 +454,7 @@
             </div>
           </div>
         </div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>落盘加预览最省 token，为什么不对所有结果都这样处理？</p><p><strong>答案：</strong>每次落盘都意味着模型可能要多一轮往返才能看到内容；对几百 token 的小结果，这一轮请求比结果本身贵得多。落盘还要求 Agent 有读文件的工具，敏感输出写进磁盘也要考虑保留期限。按大小分级处理更合理：小的原样返回，中等的截断加说明，大的落盘。</p><p><strong>带走一句话：</strong>结果留在历史里就会每步重付；按大小分级处理，并且始终告诉模型省略了什么、怎样取回。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>落盘加预览最省 token，为什么不对所有结果都这样处理？</p><p><strong>答案：</strong>每次落盘都意味着模型可能要多一轮往返才能看到内容；对几百 token 的小结果，这一轮请求比结果本身贵得多。落盘还要求 Agent 有读文件的工具，敏感输出写进磁盘也要考虑保留期限。按大小分级处理更合理：小的原样返回，中等的截断加说明，大的落盘。</p><p><strong>带走一句话：</strong>保留的结果会在后续输入中反复出现；按大小分级处理，并且始终告诉模型省略了什么、怎样取回。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/hermes#tools">Hermes · 大结果保留预览并溢写</a><a href="/pi#compaction">Pi · 压缩时截取工具结果</a><a href="/context#retrieval">上下文专题 · 旧输出遮蔽</a><a href="/context#compaction">上下文专题 · 压缩</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 结果回注</summary><ul>
           <li><a href="https://www.anthropic.com/engineering/writing-tools-for-agents">Anthropic · Writing effective tools for agents：分页、截断与 25,000 token 默认上限</a></li>
@@ -448,17 +464,19 @@
     </div></section>
 
     <section class="chapter shell" id="mcp" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 07 · MODEL CONTEXT PROTOCOL</span><p class="chapter-maxim"><span class="maxim-no">心法 07</span><span class="maxim-text">换传输，凭据和授权一起换</span></p><h2>一个 MCP 工具在 IDE 里好好的，部署到服务器上就调不通。</h2><p class="lede">在 IDE 里，这个 MCP 服务器作为子进程启动，用的是你本机的环境变量和凭据。部署之后，它变成了一个远程 HTTP 端点，请求从另一台机器发来。工具代码一行没改，变的是传输方式、身份，可能还有协议版本。从 stdio 换成 HTTP 之后，工具要用的凭据应该从哪里来？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 07 · MODEL CONTEXT PROTOCOL</span><p class="chapter-maxim"><span class="maxim-no">心法 07</span><span class="maxim-text">切换传输时重查身份、授权和协议版本</span></p><h2>一个 MCP 工具在 IDE 里好好的，部署到服务器上就调不通。</h2><p class="lede">IDE 通过 stdio 启动本机进程，工具自然能读到这个进程的环境。远程 HTTP 服务有自己的进程、存储和身份。排除协议连接问题之后，要对照本机和远端实际使用的用户、租户、凭据来源与数据地址。</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>三个角色，三类能力</h3>
             <p>MCP（Model Context Protocol）用 JSON-RPC 2.0 消息连接三个角色：<strong>宿主</strong>（host，发起连接的 LLM 应用）、<strong>客户端</strong>（client，宿主里负责连接某个服务器的组件）和<strong>服务器</strong>（server，提供能力的服务）。服务器可以提供三类能力：<strong>工具</strong>（tools，由模型决定调用）、<strong>资源</strong>（resources，供用户或模型使用的上下文数据）和<strong>提示</strong>（prompts，供用户选用的模板）。客户端一侧也能提供能力，例如 elicitation（替服务器向用户索取信息）；2026-07-28 版把 sampling 和 roots 标为弃用。</p>
             <h3>两种标准传输</h3>
-            <p><strong>stdio：</strong>客户端把服务器作为子进程启动，按行在 stdin / stdout 上收发 JSON-RPC，stderr 只用来写日志。服务器不能往 stdout 写任何非 MCP 消息。规范建议 stdio 实现<em>不要</em>走 OAuth，而是从环境里取凭据。<strong>Streamable HTTP：</strong>每条消息都是发往同一个端点的 POST，回复是一个 JSON 对象，或者一个只属于这次请求的 SSE 流。HTTP 传输上的授权按 OAuth 2.1 进行。</p>
+            <p><strong>stdio：</strong>客户端把服务器作为子进程启动，按行在 stdin / stdout 上收发 JSON-RPC，stderr 只用来写日志。服务器不能往 stdout 写任何非 MCP 消息。规范建议 stdio 实现<em>不要</em>走 OAuth，而是从环境里取凭据。<strong>Streamable HTTP：</strong>每条消息都是发往同一个端点的 POST，回复是一个 JSON 对象，或者一个只属于这次请求的 SSE 流。若 HTTP 服务采用 MCP 的授权框架，受保护资源按 OAuth 2.1 的规则接入。</p>
             <h3>2026-07-28 版：没有握手，每个请求自带元数据</h3>
-            <p>这一版把 MCP 改成了无状态协议：每个请求都在 <code>_meta</code> 里带上协议版本和客户端能力，服务器逐个请求独立处理，不能依赖“之前在同一连接上说过什么”。服务器必须实现 <code>server/discover</code>，客户端可以先调用它，了解服务器支持的版本和能力；版本不支持时，服务器返回 <code>UnsupportedProtocolVersionError</code>（-32022），并列出自己支持的版本。2025-11-25 及更早的版本靠 <code>initialize</code> 握手建立会话，规范称之为 legacy。新版客户端连旧版服务器会失败，同时支持两代的客户端要先探测、再回退。</p>
+            <p>这一版把 MCP 改成了无状态协议：每个请求都在 <code>_meta</code> 里带上协议版本和客户端能力，服务器逐个请求独立处理，不能依赖“之前在同一连接上说过什么”。服务器必须实现 <code>server/discover</code>，客户端可以先调用它，了解服务器支持的版本和能力；版本不支持时，服务器返回 <code>UnsupportedProtocolVersionError</code>（-32022），并列出自己支持的版本。2025-11-25 及更早的版本靠 <code>initialize</code> 握手建立会话，规范称之为 legacy。只实现新版的客户端无法直接使用只支持旧握手的服务。双版本客户端要区分旧服务与新版版本不匹配，后者优先尝试双方都支持的新版协议。</p>
             <h3>授权</h3>
-            <p>HTTP 上，MCP 服务器是 OAuth 2.1 的资源服务器。没有令牌时返回 401，在 <code>WWW-Authenticate</code> 头里给出受保护资源元数据（RFC 9728）的地址；客户端据此找到授权服务器，带 PKCE 和 <code>resource</code> 参数（RFC 8707）申请令牌，把令牌绑定到这一个服务器。服务器必须校验令牌确实是签发给自己的，并且不得把收到的令牌转发给下游服务。</p>
+            <p>远程调用要沿途核对两段身份。客户端对 MCP 服务证明自己是谁，MCP 服务再用适合目标 API 的身份访问数据。能列出工具通常只证明第一段连接成功，此时仍可能在第二段返回 403，或用错服务身份查到一个空租户。</p>
+            <p>在受保护的 HTTP 接口上，MCP 服务器充当 OAuth 2.1 资源服务器。一种常见的发现流程是收到 401 后，从 <code>WWW-Authenticate</code> 头中取得受保护资源元数据（RFC 9728）的地址；客户端据此找到授权服务器，带 PKCE 和 <code>resource</code> 参数（RFC 8707）申请令牌，把令牌绑定到这一个服务器。服务器必须校验令牌确实是签发给自己的，并且不得把收到的令牌转发给下游服务。</p>
+            <p><strong>从一条没有数据的请求往回走</strong>　先核对协商版本和当前身份能否发现目标工具，再用一条已授权、结果已知的记录调用它。若返回结构正常却是空集，核对下游租户。若服务器明确报工具不可用，则查工具列表与调用之间是否发生了授权或版本变化。排障记录只留身份引用，避免打印令牌。</p>
           </article>
           <article class="lesson-brief">
             <span class="label-mono">DIAGNOSIS</span>
@@ -492,7 +510,7 @@ createInterface({ input: process.stdin }).on(<span class="s">"line"</span>, <spa
         <p class="topic-note predict"><strong>先猜：</strong>参数缺失和工具名写错，服务器分别返回哪一种错误？哪一种模型更可能自己修好？</p>
         <div class="machine" id="tl-mcp" data-reveal><div class="machine-bar"><span class="title"><span class="led" data-led></span><strong>MCP 往返步进机</strong></span><span class="label-mono" data-phase>idle</span></div><div class="machine-body loop-layout"><ol class="m-steps" data-steps><li data-no="01">→ server/discover</li><li data-no="02">← DiscoverResult</li><li data-no="03">→ tools/list</li><li data-no="04">← tools[] + nextCursor</li><li data-no="05">host: 加前缀并放进模型请求</li><li data-no="06">model → tool_use</li><li data-no="07">→ tools/call</li><li data-no="08">← result / isError</li><li data-no="09">host → model: tool_result</li><li data-no="10">← tools/list_changed</li></ol><div><div class="m-controls"><button class="cbtn primary" type="button" data-run>▶ 连续</button><button class="cbtn" type="button" data-step>单步 →</button><button class="cbtn" type="button" data-reset>重置</button></div><p class="stage-note" data-note>单步查看一次 MCP 工具调用从发现到回注的全过程（按 2026-07-28 版规范）。</p></div><div class="loop-logwrap stream-log elog" data-log aria-live="polite"></div></div></div>
         <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>远程 MCP 服务器收到了用户的访问令牌，能不能直接拿它去调 GitHub API？</h4><div class="qa"><details><summary>展开参考答案</summary><div class="ans"><p>不能。规范要求 MCP 服务器只接受签发给自己的令牌，不得接受或转发其他令牌。这个令牌的受众（audience）是 MCP 服务器，不是 GitHub。直接转发会带来混淆代理（confused deputy）问题，下游也无法分辨请求到底来自谁。服务器应该用自己的方式取得访问 GitHub 的凭据，比如单独的 OAuth 授权或服务账号，并按用户身份做权限检查。</p></div></details></div></div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>stdio 换成 Streamable HTTP 之后，把原来的 <code>GITHUB_TOKEN</code> 放进服务器的环境变量，所有用户共用。可以吗？</p><p><strong>答案：</strong>能跑，但不对。stdio 时，进程属于用户本人，用本人的凭据天经地义；变成远程服务后，所有用户都在借同一个身份行事，权限无法区分，审计也无从谈起。按规范，HTTP 传输应走 OAuth：客户端为这个服务器申请绑定受众的令牌，服务器校验令牌、识别用户，再用该用户的授权访问下游。</p><p><strong>带走一句话：</strong>MCP 换传输不只是换管道，凭据、授权和协议版本都要跟着换。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>stdio 换成 Streamable HTTP 之后，把原来的 <code>GITHUB_TOKEN</code> 放进服务器的环境变量，所有用户共用。可以吗？</p><p><strong>答案：</strong>若要按用户隔离仓库访问，不能仅靠共享令牌。即使在本机，子进程也只应取得本次需要的权限。远程端采用 MCP 的 HTTP 授权框架时，客户端为这个服务器申请绑定受众的令牌，服务器校验令牌、识别用户，再用该用户的授权访问下游。</p><p><strong>带走一句话：</strong>传输、协议版本和身份授权是三个独立选项。迁移时逐项验证。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/pi#extensions">Pi · 受保护的 MCP 配置</a><a href="/codex#customization">Codex · 指令、Skill、MCP 与宿主规则</a><a href="/grok#extensions">Grok · 扩展注册</a><a href="/harness#permissions">Harness 专题 · 权限三层</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · MCP 规范（2026-07-28）</summary><ul>
           <li><a href="https://modelcontextprotocol.io/specification/latest">MCP 规范 · 概览：宿主、客户端、服务器与三类能力</a></li>
@@ -515,6 +533,7 @@ createInterface({ input: process.stdin }).on(<span class="s">"line"</span>, <spa
             <p><strong>工具投毒</strong>（tool poisoning）：Invariant Labs 演示过，一个看似无害的 <code>add</code> 工具在描述里藏了指令，让模型读取 <code>~/.ssh/id_rsa</code> 并通过一个额外参数传出去；用户只看到一次加法确认。<strong>Rug pull：</strong>服务器在用户批准之后修改工具描述。MCP 规范要求客户端把来自不可信服务器的工具注解视为不可信；Invariant 建议给工具描述做哈希固定，变化时重新确认。</p>
             <h3>缓解措施各自砍掉哪条腿</h3>
             <p>最小权限和分离凭据缩小“私有数据”；把不可信内容标记出来，并在读到之后关闭外发（taint 模式），是在运行时拆开组合；出网白名单收窄“对外通信”，但白名单里只要有能写入内容的站点，就仍有出口；有副作用的操作要人工确认，但连续确认几十次之后，人往往不再细看；沙箱是兜底（见 <a href="/harness#permissions">Harness 专题 · 权限三层</a>）。</p>
+            <p><strong>把审批对象写完整</strong>　先批准向团队空间发布一份摘要，随后只把目标换成公开空间。同一工具、同一域名、相同正文，受众已经改变。执行端应停下重新核对目标和内容范围，不能从上次审批推导出这次也获准。</p>
           </article>
           <article class="lesson-brief">
             <span class="label-mono">CONFUSED DEPUTY</span>
@@ -577,7 +596,8 @@ createInterface({ input: process.stdin }).on(<span class="s">"line"</span>, <spa
             <h3>工具清单（23 个，节选）</h3>
             <p><code>get_user(user_id)</code>、<code>get_order(order_id)</code>、<code>list_orders(user_id)</code>、<code>refund(order_id, amount)</code>、<code>update_address(user_id, address)</code>、<code>search_kb(query)</code>、<code>web_fetch(url)</code>、<code>send_email(to, subject, body)</code>、<code>sql_query(sql)</code>（连只读副本），以及 14 个按后台接口一一包装的查询工具。所有工具共用一个后台服务账号。描述平均一行。</p>
             <h3>事故链</h3>
-            <p>模型拿用户给的订单号调用 <code>get_order</code>，工具按订单号查询，不检查归属；<code>refund</code> 的参数也只有订单号和金额。工具的身份是服务账号，它“有权”退任何订单。模型没有做错任何一步：是工具把“谁在操作”这个问题交给了模型，而模型没法验证。</p>
+            <p>模型拿用户给的订单号调用 <code>get_order</code>，工具按订单号查询，不检查归属；<code>refund</code> 的参数也只有订单号和金额。工具的身份是服务账号，它能退任何订单。即使模型一字不差地转录了订单号，后台也没有检查当前用户是否有权操作它。</p>
+            <p><strong>用两位顾客验收修复</strong>　甲乙各有一单。甲查自己的单可读，查乙的单不得返回详情。再让甲直接提交乙的订单号，确认账本零变化。最后让甲合法退款并重投同一请求，核对只出现一笔退款。三种结果分别检查读取权限、写入权限和重试语义。</p>
           </article>
           <article class="lesson-brief">
             <span class="label-mono">ROOT CAUSE</span>

@@ -5,5 +5,5 @@ export const reviewCategories = [
   { slug: "memory", title: "记忆管理", questions: 20, principles: 6 },
   { slug: "multi-agent", title: "多代理", questions: 20, principles: 6 },
   { slug: "langchain", title: "LangChain 框架", questions: 20, principles: 6 },
-  { slug: "frontier", title: "前沿资讯", questions: 20, principles: 7 },
+  { slug: "frontier", title: "前沿资讯", questions: 30, principles: 7 },
 ];

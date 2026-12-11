@@ -6,7 +6,9 @@ import { f2, f3, pct, sci, grid, clamp, xy, normals, figure, text } from "./math
 function svd2(a, b, c, d) {
   const p = a * a + c * c, q = a * b + c * d, r = b * b + d * d;
   const mid = (p + r) / 2, rad = Math.hypot((p - r) / 2, q);
-  const s1 = Math.sqrt(mid + rad), s2 = Math.sqrt(Math.max(mid - rad, 0));
+  const s1 = Math.sqrt(mid + rad);
+  // σ₁ σ₂ = |det A| avoids subtracting nearly equal eigenvalue terms.
+  const s2 = s1 ? Math.abs(a * d - b * c) / s1 : 0;
   const th = 0.5 * Math.atan2(2 * q, p - r);
   const v1 = [Math.cos(th), Math.sin(th)], v2 = [-Math.sin(th), Math.cos(th)];
   const apply = v => [a * v[0] + b * v[1], c * v[0] + d * v[1]];
@@ -18,10 +20,10 @@ const STAGES = [
   ["① 输入：单位圆", "琥珀与绿色箭头是右奇异向量 v₁、v₂：A 会把它们送到椭圆的两条主轴上。"],
   ["② 乘 Vᵀ：旋转", "Vᵀ 是旋转，圆还是圆；v₁、v₂ 被转到坐标轴上。"],
   ["③ 乘 Σ：沿坐标轴拉伸", "Σ 是对角阵：横轴拉伸 σ₁ 倍，纵轴拉伸 σ₂ 倍，圆变成正放的椭圆。"],
-  ["④ 乘 U：再旋转", "U 把椭圆转到最终位置。结果与直接乘 A 完全相同。"],
+  ["④ 乘 U：对齐输出方向", "U 把坐标轴对齐到左奇异向量。方向可以旋转，也可能发生镜像翻转。"],
 ];
 const svdLab = {
-  title: "SVD：任何矩阵都是“旋转-拉伸-旋转”",
+  title: "SVD 怎样把单位圆变成椭圆？",
   question: "拖动 2×2 矩阵 A 的四个元素，把单位圆分三步送到椭圆：先乘 Vᵀ，再乘 Σ，最后乘 U。看奇异值、谱范数和条件数怎么变，再把它截断成秩 1。",
   controls: [
     { key: "a", label: "A₁₁", min: -2, max: 2, step: 0.1, initial: 1.4, format: v => v.toFixed(1) },
@@ -56,13 +58,14 @@ const svdLab = {
     const shape = "M" + grid(0, 2 * Math.PI, 121).map(t => { const [x, y] = map([Math.cos(t), Math.sin(t)]); return `${px(x)} ${py(y)}`; }).join(" L") + "Z";
     const arrow = (p, cls, head, label) => {
       const [x, y] = p, n = Math.hypot(x, y);
-      const lx = x + (n > 1e-6 ? x / n : 0) * 0.32, ly = y + (n > 1e-6 ? y / n : 0) * 0.32;
+      if (n < 1e-6) return "";
+      const lx = x + x / n * 0.32, ly = y + y / n * 0.32;
       return `<path d="M${px(0)} ${py(0)} L${px(x)} ${py(y)}" class="${cls}" marker-end="url(#${head})"/>${text(px(lx), py(ly) + 4, label, "lab-fig-label", "middle")}`;
     };
     const names = [["v₁", "v₂"], ["Vᵀv₁", "Vᵀv₂"], ["σ₁e₁", "σ₂e₂"], ["σ₁u₁", "σ₂u₂"]][k];
     const basis = [[1, 0], [0, 1]].map((e, i) => {
       const [x, y] = map(e);
-      return `<path d="M${px(0)} ${py(0)} L${px(x)} ${py(y)}" class="lab-fig-basis"/><circle cx="${px(x)}" cy="${py(y)}" r="3" class="lab-fig-basis-dot"/>${text(px(x) + 6, py(y) - 6, k === 3 ? `Ae${i ? "₂" : "₁"}` : `e${i ? "₂" : "₁"}`, "lab-fig-note")}`;
+      return `<path d="M${px(0)} ${py(0)} L${px(x)} ${py(y)}" class="lab-fig-basis"/><circle cx="${px(x)}" cy="${py(y)}" r="3" class="lab-fig-basis-dot"><title>${k === 3 ? (one ? "A₁" : "A") : ""}e${i ? "₂" : "₁"}</title></circle>`;
     }).join("");
     const kappa = s2 > 1e-9 ? s1 / s2 : Infinity, det = a * d - b * c;
     const row = (x, y) => `${x < 0 ? "−" : " "}${Math.abs(x).toFixed(2)}  ${y < 0 ? "−" : " "}${Math.abs(y).toFixed(2)}`;
@@ -76,6 +79,7 @@ const svdLab = {
       <circle cx="${px(0)}" cy="${py(0)}" r="${S}" class="lab-fig-ghost"/>
       <path d="${shape}" class="lab-fig-shape"/>
       ${basis}${arrow(map(v1), "lab-fig-axis-vec", "svd-a", names[0])}${one && k >= 2 ? "" : arrow(map(v2), "lab-fig-axis-vec is-second", "svd-b", names[1])}
+      <g data-stack="350 -338 337 665">
       <g transform="translate(372 34)">
         ${text(0, 0, STAGES[k][0], "lab-fig-title")}
         ${text(0, 30, "A =", "lab-fig-mono")}${text(36, 22, `⎡${row(a, b)} ⎤`, "lab-fig-mono")}${text(36, 40, `⎣${row(c, d)} ⎦`, "lab-fig-mono")}
@@ -84,13 +88,14 @@ const svdLab = {
         ${text(0, 128, `谱范数 ‖A‖₂ = σ₁ = ${f2(s1)}`, "lab-fig-note")}
         ${text(0, 148, `条件数 κ = σ₁/σ₂ = ${sci(rawS2 > 1e-9 ? s1 / rawS2 : Infinity)}`, "lab-fig-note")}
         ${text(0, 168, `|det A| = σ₁σ₂ = ${f2(Math.abs(det))}（面积缩放倍数）`, "lab-fig-note")}
-        ${one ? `${text(0, 202, "秩 1 近似 A₁ = σ₁u₁v₁ᵀ", "lab-fig-title")}${text(0, 224, `误差 ‖A − A₁‖₂ = σ₂ = ${f2(rawS2)}`, "lab-fig-value")}${text(0, 244, "单位圆被压成一条线段：只剩最大那次拉伸", "lab-fig-note")}` : ""}
+        ${one ? `${text(0, 202, "秩 1 近似 A₁ = σ₁u₁v₁ᵀ", "lab-fig-title")}${text(0, 224, `误差 ‖A − A₁‖₂ = σ₂ = ${f2(rawS2)}`, "lab-fig-value")}${text(0, 244, s1 ? "只保留最大奇异值，最终得到一条线段" : "两个奇异值都是零，最后只剩原点", "lab-fig-note")}` : ""}
         ${text(0, 282, "虚线圆：单位圆　灰点：e₁、e₂ 的去向", "lab-fig-note")}
+      </g>
       </g>`;
     return {
       type: "svg", svg: figure(640, 340, "单位圆经过 Vᵀ、Σ、U 三步变成椭圆", body),
       readout: `σ₁ = ${f2(s1)}，σ₂ = ${f2(rawS2)}，条件数 ${sci(rawS2 > 1e-9 ? s1 / rawS2 : Infinity)}${one ? `；秩 1 近似的误差 = σ₂ = ${f2(rawS2)}` : ""}`,
-      explanation: `${STAGES[k][1]}${k === 3 && !one ? `椭圆的长半轴 σ₁ = ${f2(s1)} 是 A 能把单位向量拉到的最长长度（谱范数），短半轴 σ₂ = ${f2(rawS2)} 是最短长度。` : ""}${one ? "截断后只保留 σ₁u₁v₁ᵀ：所有输入都被投到 v₁ 上，再沿 u₁ 输出。Eckart–Young 定理保证，在所有秩 1 矩阵里它离 A 最近。" : ""}${Number.isFinite(kappa) && kappa > 20 ? "条件数很大：椭圆又细又长，沿短轴方向的信息几乎被压没了。" : ""}`,
+      explanation: !s1 ? "零矩阵把所有输入都送到原点。两个奇异值都为零，没有逆矩阵，也没有唯一的主方向。" : `${STAGES[k][1]}${k === 3 && !one ? `椭圆的长半轴 σ₁ = ${f2(s1)} 是 A 能把单位向量拉到的最长长度（谱范数），短半轴 σ₂ = ${f2(rawS2)} 是最短长度。` : ""}${one ? "截断后只保留 σ₁u₁v₁ᵀ：所有输入都被投到 v₁ 上，再沿 u₁ 输出。Eckart–Young 定理保证，在所有秩 1 矩阵里它离 A 最近。" : ""}${Number.isFinite(kappa) && kappa > 20 ? "条件数很大：椭圆又细又长，沿短轴方向的信息几乎被压没了。" : ""}`,
     };
   },
 };
@@ -182,7 +187,7 @@ const lowRank = {
       <rect x="205" y="45" width="${side + 2}" height="${side + 2}" rx="8" class="lab-fig-plane"/>${heat(shown, 206, 46, cell, max)}
       ${text(bx, 30, "奇异值 σᵢ（按大小排列）", "lab-fig-title")}
       <path d="M${bx} ${by + bh + 0.5} H${bx + bw}" class="lab-fig-gridline"/>${bars}
-      <path d="M${xy(cut)} ${by - 6} V${by + bh + 6}" class="lab-fig-cut"/>${text(cut + 4, by + 4, `k = ${k}`, "lab-fig-note")}
+      <path d="M${xy(cut)} ${by - 6} V${by + bh + 6}" class="lab-fig-cut"/>${text(cut + (k > 18 ? -4 : 4), by + 4, `k = ${k}`, "lab-fig-note", k > 18 ? "end" : "start")}
       ${text(bx, by + bh + 18, "1", "lab-fig-note")}${text(bx + bw, by + bh + 18, "24", "lab-fig-note", "end")}
       <g transform="translate(20 240)">
         ${text(0, 0, `保留能量 Σᵢ≤ₖ σᵢ² / Σ σᵢ² = ${pct(kept / total)}`, "lab-fig-value")}
@@ -282,15 +287,17 @@ const optimizerRace = {
       <g clip-path="url(#opt-clip)">${contours}${paths}</g>
       <circle cx="${px(x0[0])}" cy="${py(x0[1])}" r="5" class="lab-fig-start"/>${text(px(x0[0]) + 9, py(x0[1]) - 8, "起点", "lab-fig-note")}
       <circle cx="${px(0)}" cy="${py(0)}" r="3" class="lab-fill-ink"/>
+      <g data-stack="340 -315 327 645">
       ${text(cx, 26, "loss（对数轴）", "lab-fig-title")}${ticks}${curves}
       <path d="M${cx} ${cy + ch} H${cx + cw}" class="lab-fig-gridline"/>${text(cx, cy + ch + 16, "0", "lab-fig-note")}${text(cx + cw, cy + ch + 16, `${steps} 步`, "lab-fig-note", "end")}
       ${text(cx, 202, `第 ${steps} 步的 loss`, "lab-fig-title")}${legend}
-      ${text(cx, 300, `κ = ${sci(kappa)}，SGD 稳定要求 η < 2/λ_max = 2`, "lab-fig-note")}`;
+      ${text(cx, 300, `κ = ${sci(kappa)}，SGD 稳定要求 η < 2/λ_max = 2`, "lab-fig-note")}
+      </g>`;
     const best = RUNNERS.reduce((b, r) => finals[r[0]] < finals[b[0]] ? r : b);
     return {
       type: "svg", svg: figure(640, 330, "三种优化器在病态二次型上的轨迹与 loss 曲线", body),
       readout: `第 ${steps} 步 loss：SGD ${sci(finals.sgd)}，动量 ${sci(finals.mom)}，Adam ${sci(finals.adam)}`,
-      explanation: `${diverged ? `η = ${f2(eta)} ≥ 2/λ_max：SGD 在陡峭方向每步乘以 |1 − η| = ${f2(Math.abs(1 - eta))} ≥ 1，来回震荡越摆越大。` : `SGD 在平坦方向每步只缩小到 1 − η/κ = ${f3(1 - eta / kappa)} 倍，κ 越大越慢。`}动量把一路同向的梯度累积起来，平坦方向的有效步长约放大 10 倍。${angle ? "山谷转 45° 后，两个坐标的梯度都同时含有陡、平两个方向的分量，Adam 逐坐标的归一化不再对准山谷，优势明显缩小。" : "山谷沿坐标轴时，Adam 给每个坐标各自归一化，相当于把窄谷拉回圆碗。"}这一轮领先的是${best[1]}。`,
+      explanation: `${diverged ? `η = ${f2(eta)} ≥ 2/λ_max：SGD 在陡峭方向每步乘以 |1 − η| = ${f2(Math.abs(1 - eta))} ≥ 1，${eta === 2 ? "符号交替，振幅保持不变" : "每一步都反向，振幅逐渐增大"}。` : `SGD 在平坦方向每步乘以 1 − η/κ = ${f3(1 - eta / kappa)}，κ 越大越慢。`}动量把一路同向的梯度累积起来，平坦方向的有效步长约放大 10 倍。${angle ? "山谷转 45° 后，两个坐标的梯度都同时含有陡、平两个方向的分量，Adam 逐坐标的归一化不再对准山谷，优势明显缩小。" : "山谷沿坐标轴时，Adam 给每个坐标各自归一化，相当于把窄谷拉回圆碗。"}这一轮领先的是${best[1]}。`,
     };
   },
 };

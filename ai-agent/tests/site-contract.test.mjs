@@ -10,6 +10,28 @@ const root = path.resolve(import.meta.dirname, "..");
 const pages = ["codex.html", "grok.html", "deepseek.html", "pi.html", "opencode.html", "openclaw.html", "hermes.html"];
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 
+it("links every interview group to a real chapter, including the project comparisons", () => {
+  const source = read("src/interview-links.ts");
+  const groups = [...source.matchAll(/group: "([\w-]+#[\w-]+)"/g)].map(match => match[1]);
+  const expected = [...read("src/review-catalog.ts").matchAll(/slug: "([^"]+)"/g)].flatMap(([, slug]) =>
+    [...read(`agent-applications/${slug}.html`).matchAll(/<section id="([^"]+)" class="review-group"/g)]
+      .map(([, group]) => slug + "#" + group));
+  assert.deepEqual(groups.sort(), expected.sort());
+  for (const [, slug, id] of source.matchAll(/(?:concept|project): \["([\w-]+)#([\w-]+)"/g)) {
+    assert.match(read(slug + ".html"), new RegExp(`<section class="chapter[^"]*" id="${id}"`), slug + "#" + id);
+  }
+});
+
+it("publishes the ticket tutorial with working course, interview and step links", () => {
+  const start = read("start.html");
+  assert.ok(read("scripts/embed-worker.mjs").includes('"/start": "/start.html"'));
+  assert.ok(read("vite.config.ts").includes('"start.html"'));
+  assert.ok(read("index.html").includes('href="/start"'));
+  for (const [, route, hash] of start.matchAll(/href="(\/[\w/-]+)?#([\w-]+)"/g)) {
+    assert.ok((route ? read(route.slice(1) + ".html") : start).includes(`id="${hash}"`), route + "#" + hash);
+  }
+});
+
 it("keeps the interview QA cards, build catalogue and question counts in sync", () => {
   const section = read("index.html").match(/<section[^>]* id="interview-qa"[\s\S]*?<\/section>/)?.[0] ?? "";
   const cards = [...section.matchAll(/<a class="topic-card" href="\/agent-applications\/([^"]+)">([\s\S]*?)<\/a>/g)];

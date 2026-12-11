@@ -13,10 +13,13 @@ export function dayNumber(date = new Date()) {
 /** 记一次作答，返回新的卡片状态。state 为空表示新卡。 */
 export function grade(state, remembered, today) {
   const previous = state ?? { box: 0, seen: 0, right: 0 };
-  const box = remembered ? Math.min(intervals.length, Math.max(1, previous.box + 1)) : 1;
+  // A second attempt in today's practice session cannot count as spaced recall.
+  const promote = previous.last !== today && (previous.due == null || previous.due <= today);
+  const box = remembered ? Math.min(intervals.length, previous.box + Number(promote)) : 1;
+  const nextReview = previous.due > today ? previous.due : today + intervals[box - 1];
   return {
     box,
-    due: today + (remembered ? intervals[box - 1] : 0),
+    due: remembered ? nextReview : today,
     seen: previous.seen + 1,
     right: previous.right + (remembered ? 1 : 0),
     last: today,

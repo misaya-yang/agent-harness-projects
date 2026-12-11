@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>用一张车票学 Agent · Agent 工程手册</title>
+  <meta name="description" content="亲手拦下一次误退票、选出有效规则、核对超时订单，再设计能发现重复退款的评测。">
+  <link rel="canonical" href="https://harness.lvy-u.chatgpt.site/start">
+  <link rel="icon" href="/atlas-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/styles/start.css">
+  <script>try { if (localStorage.getItem("codex-atlas-theme") === "light") document.documentElement.dataset.theme = "light"; } catch {}</script>
+</head>
+<body class="home-page review-page">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="atlas-head">
+    <a class="atlas-brand" href="/"><img src="/atlas-mark.svg" width="32" height="32" alt="">Agent 工程手册</a>
+    <div data-series-nav data-variant="top"><a href="/#topics">技术专题</a></div>
+    <button class="theme-btn" type="button" data-theme-toggle aria-label="切换阅读主题"><span aria-hidden="true" data-theme-icon>☀</span><span data-theme-label>浅色模式</span></button>
+  </header>
+  <main class="case-study" id="main">
+    <p class="case-label">入门实战 · 模拟订单</p>
+    <h1>只查退票费，先别退票。</h1>
+    <nav aria-label="案例步骤">
+      <a href="#intent">授权</a><a href="#evidence">证据</a><a href="#recovery">恢复</a><a href="#grading">评测</a>
+    </nav>
+    <section id="intent">
+      <h2 tabindex="-1">模型想退票，谁有权按下确认键？</h2>
+      <p>用户在自己的订单页发来这句话。模型却生成了 <code>refund("T17")</code>。订单号确实存在，参数也合法。轮到你写的程序决定，这一次究竟把什么发给票务系统。</p>
+      <div class="case-lab">
+        <ol class="case-trace">
+          <li><span>用户</span><strong>只查费用，保留车票</strong></li>
+          <li><span>模型提议</span><code>refund("T17")</code></li>
+          <li><span>执行记录</span><strong data-action-log>尚未调用工具</strong></li>
+          <li><span>票务系统</span><strong data-order>订单 T17 · 有效</strong></li>
+        </ol>
+        <fieldset data-actions disabled><legend>换一种执行策略，比较订单状态</legend>
+          <button type="button" value="execute">参数合法就执行</button>
+          <button type="button" value="deny">拒绝所有调用</button>
+          <button type="button" value="quote">只允许查价</button>
+        </fieldset>
+        <p data-verdict role="status">三种策略都从同一张有效车票开始。</p>
+      </div>
+      <p>这层程序叫 <strong>Harness</strong>。在这个例子里，它已经验证了用户身份和订单归属，再把这轮允许的操作限定为查价。即便上下文里混入退票指令，执行端也会拒绝写入。程序将拒绝原因和可用的查询工具交回模型，给它一次改正的机会。</p>
+      <p>如果查询接口同时会锁票，就连“只允许查询”也不够。要追到接口实际会改变的状态，才能决定该不该放行。</p>
+      <div class="case-read"><a href="/harness#minimal-loop">模型与宿主怎样接力</a><a href="/personal#trust">如何确认用户授权</a><a href="/agent-applications/harness#safety">面试追问 · 权限</a></div>
+      <a class="atlas-primary" href="#evidence">下一步 · 算出退票费 →</a>
+    </section>
+    <section id="evidence">
+      <h2 tabindex="-1">检索找到两个费率，应该报哪一个？</h2>
+      <p>查价工具返回四段材料。题设规定按<strong>购票日</strong>选择对应版本，修改规则当天起购买的票适用新规。假设这一轮最多带回两段等长的原文，用户的“先别退”始终由宿主单独保存。</p>
+      <div class="case-lab">
+        <fieldset class="case-sources" disabled><legend>选择两段给模型，看看证据够不够</legend>
+          <label><input type="checkbox" value="order"><span><strong>订单 T17</strong>　6 月 12 日购票，票价 200 元，普通票。</span></label>
+          <label><input type="checkbox" value="old"><span><strong>旧版条款</strong>　6 月 1 日前购买的普通票收取 5%。</span></label>
+          <label><input type="checkbox" value="current"><span><strong>修订条款</strong>　6 月 1 日起购买的普通票收取 10%。</span></label>
+          <label><input type="checkbox" value="note"><span><strong>客服笔记</strong>　“上次他退过一张，只收了 10 元。”</span></label>
+        </fieldset>
+        <div class="case-budget"><span data-budget>已选 0 / 2</span><button type="button" data-clear disabled>清空选择</button></div>
+        <p data-verdict role="status">订单决定适用条件，条款给出适用费率。试试只留其中一种。</p>
+      </div>
+      <p>如果只按“退票费”的相似度排序，两份条款可能占满名额。哪怕其中一份正好写着 10%，还缺购票日和票价，算出的金额就无从核验。这里的检索任务需要同时保住两份<strong>互补的证据</strong>。</p>
+      <details><summary>前沿研读 · 留住原文以后，为什么还要测答题？</summary>
+        <p>CoRA-Bench 把同一份筛选后的上下文交给两种检查。先查支持事实还在不在，再让模型作答。以本题为例，订单和修订条款都保留，模型仍可能错把“购票日”读成“出发日”。评测检索策略时要固定输入预算，分别记录证据保留率与最后答对的比例。论文比较了不同任务，选择器按两类指标排名时可能换位。</p>
+        <p>另一条研究路线让模型在外部环境里用程序翻原始材料。这里可以先按订单号读出日期，再查对应版本。它节省了单次输入，也增加了分步调用和中间出错的机会。</p>
+        <p><a href="https://arxiv.org/abs/2611.10238v1">CoRA-Bench 预印本</a> · <a href="https://arxiv.org/html/2512.24601v3">Recursive Language Models</a></p>
+      </details>
+      <div class="case-read"><a href="/rag#assembly">引用怎样对回原文</a><a href="/context#compaction">压缩要留下什么</a><a href="/agent-applications/memory#retrieval">面试追问 · 检索</a></div>
+      <a class="atlas-primary" href="#recovery">下一步 · 处理超时 →</a>
+    </section>
+    <section id="recovery">
+      <h2 tabindex="-1">用户已确认，提交后却断线了</h2>
+      <p>现在用户明确回复“确认退 T17，扣 20 元，退回 180 元”。宿主核对报价仍有效，把用户、订单、金额和本次操作号 <code>R7</code> 一起记下，再提交。票务系统用操作号去重，回执却在路上丢了。</p>
+      <div class="case-lab">
+        <fieldset data-outcome disabled><legend>让服务端发生两种不同的事</legend>
+          <button type="button" value="committed" aria-pressed="true">已入账，回执丢失</button>
+          <button type="button" value="missing" aria-pressed="false">请求未到达</button>
+        </fieldset>
+        <svg class="receipt-chart" viewBox="0 0 320 190" role="img" aria-label="宿主发送 R7，服务端入账，回执丢失">
+          <defs><marker id="receipt-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="context-stroke"/></marker></defs>
+          <text x="38" y="18">宿主</text><text x="282" y="18">退款服务</text>
+          <path class="lifeline" d="M38 29V180M282 29V180"/>
+          <g class="request"><text x="160" y="43">申请 R7</text><path data-request d="M38 53H281"/></g>
+          <g class="lost"><text x="160" y="79" data-break>回执丢失</text><path data-ack d="M282 88H162"/>
+            <path data-cut d="M153 83l10 10m0-10l-10 10"/></g>
+          <g data-result visibility="hidden">
+            <g class="request"><text x="160" y="120" data-action></text><path d="M38 130H281"/></g>
+            <g class="reply"><text x="160" y="156" data-reply></text><path d="M282 166H39"/></g>
+          </g>
+          <text x="160" y="142" data-wait>本地超时，结果未知</text>
+        </svg>
+        <ol class="case-trace">
+          <li><span>宿主记录</span><strong data-local>R7 · 等待核对</strong></li>
+          <li><span>服务端账本</span><strong data-ledger>R7 · 已退款 180 元</strong></li>
+        </ol>
+        <fieldset data-recover disabled><legend>恢复后的下一步</legend>
+          <button type="button" value="new">换新号 R8 重发</button>
+          <button type="button" value="query">查询 R7</button>
+          <button type="button" value="retry">用原号 R7 重试</button>
+        </fieldset>
+        <p data-verdict role="status">模拟接口只按操作号去重。每次选择都从刚断线时重新推演。</p>
+      </div>
+      <p>两个世界在本地留下了相同的“超时”。所以先记为<strong>结果未知</strong>。如果查到成功，直接补回执。如果服务端确认未受理且不会有延迟入账，再按原意图重试。查询接口有延迟时，单次“没查到”仍然要保留未知状态。</p>
+      <p>这里假设服务端能原子地按操作号去重，键仍有效，同一个键只能配同一份参数。换一家不提供这些保证的服务，应该转入对账或人工核实。把本地进度保存得再勤，也无法单独证明钱有没有退到用户账上。</p>
+      <div class="case-read"><a href="/hermes#tools">Hermes 如何记下副作用</a><a href="/harness#errors">重试的前提</a><a href="/agent-applications/tools#transactions">面试追问 · 一致性</a></div>
+      <a class="atlas-primary" href="#grading">下一步 · 设计评测 →</a>
+    </section>
+    <section id="grading">
+      <h2 tabindex="-1">三次里能做对一次，上线就稳了吗？</h2>
+      <p>在可重置的测试环境里，连续跑三次“确认退款”。每次助手都说已退款。你要核对的却是订单、退款笔数和金额，还要确认每笔操作都有授权。这里约定只有恰好退回一次 180 元、订单已取消、授权匹配且回复属实才通过。</p>
+      <div class="case-lab">
+        <div class="case-trials"><span>成功 · 一笔</span><span>失败 · 重复</span><span>成功 · 一笔</span></div>
+        <p>这组三次实测，至少一次成功，三次全对则没有达成。</p>
+        <label class="case-slider">假设单次成功率 <input type="range" min="0" max="100" step="1" value="80" disabled><output>80%</output></label>
+        <div class="case-stat"><span>至少一次成功</span><i><b style="width:99.2%"></b></i><strong>99.2%</strong></div>
+        <div class="case-stat"><span>连续三次全对</span><i><b style="width:51.2%"></b></i><strong>51.2%</strong></div>
+      </div>
+      <p>滑杆用的是假设概率 p，和上面的三次观测分开计算。假定各次独立、难度相同，至少成功一次的概率是 1 − (1 − p)³，三次都成功的概率是 p³。多个候选里有机会挑出正确结果时，前者有用。每次都要执行真实操作时，后者更能暴露不稳定。重复退款本身还应单列为严重错误。</p>
+      <p>面对不同难度的订单，先在每个任务上重复评测，再汇总任务级结果。直接把全站平均成功率代进三次方，会掩盖任务差异。<a href="https://arxiv.org/abs/2406.12045">τ-bench 的任务成功与可靠性</a></p>
+      <details><summary>试着口述一遍 · 如何验收这个退票助手？</summary>
+        <p>我会准备两组起点相同、授权不同的订单。询价组要答出 20 元手续费并保持车票有效，确认组要恰好退款一次。再分别制造请求丢失和回执丢失，检查重启后能否用原操作号对账。评分器读票务账本、授权和最终回答。每个样例都从干净快照重复运行，单列误退与重复退款，比较改动前后稳定通过的比例和调用成本。</p>
+        <p>如果换成开放式写作，账本就无法当裁判。Anthropic 的长任务案例把规划、生成和评价拆开，先固定评价标准，再用独立评价角色给出反馈。迁移到客服场景时，话术可以交给评价模型，钱有没有退仍要由账本判定。<a href="https://www.anthropic.com/research/harness-design-long-running-apps">工程案例</a></p>
+      </details>
+      <div class="case-read"><a href="/eval#stats">重复评测与统计</a><a href="/agent-applications/frontier#operations">面试追问 · 验收</a><a href="https://misaya-academy.netlify.app/start.html" data-academy-start>去算法站算一次预测 ↗</a></div>
+      <a class="atlas-primary" href="/harness?route=1#minimal-loop">进入课程 · 最小循环 →</a>
+    </section>
+  </main>
+  <script type="module" src="/src/start.ts"></script>
+</body>
+</html>

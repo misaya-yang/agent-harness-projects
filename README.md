@@ -30,9 +30,9 @@ Open the address printed by the development server (normally `http://127.0.0.1:5
 
 ## 中文课程与开发说明
 
-AI 算法研习平台。路线图 v3 的 10 个模块共 62 篇课文（最新一篇是 4.7 扩散语言模型），全部可从课程库、学习路线和站内搜索进入。每篇至少有两个就地互动实验。复习卡页（`/review.html`）把每个实验的检验题做成间隔重复卡片，默认只考已标记学完的课。本轮补齐的三节核心课是 5.5 应用经验与算法面试、6.2 预训练数据工程、8.1 Embedding 与向量检索。原始讲义存放在 `content/`。
+AI 算法研习平台，10 个模块共 62 篇课文、126 个互动实验。首页的入门算例（`/start.html`）用一笔退票咨询讲点积、注意力、动作预测、参数更新和长对话缓存。前沿研读（`/research.html`）把 8 个研究问题连到对应课文和原文，内容在 `scripts/research.mjs`。原始讲义存放在 `content/`。
 
-课程结构以 `content/00_AI_Algorithm_Roadmap.md` 为准：§3 的表格定义课文，§6 列出各课的代表性教学实验。学习阶段写在 `scripts/curriculum.mjs`，课文之间的前置关系写在 `scripts/tech-map.mjs`，两处都会在构建时检查是否覆盖了每一篇课文。学习路线页顶部的技术地图按技术栈分层展示全部课文：点选一篇可以看到它的前置课文、后续课文和核心链路，切到「学习路线」可以看每个阶段在图上的顺序，已学完的课文会打勾。
+课程结构以 `content/00_AI_Algorithm_Roadmap.md` 为准：§3 的表格定义课文，§6 列出各课的代表性教学实验。学习阶段写在 `scripts/curriculum.mjs`，课文之间的前置关系写在 `scripts/tech-map.mjs`，两处都会在构建时检查是否覆盖了每一篇课文。学习路线页的技术地图按技术栈分层展示全部课文：点选一篇可以看到它的前置课文、后续课文和核心链路，切到「学习路线」可以看每个阶段在图上的顺序，已学完的课文会打勾。
 
 ## 本地运行
 
@@ -44,11 +44,11 @@ npm run build
 npm run preview
 ```
 
-浏览器打开 http://127.0.0.1:4173 。静态产物在 `dist/`，Sites 配置在 `.openai/hosting.json`。课文中的问题、原理与应用可以连续阅读。推导、代码和补充笔记按需展开，目录与搜索结果可以直达对应内容。完成状态、自测题和节内阅读位置保存在当前浏览器。
+浏览器打开 http://127.0.0.1:4173 。静态产物在 `dist/`，Sites 配置在 `.openai/hosting.json`。新读者默认分节阅读，也可以切换为全文。目录与搜索结果可直达对应实验、推导、代码和参考文献。完成状态、自测题和节内阅读位置保存在当前浏览器。
 
 首页星场与字体源自 Misaya Notes（`ai-tech-blog`，`4ba685d`）。站点样式集中在 `web/academy.css`（设计系统「灯下札记」）：深色首页、路线图、模块页和课文共用中性黑底 `#181818`，用 `#202020` 放置导航、`#323232` 标出选中行、`#343434` 承托输入与实验控件，强调色是灯光琥珀 `#e5b36c`；浅色模式以象牙白 `#f7f4ed` 为底。标题用衬线体，正文用 Geist 与苹方，数字用 Geist Mono；控件、卡片和图版的圆角分别为 12、16、20px。颜色、圆角和字体都定义为 `:root` 上的变量，实验样式（`web/labs.css`）和技术地图（`web/tech-map.css`）直接引用这些变量，两种主题共用同一套绘图。系统开启减少动态效果后星场静止。
 
-M0 数学基础按 AIGC 和后训练实际用到的数学组织（线性代数、微积分、概率论、高斯分布、信息论、优化、采样、变分推断、随机微分方程），学习路线中标为「按需」阶段，「开始学习」仍从主线第一篇进入。
+完整路线把数学穿插在相应算法之前，从线性代数、概率和信息论起步。课末相邻课、技术地图和复习顺序共用这条路线。前置知识的短讲存放在 `scripts/prerequisite-notes.mjs`。课尾可以只练本课的实验题，每日复习入口是 `/review.html`。双站连读时可同时运行本项目的预览与 `npm --prefix ai-agent run dev`。
 
 ## 可操作的课文实验
 
@@ -58,4 +58,4 @@ M0 数学基础按 AIGC 和后训练实际用到的数学组织（线性代数�
 
 教学组织参考 ChatGPT 根据问题组合文字和交互、Claude 在讲解中嵌入专用图形的做法。本站的课文实验使用预先审定的公式和浏览器原生 SVG。[ChatGPT Intelligent UI](https://help.openai.com/en/articles/20001598-intelligent-ui-in-chatgpt) · [Claude 交互图形](https://claude.com/resources/articles/claude-builds-visuals) · [MDN 的 SVG 脚本指南](https://developer.mozilla.org/en-US/docs/Web/SVG/Guides/Scripting)
 
-使用安装了 PyTorch 和 NumPy 的 Python 运行 `python3 scripts/check-lesson-examples.py`，可复核本轮 18 篇与此前 33 篇课文的「数值复算」。脚本按正文顺序运行每篇的代码块，并逐行比对标注的输出；也可以传入单篇 Markdown 路径。浏览器实验的数值与边界检查使用 `node --test scripts/*.test.mjs`。
+使用安装了 PyTorch 和 NumPy 的 Python 运行 `python3 scripts/check-lesson-examples.py`，可复核 51 篇课文的「数值复算」。脚本按正文顺序运行每篇的代码块，并逐行比对标注的输出；也可以传入单篇 Markdown 路径。浏览器实验的数值与边界检查使用 `node --test scripts/*.test.mjs`。

@@ -1,4 +1,4 @@
-export function setupLessonReader(record, save) {
+export function setupLessonReader(record, save, get, set) {
   const parts = [...document.querySelectorAll("[data-part]")];
   if (!parts.length) return;
   const folds = [...document.querySelectorAll(".lesson-supplement, .practice-note")];
@@ -15,6 +15,55 @@ export function setupLessonReader(record, save) {
   let timer;
   let ready = false;
   let changed = false;
+  const sections = parts.slice(1);
+  const reader = document.querySelector(".paper-reader-main");
+  const switcher = reader.querySelector("[data-reading-switch]");
+  const turn = reader.querySelector("[data-reading-turn]");
+  const modes = [...switcher.querySelectorAll("[data-mode]")];
+  const chapterEnds = sections.findLastIndex(section => section.dataset.part.startsWith("section-"));
+  const savedMode = record.position?.mode ?? (record.position ? "all" : "step");
+  let single = get("reading-mode", savedMode) === "step";
+  let current;
+
+  function displaySection(part) {
+    current = sections.includes(part) ? part : sections[0];
+    const index = sections.indexOf(current);
+    for (const section of sections) section.hidden = single && section !== current;
+    if (single && current.matches("details")) current.open = true;
+    reader.classList.toggle("is-stepped", single);
+    for (const button of modes) button.setAttribute("aria-pressed", String(single === (button.dataset.mode === "step")));
+    switcher.hidden = false;
+    const title = current.querySelector("h2").textContent;
+    switcher.querySelector("[data-reading-place]").textContent = !single ? `全课 ${chapterEnds + 1} 节` :
+      index > chapterEnds ? title : `第 ${index + 1} / ${chapterEnds + 1} 节`;
+    turn.hidden = !single;
+    for (const [selector, target, arrow] of [["before", sections[index - 1], "← "], ["after", sections[index + 1], "→ "]]) {
+      const link = turn.querySelector("[data-" + selector + "]");
+      link.hidden = !target;
+      if (target) {
+        link.href = "#" + target.dataset.part;
+        link.textContent = arrow + target.querySelector("h2").textContent;
+      }
+    }
+    for (const end of reader.querySelectorAll(".lesson-end, .lesson-sequence")) end.hidden = single && index < chapterEnds;
+    activeLinkId = undefined;
+  }
+
+  for (const button of modes) button.addEventListener("click", () => {
+    const step = button.dataset.mode === "step";
+    if (single === step) return;
+    // Preserve the reader's position in the selected section when previously
+    // hidden sections above it enter or leave the flow.
+    const anchor = active === parts[0] || !active ? current : active;
+    const before = anchor.getBoundingClientRect().top;
+    single = step;
+    set("reading-mode", step ? "step" : "all");
+    displaySection(anchor);
+    if (before <= innerHeight && anchor !== sections[0]) {
+      scrollBy({ top: anchor.getBoundingClientRect().top - before, behavior: "instant" });
+    }
+    update();
+  });
 
   function reveal(target) {
     const fold = target?.closest(".lesson-supplement, .practice-note, .intro-notes");
@@ -24,7 +73,7 @@ export function setupLessonReader(record, save) {
     frame = 0;
     const cursor = offset() + 2;
     const line = scrollY + cursor;
-    active = parts.findLast(item => top(item) <= line) ?? parts[0];
+    active = single ? current : parts.findLast(item => top(item) <= line) ?? parts[0];
     const lab = labs.find(figure => {
       const box = figure.getBoundingClientRect();
       return box.top <= cursor && box.bottom > cursor;
@@ -38,6 +87,7 @@ export function setupLessonReader(record, save) {
     }
   }
   function bounds(part) {
+    if (single) return { start: 0, length: Math.max(1, document.documentElement.scrollHeight - innerHeight) };
     const start = part === parts[0] ? 0 : top(part) - offset();
     const next = parts[parts.indexOf(part) + 1];
     const end = next ? top(next) - offset() : document.documentElement.scrollHeight - innerHeight;
@@ -49,6 +99,7 @@ export function setupLessonReader(record, save) {
     const { start, length } = bounds(active);
     save({ scroll: Math.round(scrollY), position: {
       section: active.dataset.part, fraction: clamp((scrollY - start) / length),
+      mode: single ? "step" : "all",
       open: folds.filter(fold => fold.open).map(foldId),
       notes: document.querySelector(".intro-notes")?.open ?? false,
     } });
@@ -64,14 +115,34 @@ export function setupLessonReader(record, save) {
   // Open a folded destination before the browser performs its native anchor jump.
   document.addEventListener("click", event => {
     const link = event.target.closest('a[href^="#"]');
-    if (link && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) reveal(byId(link.hash.slice(1)));
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const target = byId(link.hash.slice(1));
+    const part = target?.closest("[data-part]");
+    // Changing sections rewrites the two pager links. Let the URL take the
+    // requested value first, otherwise a click on “next” skips a section.
+    if (part && single) {
+      event.preventDefault();
+      if (location.hash === link.hash) follow();
+      else location.hash = link.hash;
+      return;
+    }
+    reveal(target);
   });
   const fragment = () => byId(location.hash.slice(1));
   const follow = () => {
     const target = fragment();
     if (target?.closest("[data-part]")) {
+      displaySection(target.closest("[data-part]"));
       reveal(target);
-      target.scrollIntoView();
+      if (single && target.id === current.dataset.part) {
+        switcher.scrollIntoView();
+        const heading = current.querySelector("h2");
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+      } else target.scrollIntoView();
+    } else if (single && !location.hash) {
+      displaySection(sections[0]);
+      scrollTo(0, 0);
     }
     update();
   };
@@ -81,6 +152,7 @@ export function setupLessonReader(record, save) {
   const resume = (!location.hash && new URLSearchParams(location.search).has("resume")) ||
     (reload && (!location.hash || fragment()?.closest("[data-part]")?.dataset.part === position?.section));
   const savedPart = parts.find(part => part.dataset.part === (position?.section || "lesson-intro"));
+  displaySection(resume && savedPart ? savedPart : fragment()?.closest("[data-part]"));
   if (resume && position) {
     if (Array.isArray(position.open)) {
       for (const fold of folds) fold.open = position.open.includes(foldId(fold));
@@ -91,7 +163,9 @@ export function setupLessonReader(record, save) {
   if (!resume || !savedPart) reveal(fragment());
 
   function restore() {
-    if (resume && savedPart && position) {
+    if (resume && savedPart && position && (position.mode ?? "all") !== (single ? "step" : "all")) {
+      if (!single) savedPart.scrollIntoView();
+    } else if (resume && savedPart && position) {
       const { start, length } = bounds(savedPart);
       // The paginated reader stored pageFraction; the continuous reader stores fraction.
       scrollTo(0, start + clamp(position.fraction ?? position.pageFraction ?? 0) * length);
@@ -106,6 +180,6 @@ export function setupLessonReader(record, save) {
   document.fonts.ready.then(restore);
   addEventListener("scroll", update, { passive: true });
   addEventListener("resize", () => { if (ready) track(); });
-  document.querySelector(".paper-reader-main").addEventListener("toggle", update, true);
+  reader.addEventListener("toggle", update, true);
   addEventListener("pagehide", remember);
 }

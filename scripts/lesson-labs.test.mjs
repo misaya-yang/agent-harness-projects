@@ -5,6 +5,34 @@ import { lessonById } from "./curriculum.mjs";
 import { lessonSources } from "./lesson-sources.mjs";
 import { drawModel } from "../web/labs/graphics.mjs";
 
+test("chart inspection respects log axes, visible bounds and actual sample locations", () => {
+  const model = { type: "lines", scaleX: "log", scaleY: "log", domainX: [1, 100], domainY: [1, 100],
+    series: [{ label: "A", points: [[0, 1], [1, 100], [10, 10], [100, 0], [1000, 1]] },
+      { label: "B", points: [[1, 2], [100, 1]] }] };
+  let inspect;
+  const html = drawModel(model, 288, "test", get => { inspect = get; });
+  assert.equal(html, drawModel(model, 288, "test"));
+  const points = inspect();
+  assert.deepEqual(points.map(p => [p.u, ...p.samples.map(s => s.v)]), [[1, 100, 2], [10, 10], [100, 1]]);
+  assert.ok(Math.abs(points[1].left - (points[0].left + points[2].left) / 2) < 1e-6);
+  assert.equal(points[1].samples[0].y, (points[1].top + points[1].bottom) / 2);
+});
+
+test("worked examples and their visual explanations agree on boundary cases", () => {
+  function run(id, change = {}) {
+    const lab = labDefinitions[id];
+    return lab.evaluate({ ...Object.fromEntries(lab.controls.map(c => [c.key, c.initial])), ...change });
+  }
+  const bayes = run("0.3");
+  assert.match(bayes.svg, /真阳性 95</);
+  assert.match(bayes.svg, /误报 495</);
+  assert.match(bayes.readout, /16\.1%/);
+  assert.match(run("0.3", { fpr: 0.01 }).readout, /49\.0%/);
+  assert.match(run("0.1", { a: 0, b: 0, c: 0, d: 0 }).explanation, /零矩阵/);
+  assert.match(run("0.6", { eta: 2 }).explanation, /振幅保持不变/);
+  assert.match(run("0.6", { eta: 2.1 }).explanation, /振幅逐渐增大/);
+});
+
 for (const [id, lab] of Object.entries(labDefinitions)) {
   test(`${id}: lesson, references, accessible static view and parameter boundaries`, () => {
     // A lesson may hold several labs: "6.3" and "6.3-polynomial" both belong to lesson 6.3.

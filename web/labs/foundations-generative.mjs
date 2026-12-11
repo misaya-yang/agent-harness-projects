@@ -83,7 +83,7 @@ const elboLab = {
     const prior = ZS.map(z => normalPdf(z));
     const ticks = [-3, -2, -1, 0, 1, 2, 3].map(v => `${text(zx(v), Y1 + 16, String(v).replace("-", "−"), "lab-fig-note", "middle")}`).join("");
     // The ledger: log p(x) at the top, ELBO below it, the gap between them is KL(q‖posterior).
-    const L0 = 430, LT = 60, scale = 64, lyOf = v => xy(clamp(LT + (logPx + 0.3 - v) * scale, LT - 10, LT + 3.4 * scale));
+    const L0 = 430, LT = 60, scale = 56, lyOf = v => xy(clamp(LT + (logPx + 0.3 - v) * scale, LT - 10, LT + 3.4 * scale));
     const elboY = lyOf(elbo), pxY = lyOf(logPx), off = elbo < logPx - 3.2;
     const body = `
       ${text(X0, 26, "后验 p(z | x) 与近似 q(z)", "lab-fig-title")}
@@ -96,21 +96,24 @@ const elboLab = {
         <path d="M80 5 H96" class="lab-fig-curve"/>${text(102, 9, "q(z)", "lab-fig-note")}
         <path d="M144 5 H160" class="lab-fig-prior"/>${text(166, 9, "先验 p(z)", "lab-fig-note")}
       </g>
+      <g data-stack="380 -337 312 633">
       ${text(L0 - 20, 26, "对数似然账本（单位：nat）", "lab-fig-title")}
       <path d="M${L0} ${LT - 10} V${LT + 3.4 * scale}" class="lab-fig-gridline"/>
       <path d="M${L0 - 8} ${pxY} H${L0 + 60}" class="lab-fig-level"/>${text(L0 + 68, pxY + 4, `log p(x) = ${f2(logPx)}`, "lab-fig-value")}
       <rect x="${L0 + 6}" y="${pxY}" width="14" height="${xy(Math.max(elboY - pxY, 1))}" rx="4" class="lab-fig-gap"/>
-      <path d="M${L0 - 8} ${elboY} H${L0 + 60}" class="lab-fig-level is-elbo"/>${text(L0 + 68, elboY + 4, off ? `ELBO = ${f2(elbo)}（在刻度以下）` : `ELBO = ${f2(elbo)}`, "lab-fig-value")}
-      ${text(L0 + 26, xy((pxY + elboY) / 2) + 4, `差距 ${f2(gap)}`, "lab-fig-backward")}
+      <path d="M${L0 - 8} ${elboY} H${L0 + 60}" class="lab-fig-level is-elbo"/>${text(L0 + 68, Math.max(elboY + 4, pxY + 25), `ELBO = ${f2(elbo)}${off ? " ↓" : ""}`, "lab-fig-value")}
+      ${text(L0 + 26, elboY - pxY < 80 ? Math.max(elboY + 27, pxY + 48) : xy((pxY + elboY) / 2) + 4, `差距 ${f2(gap)}`, "lab-fig-backward")}
+      ${off ? text(L0 - 20, 270, "↓ ELBO 低于图中刻度下限", "lab-fig-note") : ""}
       <g transform="translate(${L0 - 20} 290)">
         ${text(0, 0, `KL(q ‖ p(z|x)) 数值积分 = ${f2(klPost)}`, "lab-fig-note")}
         ${text(0, 20, `ELBO = 重建 ${f2(rec)} − KL(q‖p(z)) ${f2(klp)}`, "lab-fig-note")}
+      </g>
       </g>`;
     const bimodal = model === "square" && x > 0.8;
     return {
       type: "svg", svg: figure(640, 320, "真实后验、近似分布 q 与 ELBO 账本", body),
       readout: `log p(x) = ${f2(logPx)}，ELBO = ${f2(elbo)}，差距 ${f2(gap)} = KL(q‖后验) ${f2(klPost)}`,
-      explanation: `差距 log p(x) − ELBO 和直接数值积分得到的 KL(q‖p(z|x)) 相同（${f2(gap)} 与 ${f2(klPost)}）：ELBO 越高，q 就越接近真实后验。${model === "linear" ? "线性高斯模型的后验本身就是高斯，q 调到后验的均值和方差时差距为 0。" : bimodal ? `x = ${f2(x)} 时后验在 ±${f2(Math.sqrt(x))} 附近各有一个峰。单个高斯最好只能贴住一个峰，差距停在 log 2 ≈ 0.69 附近；硬把两个峰都盖住，q 会把大量概率放在两峰之间的低谷，差距反而更大。` : "x 很小时 z² 模型的后验只有一个宽峰，高斯近似得不错。"}`,
+      explanation: `差距 log p(x) − ELBO 和直接数值积分得到的 KL(q‖p(z|x)) 相同（${f2(gap)} 与 ${f2(klPost)}）：固定观测 x 和生成模型，log p(x) 不变。此时 ELBO 越高，q 到后验的 KL 散度就越小。${model === "linear" ? "线性高斯模型的后验本身就是高斯，q 调到后验的均值和方差时差距为 0。" : bimodal ? `x = ${f2(x)} 时后验在 ±${f2(Math.sqrt(x))} 附近各有一个峰。单个高斯最好只能贴住一个峰，差距停在 log 2 ≈ 0.69 附近；硬把两个峰都盖住，q 会把大量概率放在两峰之间的低谷，差距反而更大。` : "x 很小时 z² 模型的后验只有一个宽峰，高斯近似得不错。"}`,
     };
   },
 };
@@ -163,7 +166,8 @@ const blurLab = {
       <g transform="translate(${X1 - 210} 14)"><path d="M0 4 H16" class="lab-fig-path lab-stroke-blue is-thin"/>${text(22, 8, "原始信号", "lab-fig-note")}<path d="M90 4 H106" class="lab-fig-path lab-stroke-amber"/>${text(112, 8, "重建（期望）", "lab-fig-note")}</g>
       ${text(X0, B0 - 14, "各分量的方差 λₖ（对数轴，左低频右高频）", "lab-fig-title")}
       ${bars}<path d="M${X0} ${tauY} H${X0 + COMPONENTS * bw}" class="lab-fig-cut"/>
-      ${text(X0 + COMPONENTS * bw + 8, tauY + 4, `阈值 βσ² = ${sci(tau)} ${tauOff}`, "lab-fig-backward")}
+      ${text(X0 + COMPONENTS * bw + 8, tauY + 4, `βσ² = ${sci(tau)}`, "lab-fig-backward")}
+      ${tauOff ? text(X0 + COMPONENTS * bw + 8, tauY + 23, tauOff, "lab-fig-note") : ""}
       ${text(X0, B1 + 18, "k = 1", "lab-fig-note")}${text(X0 + COMPONENTS * bw, B1 + 18, "16", "lab-fig-note", "end")}
       ${text(X0, B1 + 46, `活跃分量 ${active} / ${COMPONENTS}　保留方差 ${pct(kept)}`, "lab-fig-value")}
       ${text(X1, B1 + 46, `码率 Σ ½ln(λₖ/βσ²) = ${f2(rate)} nat`, "lab-fig-note", "end")}`;

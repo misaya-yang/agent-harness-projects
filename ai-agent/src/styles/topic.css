@@ -122,7 +122,7 @@ figure.sketch figcaption .label-mono { margin-inline-end: 0.6em; color: var(--ac
 [data-verdict="ok"] .calc-readouts .is-key dd { color: var(--status-ok); }
 [data-verdict="warn"] .calc-readouts .is-key dd { color: oklch(0.78 0.14 85); }
 [data-verdict="deny"] .calc-readouts .is-key dd { color: var(--status-deny); }
-.calc-view { min-width: 0; }
+.calc-view { min-width: 0; container-type: inline-size; }
 .calc-view [data-view] { overflow-x: auto; scrollbar-width: thin; }
 .calc-view svg { display: block; inline-size: 100%; block-size: auto; }
 
@@ -138,6 +138,10 @@ figure.sketch figcaption .label-mono { margin-inline-end: 0.6em; color: var(--ac
 .calc-view .line-accent { stroke: var(--accent-glow); fill: none; stroke-width: 2; }
 .calc-view .line-mute { stroke: var(--text-on-console-mute); fill: none; stroke-width: 1.5; stroke-dasharray: 4 4; }
 .calc-view .label { font: 12px var(--ff-body); fill: var(--text-on-console); }
+@container (max-width: 415px) {
+  .calc-view svg[viewBox^="0 0 520 "] :is(.label, .tick) { font-size: 17px; }
+  .calc-view svg.topic-bars :is(.bar-label, .bar-value) { font-size: 13px; }
+}
 
 /* 机器内的小表格（排序结果、片段列表）*/
 .mini-table { inline-size: 100%; border-collapse: collapse; font: 0.76rem/1.5 var(--ff-mono); font-variant-numeric: tabular-nums; }

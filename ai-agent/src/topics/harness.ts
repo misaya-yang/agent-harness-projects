@@ -40,14 +40,14 @@ export function budgetCalc(v: CalcValues): CalcResult {
   }
   const last = base + d * (n - 1);
   const quad = (d * n * (n - 1)) / 2;
-  const w = 520, h = 210, padL = 46, padB = 26, padT = 12;
+  const w = 520, h = 210, padL = 90, padB = 30, padT = 20;
   const yMax = Math.max(cum, budget) * 1.08 || 1;
   const x = (i: number) => padL + (i / n) * (w - padL - 12);
   const y = (c: number) => h - padB - (c / yMax) * (h - padB - padT);
   const line = (pts: Array<[number, number]>) => pts.map(([i, c]) => `${fmt(x(i), 1)},${fmt(y(c), 1)}`).join(" ");
   const by = y(budget);
   const ticks = [0, 0.5, 1].map((t) => `<text class="tick" x="${padL - 6}" y="${fmt(y(yMax * t) + 4, 1)}" text-anchor="end">${usd(yMax * t)}</text><line class="grid" x1="${padL}" x2="${w - 12}" y1="${fmt(y(yMax * t), 1)}" y2="${fmt(y(yMax * t), 1)}"/>`).join("");
-  const marker = stopAt ? `<circle class="mark-deny" cx="${fmt(x(stopAt), 1)}" cy="${fmt(by, 1)}" r="5"/><text class="label" x="${fmt(Math.min(x(stopAt) + 8, w - 120), 1)}" y="${fmt(by - 8, 1)}">第 ${stopAt} 步超预算</text>` : "";
+  const marker = stopAt ? `<circle class="mark-deny" cx="${fmt(x(stopAt), 1)}" cy="${fmt(by, 1)}" r="5"/><text class="label" x="${fmt(Math.min(x(stopAt) + 8, w - 270), 1)}" y="${fmt(by - 5, 1)}">第 ${stopAt} 步超预算</text>` : "";
   const view = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="累计成本随步数增长的曲线，虚线是每步成本不变时的线性参照">${ticks}<line class="axis" x1="${padL}" x2="${w - 12}" y1="${h - padB}" y2="${h - padB}"/><polyline class="line-mute" points="${line(flat)}"/><polyline class="line-accent" points="${line(points)}"/><rect class="mark-deny" x="${padL}" y="${fmt(by - 0.75, 1)}" width="${w - padL - 12}" height="1.5"/><text class="tick" x="${w - 14}" y="${fmt(by - 5, 1)}" text-anchor="end">预算 ${usd(budget)}</text>${marker}<text class="tick" x="${padL}" y="${h - 8}">0</text><text class="tick" x="${w - 12}" y="${h - 8}" text-anchor="end">${n} 步</text></svg>`;
   return {
     outputs: { total: compact(total), last: compact(last), cost: usd(cum), stop: stopAt ? `第 ${stopAt} 步` : "未触发" },

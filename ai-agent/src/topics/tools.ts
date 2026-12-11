@@ -121,12 +121,12 @@ export function scheduleCalc(v: CalcValues): CalcResult {
     if (conflict(i, j) && start[j] < end[i] - 1e-9 && start[i] < end[j] - 1e-9) violations.push(`${calls[i].id}/${calls[j].id}`);
   }
   const doneOrder = calls.map((c, i) => ({ id: c.id, e: end[i] })).sort((a, b) => a.e - b.e).map((x) => x.id);
-  const w = 520, rowH = 26, padL = 150, top = 8, scale = (w - padL - 16) / Math.max(total, 0.001);
+  const w = 520, rowH = 26, padL = 196, top = 8, scale = (w - padL - 70) / Math.max(total, 0.001);
   const rows = calls.map((c, i) => {
     const bad = violations.some((p) => p.split("/").includes(c.id));
-    return `<text class="tick" x="${padL - 8}" y="${top + i * rowH + 15}" text-anchor="end">${esc(c.id)} ${esc(c.name)}</text><rect class="${bad ? "mark-deny" : "mark-accent"}" x="${fmt(padL + start[i] * scale, 1)}" y="${top + i * rowH + 3}" width="${fmt(Math.max(2, dur[i] * scale), 1)}" height="16" rx="3"/><text class="tick" x="${fmt(Math.min(padL + end[i] * scale + 6, w - 40), 1)}" y="${top + i * rowH + 15}">${fmt(end[i], 1)}s</text>`;
+    return `<text class="tick" x="${padL - 8}" y="${top + i * rowH + 15}" text-anchor="end">${esc(c.id)} ${esc(c.name)}</text><rect class="${bad ? "mark-deny" : "mark-accent"}" x="${fmt(padL + start[i] * scale, 1)}" y="${top + i * rowH + 3}" width="${fmt(Math.max(2, dur[i] * scale), 1)}" height="16" rx="3"/><text class="tick" x="${fmt(Math.min(padL + end[i] * scale + 6, w - 62), 1)}" y="${top + i * rowH + 15}">${fmt(end[i], 1)}s</text>`;
   }).join("");
-  const view = `<svg viewBox="0 0 ${w} ${top + n * rowH + 22}" role="img" aria-label="五个调用的甘特图，红色表示与冲突调用的执行时间重叠">${rows}<line class="axis" x1="${padL}" x2="${w - 16}" y1="${top + n * rowH + 4}" y2="${top + n * rowH + 4}"/><text class="tick" x="${padL}" y="${top + n * rowH + 18}">0</text><text class="tick" x="${w - 16}" y="${top + n * rowH + 18}" text-anchor="end">${fmt(total, 1)} s</text></svg>`;
+  const view = `<svg viewBox="0 0 ${w} ${top + n * rowH + 22}" role="img" aria-label="五个调用的甘特图，红色表示与冲突调用的执行时间重叠">${rows}<line class="axis" x1="${padL}" x2="${w - 70}" y1="${top + n * rowH + 4}" y2="${top + n * rowH + 4}"/><text class="tick" x="${padL}" y="${top + n * rowH + 18}">0</text><text class="tick" x="${w - 70}" y="${top + n * rowH + 18}" text-anchor="end">${fmt(total, 1)} s</text></svg>`;
   const modeName = ["串行", "全部并行", "按冲突分段"][mode];
   return {
     outputs: { total: `${fmt(total, 1)} s`, done: doneOrder.join(" "), inject: calls.map((c) => c.id).join(" "), bad: String(violations.length) },

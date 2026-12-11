@@ -1,10 +1,11 @@
 // 算法课 → Agent 应用站的桥。每条只写“读完这一课，去那边看什么”，
 // 链接到具体章节；scripts/atlas-links.test.mjs 会核对每个 #hash 在 ai-agent/*.html 里真实存在。
-export const atlasOrigin = "https://misaya-agent-atlas.netlify.app";
+export const atlasOrigin = process.env.SITE_URL === "https://misaya-academy.netlify.app"
+  ? "https://misaya-agent-atlas.netlify.app" : "https://harness.lvy-u.chatgpt.site";
 
 export const atlasLinks = {
   "1.3": [
-    { path: "/context", hash: "cache", title: "上下文专题 · 前缀缓存", why: "KV Cache 是推理侧的机制；Agent 侧它变成一条纪律：只追加，别改前缀，否则一行时间戳就能让账单涨几倍。" },
+    { path: "/context", hash: "cache", title: "上下文专题 · 前缀缓存", why: "KV Cache 是推理侧的机制；Agent 侧它变成一条纪律：稳定内容放在开头，每轮改变的时间戳尽量靠后。对比两次请求的相同前缀，就能解释命中率怎样变化。" },
   ],
   "3.2": [
     { path: "/personal", hash: "computer-use", title: "Personal Agent 专题 · 让它操作电脑", why: "本课算出一张截图要几千个视觉 token；那边看截图—动作循环怎样跑、为什么要放进沙箱。" },
@@ -23,11 +24,11 @@ export const atlasLinks = {
     { path: "/harness", hash: "messages", title: "Harness 专题 · 消息协议", why: "训练时的轨迹格式，要和推理时 tool_use / tool_result 的配对规则一致。" },
   ],
   "2.2": [
-    { path: "/eval", hash: "judge", title: "评测专题 · LLM 评审", why: "奖励模型会被钻空子，LLM 评审也一样：长回答几乎总赢，评审本身就是一个要校准的分类器。" },
+    { path: "/eval", hash: "judge", title: "评测专题 · LLM 评审", why: "奖励模型会被钻空子，LLM 评审也一样：换一下答案的长短和展示顺序，再检查评审结论是否稳定。" },
   ],
   "2.9": [
-    { path: "/eval", hash: "datasets", title: "评测专题 · 题目与样本", why: "合成数据能撑起训练，评测集却要靠真实分布；离线 92% 和线上 61% 的差，就出在取样上。" },
-    { path: "/eval", hash: "trajectory", title: "评测专题 · 轨迹分析", why: "数据飞轮要知道失败落在哪一步，只记第一个错误，才分得出该补哪类数据。" },
+    { path: "/eval", hash: "datasets", title: "评测专题 · 题目与样本", why: "合成数据能撑起训练，评测集却要靠真实分布；离线与线上分数差得很远时，要先核对两边的题型和难度。" },
+    { path: "/eval", hash: "trajectory", title: "评测专题 · 轨迹分析", why: "数据飞轮要知道失败落在哪一步，找出轨迹中第一次偏离的位置，才能区分起因和后续连锁反应。" },
   ],
   "5.4": [
     { path: "/eval", hash: "stats", title: "评测专题 · 统计显著性", why: "72% 对 70% 是不是进步，换到 Agent 上还要多问一句：pass@k 看能不能，pass^k 看稳不稳。" },
@@ -41,7 +42,7 @@ export const atlasLinks = {
   ],
   "8.3": [
     { path: "/harness", hash: "minimal-loop", title: "Harness 专题 · 最小循环", why: "模型提议，harness 执行：从 30 行的循环开始，看它为什么会不停调用 ls。" },
-    { path: "/tools", hash: "anatomy", title: "工具专题 · 模型眼里的工具", why: "模型只看得见名字、描述和 schema，选错工具多半是这三样写得不清楚。" },
+    { path: "/tools", hash: "anatomy", title: "工具专题 · 模型眼里的工具", why: "模型只看得见名字、描述和 schema，选错时可以逐项检查这些线索是否够用。" },
     { path: "/multi-agent", hash: "delegation", title: "多 Agent 专题 · 委派", why: "子代理只知道简报里写的，委派出错往往是简报漏了约束。" },
   ],
   "8.4": [

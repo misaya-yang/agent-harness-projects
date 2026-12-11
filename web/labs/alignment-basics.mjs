@@ -88,8 +88,10 @@ const gridworld = {
       ["有效视野 1/(1−γ)", `${(1 / (1 - gamma)).toFixed(0)} 步`],
     ].map(([a, b], i) => `${text(sx, 70 + i * 30, a, "lab-fig-label")}${text(620, 70 + i * 30, b, "lab-fig-value", "end")}`).join("");
     const body = `${text(X0, 22, `第 ${k} 轮的价值与贪心箭头`, "lab-fig-title")}${cells.join("")}
+      <g data-stack="333 -315 320 588">
       ${text(sx, 36, "收敛情况", "lab-fig-title")}${rows}
-      ${text(sx, 238, "蓝色越深价值越高，红色为负；", "lab-fig-note")}${text(sx, 256, "左上角小圆点是起点。", "lab-fig-note")}`;
+      ${text(sx, 238, "蓝色越深价值越高，红色为负；", "lab-fig-note")}${text(sx, 256, "左上角小圆点是起点。", "lab-fig-note")}
+      </g>`;
     const reachable = V.filter((v, i) => v > 0 && !(`${CELLS[i][0]},${CELLS[i][1]}` in TERMINAL)).length;
     return {
       type: "svg", svg: figure(640, 330, "网格世界第 k 轮价值迭代的价值与贪心策略", body),
@@ -242,7 +244,7 @@ const nf4Lab = {
   evaluate({ block }) {
     const B = Number(block);
     const nf = blockQuant(NF4_LEVELS, B), it = blockQuant(INT4_LEVELS, B);
-    const X0 = 40, X1 = 600, mid = 170, span = 4.2;
+    const X0 = 40, X1 = 600, mid = 150, span = 4.2;
     const px = v => X0 + (v + span) / (2 * span) * (X1 - X0);
     const pdf = v => Math.exp(-v * v / 2) / Math.sqrt(2 * Math.PI);
     const curve = Array.from({ length: 121 }, (_, i) => { const v = -span + 2 * span * i / 120; return `${xy(px(v))} ${xy(mid - pdf(v) * 150)}`; });
@@ -256,14 +258,14 @@ const nf4Lab = {
       <path d="M${X0} ${mid} H${X1}" class="lab-fig-gridline"/>
       ${bars("lab-fill-amber", nf.scale, NF4_LEVELS, nf.use, true)}${bars("lab-fill-blue", it.scale, INT4_LEVELS, it.use, false)}
       ${[-4, -2, 0, 2, 4].map(v => text(px(v), mid + 92, String(v).replace("-", "−"), "lab-fig-note", "middle")).join("")}
-      ${text(X0, 60, "NF4（向上的柱）：柱高 = 落在这个级别的权重比例", "lab-fig-note")}
-      ${text(X0, mid + 112, "INT4（向下的柱）", "lab-fig-note")}
-      ${text(X1, 60, `平均 absmax = ${f2(nf.scale)}σ`, "lab-fig-value", "end")}
-      ${text(X1, 250, `相对均方误差：NF4 ${pct(nf.rel, 2)} · INT4 ${pct(it.rel, 2)}`, "lab-fig-value", "end")}`;
+      ${text(X0, 54, "NF4 向上，INT4 向下。柱高表示该级别的权重占比。", "lab-fig-note")}
+      ${text(X0, 269, "权重（标准差 σ）", "lab-fig-note")}
+      ${text(X1, 54, `平均 absmax = ${f2(nf.scale)}σ`, "lab-fig-value", "end")}
+      ${text(X1, 269, `相对均方误差　NF4 ${pct(nf.rel, 2)} · INT4 ${pct(it.rel, 2)}`, "lab-fig-value", "end")}`;
     const inner = u => u.slice(1, -1), nfMin = Math.min(...inner(nf.use)), nfMax = Math.max(...inner(nf.use));
     const itMin = Math.min(...inner(it.use)), itMax = Math.max(...inner(it.use));
     return {
-      type: "svg", svg: figure(640, 266, "NF4 与 INT4 的量化级别及每个级别的使用比例", body),
+      type: "svg", svg: figure(640, 282, "NF4 与 INT4 的量化级别及每个级别的使用比例", body),
       readout: `块 ${B}：NF4 相对误差 ${pct(nf.rel, 2)}，INT4 ${pct(it.rel, 2)}；缩放因子开销 ${(32 / B).toFixed(3)} bit/参数（fp32）`,
       explanation: `块内 absmax 平均约 ${f2(nf.scale)} 个标准差，所以 [−1, 1] 被映射到 ±${f2(nf.scale)}σ。INT4 的 16 个级别等距铺开，尾部的级别几乎用不到；NF4 的级别按分位点放置：除去最两端，每个级别用到的权重比例在 ${pct(nfMin, 1)}–${pct(nfMax, 1)} 之间，INT4 则是 ${pct(itMin, 1)}–${pct(itMax, 1)}。码用得越均匀，4 bit 的信息量浪费越少。块越大，absmax 越大，INT4 的损失越明显。`,
     };

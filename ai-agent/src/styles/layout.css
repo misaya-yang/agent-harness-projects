@@ -949,6 +949,31 @@ body[data-agent] .series-panel{max-height:calc(100dvh - 74px);overflow:auto;back
 .course-evidence summary {cursor:pointer;color:var(--text);font-weight:600}
 .course-evidence li,.course-evidence p{margin-block:6px;color:var(--text-2)}
 .reader-stage .reader-toolbar {padding-inline:0;margin-top:32px}
+.reader-route {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  font-size: .86rem;
+  color: var(--text-3);
+  padding-bottom: 14px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+}
+.reader-route a { text-decoration: none; }
+.reader-route a:last-child, .reader-route a:hover { color: var(--accent); }
+.reader-route-next { grid-column: 1 / -1; justify-self: end; font-size: .92rem; color: var(--accent); text-decoration: none; }
+.chapter-interview {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 6px;
+  color: var(--text-3);
+  font-size: .86rem;
+}
+.chapter-interview a { width: fit-content; color: var(--accent); font-size: 1rem; text-underline-offset: 5px; text-decoration-color: var(--accent-line); }
 .reader-stage .reader-actions button,.reader-stage .reader-map-link{font-family:var(--ff-body)}
 body[data-agent] .rail .rail-theme{display:none}
 .rail .rail-course{color:var(--text);font:600 1.27rem var(--ff-display);padding:5px 9px 14px}

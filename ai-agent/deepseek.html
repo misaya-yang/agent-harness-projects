@@ -74,11 +74,11 @@
         <div class="maxim-board" id="kernel-atlas" data-reveal>
           <div class="maxim-board-head"><span class="label-mono">一张图 · 七个押注 · 一个收束</span><p>每章讲 dsh 的一个设计决定，标题上方那句话就是这一章的结论。读法很简单：先看它要解决的问题，朴素做法错在哪里，再看 dsh 的答案和代价。术语用到时才出现，事件名和源码位置都收在每章末尾的“查证源码”里。</p></div>
           <ol class="maxim-list">
-            <li><a href="#overview"><span class="maxim-no">01</span><span class="maxim-text">模型可见的，必须先记进日志</span></a></li>
+            <li><a href="#overview"><span class="maxim-no">01</span><span class="maxim-text">用已记录的事件解释模型看见了什么</span></a></li>
             <li><a href="#composition"><span class="maxim-no">02</span><span class="maxim-text">连循环都是插件，先看最终组合树</span></a></li>
             <li><a href="#loop"><span class="maxim-no">03</span><span class="maxim-text">插话进哪条队列，决定它何时生效</span></a></li>
-            <li><a href="#session"><span class="maxim-no">04</span><span class="maxim-text">日志是唯一事实，模型只读投影</span></a></li>
-            <li><a href="#tools"><span class="maxim-no">05</span><span class="maxim-text">并行执行，按调用顺序提交</span></a></li>
+            <li><a href="#session"><span class="maxim-no">04</span><span class="maxim-text">日志保存会话事实，模型读取当前投影</span></a></li>
+            <li><a href="#tools"><span class="maxim-no">05</span><span class="maxim-text">显式允许才并行，按调用顺序提交</span></a></li>
             <li><a href="#capabilities"><span class="maxim-no">06</span><span class="maxim-text">上层只认接口，能力缺失就报错</span></a></li>
             <li><a href="#context"><span class="maxim-no">07</span><span class="maxim-text">替换之前，先证明它变小了</span></a></li>
             <li><a href="#extensions"><span class="maxim-no">08</span><span class="maxim-text">找回子代理靠持久身份，不靠进程</span></a></li>
@@ -91,7 +91,7 @@
       <section class="chapter shell" id="overview" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">OVERVIEW · WHAT THE HARNESS ADDS</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">模型可见的，必须先记进日志</span></p><h2>先看全局：DeepSeek Harness 在模型外面加了什么</h2>
+          <p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">用已记录的事件解释模型看见了什么</span></p><h2>先看全局：DeepSeek Harness 在模型外面加了什么</h2>
           <p class="lede">假设你今晚要自己写一个 coding agent。最小版本很短：把用户的话和工具清单发给模型；模型要调用工具，就执行它，把结果拼回消息数组再问一次；模型不再调用工具，就把回复交给用户。二十行就能跑。可这二十行放进真实仓库，撑不过一个下午。它会先在哪里坏掉？</p>
         </header>
         <div class="prose" data-reveal>
@@ -100,6 +100,7 @@
           <p>中间三处出在“记”和“做”。消息数组既是下一次请求的输入，又是会话唯一的存档；进程一崩，模型刚才看到了什么、工具执行没有，全都说不清。模型一次提出几个工具调用，谁先跑完谁先写回，同样的调用会留下不同的历史。模型写出的命令直接在你的机器上执行；想换到一台远程开发机，又得改每一个工具。</p>
           <p>最后三处在长任务里才出现。历史越来越长，迟早超出窗口。后台子代理跑到一半宿主重启，它就再也找不回来。网络一断就重试，可工具也许已经执行过一次。</p>
           <p>dsh 的整套设计，可以看成对这八处的回答。下面把最小循环和 dsh 的结构画在一起。点左边任何一个红点，右边会亮出 dsh 用哪一部分接住它。</p>
+          <p><strong>先看接手者能拿到什么</strong>　用户要求在远端跑测试。界面显示“准备运行”时，先别把这句话当成进程回执。沿当前 Profile 找到负责循环的插件，再查它实际取得的执行环境，最后确认结算结果是否进入下次请求。这三步也限定了本课开发者预览快照能回答的问题。</p>
         </div>
         <div class="machine" id="dsh-overview" data-reveal>
           <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>最小循环 × dsh 结构</strong></span><span class="label-mono" data-status>fault — / 8</span></div>
@@ -187,7 +188,7 @@
           <p>另一半是“没有特权内核”：连执行这条规矩的循环本身也是插件。dsh 敢让你替换任何部件，是因为不管谁来替换，事实都还在那本日志里。后面七章，都是这两条在具体问题上的落地。</p>
         </div>
         <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/2e39e70496aa02986ca6a820c5d497e816b69d7e/docs/architecture.zh.md#L7-L11">一切皆插件、没有特权内核</a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/2e39e70496aa02986ca6a820c5d497e816b69d7e/docs/architecture.zh.md#L13-L25">Profile 与组合包</a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/2e39e70496aa02986ca6a820c5d497e816b69d7e/docs/architecture.zh.md#L128-L134">会话日志与“模型可见即已记录”</a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/2e39e70496aa02986ca6a820c5d497e816b69d7e/docs/architecture.zh.md#L140-L146">能力 seam</a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/2e39e70496aa02986ca6a820c5d497e816b69d7e/docs/architecture.zh.md#L85-L110">轮次流程</a></p></details>
-        <p class="lesson-result" data-reveal><strong>本章小结：</strong>dsh 是入口、Profile 组装的插件树、插件服务和能力接口四部分，加上每个会话一本只追加的日志。每个模型请求都必须能从日志重建，循环本身也是可替换的插件。最小循环会坏的八个地方，分别由后面八章回答。</p>
+        <p class="lesson-result" data-reveal><strong>本章小结：</strong>dsh 是入口、Profile 组装的插件树、插件服务和能力接口四部分，加上每个会话一本只追加的日志。模型请求的对话材料要能追溯到会话记录，循环本身也作为插件装配。最小循环会坏的八个地方，分别由后面八章回答。</p>
       </section>
 
       <!-- ============ 02 一切皆插件 ============ -->
@@ -195,7 +196,7 @@
         <header class="chapter-head" data-reveal>
           <span class="label-mono">DESIGN 01 · EVERYTHING IS A PLUGIN</span>
           <p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">连循环都是插件，先看最终组合树</span></p><h2>没有特权内核：连 agent 循环都只是一行配置</h2>
-          <p class="lede">你在配置里改了一行，重启 dsh，行为一点没变。直觉上是配置没被读到，于是打开循环的源码加日志。可在 dsh 里，循环、模型适配器、工具、会话存储都是插件，真正运行的是几层配置叠出来的那棵树。你改的那一行，可能早被更靠后的一层整行盖掉了。要确认修改生效没有，第一步该看什么？</p>
+          <p class="lede">插件已经安装，启动后工具名却没出现。先查当前 profile 合成了哪些条目、覆盖发生在哪层，再查插件是否成功挂载和注册能力。这个预览快照把循环本身也按同一方式装配。</p>
         </header>
         <div class="prose" data-reveal>
           <h3>朴素做法的问题：内核写死，扩展靠打补丁</h3>
@@ -203,6 +204,7 @@
           <h3>dsh 的做法：一棵叠出来的插件树</h3>
           <p>dsh 底层的 Cordis 把“注册”当成插件的副作用：插件挂载时往共享上下文注册服务、工具和事件监听，卸载时这些注册自动撤销，不留孤儿。在这之上，dsh 把产品的每一部分都做成插件。发行版共享的底层组合包 base 里有一百来行插件配置，模型适配器、会话持久化、沙箱、审批、压缩、子代理都在其中，<code>agent-loop</code> 也只是其中一行：它挂载时把自己注册成 agent 工厂。换一个实现了同样接口的插件，循环就换掉了，不需要给谁打补丁。</p>
           <p>树是叠出来的。启动时从一份空列表开始，依次应用 Profile 里有序的组合包、Profile 自己的 patch、Harness home 里的 patch，最后是命令行上的 <code>--patch</code>。每条 patch 按 id 找到一行配置，要么整行替换它的 config，要么插入新行。要注意是“整行替换”，不做字段级合并：开头那一行没生效，最常见的原因就是更靠后的某一层有同一个 id 的配置，把你改的那一整行盖掉了。</p>
+          <p><strong>同一个 ID 为什么会少一个选项</strong>　假设基础组合为插件设了目标环境和超时，本地补丁用同一 ID 只写了新超时。按整行替换，原行里的目标环境并不会自动合并进来。比较最终组合树与原条目，再判断是装配丢了参数，还是插件加载失败。</p>
         </div>
         <figure class="cx-figure" data-reveal>
           <svg viewBox="0 0 720 236" role="img" aria-labelledby="dsh-layers-title">
@@ -262,7 +264,7 @@
         <header class="chapter-head" data-reveal>
           <span class="label-mono">DESIGN 02 · INBOX AND STEP BOUNDARIES</span>
           <p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">插话进哪条队列，决定它何时生效</span></p><h2>回合拆成步，插话只在步边界进入</h2>
-          <p class="lede">Agent 正在改代码，你补了一句“顺便把测试也更新一下”。几秒后它宣布完成，测试一行没动。换个场景，你从脚本里给它补了一段背景资料，它干脆没醒过来。两句话都送到了，差别在于它们投进了收件箱的哪条队列，又会不会叫醒 agent。</p>
+          <p class="lede">给运行中的回合追加约束，以及排队另起一个请求，分别进入不同的交付路径。判断何时生效要看下一步是否再次向模型取样，以及本轮收尾后还留着哪些队列项。</p>
         </header>
         <div class="prose" data-reveal>
           <h3>朴素做法的问题：只有一个停止条件</h3>
@@ -270,6 +272,7 @@
           <h3>dsh 的做法：两条队列，一条续步规则</h3>
           <p>dsh 把一次 Turn 拆成若干 Step。每个 Step 是一次逻辑模型请求加上它触发的那批工具调用；同一个 Step 里的网络重试，仍然算在这一步里。所有输入先进 Inbox，Inbox 有两条队列：<strong>next-step</strong> 在下一个步边界被取走，<strong>next-turn</strong> 要等当前回合结束、下一个回合开始时才取。三种投递方式就是这两个维度的组合：<code>steer</code> 进 next-step 并唤醒 agent；<code>followup</code> 进 next-turn 并唤醒，它会成为下一个回合唯一的普通消息；<code>inject</code> 进 next-step 但不唤醒，空闲的 agent 会让它一直等着，直到别的输入把它叫醒。</p>
           <p>续步规则写在循环里。一个 Step 结束后，如果工具结果还欠模型一次请求，或者 next-step 队列里有新输入，就开下一个 Step；否则运行“准备停止”的钩子，钩子跑完再看一眼 next-step 队列，确实为空才写下 <code>turn/end</code>。开头那句“顺便更新测试”如果是以 followup 投递的，它就被留给下一个回合，当前回合照常收尾，看上去就是“提前宣布完成”。</p>
+          <p><strong>一句补充要求，三种时机</strong>　当前 Step 已发出模型请求。希望下一步改用只读方式，查 steer 何时被取出。希望本轮完成后再做另一项任务，查 followup。只想补充资料而不启动新回合，则要确认 inject 是否等到了后续输入。三者都不能倒过来取消已经发出的动作。</p>
         </div>
         <div class="cx-insight" data-reveal>
           <p>最容易被忽略的一点是：Inbox 本身也写进日志。每次往队列里放消息、或从队列里取消息，dsh 都先追加一条 <code>agent/inbox/spliced</code> 会话事件，再改内存里的队列；队列的状态是从这些事件折叠出来的投影。所以一句刚投进来、还没被取走的插话，进程崩溃之后依然在那里，没有活跃 agent 的时候也读得到。“用户说过的话”不会因为时机不巧而消失。</p>
@@ -293,15 +296,17 @@
       <section class="chapter shell" id="session" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">DESIGN 03 · THE LOG IS THE ONLY TRUTH</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">日志是唯一事实，模型只读投影</span></p><h2>会话日志是唯一事实，模型看到的是它的投影</h2>
-          <p class="lede">一个写文件的工具刚开始执行，进程崩了。重启之后，模型该从哪里接着干？它上一步看到了什么，工具到底写没写，界面上那段流了一半的回答算不算数？一个只有消息数组的 agent，对这三个问题都只能猜。</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">日志保存会话事实，模型读取当前投影</span></p><h2>会话日志是唯一事实，模型看到的是它的投影</h2>
+          <p class="lede">浏览器刚显示过一段输出，刷新后却只恢复到更早的内容。沿实时流、落日志的结算项和给模型派生出来的消息各查一遍，就能解释为什么三份记录不必一样长。</p>
         </header>
         <div class="prose" data-reveal>
           <h3>朴素做法的问题：消息数组既当输入又当存档</h3>
           <p>最小循环里，messages 数组是下一次请求的输入，也是会话唯一的记录。界面直接渲染它，持久化直接存它，压缩直接改它。结果是每个消费者都在改同一份东西：界面里有、请求里没有的内容说不清来源；改写一条旧消息，审计就失去了依据；进程在“发出请求”和“收到结果”之间崩溃，数组里根本没有能说明这一刻的记录。</p>
           <h3>dsh 的做法：只追加的日志，加一层投影</h3>
+          <p>如果进程在流式输出的中间硬崩溃，页面看过的增量可能还没进入持久结算。记录成 <code>assistant/attempt</code> 的材料可供诊断，也要另外检查它在当前 Surface 中是否成为模型消息。比对的单位是一次尝试、对应的结算事件和下一次请求的输入。</p>
           <p>dsh 给每个会话一本只追加的事件日志，事件带连续的序号。回合边界、用户消息、system 提示、助手消息、工具调用与结果、压缩记录、收件箱变化，都是日志里的一条。模型看到的历史不另存一份，而是从日志折叠出来：Surface 维护“当前哪些节点模型可见”，<code>deriveMessages()</code> 再把这些节点变成下一次请求的消息。边界事件、失败的尝试、审计记录都留在日志里，但不进入模型历史。</p>
           <p>流式输出也守着这条线。生成过程中，界面收到的是实时帧，它们不进日志。结算时只写一个事件：成功就是一条 <code>assistant/message</code>，里面嵌着产生它的完整紧凑流记录；失败、重试、取消写成 <code>assistant/attempt</code>，只留证据，不进模型历史。进程如果在结算之前硬崩溃，已经送到界面的那些增量就不会留在日志里，它们本来也不算事实。</p>
+          <p><strong>刷新之后缺了哪一层</strong>　同一段文字可能只出现于实时帧，也可能已收进一次 <code>assistant/attempt</code>。再查它有没有形成 Surface 当前采用的消息。最后区分内存中的 <code>session/event</code> 和经过 <code>session/flush</code> 的持久化检查点。界面看见过、可恢复、模型可见是三项独立检查。</p>
         </div>
         <div class="cx-insight" data-reveal>
           <p>架构文档里有一句分量很重的话：“模型可见即已记录。”任何插件想让模型多看到一点东西，都必须先往日志里追加一个事件；想改一条现有消息的呈现，也得注册纯粹的消息投影，让所有读日志的人用同一个函数。代价是写插件更麻烦，回报是每一个模型请求都能从日志原样重建。崩溃恢复、分叉会话、导出文本记录、遥测，用的都是同一本日志的同一套折叠，不存在“界面看到一份、模型看到另一份、磁盘上又是一份”。</p>
@@ -325,15 +330,15 @@
         </div>
         <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“沙箱从只读改成可写，应该改 system 提示里那一行，还是追加一份运行时快照？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">追加一份新的运行时快照，并说明它取代此前的快照。改 system 会让前缀缓存从那一行起失效，旧状态也从历史里消失，事后说不清模型当时看见的是哪个版本；追加的快照留在日志里，可以回查，也可以被压缩。</div></details></div></div>
         <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/2e39e70496aa02986ca6a820c5d497e816b69d7e/docs/architecture.zh.md#L128-L136">会话日志、结算与投影 seam</a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/2e39e70496aa02986ca6a820c5d497e816b69d7e/packages/core/session/src/index.ts#L1079">deriveMessages</a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/2e39e70496aa02986ca6a820c5d497e816b69d7e/packages/core/system-prompt/src/index.ts#L135-L145">提示片段的 order</a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/2e39e70496aa02986ca6a820c5d497e816b69d7e/docs/architecture.zh.md#L118">请求组装与 system 更新</a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/2e39e70496aa02986ca6a820c5d497e816b69d7e/docs/session-format-status.zh.md">Session V4 格式</a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/2e39e70496aa02986ca6a820c5d497e816b69d7e/packages/session/session-persistence/README.md">持久化与 flush</a></p></details>
-        <p class="lesson-result" data-reveal><strong>本章小结：</strong>每个会话一本只追加的日志，模型历史是 Surface 折叠出的投影；实时帧不算数，结算只写一个事件。“模型可见即已记录”，所以每个请求都能从日志重建：稳定片段排序成 system 前缀，变化的状态追加成快照。</p>
+        <p class="lesson-result" data-reveal><strong>本章小结：</strong>每个会话一本只追加的日志，模型历史是 Surface 折叠出的投影；实时帧用于显示，结算事件承载组装后的消息或尝试记录。“模型可见即已记录”，所以每个请求都能从日志重建：稳定片段排序成 system 前缀，变化的状态追加成快照。</p>
       </section>
 
       <!-- ============ 05 工具管线 ============ -->
       <section class="chapter shell" id="tools" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">DESIGN 04 · THE TOOL PIPELINE</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">并行执行，按调用顺序提交</span></p><h2>工具调用先落日志，并行执行，按调用顺序提交</h2>
-          <p class="lede">模型一次提出两个读取：A 读一个大文件，很慢；B 查一个小配置，很快。两个都声明了可以并发，于是一起跑，B 先跑完。B 的结果该先写进历史，好让模型早点用上吗？如果 A 和 B 后面还跟着一条会改文件的 Bash 呢？</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">显式允许才并行，按调用顺序提交</span></p><h2>工具调用先落日志，并行执行，按调用顺序提交</h2>
+          <p class="lede">同一批里第二个工具先做完，模型却还没看见它的结果。先确认它是否已通过执行策略，随后区分完成与按调用顺序提交。上一项较慢时，后项可以完成而仍在等提交。</p>
         </header>
         <div class="prose" data-reveal>
           <h3>朴素做法的问题：谁先完成谁先写</h3>
@@ -341,6 +346,7 @@
           <h3>dsh 的做法：一条固定的管线</h3>
           <p>每个调用先写一条 <code>tool/call</code> 进日志，参数就此冻结：后面的策略可以拒绝它、改变它的执行方式，但日志里记着的就是模型提出的样子。然后它经过一串可以由插件挂接的“瀑布”钩子，每个监听器可以自己处理，也可以调用 <code>next()</code> 交给下一层。<code>tools/pre-execute</code> 给出放行、拒绝、取消或请求审批；审批放行之后，还要过一组注册的单调守卫；接着是包裹执行的 <code>tools/execute</code>，超时、重试、计量都挂在这里；工具体跑完，<code>tools/post-execute</code> 接受、拦下或替换模型可见的结果。中间任何一步抛错，都会被规范化成一个错误结果，最后只写一条 <code>tool/result</code>。</p>
           <p>调度上，只有工具的并发分类器对这组参数明确返回 <code>true</code>，调用才进入并发池；分类器缺失、抛错、返回别的值，一律独占执行。独占调用是一道屏障：前面那组并发调用都结束它才开始，它结束了后面的才开始。默认并发上限是 10。无论谁先完成，结果都按模型提出调用的顺序提交。</p>
+          <p><strong>用三次调用画时间线</strong>　A、B 明确允许并发，各用 6 秒和 2 秒。B 先结束，按序提交仍需等 A。后面 C 要独占执行，不能因为 B 已空闲就越过 A。若 B 已获审批却没启动，还要查接下来的守卫判定。只看耗时条无法解释拒绝。</p>
         </div>
         <figure class="cx-figure" data-reveal>
           <svg viewBox="0 0 720 250" role="img" aria-labelledby="dsh-pipe-title">
@@ -406,7 +412,7 @@
         </div>
         <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“审批框里点了‘允许一次’，这次调用就一定会执行吗？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">不一定。审批之后还要经过注册的单调守卫，任何一个守卫拒绝，工具体都不会运行；真正执行时还受沙箱等能力后端的约束。被拒的调用同样得到一条错误结果，日志里调用和结果仍然成对。</div></details></div></div>
         <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/2e39e70496aa02986ca6a820c5d497e816b69d7e/docs/tool-execution-pipeline.zh.md#L8-L66">工具执行管线</a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/2e39e70496aa02986ca6a820c5d497e816b69d7e/packages/core/tools/src/contracts.ts#L375-L410">前置决策与单调守卫</a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/2e39e70496aa02986ca6a820c5d497e816b69d7e/packages/core/tools/src/pipeline.ts#L98-L114">只有 true 才并行</a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/2e39e70496aa02986ca6a820c5d497e816b69d7e/packages/core/tool-executor-native/README.md#L12-L44">屏障、顺序与默认上限</a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/2e39e70496aa02986ca6a820c5d497e816b69d7e/packages/core/tool-executor-ptc/README.md">程序化工具调用</a></p></details>
-        <p class="lesson-result" data-reveal><strong>本章小结：</strong>工具调用先写进日志、参数冻结，再依次经过 pre-execute、单调守卫、包裹执行和 post-execute，任何异常都规范化成唯一的 tool/result。只有分类器明确说 true 才并行，独占调用是屏障，结果按调用顺序提交。</p>
+        <p class="lesson-result" data-reveal><strong>本章小结：</strong>工具调用先写进日志、参数冻结，再依次经过 pre-execute、单调守卫、包裹执行和 post-execute，执行管线捕获的异常会整理成对应的 tool/result。只有分类器明确说 true 才并行，独占调用是屏障，结果按调用顺序提交。</p>
       </section>
 
       <!-- ============ 06 能力接口与沙箱 ============ -->
@@ -421,6 +427,7 @@
           <p>工具直接调本机的文件 API 和子进程，执行位置就散落在每个工具里。换执行环境要改所有工具，漏掉一个，就有一个工具还在本机跑。安全上更危险：沙箱成了工具里的一个 if，后端不可用时最省事的写法就是跳过它，任务照样“成功”，你却不知道刚才那次写入根本没有边界。</p>
           <h3>dsh 的做法：定义、提供、消费三个角色</h3>
           <p>dsh 把每项可替换的能力叫一个 seam，由三个角色组成：Service Definition 声明接口，Service Provider 实现它，Consumer 使用它，通常是面向模型的工具。文件工具只认 <code>ctx.fs</code>，Bash 经 shell 服务起进程，进程原语在 <code>ctx.subprocess</code>，限制命令用 <code>ctx.sandbox</code>。文件和进程的 Provider 共享同一个执行世界，所以把它们指向远端，Bash、PTY 和 LSP 就一起搬过去了，上层工具一行不改。当前源码给出的远程组合是 POSIX SSH：宿主连接远端装好的 helper，fs-ssh、subprocess-ssh、sandbox-ssh 共用这条连接；文件和进程在远端，Harness、模型请求和 Session 存储留在宿主。</p>
+          <p><strong>“远端可读，本地找不到”怎么解释</strong>　把同一个相对路径交给不同执行环境，先比较工作目录和文件版本。预览中的 POSIX SSH Provider 说明远端能力可以装配，并不承诺本地文件会同步过去。若任务还要求沙箱，缺后端时应保留明确错误，不能偷偷改成本地执行。</p>
         </div>
         <div class="machine" id="dsh-capabilities" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>执行世界交换台</strong></span><span class="label-mono" data-status>选择 Provider</span></div><div class="machine-body surface-layout"><div class="surface-choices"><button class="cbtn" type="button" data-key="local">Local</button><button class="cbtn" type="button" data-key="sandbox">Sandboxed Local</button><button class="cbtn" type="button" data-key="ssh">POSIX SSH</button></div><dl class="surface-detail" data-detail><div><dt>Provider</dt><dd>点一种执行世界，看接口背后换了什么</dd></div><div><dt>Consumers</dt><dd>FS、Bash、PTY、LSP 保持同一接口</dd></div></dl></div></div>
         <div class="prose" data-reveal><p>三种 Provider 下，Consumers 那一栏几乎不变，差异被封在边界里。能力上的差别则要在派发前暴露：例如子代理 Provider 会声明自己是否支持结构化输出、深度限制、工具过滤和 persona，调用方派发前就检查，不支持的选项不会被悄悄丢掉。</p></div>
@@ -441,7 +448,7 @@
         </div>
         <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“进入 worktree 后要改原项目里的一个文件，workspace-write 下会怎样？一次审批怎样影响它？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">如果原项目目录在 worktree 之外，也没有列为额外可写目录，这次写入会被拦下，返回 FS_SANDBOX_DENIED。显式升级拿到 allowed-once 之后，只有这一次调用按获批的策略执行，Session 后续的调用仍用原来的策略。</div></details></div></div>
         <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/2e39e70496aa02986ca6a820c5d497e816b69d7e/docs/architecture.zh.md#L140-L146">能力 seam 的三个角色</a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/2e39e70496aa02986ca6a820c5d497e816b69d7e/packages/ssh/ssh/README.zh.md#L28">POSIX SSH 组合</a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/2e39e70496aa02986ca6a820c5d497e816b69d7e/packages/sandbox/sandbox-local/src/index.ts#L178-L186">平台 runner 链</a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/2e39e70496aa02986ca6a820c5d497e816b69d7e/packages/sandbox/sandbox-local/src/index.ts#L538-L557">没有可用 runner 即拒绝</a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/2e39e70496aa02986ca6a820c5d497e816b69d7e/packages/sandbox/sandbox/src/escalation.ts#L209-L260">升级审批</a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/2e39e70496aa02986ca6a820c5d497e816b69d7e/docs/upgrade-guide/v0.2.2-rc.4/workspace-write-boundary-follows-root/guide.zh.md">写入边界跟随工作目录</a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/2e39e70496aa02986ca6a820c5d497e816b69d7e/.agents/notes/implemented/simplification/2026-09-11-remove-e2b-providers.zh.md">移除 E2B 的决策记录</a></p></details>
-        <p class="lesson-result" data-reveal><strong>本章小结：</strong>能力 seam 由定义、提供方和消费方组成，上层工具只认 ctx.fs、ctx.subprocess、ctx.sandbox，换执行世界只换 Provider。沙箱后端缺失时报 SANDBOX_UNAVAILABLE，审批只给一次调用开例外，没有审批服务就拒绝升级：能力缺失一律 fail-closed。</p>
+        <p class="lesson-result" data-reveal><strong>本章小结：</strong>能力 seam 由定义、提供方和消费方组成，上层工具只认 ctx.fs、ctx.subprocess、ctx.sandbox，换执行世界只换 Provider。沙箱后端缺失时报 SANDBOX_UNAVAILABLE，审批只给一次调用开例外，没有审批服务就拒绝升级：这条需要沙箱的路径在能力缺失时停止。</p>
       </section>
 
       <!-- ============ 07 压缩事务 ============ -->
@@ -449,7 +456,7 @@
         <header class="chapter-head" data-reveal>
           <span class="label-mono">DESIGN 06 · COMPACTION AS A TRANSACTION</span>
           <p class="chapter-maxim"><span class="maxim-no">心法 07</span><span class="maxim-text">替换之前，先证明它变小了</span></p><h2>压缩是一次事务：先占锁，再验证，最后替换</h2>
-          <p class="lede">上下文快满了，dsh 触发压缩。摘要写好了，可要是替换上去，模型可见的历史反而比原来还长，下一轮依然没有回答的空间。还有一种情况：摘要生成要好几秒，这几秒里又来了一条新消息。这份摘要还能用吗？</p>
+          <p class="lede">压缩请求还在写摘要，用户的新输入已准备加入会话。提交摘要时要重新检查它所替换的那段历史是否仍符合原先条件。通过验证才发布当前视图，并保留旧事件供核对。</p>
         </header>
         <div class="prose" data-reveal>
           <h3>朴素做法的问题：压缩就是“写个摘要换上去”</h3>
@@ -457,6 +464,7 @@
           <h3>dsh 的做法：带锁和双重验证的替换</h3>
           <p>dsh 先用更便宜的办法瘦身：spill 在新结果产生时把超大文本外置；挂着剪枝插件时，压力检查会先缩小旧的大工具结果，重新测量后再决定要不要请摘要模型。真走到摘要这一步，就按事务来做。选区保留近期的尾部，切点不能落在调用和结果之间。选好之后立刻记一条 <code>compaction/start</code>，这条持久记录就是会话的压缩锁。摘要回来后再验证两件事：会话没有变（自动压缩要求整个 Surface 不变，手动压缩检查所选区间），以及摘要确实比被它遮住的内容小。都通过，才依次记 <code>compaction/summary</code>、替换用的 <code>user/message</code> 和 <code>compaction/end</code>；替换引用原事件的序号，原事件一条都不删。</p>
           <p>触发阈值也算得保守：取“窗口乘以阈值比例（默认 0.8）”和“窗口减去输出预算与安全余量”两者中较小的那个，给这一轮的回答留出空间。摘要请求自己也有单独的输出上限。</p>
+          <p><strong>摘要更短为什么还要放弃</strong>　假设准备以 2k 摘要替换 12k 材料。若摘要返回时被替换范围已改变，节省 10k 也不能证明摘要覆盖了当前内容。反过来，范围没变却生成 13k 摘要，同样不满足缩小条件。最后还要用原始事件核对遗漏的约束。</p>
         </div>
         <div class="prose" data-reveal><p>下面的投影台用一份样例日志和 120 tok 的固定摘要演示。选 700，一条条重放，第一次越过阈值就点“触发 compaction”，看验证能不能通过；再重放一条，再压缩一次。</p></div>
         <div class="machine" id="dsh-context" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>历史重建 × Compaction 投影台</strong></span><span class="label-mono" data-status aria-live="polite">选择历史压力阈值</span></div><div class="machine-body sim-layout"><div><div class="sim-group" data-budget><span class="label-mono">01 · 历史压力阈值（tokens）</span><div class="seg-row"><button class="cbtn" type="button" data-v="700" aria-pressed="false">700</button><button class="cbtn" type="button" data-v="1200" aria-pressed="false">1200</button><button class="cbtn" type="button" data-v="2000" aria-pressed="false">2000</button></div></div><div class="sim-group"><span class="label-mono">02 · 重放同一 Session</span><div class="seg-row"><button class="cbtn primary" type="button" data-replay>▶ 重放一步</button><button class="cbtn" type="button" data-compact disabled>触发 compaction</button><button class="cbtn" type="button" data-reset>重置</button></div></div><p class="stage-note">选择阈值并逐步读入样例日志。这里用固定 token 数和两条保留消息演示选区；实际保留范围按 token 估算和工具配对选取。</p></div><div><div class="verdict-badge" data-verdict="ask"><span data-verdict-label>等待选择</span></div><ol class="trace-list" data-trace aria-live="polite"><li>按序读取现有事件，观察当前模型历史。</li></ol></div></div></div>
@@ -487,6 +495,7 @@
           <h3>dsh 的做法：持久会话，同一个收件箱</h3>
           <p>在 dsh 里，可续联的子代理是一个有自己 Session 的 agent。它的身份、历史和收件箱都在持久层，驻留在内存里的实例可以丢。<code>send_message</code> 把消息投进目标的 Inbox：目标正在运行，就在它的下一个 Step 以 steer 的形式收到，也就是第 03 章那条队列；目标不活跃，就开始或恢复一个回合。目标已经从内存卸载时，运行时先读它的历史尝试冷恢复，能不能成，取决于 Session 是否持久化、身份是否持久，以及这个子代理的 Provider 是否支持续联。只有目标本身被恢复，创建它的那些上级可以继续离线。</p>
           <p>每个操作的返回值只证明它自己那一步。<code>list_agents</code> 的 inactive 只表示此刻没有正在执行的 Turn，不代表完成、成功或失败。<code>send_message</code> 成功只返回入箱的 messageId，从不返回对方的回复；回复是对方另发的一条 send_message，任务是否完成要看目标自己的会话或者共享任务板。</p>
+          <p><strong>收件箱有消息，收件人却没在运行</strong>　发送者得到 messageId 时，只能证明消息已进入目标收件箱。按持久身份找回会话，查看是否已有后续回合消费这条消息。目标显示 inactive 只说明当前没有 Turn，既可能尚未处理，也可能处理完了。要再找实际答复。</p>
         </div>
         <figure class="cx-figure" data-reveal>
           <svg viewBox="0 0 720 236" role="img" aria-labelledby="dsh-agent-title">
@@ -532,13 +541,14 @@
         <header class="chapter-head" data-reveal>
           <span class="label-mono">CLOSING · FAILURE &amp; THE WHOLE PICTURE</span>
           <p class="chapter-maxim"><span class="maxim-no">心法 09</span><span class="maxim-text">从最后一条持久事实出发</span></p><h2>崩溃时只信最后一条持久事实，再回头看全局</h2>
-          <p class="lede">用户报告：“Agent 又做了一遍。”一个已经执行过的写操作被执行了第二次。直觉上是模型记性不好，在提示词里再强调一遍就行。可重复可能出在很多层：恢复时把“结果未知”当成了“没开始”？重试把同一个副作用做了两次？还是有人把子代理的入箱回执当成了完成，又派了一次？</p>
+          <p class="lede">恢复先回答两道问题。日志里有没有这条工具调用，有没有对应结果。已记调用但无结果时，执行可能尚未开始，也可能已产生效果，要用工作区或外部记录确认。</p>
         </header>
         <div class="prose" data-reveal>
           <h3>三道检查点：什么时候必须落盘</h3>
           <p>日志里有事件，不等于磁盘上有。发行 base 挂着一个独立的检查点策略插件，它不存数据，只决定什么时候必须 flush：模型流发起之前，请求先落盘；顶层工具体运行之前，<code>tool/call</code> 先落盘，嵌套调用沿用外层的检查点；每个下一步的 pre-step 边界，上一步的回答和按序提交的工具结果先落盘。检查点失败是 fail-closed 的：落盘没成功，模型适配器或工具体就不运行。存数据和定时机分成两个插件，又是第 02 章那套组合思路。</p>
           <h3>崩溃落在哪一刻，决定恢复补什么</h3>
           <p>恢复 agent 时，循环通过写句柄读回历史，再追加一组补齐事件，把悬空的尾巴闭合起来。如果模型已经提出工具调用、执行器还没记下 <code>tool/call</code>，这个调用就是没开始，补一条 <code>TOOL_NOT_STARTED</code> 的结果。如果 <code>tool/call</code> 已经落盘、结果没有，工具体可能还没启动，也可能已经成功或失败，补的是 <code>TOOL_OUTCOME_UNKNOWN</code>。然后补上没闭合的 <code>step/end</code> 和标记为 interrupted 的 <code>turn/end</code>。已经保存的结果原样保留，恢复只补齐日志。</p>
+          <p><strong>区分两个断电位置</strong>　固定同一批工具请求。第一处在已记录请求、尚无相应调用记录时中断，检查恢复补出的 <code>TOOL_NOT_STARTED</code>。第二处在已有 <code>tool/call</code>、仍缺结果时中断，检查 <code>TOOL_OUTCOME_UNKNOWN</code>。第二种必须再查外部证据，否则会把丢回执误当作未执行。</p>
         </div>
         <figure class="cx-figure" data-reveal>
           <svg viewBox="0 0 720 250" role="img" aria-labelledby="dsh-crash-title">
@@ -575,7 +585,7 @@
         <div class="interview" data-reveal><span class="label-mono">PROBLEM SET 02 · 排障顺序</span><h4>面对“Agent 又做了一遍”，你按什么顺序排查，才能用证据而不是猜测找到原因？</h4><div class="qa"><details><summary>展开答题骨架</summary><div class="ans"><p>① 导出有效组合，确认这次运行挂了哪些插件，比如检查点策略在不在；② 确认是哪个 Agent 发出的调用，它当时有哪些工具、什么文件策略；③ 找日志里实际留存的最后一条事件；④ 区分未开始、结果未知、可重试和终态；⑤ 写一个能让假设失败的最小回放：同一个日志尾部应该得到同一组补齐，再对比实际工作区。只会通过的实验什么也证明不了。</p></div></details></div></div>
         <div class="prose" data-reveal>
           <h3>回到全局图：dsh 强在哪</h3>
-          <p>把前面八章合起来看，dsh 的强处不在某一个聪明的技巧，而在于第一章那条规矩被执行到了每一层：模型可见的，必须先记进日志；而谁来写这本日志、怎样执行，都是可以替换的插件。下面这张表把八个问题和它们的事实源放在一起。</p>
+          <p>把前面八章合起来看，dsh 的强处不在某一个聪明的技巧，而在于第一章那条规矩被执行到了每一层：用已记录的事件解释模型看见了什么；而谁来写这本日志、怎样执行，都是可以替换的插件。下面这张表把八个问题和它们的事实源放在一起。</p>
         </div>
         <figure class="cx-figure" data-reveal>
           <svg viewBox="0 0 720 330" role="img" aria-labelledby="dsh-recap-title">

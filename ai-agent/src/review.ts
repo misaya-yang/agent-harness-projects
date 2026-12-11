@@ -1,12 +1,11 @@
 import { initTheme } from "./modules/theme";
 import { initSeriesNav } from "./modules/series-nav";
+import { initInterviewPractice, ratingsList as RATINGS, type Rating } from "./modules/interview-practice";
 
 // 面试 QA：默认直接读答案；打开“自测”后先想再看。自评后可以只练没掌握的题。没有 JS 时页面照常显示全部答案。
 initTheme();
 initSeriesNav();
 
-type Rating = "got" | "partial" | "miss";
-const RATINGS: Array<[Rating, string]> = [["got", "答出来了"], ["partial", "说了一半"], ["miss", "没想到"]];
 const STORE_KEY = "agent-qa-review-v1";
 const RECALL_KEY = "agent-qa-recall-v1";
 
@@ -80,10 +79,7 @@ const cards: Card[] = Array.from(document.querySelectorAll<HTMLDetailsElement>("
       const button = (event.target as HTMLElement).closest<HTMLButtonElement>("button[data-r]");
       if (!button) return;
       const r = button.dataset.r as Rating;
-      ratings = readRatings(ratings);
-      if (ratings[card.key] === r) delete ratings[card.key]; else ratings[card.key] = r;
-      writeJson(progressKey, ratings);
-      refreshRatings();
+      recordRating(card.key, r, true);
       if (card.el.hidden) {
         const next = cards.slice(cards.indexOf(card) + 1).find((item) => !item.el.hidden);
         (next?.el.querySelector("summary") ?? hideInput)?.focus();
@@ -111,6 +107,7 @@ function paintCard(card: Card): void {
 
 // ---- 工具条：进度、模式与筛选 ----
 const toolbar = document.createElement("div");
+toolbar.id = "questions";
 toolbar.className = "qa-toolbar";
 toolbar.setAttribute("role", "region");
 toolbar.setAttribute("aria-label", "复习进度与设置");
@@ -126,6 +123,7 @@ toolbar.innerHTML = `
   </div>`;
 const layout = document.querySelector(".review-layout");
 layout?.before(toolbar);
+const refreshPractice = initInterviewPractice(slug, cards, key => ratings[key], recordRating);
 
 const recallInput = toolbar.querySelector<HTMLInputElement>("[data-qa-recall]");
 const hideInput = toolbar.querySelector<HTMLInputElement>("[data-qa-hide]");
@@ -149,10 +147,19 @@ toolbar.querySelector("[data-qa-reset]")?.addEventListener("click", () => {
   refreshRatings();
 });
 
+function recordRating(key: string, value: Rating, toggle = false): void {
+  ratings = readRatings(ratings);
+  if (toggle && ratings[key] === value) delete ratings[key];
+  else ratings[key] = value;
+  writeJson(progressKey, ratings);
+  refreshRatings();
+}
+
 function refreshRatings(): void {
   cards.forEach(paintCard);
   paintProgress();
   applyFilter();
+  refreshPractice?.();
 }
 
 window.addEventListener("storage", (event) => {

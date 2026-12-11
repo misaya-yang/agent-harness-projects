@@ -146,9 +146,9 @@ export function initCalculator(selector: string, compute: (values: CalcValues) =
 export function barsSvg(rows: Array<{ label: string; value: number; tone?: "accent" | "mute" | "ok" | "deny"; text?: string }>, max = Math.max(...rows.map((row) => row.value), 1)): string {
   // 标签单独占一行、条形下方跟数值：长标签不再挤出左边。条形长度给最长的数值留出位置。
   // 宽 360 单位：窄屏缩放后字仍有约 10px，宽屏由 CSS 限制最大宽度。
-  const width = 360; const rowH = 40; const fs = 12;
+  const width = 360; const rowH = 40; const fs = 13;
   const textW = (s: string) => [...s].reduce((sum, ch) => sum + (/[⺀-￿]/.test(ch) ? fs : fs * 0.62), 0);
-  const valueW = Math.min(width * 0.55, Math.max(...rows.map((row) => textW(row.text ?? fmt(row.value, 2)))) + 10);
+  const valueW = Math.min(width * 0.68, Math.max(...rows.map((row) => textW(row.text ?? fmt(row.value, 2)))) + 10);
   const barW = width - valueW;
   const body = rows.map((row, i) => {
     const w = Math.max(2, (row.value / max) * barW); const y = i * rowH;

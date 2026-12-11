@@ -20,8 +20,8 @@ function setupTechMap(root) {
   const dependents = new Map(data.nodes.map(node => [node.id, []]));
   for (const node of data.nodes) for (const ref of node.prerequisites) dependents.get(ref.id).push({ id: node.id, optional: ref.optional });
 
-  const fallback = byId.has(stored("last", "")) ? stored("last", "") : "2.3";
-  const state = { mode: "graph", selected: fallback, hovered: null, stage: 1, core: false };
+  const fallback = byId.has(stored("last", "")) ? stored("last", "") : data.stages[0].ids[0];
+  const state = { mode: "graph", selected: fallback, hovered: null, stage: 0, core: false };
 
   function ancestors(id) {
     const found = new Set();

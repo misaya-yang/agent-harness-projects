@@ -6,7 +6,11 @@ export function setupReview({ get, set }) {
   const page = document.querySelector("[data-review]");
   const deckNode = document.getElementById("review-deck");
   if (!page || !deckNode) return;
-  const deck = JSON.parse(deckNode.textContent);
+  const allCards = JSON.parse(deckNode.textContent);
+  const requested = new URLSearchParams(location.search).get("lesson");
+  const selected = allCards.filter(card => card.lesson === requested);
+  const lessonOnly = selected.length > 0;
+  const deck = lessonOnly ? selected : allCards;
   const $ = selector => page.querySelector(selector);
   const view = {
     card: $("[data-card]"), empty: $("[data-review-empty]"), source: $("[data-card-source]"),
@@ -17,6 +21,26 @@ export function setupReview({ get, set }) {
     scopeNote: $("[data-scope-note]"), session: $("[data-session]"),
   };
   page.classList.add("is-live");
+  if (lessonOnly) {
+    const lesson = deck[0];
+    $(".academy-page-heading h1").textContent = lesson.lesson + " · 本课复习";
+    $(".academy-page-heading p").textContent = lesson.title;
+    $(".review-scope").hidden = true;
+    $(".review-stats small").textContent = " / " + deck.length;
+    $(".review-boxes").hidden = true;
+    $(".collection-list").hidden = true;
+    view.empty.querySelector("h2").textContent = "本课练完了";
+    $("[data-review-more]").textContent = "再练本课";
+    const back = view.empty.querySelector("a");
+    back.href = lesson.url.split("#")[0] + "?resume=1";
+    back.textContent = "返回课文";
+    const all = document.createElement("a");
+    all.href = "/review.html";
+    all.className = "cosmos-link";
+    all.textContent = "回到每日复习";
+    $(".review-panel").append(all);
+    view.scopeNote.textContent = "本课共 " + deck.length + " 张卡。没有想起的题会在本轮末尾再练一次。";
+  }
   let today = dayNumber();
   let states = get("review", {});
   let scopeMode = get("review-scope", "done");
@@ -59,7 +83,7 @@ export function setupReview({ get, set }) {
     view.empty.hidden = Boolean(current);
     if (!current) {
       view.session.textContent = reviewed
-        ? `本轮复习了 ${reviewed} 次，第一次就想起来 ${recalled} 次。答错的卡已放回第 1 盒，明天还会出现。`
+        ? `本轮共作答 ${reviewed} 次，首次就想起来 ${recalled} 张。${retried.size ? "需要再练的题已安排明天复习。" : ""}`
         : "今天到期的卡都练完了。新卡每天最多出 8 张，明天再来。";
       renderStats();
       return;
@@ -104,7 +128,7 @@ export function setupReview({ get, set }) {
   function restart() {
     today = dayNumber();
     states = get("review", {});
-    queue = buildQueue(deck, states, { today, scope: scope() });
+    queue = lessonOnly ? [...deck] : buildQueue(deck, states, { today, scope: scope() });
     reviewed = 0;
     recalled = 0;
     retried.clear();
@@ -119,10 +143,14 @@ export function setupReview({ get, set }) {
     radio.addEventListener("change", () => { scopeMode = radio.value; set("review-scope", scopeMode); restart(); });
   }
   $("[data-review-more]")?.addEventListener("click", () => {
+    if (lessonOnly) { restart(); return; }
     // 额外再练：不受每日新卡上限约束，从范围内挑尚未见过或最不熟的卡。
     const allowed = scope();
     const pool = deck.filter(card => !allowed.size || allowed.has(card.lesson));
     queue = pool.sort((a, b) => (states[a.id]?.box ?? 0) - (states[b.id]?.box ?? 0)).slice(0, 5);
+    reviewed = 0;
+    recalled = 0;
+    retried.clear();
     show();
   });
   document.addEventListener("keydown", event => {

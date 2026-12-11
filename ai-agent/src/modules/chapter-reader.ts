@@ -6,6 +6,8 @@ import {
 } from "./learning-progress";
 import { initMachineFullscreen } from "./machine-fullscreen";
 import { courseGroups } from "../course-groups";
+import { routeHref, routeSteps } from "../route";
+import { interviewLinks } from "../interview-links";
 
 type Chapter = {
   id: string;
@@ -158,6 +160,42 @@ export function initChapterReader(experiments: Record<string, () => void>): void
   let current = -1;
 
   const currentCourseId = getCurrentCourseId();
+  if (new URLSearchParams(location.search).get("route") === "1") {
+    for (const [i, step] of routeSteps.entries()) {
+      if (step.course !== currentCourseId) continue;
+      const chapter = sections.find(section => section.id === step.chapter);
+      if (!chapter) continue;
+      const block = document.createElement("nav");
+      block.className = "reader-route";
+      block.setAttribute("aria-label", "推荐路线");
+      const back = document.createElement("a");
+      back.href = "/#route";
+      back.textContent = `推荐路线 · 第 ${i + 1} / ${routeSteps.length} 站`;
+      const nextStep = routeSteps[i + 1];
+      const forward = document.createElement("a");
+      forward.href = nextStep ? routeHref(nextStep) : "/#interview-qa";
+      forward.textContent = nextStep ? `下一站 · ${nextStep.title} →` : "进入面试练习 →";
+      block.append(back, forward);
+      (chapter.querySelector(":scope > .shell") ?? chapter).prepend(block);
+    }
+  }
+  for (const chapter of sections) {
+    const key = currentCourseId + "#" + chapter.id;
+    const related = interviewLinks.filter(item => item.concept[0] === key || item.project?.[0] === key);
+    if (!related.length) continue;
+    const block = document.createElement("nav");
+    block.className = "chapter-interview";
+    block.setAttribute("aria-label", "本章面试练习");
+    block.append("面试练习");
+    for (const item of related) {
+      const link = document.createElement("a");
+      const [slug, group] = item.group.split("#");
+      link.href = `/agent-applications/${slug}?practice=1#${group}`;
+      link.textContent = item.prompt;
+      block.append(link);
+    }
+    (chapter.querySelector(":scope > .shell") ?? chapter).append(block);
+  }
 
   // 绑定工具栏打卡完成按钮
   completeBtn?.addEventListener("click", () => {
@@ -198,6 +236,13 @@ export function initChapterReader(experiments: Record<string, () => void>): void
       current = nextIndex;
     }
     chapter.view.append(toolbar);
+    const forward = chapter.view.querySelector<HTMLAnchorElement>(".reader-route a:last-child");
+    toolbar.querySelector(".reader-route-next")?.remove();
+    if (forward) {
+      const bottomLink = forward.cloneNode(true) as HTMLAnchorElement;
+      bottomLink.className = "reader-route-next";
+      toolbar.append(bottomLink);
+    }
     stage.scrollTop = 0;
     if (!nestedTarget) chapter.view.scrollTop = 0;
 

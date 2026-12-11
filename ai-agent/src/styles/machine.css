@@ -554,9 +554,10 @@
   gap: var(--s-4);
 }
 
-@media (min-width: 920px) {
+.machine:has(.loop-layout) { container-type: inline-size; }
+@container (min-width: 1050px) {
   .loop-layout {
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr);
     align-items: start;
   }
 
@@ -575,6 +576,26 @@
 .diagram-frame svg {
   inline-size: 100%;
   block-size: auto;
+}
+
+.cx-figure, .diagram-frame { container-type: inline-size; min-width: 0; }
+.diagram-window { min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+.diagram-window svg { display: block; }
+.diagram-scale { display: none; }
+@container (max-width: 690px) {
+  .diagram-scale {
+    display: block; margin: 0 0 8px auto; padding: 5px 10px; border: 1px solid var(--line);
+    color: var(--text-2); background: var(--paper-panel); border-radius: var(--r-control);
+    font: 500 .83rem/1.6 var(--ff-body); cursor: pointer;
+  }
+  .diagram-frame .diagram-scale { color: var(--text-on-console); background: var(--surface-console-raised); border-color: var(--line-on-console); }
+  .diagram-scale[aria-expanded="true"] + .diagram-window svg { inline-size: 840px; max-inline-size: none; }
+  .diagram-window .ov-svg.is-stacked { max-inline-size: 390px; margin-inline: auto; }
+  .diagram-scale[aria-expanded="true"] + .diagram-window .ov-svg.is-stacked { inline-size: 460px; max-inline-size: none; }
+}
+@media print {
+  .diagram-scale { display: none; }
+  .diagram-window svg { inline-size: 100% !important; }
 }
 
 .m-controls {

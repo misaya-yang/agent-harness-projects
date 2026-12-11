@@ -28,7 +28,7 @@ function softmaxStats(values) {
 }
 const attentionSharpness = {
   title: "softmax 的锐度：除以 √d 改变了什么",
-  question: "一个 query 对 T 个随机 key 打分，其中一个“相关 key”的原始分数比随机 key 高出 z 个标准差。调头维度、缩放方式和信号强度，看权重怎样分布、相关 key 能分到多少权重。按 §2.3，它拿到的梯度正比于这个权重。",
+  question: "一个 query 对 T 个随机 key 打分，其中一个“相关 key”的原始分数比随机 key 高出 z 个标准差。调头维度、缩放方式和信号强度，看权重怎样分布、相关 key 能分到多少权重。权重很小时，梯度也会被压小。注意看这个 key 的排名和权重是否同步变化。",
   controls: [
     { key: "logd", label: "头维度 d", min: 4, max: 10, step: 1, initial: 7, format: v => String(2 ** v) },
     { key: "scale", label: "分数缩放", initial: "sqrt", options: [
@@ -84,9 +84,12 @@ const attentionSharpness = {
       ${yTicks}${xTicks}${text((X0 + X1) / 2, Y1 + 34, "排名（对数轴）", "lab-fig-note", "middle")}
       <path d="${area}" class="lab-fig-post"/>
       <path d="M${X0} ${xy(uni)} H${X1}" class="lab-fig-band"/>${text(X1 - 4, uni - 6, `平均份额 1/${T}`, "lab-fig-note", "end")}
-      <path d="M${xy(effX)} ${Y0} V${Y1}" class="lab-fig-cut"/>${text(effX + 5, Y0 + 14, "有效候选数", "lab-fig-note")}
-      <circle cx="${xy(relX)}" cy="${xy(relY)}" r="6" class="lab-fill-amber"/>${text(relX + 9, relY - 8, "相关 key", "lab-fig-label")}
-      ${text(sx, 36, `d = ${d}，${scale === "sqrt" ? "÷√d" : scale === "d" ? "÷d" : "不缩放"}`, "lab-fig-title")}${rows}`;
+      <path d="M${xy(effX)} ${Y0} V${Y1}" class="lab-fig-cut"/>${text(effX > X1 - 75 ? effX - 5 : effX + 5, Y0 + 14, "有效候选数", "lab-fig-note", effX > X1 - 75 ? "end" : "start")}
+      <circle cx="${xy(relX)}" cy="${xy(relY)}" r="6" class="lab-fill-amber"/>
+      <g data-stack="396 -322 292 570">
+      ${text(sx, 36, `d = ${d}，${scale === "sqrt" ? "÷√d" : scale === "d" ? "÷d" : "不缩放"}`, "lab-fig-title")}${rows}
+      <circle cx="${sx + 6}" cy="257" r="5" class="lab-fill-amber"/>${text(sx + 19, 261, "相关 key 在排序中的位置", "lab-fig-note")}
+      </g>`;
     const scaleNote = scale === "none"
       ? `不缩放时分数标准差约 √d = ${f2(Math.sqrt(d))}，softmax 被推向 one-hot：只有约 ${eff.toFixed(1)} 个 key 拿到可观的权重。`
       : scale === "d"
@@ -95,7 +98,7 @@ const attentionSharpness = {
     const relNote = rank === 1
       ? `相关 key 排第 1，权重 ${sci(pRel)}。`
       : pRel * T >= 1
-        ? `相关 key 排第 ${rank}，但权重仍有平均份额的 ${sci(pRel * T)} 倍，梯度能把它往上推。`
+        ? `相关 key 排第 ${rank}，但权重仍有平均份额的 ${sci(pRel * T)} 倍。梯度方向还取决于它的值向量与任务目标。`
         : `相关 key 排第 ${rank}，权重只有 ${sci(pRel)}，几乎拿不到梯度：模型“看不见”它。`;
     return {
       type: "svg", svg: figure(640, 300, "注意力权重按排名的分布与相关 key 的位置", body),

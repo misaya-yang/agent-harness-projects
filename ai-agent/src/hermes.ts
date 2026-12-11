@@ -157,16 +157,19 @@ const DELIVERY_PROBES: Record<string, DeliveryProbe> = {
     ["k-sys", "Telegram 注册 TELEGRAM_HOME_CHANNEL。发送还需要有效的目标和可用适配器。"],
   ] },
   webhook: { verdict: "ok", label: "可识别 · 固定目标", status: "webhook · 固定目标", lines: [
-    ["k-sys", "webhook 在两项固定目标集合里。仍须验证路由配置与实际投递结果。"],
+    ["k-sys", "webhook 是唯一的核心固定目标。仍须验证路由配置与实际投递结果。"],
   ] },
   ntfy: { verdict: "ok", label: "可识别 · 平台插件", status: "ntfy · 插件声明", lines: [
     ["k-sys", "ntfy 注册 NTFY_HOME_CHANNEL，由平台注册表提供识别。"],
   ] },
-  wecom_callback: { verdict: "ok", label: "可识别 · 固定目标", status: "wecom_callback · 固定目标", lines: [
-    ["k-sys", "wecom_callback 在固定集合里，通过配置中的 home_channel 定位目标。"],
+  wecom_callback: { verdict: "ok", label: "可识别 · 已注册插件", status: "wecom_callback · 配置目标", lines: [
+    ["k-sys", "WeCom 回调注册后可走配置中的 home_channel。识别通过之后还要检查目标和适配器。"],
   ] },
-  raft: { verdict: "deny", label: "未识别为 cron 目标", status: "raft · 缺少交付声明", lines: [
-    ["k-warn", "raft 在固定集合之外，随仓库提供的平台条目也未声明 cron_deliver_env_var。"],
+  raft: { verdict: "ok", label: "可识别 · 已注册插件", status: "raft · 配置目标", lines: [
+    ["k-sys", "Raft 已注册时，即使没有声明 cron_deliver_env_var 也能通过平台识别。实际投递还取决于配置与适配器。"],
+  ] },
+  unregistered: { verdict: "deny", label: "未识别为 cron 目标", status: "未注册平台", lines: [
+    ["k-warn", "示例平台没有注册，没有可解析的交付配置，也不在核心固定集合里。识别阶段就拒绝。"],
   ] },
 };
 
@@ -303,6 +306,7 @@ function boot(): void {
         singularity: { title: "Singularity · 官方插件", body: "HPC 后端已迁出核心。旧配置可通过更新迁移识别，当前由安装后的终端环境 provider 提供。", status: "PLUGIN" },
         modal: { title: "Modal · 可快照的按需运行", body: "开启持久化时，可在清理前尝试保存文件系统快照。恢复标识写入当前 profile 的存储。", status: "MODAL" },
         daytona: { title: "Daytona · 挂起与双向同步", body: "远端工作区生命周期有停止与恢复路径，文件同步层在工作区之间同步文件。", status: "DAYTONA" },
+        device: { title: "用户设备 · 任务显式绑定", body: "命令发送到绑定的用户设备。设备不可用时也保留这条执行边界，避免改在默认后端运行。", status: "DEVICE" },
         vercel: { title: "Vercel Sandbox · 短生命周期隔离", body: "开启持久化时，可通过 sandbox 快照保存工作现场。连接、镜像与快照生命周期由 Vercel 后端实现。", status: "VERCEL" },
       }, "BACKEND FACTS");
     },

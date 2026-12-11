@@ -195,7 +195,7 @@ function initCxToolPipeline(root: HTMLElement | null): void {
 
 type CxTask = "independent" | "dependent" | "shared-write";
 type CxFork = "none" | "2" | "all";
-type CxDelivery = "queue" | "wake";
+type CxDelivery = "queue" | "wake" | "v3-wake";
 type CxTarget = "idle" | "busy" | "evicted";
 
 function initCxMultiAgent(root: HTMLElement | null): void {
@@ -216,6 +216,7 @@ function initCxMultiAgent(root: HTMLElement | null): void {
 
   const render = (): void => {
     const steps: string[] = [];
+    const requestsWake = delivery !== "queue";
     let verdict: { tag: string; cls: "ok" | "ask" | "deny"; desc: string };
     if (task === "dependent") {
       verdict = { tag: "留在主线", cls: "ask", desc: "这项工作阻塞下一步判断，委派只会增加等待与交接成本。" };
@@ -235,17 +236,20 @@ function initCxMultiAgent(root: HTMLElement | null): void {
             ? "旧值 fork_turns=2 按 all 处理，继承经过筛选的父历史。"
             : "fork_turns=all。继承经过筛选的父历史。",
       );
-      steps.push(delivery === "wake"
-        ? "followup_task 请求目标执行后续任务。"
-        : "send_message 将消息排队。");
+      const deliveryStep = {
+        queue: "V2 的 send_message 只将消息排队。",
+        wake: "V2 的 followup_task 请求目标执行后续任务。",
+        "v3-wake": "V3 的 send_message 可唤醒空闲 worker，启动仍受 worker 槽位限制。",
+      };
+      steps.push(deliveryStep[delivery]);
       if (target === "evicted") {
-        steps.push(delivery === "wake"
+        steps.push(requestsWake
           ? "目标已从本地卸载。唤醒路径先尝试按属主及权限恢复，再交付任务。"
           : "目标已从本地卸载。此路径可以保留来信，等下一次加载再处理。");
       } else if (target === "busy") {
         steps.push("目标有活动 Turn。输入在运行中的可交付边界被处理。");
       } else {
-        steps.push(delivery === "wake" ? "目标空闲，可启动新 Turn。" : "目标空闲，消息等后续工作时处理。");
+        steps.push(requestsWake ? "目标空闲，准入通过后可以启动新 Turn。" : "目标空闲，消息等后续工作时处理。");
       }
     }
     if (status) status.textContent = `${task} · fork ${fork} · ${delivery} · ${target}`;

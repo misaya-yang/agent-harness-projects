@@ -40,7 +40,7 @@ function initLoopStepper(): void {
     "工具通过执行入口和钩子，再按批次的并行或串行约束执行。",
     "在检查点消费已接受的插话。顺序批的未开始尾部可跳过，已启动调用保留结果。",
     "模型已答完，工具与输入队列均已处理，内核发出 agent_end。",
-    "handlePostAgentRun：非重试、未触发压缩、无排队 → settled。",
+    "handlePostAgentRun：无需重试、队列为空 → settled。",
     "这里发 agent_settled，移交路径会发独立的 agent_handoff。",
     "持久转录保留已经提交的事件，会话等待下次输入。",
   ];
@@ -110,9 +110,8 @@ function initDecisionMatrix(): void {
         { rule: 0, hit: false, text: "R1 ✗ 非 handoff" },
         { rule: 1, hit: false, text: "R2 ✗ 有消息、未 abort" },
         { rule: 2, hit: false, text: "R3 ✗ prepareRetry 失败：该层恢复预算已耗尽", kind: "warn" },
-        { rule: 3, hit: true, text: "R4 ✓ 发 auto_retry_end、清理该层计数 → 落入 R5", kind: "tool" },
-        { rule: 4, hit: false, text: "R5 ✗ 无需压缩" },
-        { rule: 5, hit: false, text: "R6 ✗ 仍是错误，排队输入由执行所有者处理 → settled" },
+        { rule: 3, hit: true, text: "R4 ✓ 发 auto_retry_end、清理该层计数 → 继续检查 R5", kind: "tool" },
+        { rule: 4, hit: false, text: "R5 ✗ 仍是错误，排队输入由执行所有者处理 → settled" },
       ],
       verdict: "settled",
       tail: "成功响应会清零会话重试连击；是否还要继续由收束裁决统一决定。",
@@ -122,12 +121,12 @@ function initDecisionMatrix(): void {
       trace: [
         { rule: 0, hit: false, text: "R1 ✗ 非 handoff" },
         { rule: 1, hit: false, text: "R2 ✗ 有消息、未 abort" },
-        { rule: 2, hit: false, text: "R3 ✗ 上下文溢出交给 compaction" },
-        { rule: 3, hit: false, text: "R4 ✗ 不经过重试" },
-        { rule: 4, hit: true, text: "R5 ✓ overflow 进入自动压缩恢复 → continue", kind: "tool" },
+        { rule: 2, hit: false, text: "R3 ✗ 上下文溢出交给外层恢复" },
+        { rule: 3, hit: false, text: "R4 ✗ 本例无会话重试待清理" },
+        { rule: 4, hit: false, text: "R5 ✗ 仍是错误 → settled" },
       ],
-      verdict: "continue",
-      tail: "会话拥有 overflow 恢复时最多三次。若由外层 attempt 接管，使用对应外层策略。",
+      verdict: "settled",
+      tail: "交回外层 attempt。满足恢复条件时至多压缩并重试一次，再次溢出就报错。",
     },
     queued: {
       intro: "输入：agent_end 钩子排了一条消息",
@@ -136,8 +135,7 @@ function initDecisionMatrix(): void {
         { rule: 1, hit: false, text: "R2 ✗ 有消息、未 abort" },
         { rule: 2, hit: false, text: "R3 ✗ 非错误" },
         { rule: 3, hit: false, text: "R4 ✗ 无重试" },
-        { rule: 4, hit: false, text: "R5 ✗ 未触发压缩" },
-        { rule: 5, hit: true, text: "R6 ✓ 仍有排队消息 → agent.continue()", kind: "tool" },
+        { rule: 4, hit: true, text: "R5 ✓ 响应成功且有排队消息 → agent.continue()", kind: "tool" },
       ],
       verdict: "continue",
       tail: "本例响应成功。内核结束后新排入的消息由会话层续跑。",
@@ -206,8 +204,8 @@ function initStateProjection(): void {
     if (type === "recovery") { state.budget += 1; render("外层失败 attempt", "外层计数 +1", "warn"); return; }
     if (type === "progress") { render("progress_continuation", "有进展的续跑不占用失败恢复预算", "model"); return; }
     if (type === "overflow") {
-      if (state.overflow >= 3) { render("overflow 再压缩", "溢出恢复上限已到 → 显形报错，阻止压缩死循环", "warn"); return; }
-      state.overflow += 1; render("会话溢出压缩后重试", "会话溢出恢复计数 +1", "warn"); return;
+      if (state.overflow >= 1) { render("重试请求仍溢出", "外层溢出恢复机会已用 → 显形报错", "warn"); return; }
+      state.overflow += 1; render("外层溢出恢复", "本例可压缩并重试一次，恢复机会已用", "warn"); return;
     }
     if (type === "intent") {
       if (state.fires >= 3) { render("standing intent 命中", "示例意图已到默认 3 次上限，本次不再注入", "warn"); return; }
@@ -228,6 +226,7 @@ function initBudgetBreaker(): void {
   let used = 0;
   let rlStreak = 0;
   let idleStreak = 0;
+  let overflowRecovered = false;
   let halted = false;
   const maxOf = (n: number) => Math.min(160, Math.max(32, 24 + 8 * Math.max(1, n)));
   const log = qs<HTMLElement>(root, "[data-log]");
@@ -258,6 +257,7 @@ function initBudgetBreaker(): void {
     used = 0;
     rlStreak = 0;
     idleStreak = 0;
+    overflowRecovered = false;
     halted = false;
     log?.replaceChildren();
     render(message);
@@ -285,7 +285,16 @@ function initBudgetBreaker(): void {
     }
     if (evt === "auth") { charge("auth 失败：消耗一次 recovery 预算"); return; }
     if (evt === "switch") { charge("profile 轮换：后续 attempt 计入外层预算"); return; }
-    if (evt === "compact") { charge("外层溢出恢复：重试 attempt 计入外层预算"); return; }
+    if (evt === "compact") {
+      if (overflowRecovered) {
+        halted = true;
+        render("重试后再次溢出，直接报告上下文错误", "warn");
+        return;
+      }
+      overflowRecovered = true;
+      charge("使用唯一一次外层溢出恢复机会，重试 attempt 计入预算");
+      return;
+    }
     if (evt === "progress") { render("progress_continuation：有进展的推进，不占用失败恢复预算", "model"); return; }
     if (evt === "idle") {
       idleStreak += 1;
@@ -316,7 +325,7 @@ function initWakeSources(): void {
       status: "通道入口 · 会话准入",
       rows: [
         ["是不是唤醒", "Gateway 将通道输入路由到目标会话。空闲时可起跑，活跃时按会话策略 steering 或排队。"],
-        ["进入哪条队列", "同一物理会话共享 mailbox，独立回合再争取全局并发容量。"],
+        ["进入哪条队列", "同一会话共用 mailbox。不改配置时 Slack 私信使用 followup；Discord 群组和线程里另一位已认证发送者的普通消息另起一轮。"],
         ["怎么计预算", "新 run 建自己的 attempt 账本。插话复用活跃 run 的预算。"],
       ],
     },
@@ -487,6 +496,7 @@ function initMemoryResume(): void {
     const rows = transcript
       ? [
           ["进度", "从已提交的转录事件还原选中的会话分支。"],
+          ["压缩后查什么", "检查点保留待办和原话引用。看到降级提示时，按关键字回查当前会话的原始消息和工具结果。"],
           ["恢复", "崩溃后还要检查持久运行标记、恢复范围和缺失回执。"],
         ]
       : [
@@ -549,7 +559,7 @@ function boot(): void {
       silent: { title: "核对 Gateway 和到期作业", body: "确认 Gateway 在线，再查作业是否启用、是否已经到期，以及是否在等主会话空闲。上一次运行的结果与下一次调度分别核对。", status: "先查唤醒" },
       expensive: { title: "确认哪些重试消耗了预算", body: "区分单请求重试、run 内 recovery、跨 run 探测与凭证冷却；再检查副作用证据。外层连续计数遇到完整模型响应会回到 1。", status: "先分账" },
       dreaming: { title: "记忆晋升与手工内容要分开看", body: "夜间任务会把同时通过分数、召回次数和查询多样性门槛的候选晋升；回收器只删除能确认由系统生成的自动分节。", status: "先看来源" },
-      loopy: { title: "检查同名同参是否连续重复", body: "重复守卫默认开启。连续同名同参第 3 次提示，第 20 次执行前拦截。换调用或新用户输入重置连击，声明可重复的轮询豁免。", status: "查看 tool_repeat_limit" },
+      loopy: { title: "检查同名同参是否连续重复", body: "连续同名同参第 3 次提示，第 20 次拦下匹配调用。若同批另一个调用获准，回合可以继续。查 tool.loop 的 block 记录和每个调用的结果，区分部分拦截与整批拦截。", status: "查看 tool.loop 与工具结果" },
     }); },
   });
 }

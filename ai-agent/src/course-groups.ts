@@ -1,6 +1,11 @@
 import { topicCourses, type TopicGroup } from "./topic-catalog";
 
 export const courseGroups: Record<string, TopicGroup[]> = {
+  dify: [
+    { title: "一次退票怎样执行", note: "先分清谁在做决定，再跟到人确认、任务恢复的那一刻。", ids: ["boundary", "pause", "resume"] },
+    { title: "重试时带上什么", note: "区分会话、工作区和一次请求的预算。", ids: ["scope", "retry"] },
+    { title: "交给外部服务", note: "把工作流的状态和远端任务的结果对上。", ids: ["external"] },
+  ],
   codex: [
     { title: "全局", note: "Codex 在模型外面加了什么，四层各自拥有什么事实。", ids: ["overview"] },
     { title: "内核的三个押注", note: "谁判停，模型看到什么，命令碰得到什么。", ids: ["loop", "context", "safety"] },

@@ -15,7 +15,7 @@ const FAULTS: Record<string, Fault> = {
   "1": {
     title: "什么时候停，用户中途插话交给谁",
     naive: "模型这一步没调工具就算结束；用户补的话要么丢掉，要么硬塞进正在进行的请求。",
-    answer: "内核每次采样后算一条续跑等式：模型要跟进，或队列里还有输入，就再采样一次。插话排进队列，带着 expectedTurnId 核对回合，在下一个采样边界生效。",
+    answer: "内核在采样后核对模型是否要跟进和队列是否还有输入，再决定续跑或进入收尾。插话带 expectedTurnId 核对回合。活跃 Goal 在准入通过时可另开回合。",
     cost: "插话最快也要等到下一个采样边界，客户端要分清受理、被看到和回合终态。",
     layers: ["loop", "server"],
     chapter: "loop",
@@ -24,7 +24,7 @@ const FAULTS: Record<string, Fault> = {
   "2": {
     title: "历史越来越长",
     naive: "一个 messages 数组既当请求输入又当存档。删旧消息省 token，就等于改写了存档。",
-    answer: "两份账：每个 Thread 一本只追加的 rollout 记录发生过的一切；活跃历史是可截断、可被检查点替换的工作集，只有它进入模型请求。",
+    answer: "持久化 Thread 的 rollout 记录可保存的会话事实。活跃历史是为模型请求准备的工作集，可以截断，也可被检查点替换。",
     cost: "界面看得到的，模型不一定看得到；截断、压缩、恢复的规则都要分别正确。",
     layers: ["context", "rollout"],
     chapter: "context",
@@ -51,7 +51,7 @@ const FAULTS: Record<string, Fault> = {
   "5": {
     title: "换一个界面接入",
     naive: "把 agent 逻辑写进 CLI 或插件里，换一个界面就重写一遍，行为慢慢漂移。",
-    answer: "所有 agent 语义都在 Core。App Server 把它包成双向 JSON-RPC，需要人拍板时由服务端反向请求客户端。CLI、IDE、桌面、SDK、exec 都只是外壳。",
+    answer: "Core 维护 Agent 的运行状态。App Server 用双向 JSON-RPC 给客户端投影，需要人拍板时由服务端反向请求客户端。",
     cost: "多一跳协议，客户端要按运行版本的 schema 处理字段与能力协商。",
     layers: ["clients", "server"],
     chapter: "platform",
@@ -69,7 +69,7 @@ const FAULTS: Record<string, Fault> = {
   "7": {
     title: "失败了要重试",
     naive: "流断了就把刚才的请求原样再发一遍，模型不知道工具已经执行过。",
-    answer: "重试从当前活跃历史重建请求，已经写进历史的工具结果会被模型看到；发请求前补齐缺失回执、清掉孤儿输出。",
+    answer: "重试从当前活跃历史重建请求。仍在工作集中的结果可作为已执行的证据，历史归一化填入的占位回执只用于协议配对。",
     cost: "历史不知道外部世界发生了什么，外部动作的幂等仍要工具自己保证。",
     layers: ["loop", "rollout"],
     chapter: "practice",

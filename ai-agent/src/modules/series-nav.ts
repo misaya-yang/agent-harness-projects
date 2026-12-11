@@ -65,6 +65,13 @@ const projectCourses: Omit<AgentCourse, "track">[] = [
     code: "HERMES / PYTHON",
     description: "回合租约、先记账与后台学习",
   },
+  {
+    id: "dify",
+    name: "Dify",
+    path: "/dify",
+    code: "LANGGENIUS / PYTHON",
+    description: "工作流、人工确认与外部任务恢复",
+  },
 ];
 
 const courses: AgentCourse[] = [

@@ -26,7 +26,7 @@ const STAGES: Stage[] = [
     log: [
       ["k-sys", "turn/start → session turn input"],
       ["k-user", "▸ input: \"修复失败的测试并解释原因\""],
-      ["k-sys", "turn/started · turn.status=inProgress"],
+      ["k-sys", "turn/started · turn_A · inProgress"],
     ],
   },
   {
@@ -108,7 +108,7 @@ const STAGES: Stage[] = [
     title: "回合完成",
     note: "内核运行适用的收尾钩子并报告终态。自动压缩另按模型、预算和阶段决定。",
     log: [
-      ["k-sys", "turn/completed · turn.status=completed"],
+      ["k-sys", "turn/completed · turn_A · completed"],
       ["k-sys", "回合收尾 · 查命令 Item 验证测试"],
     ],
   },
@@ -121,6 +121,7 @@ interface Parts {
   runBtn: HTMLButtonElement | null;
   stepBtn: HTMLButtonElement | null;
   resetBtn: HTMLButtonElement | null;
+  goalBtn: HTMLButtonElement | null;
   steps: HTMLOListElement | null;
   log: HTMLElement | null;
   svg: SVGSVGElement | null;
@@ -142,6 +143,7 @@ export function initLoopMachine(
     runBtn: root.querySelector("[data-run]"),
     stepBtn: root.querySelector("[data-step]"),
     resetBtn: root.querySelector("[data-reset]"),
+    goalBtn: root.querySelector("[data-goal]"),
     steps: root.querySelector("[data-steps]"),
     log: root.querySelector("[data-log]"),
     svg: root.querySelector("svg[data-diagram]"),
@@ -153,6 +155,7 @@ export function initLoopMachine(
   let timers: number[] = [];
   let cancelTravels: Array<() => void> = [];
   let running = false;
+  let activeGoal = false;
 
   const clearTimers = (): void => {
     for (const t of timers) window.clearTimeout(t);
@@ -181,7 +184,7 @@ export function initLoopMachine(
     parts.log.scrollTop = parts.log.scrollHeight;
   };
 
-  const activateStage = (idx: number): void => {
+  const activateStage = (idx: number, animateLog = true): void => {
     const stage = STAGES[idx];
     cursor = idx;
 
@@ -195,15 +198,27 @@ export function initLoopMachine(
     }
 
     if (parts.phase) parts.phase.textContent = `${pad(idx + 1)}/9 · ${stage.title}`;
-    if (parts.note) parts.note.textContent = stage.note;
+    const isTerminalStage = idx === STAGES.length - 1;
+    if (parts.note) {
+      parts.note.textContent = isTerminalStage && activeGoal
+        ? "当前回合已经完成。线程空闲、目标仍活跃且宿主准入后，Goal 调度可再启动一个回合。"
+        : stage.note;
+    }
     if (parts.steps) {
       parts.steps.querySelectorAll("li").forEach((li, i) => {
         li.classList.toggle("is-now", i === idx);
         li.classList.toggle("is-done", i < idx);
       });
     }
-    stage.log.forEach(([cls, text], i) => {
-      if (reducedMotion.matches) {
+    const entries: Stage["log"] = isTerminalStage && activeGoal
+      ? [
+          ...stage.log,
+          ["k-sys", "thread idle · goal active · 宿主接受新的自动回合"],
+          ["k-sys", "turn/started · turn_B · inProgress"],
+        ]
+      : stage.log;
+    entries.forEach(([cls, text], i) => {
+      if (!animateLog || reducedMotion.matches) {
         logLine(cls, text, idx * 10 + i);
       } else {
         timers.push(
@@ -226,8 +241,7 @@ export function initLoopMachine(
   };
 
   const runAll = (): void => {
-    clearTimers();
-    reset(false);
+    reset();
     running = true;
     setLed("run");
     if (parts.runBtn) parts.runBtn.disabled = true;
@@ -246,28 +260,30 @@ export function initLoopMachine(
   };
 
   const stepOnce = (): void => {
-    clearTimers();
     if (running) return;
     if (cursor >= STAGES.length - 1) return;
+    clearTimers();
     setLed("run");
-    activateStage(cursor + 1);
+    activateStage(cursor + 1, false);
     if (cursor === STAGES.length - 1) finish();
   };
 
-  const reset = (clearLog = true): void => {
+  const reset = (): void => {
     clearTimers();
     running = false;
     cursor = -1;
     setLed("idle");
     root.querySelectorAll(".loop-node").forEach((n) => n.classList.remove("is-active"));
     if (parts.phase) parts.phase.textContent = "idle";
-    if (parts.note) parts.note.textContent = "按“单步”观察每个阶段的职责，再用“连续运行”看完整闭环。";
+    if (parts.note) parts.note.textContent = activeGoal
+      ? "已启用活跃目标。走完九步，看看回合 A 结束后，日志里是否还会出现新回合。"
+      : "按“单步”观察每个阶段的职责，再用“连续运行”看完整闭环。";
     if (parts.steps) {
       parts.steps.querySelectorAll("li").forEach((li) =>
         li.classList.remove("is-now", "is-done"),
       );
     }
-    if (parts.log && clearLog) parts.log.replaceChildren();
+    parts.log?.replaceChildren();
     if (parts.runBtn) parts.runBtn.disabled = false;
     if (parts.stepBtn) parts.stepBtn.disabled = false;
     for (const p of packets) p.removeAttribute("transform");
@@ -275,7 +291,17 @@ export function initLoopMachine(
 
   parts.runBtn?.addEventListener("click", runAll);
   parts.stepBtn?.addEventListener("click", stepOnce);
-  parts.resetBtn?.addEventListener("click", () => reset());
+  const goalBtn = parts.goalBtn;
+  goalBtn?.addEventListener("click", () => {
+    activeGoal = !activeGoal;
+    goalBtn.setAttribute("aria-pressed", String(activeGoal));
+    reset();
+  });
+  parts.resetBtn?.addEventListener("click", () => {
+    activeGoal = false;
+    goalBtn?.setAttribute("aria-pressed", "false");
+    reset();
+  });
 }
 
 function pad(n: number): string {

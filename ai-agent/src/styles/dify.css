@@ -1,0 +1,31 @@
+.dify-page .hero-grid { grid-template-columns: 1fr; }
+.dify-page .machine { margin-block: var(--s-5); }
+.df-display { display: grid; justify-items: center; }
+.df-display svg { display: block; inline-size: min(100%, 410px); }
+.df-display text { font: 14px var(--ff-body); fill: var(--text-on-console); text-anchor: middle; }
+.df-display path, .df-display rect { stroke: var(--line-on-console); stroke-width: 1.5; fill: none; }
+.df-display .selected path { stroke: var(--accent-glow); stroke-width: 3; }
+.df-display .selected rect, .df-display .spent rect {
+  stroke: var(--accent-glow); fill: color-mix(in oklch, var(--accent-glow) 12%, transparent);
+}
+.df-display .selected text, .df-display .spent text { fill: var(--accent-glow); font-weight: 600; }
+.df-display dl { display: flex; flex-wrap: wrap; width: 100%; gap: 12px; margin: 0; }
+.df-display dl div { flex: 1 1 120px; min-width: 0; }
+.df-display dt { font-size: .83rem; color: var(--text-on-console-mute); }
+.df-display dd { margin: 6px 0 0; color: var(--text-on-console); font-weight: 550; }
+@media (max-width: 530px) {
+  .df-display dl { display: grid; gap: 8px; }
+  .df-display dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .df-display dd { margin: 0; text-align: right; }
+}
+.df-controls:not([hidden]) { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; padding-block: var(--s-4); }
+.df-controls fieldset { display: flex; flex: 1 1 auto; flex-wrap: wrap; min-width: 0; border: 0; padding: 0; margin: 0; gap: 8px; }
+.df-controls legend { color: var(--text-on-console-mute); font-size: .88rem; padding-bottom: 8px; }
+.df-controls label { display: inline-flex; gap: 7px; align-items: center; padding: 6px 4px; color: var(--text-on-console); cursor: pointer; font-size: .91rem; }
+.df-controls label:has(:checked) { color: var(--accent-glow); }
+.df-controls input { accent-color: var(--accent-glow); }
+.df-controls .df-spent { flex: 1 1 240px; }
+.df-spent input { flex: 1; min-width: 45px; }
+.df-finding { border-top: 1px solid var(--line-on-console); padding-top: var(--s-3); line-height: 1.75; }
+.df-finding strong { color: var(--accent-glow); font-weight: 550; }
+.df-finding p { margin: 4px 0 0; font-size: .96rem; color: var(--text-on-console); }

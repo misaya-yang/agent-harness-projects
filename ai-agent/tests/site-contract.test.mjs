@@ -5,10 +5,22 @@ import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import path from "node:path";
 import { describe, it } from "node:test";
+import { projectReferences } from "../scripts/check-project-sources.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
-const pages = ["codex.html", "grok.html", "deepseek.html", "pi.html", "opencode.html", "openclaw.html", "hermes.html"];
+const pages = ["codex.html", "grok.html", "deepseek.html", "pi.html", "opencode.html", "openclaw.html", "hermes.html", "dify.html"];
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
+
+it("pins the catalogue, lectures and current evidence notes to the same reviewed commits", () => {
+  const citations = projectReferences();
+  assert.deepEqual([...citations.keys()].map(slug => slug + ".html"), pages);
+  const nav = read("src/modules/series-nav.ts");
+  const build = read("vite.config.ts");
+  for (const slug of citations.keys()) {
+    assert.ok(nav.includes(`path: "/${slug}"`), slug);
+    assert.ok(build.includes(`"${slug}.html"`), slug);
+  }
+});
 
 it("links every interview group to a real chapter, including the project comparisons", () => {
   const source = read("src/interview-links.ts");
@@ -111,7 +123,7 @@ describe("published course contract", () => {
     assert.equal((home.match(/class="topic-transfer"/g) ?? []).length, 10);
     assert.equal((home.match(/class="topic-contrast"/g) ?? []).length, 10);
     assert.match(home, /oldCodexHashes/);
-    for (const [, route, hash] of home.matchAll(/href="\/(codex|grok|deepseek|pi|opencode|openclaw|hermes)#([^"]+)"/g)) {
+    for (const [, route, hash] of home.matchAll(/href="\/(codex|grok|deepseek|pi|opencode|openclaw|hermes|dify)#([^"]+)"/g)) {
       const page = route === "codex" ? "codex.html" : `${route}.html`;
       assert.match(read(page), new RegExp(`id="${hash}"`), `broken topic link to ${route}#${hash}`);
     }
@@ -120,23 +132,16 @@ describe("published course contract", () => {
   });
 
   it("teaches from engineering scenarios without turning source locations into the lesson", () => {
-    const snapshots = {
-      "codex.html": "6fd58416e313",
-      "grok.html": "2bdd1d6a6369",
-      "deepseek.html": "2e39e70496aa",
-      "pi.html": "9c4652688590",
-      "opencode.html": "73a0eae88de4",
-      "openclaw.html": "3c8c7bf781fb",
-      "hermes.html": "c7a3fe245d6b",
-    };
-    const entries = ["src/main.ts", "src/grok.ts", "src/deepseek.ts", "src/pi.ts", "src/opencode.ts", "src/openclaw.ts", "src/hermes.ts"];
+    const snapshots = JSON.parse(read("scripts/source-snapshots.json"));
+    assert.deepEqual(Object.keys(snapshots).map(slug => slug + ".html"), pages);
+    const entries = ["src/main.ts", "src/grok.ts", "src/deepseek.ts", "src/pi.ts", "src/opencode.ts", "src/openclaw.ts", "src/hermes.ts", "src/dify.ts"];
     const html = ["index.html", ...pages].map((page) => {
       const source = read(page);
       if (page === "index.html") return source.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ");
       const hero = source.match(/<ul class="hero-outcomes"[\s\S]*?<\/ul>/)?.[0] ?? "";
       assert.ok((hero.match(/<li>/g) ?? []).length >= 3, `${page} needs concrete learning outcomes`);
       assert.ok((source.match(/lesson-result|CHAPTER CHECK|CHECKPOINT \d+|本章小结|小结 ·|本章过关|课程完成|毕业练习/g) ?? []).length >= 10, `${page} needs chapter checks`);
-      assert.match(source, new RegExp(snapshots[page]), `${page} needs its reviewed snapshot`);
+      assert.match(source, new RegExp(snapshots[page.slice(0, -5)].sha.slice(0, 12)), `${page} needs its reviewed snapshot`);
       assert.match(source, /https:\/\/harness\.lvy-u\.chatgpt\.site/, `${page} needs the current canonical host`);
       return source.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ");
     }).join("\n");
@@ -185,7 +190,7 @@ describe("published course contract", () => {
   });
 
   it("keeps the no-JS document and enables the shared reader once", () => {
-    const entries = ["src/main.ts", "src/grok.ts", "src/deepseek.ts", "src/pi.ts", "src/opencode.ts", "src/openclaw.ts", "src/hermes.ts"].map(read);
+    const entries = ["src/main.ts", "src/grok.ts", "src/deepseek.ts", "src/pi.ts", "src/opencode.ts", "src/openclaw.ts", "src/hermes.ts", "src/dify.ts"].map(read);
     entries.forEach((source) => {
       assert.equal((source.match(/\binitChapterReader\(/g) ?? []).length, 1);
       assert.doesNotMatch(source, /initSpy/);
@@ -219,7 +224,7 @@ describe("independent Agent site", () => {
 
 describe("reviewed teaching paths", () => {
   it("links from every named comparison to its project chapter", () => {
-    const names = { Codex: "codex", Grok: "grok", DeepSeek: "deepseek", Pi: "pi", OpenCode: "opencode", OpenClaw: "openclaw", Hermes: "hermes" };
+    const names = { Codex: "codex", Grok: "grok", DeepSeek: "deepseek", Pi: "pi", OpenCode: "opencode", OpenClaw: "openclaw", Hermes: "hermes", Dify: "dify" };
     const topics = [...read("index.html").matchAll(/<details class="atlas-topic" id="([^"]+)"[\s\S]*?<p class="topic-contrast">([\s\S]*?)<\/p>[\s\S]*?<div class="topic-links">([\s\S]*?)<\/div>/g)];
     assert.equal(topics.length, 10);
     for (const [, topic, contrast, links] of topics) {
@@ -302,7 +307,7 @@ describe("technique topic track", () => {
       assert.match(html, new RegExp(`https://harness\\.lvy-u\\.chatgpt\\.site/${id}`));
       assert.doesNotMatch(text, /白话|先解决：|SOURCE ROUTE|MINIMAL RUNNABLE/);
       assert.doesNotMatch(text, /\b(?:codex-rs|packages|crates|src|tests|tools|agent|gateway)\/[\w./-]+\.(?:rs|ts|tsx|py|md|json|jsonl|toml)\b/i);
-      for (const [, route, hash] of html.matchAll(/href="\/(codex|grok|deepseek|pi|opencode|openclaw|hermes|harness|tools|context|memory|rag|eval|multi-agent|personal)#([^"]+)"/g)) {
+      for (const [, route, hash] of html.matchAll(/href="\/(codex|grok|deepseek|pi|opencode|openclaw|hermes|dify|harness|tools|context|memory|rag|eval|multi-agent|personal)#([^"]+)"/g)) {
         const page = `${route}.html`;
         assert.match(read(page), new RegExp(`id="${hash}"`), `broken cross link to ${route}#${hash}`);
       }

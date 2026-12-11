@@ -101,7 +101,7 @@
       </div>
       <p>两个世界在本地留下了相同的“超时”。所以先记为<strong>结果未知</strong>。如果查到成功，直接补回执。如果服务端确认未受理且不会有延迟入账，再按原意图重试。查询接口有延迟时，单次“没查到”仍然要保留未知状态。</p>
       <p>这里假设服务端能原子地按操作号去重，键仍有效，同一个键只能配同一份参数。换一家不提供这些保证的服务，应该转入对账或人工核实。把本地进度保存得再勤，也无法单独证明钱有没有退到用户账上。</p>
-      <div class="case-read"><a href="/hermes#tools">Hermes 如何记下副作用</a><a href="/harness#errors">重试的前提</a><a href="/agent-applications/tools#transactions">面试追问 · 一致性</a></div>
+      <div class="case-read"><a href="/dify#resume">Dify 如何接着办这笔退票</a><a href="/hermes#tools">Hermes 如何记下副作用</a><a href="/harness#errors">重试的前提</a><a href="/agent-applications/tools#transactions">面试追问 · 一致性</a></div>
       <a class="atlas-primary" href="#grading">下一步 · 设计评测 →</a>
     </section>
     <section id="grading">

@@ -1,6 +1,6 @@
 # Pi Agent Runtime：从一次 prompt 到 provider stream 的可验证教程
 
-> 源码基线为 [Pi `9c465268`](https://github.com/earendil-works/pi/tree/9c4652688590abb836b40ebd1e4725ecf9a7c7d1)，其中 Coding Agent 包版本为 1.6.0（发布于 2026-11-20，快照含发布后修订）。本文逐段核对本地源码、文档与上游测试，实验可用 faux provider。
+> 源码基线为 [Pi `67b13e5dacc7`](https://github.com/earendil-works/pi/tree/67b13e5dacc7b7b26e13b4e6874fdf54853141fd)，Coding Agent 包版本为 1.10.0，发布与核查日期均为 2026-12-11（纽约时间）。以下结论来自本地源码、文档及上游测试的静态核对，实验可用 faux provider。
 
 ## 读法与证据边界
 
@@ -264,7 +264,9 @@ provider 事件不保证 text、thinking、toolcall block 连续；消费者必�
 - provider adapter 再把统一消息转为 wire format。例如 OpenAI convertMessages 处理 system/developer role、image data URL、tool call id 与 thinking；Anthropic buildParams/convertMessages 处理 system block、tool references、thinking signature、tool_result：packages/ai/src/api/openai-completions.ts:convertMessages, packages/ai/src/api/anthropic-messages.ts:buildParams, convertMessages。
 - Tool 的 parameters 是 TypeBox schema；Agent 在 prepareToolCall 以 validateToolArguments 验证，provider adapter 只负责把 schema 发送给模型：packages/ai/src/types.ts:Tool, packages/agent/src/agent-loop.ts:prepareToolCall。
 
-首次模型请求需有系统声明，后续在 system 消息上追加 `sections` 和 `toolsAdded` / `toolsRemoved`。`runLoop` 的 `declareToolChanges` 会根据实际可执行集合生成差量；Pi AI 归一化并重放，让不同 provider 能用各自的 wire 格式表达最新状态。Coding Agent 将这些消息存入当前分支。用 [system 消息重放测试](https://github.com/earendil-works/pi/blob/9c4652688590abb836b40ebd1e4725ecf9a7c7d1/packages/ai/test/system-message-replay.test.ts) 对照实现。
+首次模型请求需有系统声明，后续在 system 消息上追加 `sections` 和 `toolsAdded` / `toolsRemoved`。`runLoop` 的 `declareToolChanges` 会根据实际可执行集合生成差量；Pi AI 归一化并重放，让不同 provider 能用各自的 wire 格式表达最新状态。Coding Agent 将这些消息存入当前分支。用 [system 消息重放测试](https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/ai/test/system-message-replay.test.ts) 对照实现。
+
+1.9.1 起，Coding Agent 的系统提示用 `model` 段标明请求模型的名称、ID 和 provider。1.10.0 修复切换模型后扩展仍读取上次 reload 身份的问题。对于两次配置相同、只换模型的请求，第二次日志只追加 `model` 段的 system 增量。若扩展拿到提示后把它扩写并整段返回，则另外验证 `event.systemPrompt`、`event.systemPromptOptions.model`、`ctx.getSystemPrompt()` 与 provider 捕获到的完整提示都使用新模型。这是会话层准备请求时的提示状态，随后仍由 provider 决定中途系统段落是原位发送还是合并。[模型段与扩展回归测试](https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/coding-agent/test/system-prompt-updates.test.ts#L56-L132)
 
 ### 实验 6：同一 transcript，两个 provider 视图
 
@@ -276,6 +278,8 @@ provider 事件不保证 text、thinking、toolcall block 连续；消费者必�
 - 孤立 tool call 获得 synthetic error result，而不是把非法 history 直接交给 provider。
 
 这些是**实现事实**，但实验只验证纯转换，不证明任意上游 endpoint 接受 payload。
+
+再用同一 faux provider 注册 A、B 两个模型，观察 A 的首条 system 声明、切换后 B 收到的增量和旧会话条目。增加一个在 `before_agent_start` 返回扩写提示的扩展，对照扩展事件、context getter 与 provider 捕获结果。若 provider 已经是 B，但扩展提供的提示仍写 A，先检查提示更新和扩展输入；若提示和模型匹配、而 B 拒绝调用 ID，检查重放与 wire 转换。两条故障可分别用 faux 与纯转换 fixture 复现。
 
 ## 第七章：pi-ai 的统一 provider/model API
 
@@ -299,6 +303,8 @@ provider 事件不保证 text、thinking、toolcall block 连续；消费者必�
 ### streamSimple 的意义
 
 SimpleStreamOptions 统一 reasoning 档位与 token 预算等常用选项；provider-specific stream/complete 仍可接收其 API 的完整 option type：packages/ai/src/types.ts:SimpleStreamOptions, ApiOptionsMap, ApiStreamOptions。
+
+统一选项仍需考虑目标模型报告的能力。以 1.10.0 的 llama.cpp 为例，若 Qwen3.8 模板声明 `low`、`medium`、`xhigh`，界面提供该集合；选择其中一档时，请求在 `chat_template_kwargs` 中同时传 `enable_thinking: true` 与该档 `reasoning_effort`。只发顶层档位可能沿用服务端的 `reasoning = off`。可用服务端 fixture 的捕获请求验证两者差别。[llama.cpp 模板档位与请求断言](https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/coding-agent/test/llama-extension.test.ts#L247-L326)
 
 ### 实验 7：fake provider 的统一接口
 
@@ -328,7 +334,7 @@ AssistantMessage.stopReason 是 pending | stop | length | toolUse | error | abor
 ### provider adaptation 的真实例子
 
 - OpenAI-compatible stream 解析 chunk，维护 partial content、reasoning、tool calls，并对部分 endpoint 没有 finish_reason 的情况按 compat 推断 stop/toolUse：packages/ai/src/api/openai-completions.ts:stream, mapStopReason。
-- Anthropic adapter 将 SSE text、thinking、tool delta 与 usage 映射到标准流。Message Threads 复用通过本地前缀验证的远端线程；改变前缀时走完整请求。可用 [threads 测试](https://github.com/earendil-works/pi/blob/9c4652688590abb836b40ebd1e4725ecf9a7c7d1/packages/ai/test/anthropic-message-threads.test.ts) 观察仅追加消息和改写历史两种请求。
+- Anthropic adapter 将 SSE text、thinking、tool delta 与 usage 映射到标准流。Message Threads 复用通过本地前缀验证的远端线程；改变前缀时走完整请求。可用 [threads 测试](https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/ai/test/anthropic-message-threads.test.ts) 观察仅追加消息和改写历史两种请求。
 - transformMessages 是跨 provider replay 的共享中间层，但最后的 payload 适配仍由每个 API implementation 负责；这是 provider adaptation 与 agent context conversion 的两层，不应合并成一个“大转换器”：packages/ai/src/api/transform-messages.ts:transformMessages；packages/ai/src/api/*。
 
 ### 实验 8：三类故障的 transcript
@@ -343,9 +349,9 @@ AssistantMessage.stopReason 是 pending | stop | length | toolUse | error | abor
 
 ### 三种结束与持久化证据
 
-基础 Agent 在 `processEvents` 折叠公开的内存状态。Coding Agent 持久化 session entry，并对外发 `agent_settled`；这一事件在会话层处理完自动重试、压缩与续跑后发出。RPC 客户端先订阅再发送 prompt，通过 `data.disposition` 区分 started、queued 与 handled。handled 只说明这条输入已被消费，无需专门为它等待结算。源文件为 [Coding Agent 会话壳](https://github.com/earendil-works/pi/blob/9c4652688590abb836b40ebd1e4725ecf9a7c7d1/packages/coding-agent/src/core/agent-session.ts) 和 [RPC 生命周期](https://github.com/earendil-works/pi/blob/9c4652688590abb836b40ebd1e4725ecf9a7c7d1/packages/coding-agent/docs/rpc.md#run-lifecycle)。
+基础 Agent 在 `processEvents` 折叠公开的内存状态。Coding Agent 持久化 session entry，并对外发 `agent_settled`；这一事件在会话层处理完自动重试、压缩与续跑后发出。RPC 客户端先订阅再发送 prompt，通过 `data.disposition` 区分 started、queued 与 handled。handled 只说明这条输入已被消费，无需专门为它等待结算。源文件为 [Coding Agent 会话壳](https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/coding-agent/src/core/agent-session.ts) 和 [RPC 生命周期](https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/coding-agent/docs/rpc.md#run-lifecycle)。
 
-独立的 `packages/durable` 以原子提交保存 transcript、文档和任务 checkpoint。以等待测试服务回调为例，工具提交 park 后可释放进程，重开同一存储并调用 `resume()` 可继续等信号。同一 conversation 的同一个 `requestId` 找回原 submission。若进程死在工具执行中，只有显式标记 `replay: "safe"` 的工具可以自动重做，其他工具以 interrupted 结束。若工具会重复访问外部服务，仍需幂等标识。证据见 [Durable 恢复文档](https://github.com/earendil-works/pi/blob/9c4652688590abb836b40ebd1e4725ecf9a7c7d1/packages/durable/README.md#persist-and-resume) 和 [任务恢复测试](https://github.com/earendil-works/pi/blob/9c4652688590abb836b40ebd1e4725ecf9a7c7d1/packages/durable/test/harness-tasks-recovery.test.ts)。
+独立的 `packages/durable` 以原子提交保存 transcript、文档和任务 checkpoint。以等待测试服务回调为例，工具提交 park 后可释放进程，重开同一存储并调用 `resume()` 可继续等信号。同一 conversation 的同一个 `requestId` 找回原 submission。若进程死在工具执行中，只有显式标记 `replay: "safe"` 的工具可以自动重做，其他工具以 interrupted 结束。若工具会重复访问外部服务，仍需幂等标识。证据见 [Durable 恢复文档](https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/durable/README.md#persist-and-resume) 和 [任务恢复测试](https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/durable/test/harness-tasks-recovery.test.ts)。
 
 ## 结业实现顺序
 

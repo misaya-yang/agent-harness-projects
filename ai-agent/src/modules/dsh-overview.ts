@@ -26,7 +26,7 @@ const FAULTS: Record<string, Fault> = {
   "2": {
     title: "用户在 agent 干活时插话",
     naive: "模型这一步没调工具就算结束；中途补的话要么丢掉，要么硬塞进一个已经发出的请求。",
-    answer: "输入先进 Inbox 的两条队列：steer 进 next-step 并唤醒，followup 进 next-turn，inject 进 next-step 但不唤醒。工具不再欠请求、next-step 为空时回合才结束，队列的每次变化都先写进日志。",
+    answer: "输入先进 Inbox 的两条队列：steer 进 next-step 并唤醒，followup 进 next-turn 并唤醒，inject 进 next-step 但不唤醒。工具不再欠请求、next-step 为空时回合才结束，队列变化先记日志，step/start 结算认领。",
     cost: "插话最快也要等当前这批工具跑完；投递方式选错，模型看起来就像没听见。",
     parts: ["loop", "log"],
     chapter: "loop",
@@ -44,7 +44,7 @@ const FAULTS: Record<string, Fault> = {
   "4": {
     title: "工具并行，结果乱序，拦截只有一道",
     naive: "全部同时派发、谁先完成谁先写回；没声明就当能并行；审批框点了允许就再没人能拦。",
-    answer: "调用先写 tool/call、参数冻结，再过 pre-execute、只能拒绝的单调守卫、包裹执行和 post-execute。只有分类器明确返回 true 才并行，结果按调用顺序提交。",
+    answer: "注册表给出当前 Step 可直接调用的入口。有效调用记录 tool/call 后经过共享策略链；只有分类器明确返回 true 才并行，结果按调用顺序提交。",
     cost: "快结果要等慢结果；没写分类器的工具全部串行。",
     parts: ["tools", "log"],
     chapter: "tools",

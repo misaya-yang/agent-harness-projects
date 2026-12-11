@@ -162,6 +162,8 @@ function initProjection(): void {
   let retained = 0;
   let frames = 0;
   let pending = 0;
+  let liveText = "";
+  let committedText = "";
   let logIndex = 0;
   let retainEvents = false;
   let connected = true;
@@ -189,6 +191,8 @@ function initProjection(): void {
       retained = 0;
       frames = 0;
       pending = 0;
+      liveText = "";
+      committedText = "";
       logIndex = 0;
       retainEvents = false;
       connected = true;
@@ -202,9 +206,22 @@ function initProjection(): void {
       render();
       return;
     }
+    if (type === "restart") {
+      liveText = "";
+      pending = 0;
+      connected = false;
+      appendEvent(log, ++logIndex, "服务重启", "进程内的待批项和未结算文字已清空，持久投影保留");
+      render();
+      return;
+    }
     if (type === "connection") {
       connected = !connected;
-      const message = connected ? "继续接收新帧，遗漏状态由快照或已留存日志补齐" : "后续帧将被错过，服务器照常处理事件";
+      const textState = liveText
+        ? `查询读到进行中的文字「${liveText}」`
+        : committedText
+          ? `查询读到已提交的文本「${committedText}」`
+          : "查询未读到已生成的文字";
+      const message = connected ? textState : "后续帧将被错过，服务器照常处理事件";
       appendEvent(log, ++logIndex, connected ? "SSE 重连" : "SSE 断线", message);
       render();
       return;
@@ -212,6 +229,11 @@ function initProjection(): void {
     const event = events[type];
     if (!event) return;
     if (event.pending === -1 && pending === 0) return;
+    if (type === "delta") liveText += "字";
+    if (type === "ended") {
+      committedText = liveText ? `${liveText}。完整回复` : "完整回复";
+      liveText = "";
+    }
     if (event.durable) durable += 1;
     if (event.durable && retainEvents) retained += 1;
     if (connected) frames += 1;
@@ -258,11 +280,15 @@ function initTools(): void {
   initMatrix("#oc-tools", ["modelgrp", "rulegrp"], ({ modelgrp, rulegrp }) => {
     const list = modelgrp === "patch" ? "patch" : "edit、write";
     const trace = [`模型政策选出 ${list}。这组工具都受 edit action 的权限约束。`];
-    if (rulegrp === "deny") {
-      trace.push("最后的 edit 规则为 resource=* 的 deny，工具快照移除整类编辑工具。");
+    if (rulegrp === "deny" || rulegrp === "narrow-deny") {
+      trace.push("全域拒绝覆盖所有资源。后续的局部拒绝只会维持拒绝，快照移除整类编辑工具。");
       return { state: "deny", label: "编辑工具隐藏", trace };
     }
     trace.push("保留在可访问工具快照中。Code Mode 设置决定工具是直接定义还是目录入口。");
+    if (rulegrp === "narrow-allow") {
+      trace.push("局部放行使编辑工具仍可达。调用允许范围内的资源时放行，其他资源仍由全域规则拒绝。");
+      return { state: "ok", label: "可见 · 局部放行", trace };
+    }
     if (rulegrp === "scoped") {
       trace.push("调用落到 protected/guide.md 时检查到资源级 deny。其他资源仍按自身匹配裁决。");
       return { state: "ask", label: "可见 · 路径单独裁决", trace };
@@ -307,8 +333,9 @@ function initAtlas(): void {
   const data: Record<string, [string, string]> = {
     stuck: ["查 Inbox 交付与 Step 边界", "已受理但未交付时，核对 delivery、当前运行与控制项。已出现 session.step.streamed 但缺结算时，检查工具状态和待批请求。"],
     approve: ["查本次请求资源和保存字段", "检查 action/resource 的末条配置匹配、项目保存范围和客户端回复。没有可保存资源时，always 只完成本次。"],
-    dumb: ["查压缩记录与模型兼容性", "比较旧窗口记录中的 Provider ID、模型 ID 与新模型。跳过不兼容窗口时，确认 Runner 是否重新读取较早的历史。"],
-    model: ["查未结算的本地或托管调用", "用 Step 与工具终态确定是否卡在旧记录清理。核对执行 claim 的恢复状态及外部工具实际是否已提交。"],
+    dumb: ["查压缩记录与模型兼容性", "比较旧窗口的 Provider、模型和已知凭据，再查采用的压缩标记、实测输入和缓存读入。"],
+    model: ["查未结算的工具调用", "用 Step 与工具终态界定卡在哪一层。核对执行 claim、运行身份及外部工具回执。"],
+    restart: ["按运行 ID 找接续证据", "先确认原进程已退出，再查 claim 和恢复次数。全量 Code Mode 有兼容快照时核对原运行 ID、已有工具是否被接回及结果通知。缺快照时看调用终态和遗留命令是否已清理，外部提交另查业务回执。"],
   };
   onPick(root, "[data-key]", (button) => {
     const item = data[button.dataset.key ?? ""];
@@ -353,7 +380,7 @@ function boot(): void {
       initSurface("#oc-models", {
       compatible: [["工具", "示例模型用 edit、write，隐藏 patch"], ["传输", "利用所选模型的 HTTP 路由"], ["观测", "模型事件规范化后由 Step 归档"]],
       patch: [["工具", "模型 ID 符合策略时提供 patch；权限仍叫 edit"], ["模型参数", "variant 与 Provider 路由一起解析"], ["观测", "对照请求快照与工具策略分辨不可见还是被拒绝"]],
-      websocket: [["传输", "模型选择和传输配置允许时使用 Session 的 Provider WebSocket"], ["回退", "建立连接失败后，会话固定使用 HTTP，直到服务重启或会话迁移等让连接所有者重建"], ["观测", "客户端的服务器 SSE 独立于 Provider 的连接"]],
+      websocket: [["传输", "模型选择和传输配置允许时使用 Session 的 Provider WebSocket"], ["回退", "连接失败后默认把当前会话保留在 HTTP，连接池关闭该会话时清除回退状态"], ["观测", "客户端的服务器 SSE 独立于 Provider 的连接"]],
       });
     },
     "practice": initAtlas,

@@ -1,6 +1,6 @@
 # Pi coding-agent 能力地图（源码快照）
 
-> 源码基线为 [Pi `9c465268`](https://github.com/earendil-works/pi/tree/9c4652688590abb836b40ebd1e4725ecf9a7c7d1)。Coding Agent 包版本为 1.6.0（发布于 2026-11-20，快照含发布后修订）。案例以本地源码、上游文档和现有测试为依据。
+> 源码基线为 [Pi `67b13e5dacc7`](https://github.com/earendil-works/pi/tree/67b13e5dacc7b7b26e13b4e6874fdf54853141fd)。Coding Agent 包版本为 1.10.0，发布与核查日期均为 2026-12-11（纽约时间）。以下结论来自本地源码、包内文档与上游测试的静态核对。
 
 ## 阅读方式与证据等级
 
@@ -24,7 +24,7 @@
 | 07 外壳与结算 | 等 agent_settled，画面只是投影 | 第 1.2 节、第 4、5 章 |
 | 08 失败与全貌 | 每种失败只有一条出路 | 第 2 章（压缩与溢出恢复）、第 5 章 |
 
-事件循环、调用配对和模型适配（网页 02–04 章）见同目录的 `pi-agent-runtime.md`。第 6 章 Telemetry 未进入网页正文。网页正文不显示源码路径，所有行号链接都固定在上面的提交。
+事件循环、调用配对和模型适配（网页 02–04 章）见同目录的 `pi-agent-runtime.md`。第 6 章 Telemetry 未进入网页正文。源码链接固定在上述提交。
 
 ## 第 1 章：整体形状——小核心、四种入口、可替换运行时
 
@@ -70,6 +70,8 @@ Source: `packages/coding-agent/src/core/sdk.ts` (`CreateAgentSessionOptions`, `c
 
 Source: `packages/coding-agent/src/core/session-manager.ts` (`CURRENT_SESSION_VERSION`, `SessionHeader`, `SessionEntryBase`, `SessionManager.newSession`, `SessionManager._appendEntry`, `SessionManager.branch`), `packages/coding-agent/docs/session-format.md`（File Location、Session Version、Tree Structure）。
 
+1.8.0 将打开的旧会话路径与新会话的默认存储目录分开处理。以项目 B 的工作目录打开项目 A 的会话文件时，原树仍读自 A，新会话默认写入 B。显式传入自定义会话目录才沿用该目录，默认目录在首次写文件时创建。可用临时目录验证 `SessionManager.open(file, undefined, projectB)` 后调用 `newSession()` 并追加消息，输出路径应落在 B。[打开、建档与自定义目录的断言](https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/coding-agent/test/session-manager/file-operations.test.ts)
+
 ### 2.2 Entry 与上下文投影
 
 **Implemented fact**：entry 类型包括 `message`、`model_change`、`thinking_level_change`、`compaction`、`context_edit`、`branch_summary`、`custom`、`custom_message`、`label` 和 `session_info`。`custom` 只持久化扩展状态，不进入 LLM context；`custom_message` 会进入 context，可用 `display` 控制 TUI 是否显示；`model_change` 和 thinking entry 影响当前 session 设置。
@@ -77,6 +79,8 @@ Source: `packages/coding-agent/src/core/session-manager.ts` (`CURRENT_SESSION_VE
 `getBranch()` 返回从根到当前 leaf 的路径。`buildSessionProjection()` 先选路径与最近一次压缩的保留段，再按目标 ID 应用选中记录里的最新 `context_edit`，同时保留模型消息的来源；`replacement: null` 让目标消息从模型视图省略，原 entry 仍可回读。首条 `system` 消息声明 prompt sections 与工具。后续 `sections` 变更和 `toolsAdded` / `toolsRemoved` 随上下文重放。
 
 Source: `packages/coding-agent/src/core/session-manager.ts` (`SessionEntry`, `CustomEntry`, `CustomMessageEntry`, `getBranch`, `buildContextEntries`, `buildSessionProjection`, `buildSessionContext`, `sessionEntryToContextMessages`), `packages/coding-agent/docs/session-format.md`（Entry Types、Context Building）。
+
+同一条记录可以参与计费投影而不进入模型上下文，例如 cache warming 的 `usage` entry。1.9.1 的 HTML 导出、分享页面及 `--export` 统一纳入助手回复、带用量的工具结果、独立用量记录、压缩和分支摘要。导出的测试用包含这五类来源和两个缺少用量的旧条目的样本，断言输入 7800、输出 590、费用总计 0.184；只计助手回复会得到 1000、100、0.1。费用优先用记录的 `cost.total`，早期记录缺该字段时才合计各分项。[导出聚合函数](https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/coding-agent/src/core/export-html/template.js#L1456) · [导出用量断言](https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/coding-agent/test/export-html-cost.test.ts)
 
 ### 2.3 `/tree`、`/fork`、`/clone`
 
@@ -161,7 +165,9 @@ MCP 从 stdio 或 Streamable HTTP server 发现工具，注册成 `mcp__<server>
 | `direct` | server 就绪时直接声明给模型，脚本也可调用 |
 | `hidden` | 在工具库中注册，模型和脚本均不可调用 |
 
-`toolExposure` 可为工具名指定覆盖规则。服务器 exposure 影响默认启用哪个发现入口。激活的工具随 system 消息的 tool loadout 写进当前分支，恢复时按分支读取。以一个低频的只读搜索工具为例，需要它时再激活可省去平时每次携带的 schema；若用 Codemode 串两次搜索，可只把合并结果返回模型。Codemode 脚本可通过 `tools` 获取结构化结果、过滤多次调用的输出，成功脚本也能把小型 JSON 存为分支内的 `codemode-store` 状态。QuickJS 不提供 Node 文件或网络 API；授权的宿主工具仍执行真实操作，嵌套调用带 `parentToolCallId` 并经过工具 hooks。MCP 工具调用不会自动重试，因为 server 可能已经执行了操作。
+`toolExposure` 可为工具名指定覆盖规则。服务器 exposure 影响默认启用哪个发现入口。激活的工具随 system 消息的 tool loadout 写进当前分支，恢复时按分支读取。以一个低频的只读搜索工具为例，需要它时再激活可省去平时每次携带的 schema；若用 Codemode 串两次搜索，可只把合并结果返回模型。Codemode 脚本可通过 `tools` 获取结构化结果、过滤多次调用的输出，成功脚本也能把小型 JSON 存为分支内的 `codemode-store` 状态。QuickJS 不提供 Node 文件或网络 API；授权的宿主工具仍执行真实操作，嵌套调用带 `parentToolCallId` 并经过工具 hooks。工具调用遇到执行结果不明的瞬态 HTTP 错误会直接失败；明确报告会话已过期时，会建立新会话再试一次。[MCP 连接与请求恢复](https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/coding-agent/src/extensions/mcp/runtime.ts#L292-L317)
+
+1.9.0 起，`codemode` 的工具说明保持固定，脚本可达目录写在可增量更新的系统段落，默认内联预算为 0。1.10.0 起，内建 Codemode 的 `reachesTools` 恒为空，扩展要用 `pi.registerPendingNamespace(namespace, ready)` 声明等待中的工具组。连接中的 codemode/deferred MCP 服务器尚未注册工具时，可作为 pending namespace 出现在已启用的 Codemode 中。脚本先启动；命名查找与指名调用最多等一分钟，可更早因取消退出。调用在等待时已出现在进度中；就绪后按实际注册名通过工具钩子，失败区分连接失败、仍在连接和工具缺失。跨命名空间的脚本搜索立即返回已有目录，把仍连接的命名空间列出来。独立 `tool_search` 和资源工具仍会等服务器；首个 prompt 也可为 direct 工具最多等十秒。自定义工具若以旧方式读取 Codemode 的 `reachesTools`，不能再借它预测脚本实际依赖。[Codemode 等待实现](https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/coding-agent/src/extensions/codemode/execute.ts#L753-L873) · [MCP 连接边界](https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/coding-agent/docs/mcp.md#diagnose-connection-problems)
 
 Source: `packages/coding-agent/src/extensions/mcp/index.ts`（`createMcpExtension`）、`extensions/mcp/tools.ts`（`createMcpToolDefinition`）、`extensions/tool-search/tool.ts`（`Bm25Ranker`、`createToolSearchToolDefinition`）、`extensions/codemode/execute.ts`（`readCodemodeStore`）、`packages/coding-agent/docs/mcp.md`、`codemode.md`、`packages/coding-agent/test/suite/agent-session-mcp.test.ts`。
 
@@ -184,6 +190,8 @@ Source: `packages/tui/src/tui-main-screen.ts` (`doRender`, `fullRender`, `firstC
 Source: `packages/tui/src/tui.ts` (`Component`, `TuiBase`), `packages/tui/src/utils.ts` (`visibleWidth`, `truncateToWidth`, `wrapTextWithAnsi`), `packages/tui/README.md`（Component Interface、Caching）。
 
 1.6.0 改为 `Component.render(width): readonly string[]`。子组件输出未变时，`Container` 返回同一缓存数组，扩展要在改动前复制。版本同时修复长会话全屏滚动反复渲染完整 transcript。
+
+1.10.0 的常规模式在 `prepareFrame()` 复用视口以上未变且只来自原始组件行的结果；底部可能受光标与覆盖层影响的行继续处理。宽度变化仍会触发全量重画，课堂的差分实验只演示重写行数，并未测量逐行准备开销。[主屏帧准备与复用](https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/tui/src/tui-main-screen.ts#L211-L245)
 
 ### 4.3 可用 UI 组件
 
@@ -209,15 +217,15 @@ Source: `packages/coding-agent/src/modes/json-event.ts` (`toJsonEvent`), `packag
 
 ### 5.2 Pi Durable 的任务恢复
 
-`Harness.open()` 打开持久存储。一次 `conversation.commit()` 可原子追加 transcript、修改 JSON 文档并创建任务。模型请求作为 `pi.generation` 任务执行，它拥有工具调用的子 `pi.tool` 任务。工具可持久化 checkpoint 或 park 等待任务、计时器或信号。进程重启后打开同一存储并调用 `resume()`，同一 conversation 的重复 `requestId` 返回原提交。已 park 的工具在收到唤醒事件前无需执行进程。进程若在工具体执行期间意外停止，只有显式标记 `replay: "safe"` 的工具可以自动重做，否则返回 interrupted。外部效果要使用独立的幂等键。
+`Harness.open()` 打开持久存储。一次 `conversation.commit()` 可原子追加 transcript、修改 JSON 文档并创建任务。模型请求作为 `pi.generation` 任务执行，它拥有工具调用的子 `pi.tool` 任务。工具可持久化 checkpoint 或 park 等待任务、计时器或信号。进程重启后打开同一存储并调用 `resume()`，同一 conversation 的重复 `requestId` 返回原提交。已 park 的工具在收到唤醒事件前无需执行进程。进程若在工具体执行期间意外停止，默认返回 `interrupted`，并附已提交的输出。显式标记 `replay: "safe"` 可自动重做，连续中断达到 `settings.restartLimit` 后仍会以 `restart_limit` 结束。外部效果使用独立的幂等键。[Durable 的工具任务与重放契约](https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/durable/README.md#L339)
 
 Source: `packages/durable/README.md`（Persist and Resume、Tools that park、Failures and Recovery）、`packages/durable/src/harness/harness.ts`（`HarnessImpl.resume`）、`packages/durable/src/harness/submissions.ts`（`Submissions.submit`）、`packages/durable/test/harness-tasks-recovery.test.ts`、`packages/durable/test/harness-tool-parks.test.ts`。
 
-### 5.3 Chord、p2 与 p3
+### 5.3 Chord、p2 与 p4
 
-Chord 定义跨进程对象的 contract、可订阅引用、文档事务和插件 facet；调用链接绑定 principal，plugin reload 可以在运行时替换 facet。应用负责对象级授权与宿主能力范围。p2 是实验性自托管 Pi Durable UI，owner 有服务器和 worker 的 agent/shell 权限。后继 p3 基于 Chord v2，在该快照为 headless server，通过每会话 worker 运行 Durable；默认 CLI 仍使用 AgentSession 与自身的 JSONL 格式。
+Chord 定义跨进程对象的 contract、可订阅引用、文档事务和插件 facet；调用链接绑定 principal，plugin reload 可以在运行时替换 facet。应用负责对象级授权与宿主能力范围。p2 是自托管 Durable UI。此快照包含基于 Chord 和 Durable 的 p4，本机服务在有权限的访问打开会话时按需启动该会话的 worker。worker 崩溃后，runner 将会话标为失败，等待 retry 或 apply。独立的 Coding Agent CLI 仍使用 AgentSession 与自己的 JSONL 格式。
 
-Source: `packages/chord/README.md`、`apps/p2/README.md`、`apps/p2/src/runtime/durable.ts`、`apps/p3/README.md`、`apps/p3/src/server.ts` 和 `apps/p3/src/worker.ts`。早期课程中的独立 `packages/protocol`、`packages/server` 和 `packages/client` 已不在此快照的 Git 树。
+来源包括 [Chord 对象运行时](https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/chord/README.md)、[p2](https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/apps/p2/README.md) 和 [p4 的会话 worker](https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/apps/p4/README.md#session-workers)。
 
 ## 第 6 章：Telemetry——两条用途不同的线
 
@@ -311,17 +319,18 @@ Source: `packages/coding-agent/docs/containerization.md`（Choose a pattern、Go
 
 ### 实验 5：用同一个 MCP 工具比较四种暴露
 
-为 faux provider 和 stub server 定义只读 `search_review`。依次改为 `direct`、`deferred`、`codemode`、`hidden`，记录模型请求中的声明集合和宿主工具执行次数。用 `tool_search` 激活 deferred 工具后检查下一次请求与 session 的 system 记录；Codemode 中则用 `searchTools()` 发现并在脚本里调用。确认两条执行路径都触发宿主 hooks。
+为 faux provider 和 stub server 定义只读 `search_review`。依次改为 `direct`、`deferred`、`codemode`、`hidden`，记录模型请求中的声明集合和宿主工具执行次数。用受控 promise 让命名空间延后就绪，确保 Codemode 已启用。先从脚本里用不限定命名空间的查询拿已有结果和连接标记，再指名调用待注册工具，同时执行一个就绪的工具来完成注册承诺。预期本地工具先完成，待注册工具随后经原名执行一次。将命名空间 promise 改为拒绝，或注册同一命名空间下的其他工具，可验证等待失败时的两条诊断。最后用独立的 `tool_search` 激活 deferred 工具，观察等待服务器、下一次请求的直接声明与当前分支的 system 记录。[延后注册与进度断言](https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/coding-agent/test/suite/agent-session-codemode.test.ts#L256-L305) · [MCP 暴露与等待测试](https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/coding-agent/test/suite/agent-session-mcp.test.ts)
 
 ### 实验 6：重开 Durable 存储
 
 在测试 storage 上用固定 `requestId` 提交任务。提交一次 checkpoint 后关闭 harness，重开并调用 `resume()`。比较重提的 submission ID 与任务 checkpoint。再对照两个工具，一个声明 `replay: "safe"`，另一个保持默认，模拟工具执行到一半的进程中断。前者可重做，但 stub 服务按幂等键只记录一次效果。后者应返回 interrupted。
 
-来源：[Durable 恢复测试](https://github.com/earendil-works/pi/blob/9c4652688590abb836b40ebd1e4725ecf9a7c7d1/packages/durable/test/harness-tasks-recovery.test.ts)。
+来源：[Durable 恢复测试](https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/durable/test/harness-tasks-recovery.test.ts)。
 
 ## 证据核对清单
 
-- [版本与破坏性变更](https://github.com/earendil-works/pi/blob/9c4652688590abb836b40ebd1e4725ecf9a7c7d1/packages/coding-agent/CHANGELOG.md#160---2026-11-20)
-- [Session 投影与 system 重放](https://github.com/earendil-works/pi/blob/9c4652688590abb836b40ebd1e4725ecf9a7c7d1/packages/coding-agent/docs/session-format.md)
-- [项目加载与执行权限](https://github.com/earendil-works/pi/blob/9c4652688590abb836b40ebd1e4725ecf9a7c7d1/packages/coding-agent/docs/security.md)
-- [已实现的 Durable 恢复契约](https://github.com/earendil-works/pi/blob/9c4652688590abb836b40ebd1e4725ecf9a7c7d1/packages/durable/README.md#persist-and-resume)
+- [1.10.0 版本与破坏性变更](https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/coding-agent/CHANGELOG.md#1100---2026-12-11)
+- [1.6.0 历史版本，2026-11-20](https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/coding-agent/CHANGELOG.md#160---2026-11-20)
+- [Session 投影与 system 重放](https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/coding-agent/docs/session-format.md)
+- [项目加载与执行权限](https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/coding-agent/docs/security.md)
+- [已实现的 Durable 恢复契约](https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/durable/README.md#persist-and-resume)

@@ -15,7 +15,7 @@ const FAULTS: Record<string, Fault> = {
   "1": {
     title: "好几个入口，同一个会话",
     naive: "每个通道的消息处理函数各跑一轮 agent，几轮同时读写同一段历史；终端一退出，它那一轮的记录也没了。",
-    answer: "一台主机一个常驻 Gateway，打开所有通道，客户端只是投影。同一会话的输入都进同一个 mailbox，一次只放行一轮，换运行时也开不出第二个并发回合。",
+    answer: "常驻 Gateway 打开通道并向客户端发事件。同一会话的输入都进同一个 mailbox，一次只放行一轮，换运行时也开不出第二个并发回合。",
     cost: "一个很长的回合会挡住这个会话后面的普通输入；Gateway 本身成了所有状态的落脚点。",
     layers: ["clients", "mailbox"],
     chapter: "gateway",
@@ -69,7 +69,7 @@ const FAULTS: Record<string, Fault> = {
   "7": {
     title: "派出去的子代理，结果谁来接",
     naive: "把子代理当成阻塞调用；改成异步后，父会话在忙、在睡或刚重启，“谁接”和“接没接到”都没有记录。",
-    answer: "accepted、终态、认领捕获、等待投递、提交进父转录、登记 consumed，一站一站记账。没被提交的结果一直欠着，提交过的绝不重投。",
+    answer: "accepted、终态、认领捕获、等待投递、提交进父转录、登记 consumed，一站一站记账。父会话忙时等待，唤醒失败时把子任务状态写进父转录一次。",
     cost: "“完成”被拆成好几个状态，排查时要逐站查；并发上限不是 token 预算。",
     layers: ["subagents", "mailbox"],
     chapter: "soul",

@@ -33,8 +33,8 @@ function initLoop(): void {
   const steps = qsa<HTMLElement>(root, "[data-steps] li");
   const events = [
     ["turn/start", "Turn 先于输入认领打开。"],
-    ["agent/inbox/spliced + live claim", "队列删除写入 agent/inbox/spliced，认领另有实时通知。pre-step 可改写或拒绝输入。"],
-    ["step/start", "接纳输入后才开始 Step。重试仍归这个 Step。"],
+    ["agent/inbox/spliced + live claim", "队列删除写入 agent/inbox/spliced，认领另有实时通知。pre-step 可改写或拒绝输入。认领此刻还没结算。"],
+    ["step/start", "step/start 结算这批认领输入。重试仍归这个 Step。"],
     ["system/message + user/message", "固定 adapter 后，将 system 和本步用户输入记入历史。"],
     ["request/header + request/context", "按需记录有效模型与工具配置、上下文窗口等，再冻结实际请求。"],
     ["agent/assistant-stream · live chunk", "UI 先收到临时增量。此刻可能还没有持久的助手消息。"],
@@ -50,14 +50,12 @@ function initLoop(): void {
   const note = qs<HTMLElement>(root, "[data-note]");
   const phase = qs<HTMLElement>(root, "[data-phase]");
   const led = qs<HTMLElement>(root, "[data-led]");
-  const draw = (blocked = false) => {
+  const draw = (earlyEnd?: [string, string]) => {
     steps.forEach((item, i) => {
       item.classList.toggle("is-now", i === index);
-      item.classList.toggle("is-done", i < index && (!blocked || i < 2));
+      item.classList.toggle("is-done", i < index && (!earlyEnd || i < 2));
     });
-    const frame = blocked
-      ? ["turn/end · blocked", "pre-step 拒绝了输入。这次 Turn 保留回合边界和 Inbox 认领记录，没有 Step 或模型调用。"]
-      : events[index];
+    const frame = earlyEnd ?? events[index];
     if (frame) {
       const [event, explanation] = frame;
       log?.insertAdjacentHTML("beforeend", `<span class="ev"><span class="t">${String(log.childElementCount + 1).padStart(2, "0")}</span> <span class="k-${index === 7 ? "tool" : "sys"}">${event}</span></span>`);
@@ -70,13 +68,19 @@ function initLoop(): void {
   const reset = () => { clearInterval(timer); index = -1; if (log) log.innerHTML = ""; if (note) note.textContent = "单步走一遍：哪些事件只发给当前连接、不进日志？"; draw(); };
   const step = () => { if (index < steps.length - 1) { index += 1; draw(); } else clearInterval(timer); };
   qs<HTMLButtonElement>(root, "[data-step]")?.addEventListener("click", step);
-  qs<HTMLButtonElement>(root, "[data-blocked]")?.addEventListener("click", () => {
+  const endBeforeStep = (frame: [string, string]) => {
     reset();
     step();
     step();
     index = steps.length - 1;
-    draw(true);
-  });
+    draw(frame);
+  };
+  qs<HTMLButtonElement>(root, "[data-blocked]")?.addEventListener("click", () =>
+    endBeforeStep(["turn/end · blocked", "pre-step 显式拒绝，结算认领。队列不回填，没有 Step 或模型调用。"]));
+  qs<HTMLButtonElement>(root, "[data-interrupted]")?.addEventListener("click", () =>
+    endBeforeStep(["agent/inbox/spliced → turn/end · aborted", "pre-step 被停止。未结算输入回到 next-turn 队首，等待下一次唤醒。"]));
+  qs<HTMLButtonElement>(root, "[data-cleared]")?.addEventListener("click", () =>
+    endBeforeStep(["turn/end · aborted", "清空队列会明确丢弃这批认领。没有 Step，也没有等待重投的输入。"]));
   qs<HTMLButtonElement>(root, "[data-run]")?.addEventListener("click", () => { clearInterval(timer); if (index === steps.length - 1) reset(); step(); timer = window.setInterval(step, 560); });
   qs<HTMLButtonElement>(root, "[data-reset]")?.addEventListener("click", reset);
   window.addEventListener("pagehide", () => clearInterval(timer), { once: true });
@@ -253,50 +257,41 @@ function initPromptAssembly(): void {
   const mounted = new Set<string>();
   let personaRewritten = false;
   let snapshot = false;
-  let previous = "";
+  let admitted = new Map<string, string>([[identity.name, identity.text], [personaText(false).name, personaText(false).text]]);
+  let snapshotAdmitted = false;
   const log = qs<HTMLElement>(root, "[data-log]");
   const status = qs<HTMLElement>(root, "[data-status]");
   const render = () => {
     const sections: Sec[] = [identity, personaText(personaRewritten)];
-    mounted.forEach((key) => { const sec = optional[key]; if (sec) sections.push(sec); });
+    mounted.forEach((key) => { const section = optional[key]; if (section) sections.push(section); });
     sections.sort((a, b) => a.order - b.order || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
-    const signature = sections.map((section) => `${section.name}:${section.text}`).join("|");
-    const before = previous ? previous.split("|") : [];
-    const now = signature.split("|");
-    let boundary = before.length ? 0 : sections.length;
-    while (boundary < before.length && boundary < now.length && before[boundary] === now[boundary]) boundary += 1;
-    const baseline = mounted.size === 0 && !personaRewritten && !snapshot;
-    const pureAppend = boundary >= before.length && now.length >= before.length;
-    const pureTrim = boundary === now.length && now.length < before.length;
-    const lines = sections.map((section, i) => {
-      const sig = `${section.name}:${section.text}`;
-      const tag = i < boundary
-        ? `<span class="t">前缀相同</span>`
-        : before.includes(sig)
-          ? `<span class="k-warn">前缀改变 ←</span>`
-          : before.some((line) => line.startsWith(`${section.name}:`))
-            ? `<span class="k-warn">内容变更 · 触发断裂</span>`
-            : pureAppend
-              ? `<span class="t">新增 · 保留稳定前缀</span>`
-              : `<span class="k-warn">插队新增 · 触发断裂</span>`;
-      return `<span class="ev"><span class="t">sys${String(i + 1).padStart(2, "0")}</span> <span class="k-sys">order ${section.order} · ${section.name}</span> ${tag}</span>`;
+
+    const next = new Map(sections.map(({ name, text }) => [name, text]));
+    const updates: string[] = [];
+    const lines = sections.map(({ name, order, text }) => {
+      const previous = admitted.get(name);
+      if (previous === undefined) updates.push(`新增 ${name}`);
+      else if (previous !== text) updates.push(`${name} 替换该来源此前的指令`);
+      return `<span class="ev"><span class="k-sys">order ${order} · ${name}</span> <span class="t">${previous === text ? "已入账" : "待提交"}</span></span>`;
     });
-    lines.push(`<span class="ev"><span class="k-tool">工具声明默认按名称排序</span> <span class="t">排序后的工具签名属于请求头；system 文本单独写入会话历史</span></span>`);
-    if (snapshot) lines.push(`<span class="ev"><span class="k-user">user snapshot · runtime policy state</span> <span class="t">变化时追加，不碰 system 前缀</span></span>`);
-    else lines.push(`<span class="ev"><span class="t">runtime context：未注入。注入时以 user-role 加入，不进 system</span></span>`);
+    for (const name of admitted.keys()) {
+      if (!next.has(name)) updates.push(`退役 ${name}，此前指令不再适用`);
+    }
+    lines.push(`<span class="ev"><span class="k-tool">system/message</span> <span class="t">${updates.length ? updates.join(" · ") : "没有新增记录"}</span></span>`);
+    if (snapshot !== snapshotAdmitted) {
+      lines.push(`<span class="ev"><span class="k-user">user/message</span> <span class="t">${snapshot ? "记录当前运行时快照" : "通知此前的快照已失效"}</span></span>`);
+    }
+
     if (log) log.innerHTML = lines.join("");
     const set = (selector: string, value: string) => { const el = qs<HTMLElement>(root, selector); if (el) el.textContent = value; };
     set("[data-sections]", String(sections.length));
-    set("[data-prefix]", `${boundary}/${sections.length} 行`);
-    set("[data-snap]", snapshot ? "1（user role）" : "0");
-    if (status) status.textContent = !previous && baseline
-      ? "基线：两段 system"
-      : pureAppend
-        ? now.length > before.length ? "前缀稳定 · 末尾追加片段" : "与上次片段一致"
-        : pureTrim
-          ? `前缀稳定 · tail 收缩至 ${boundary} 行`
-          : `前缀断裂 @第 ${boundary + 1} 行 · 前 ${boundary} 个片段一致`;
-    previous = signature;
+    set("[data-prefix]", updates.length ? "1 条" : "0 条");
+    set("[data-snap]", snapshot ? "当前有效" : "无");
+    if (status) status.textContent = updates.length
+      ? `提交 1 条 system/message · ${updates.length} 个来源有变化`
+      : snapshot !== snapshotAdmitted ? "只追加运行时上下文" : "已入账，当前没有提示更新";
+    admitted = next;
+    snapshotAdmitted = snapshot;
   };
   qsa<HTMLButtonElement>(root, "[data-toggle]").forEach((button) => button.addEventListener("click", () => {
     const key = button.dataset.toggle ?? "";
@@ -308,9 +303,13 @@ function initPromptAssembly(): void {
     render();
   }));
   qs<HTMLButtonElement>(root, "[data-reset]")?.addEventListener("click", () => {
-    mounted.clear(); personaRewritten = false; snapshot = false; previous = "";
+    mounted.clear();
+    personaRewritten = false;
+    snapshot = false;
+    snapshotAdmitted = false;
+    admitted = new Map([[identity.name, identity.text], [personaText(false).name, personaText(false).text]]);
     qsa<HTMLButtonElement>(root, "[data-toggle]").forEach((button) => button.setAttribute("aria-pressed", "false"));
-    render(); // 刷新计数器，并把 previous 落回基线签名——下一次 toggle 才能对真实状态做 diff
+    render();
   });
   render();
 }
@@ -444,7 +443,7 @@ function boot(): void {
         base: { title: "共享基础 Bundle", body: "进程级基础插件层；改变它会影响所有使用该组合的新启动实例。", status: "BUNDLE" },
         surface: { title: "运行表面 Bundle", body: "不同表面在共享基础上增加自己的宿主能力；差异属于组合，不属于 Loop 分支。", status: "SURFACE BUNDLE" },
         profile: { title: "用户 Profile Patch", body: "用户层按行标识替换整份配置，不做字段级深合并；先导出最终组合再判断。", status: "PROFILE PATCH" },
-        preset: { title: "AgentPresetRegistry", body: "修改 dsh-agent-preset 的 config.plugins。已经开始首个 Turn 的 Session 会拒绝切换。子 Agent 可以显式继承父代组合。", status: "AGENT PRESET" },
+        preset: { title: "AgentPresetRegistry", body: "修改 dsh-agent-preset 的 config.plugins。有打开的 Turn，或 preset 已记录且此后已开始过 Turn 时，公开切换会被拒绝。子 Agent 可以继承父代组合。", status: "AGENT PRESET" },
       });
       initSurface("#dsh-surfaces", {
         web: [["消费者", "人类开发者"], ["交互", "Web UI、审批、问题、命令"], ["组合", "base + web-app Bundle"], ["状态", "持久事件页与实时助手帧"]],

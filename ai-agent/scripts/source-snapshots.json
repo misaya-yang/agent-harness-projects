@@ -1,0 +1,42 @@
+{
+  "codex": {
+    "folder": "codex-harness",
+    "repo": "openai/codex",
+    "sha": "eddf6d54f2ba8a7599ceab8b80fbfef077a5dcb6"
+  },
+  "grok": {
+    "folder": "grok-build",
+    "repo": "xai-org/grok-build",
+    "sha": "2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8"
+  },
+  "deepseek": {
+    "folder": "deepseek-harness",
+    "repo": "deepseek-ai/deepseek-harness",
+    "sha": "741a7ae1a55f760398cf93ae3fd9dbd97cb07e90"
+  },
+  "pi": {
+    "folder": "pi",
+    "repo": "earendil-works/pi",
+    "sha": "67b13e5dacc7b7b26e13b4e6874fdf54853141fd"
+  },
+  "opencode": {
+    "folder": "opencode",
+    "repo": "anomalyco/opencode",
+    "sha": "63b3fa093b022cc16b9ed0d528ee56633c84e0fd"
+  },
+  "openclaw": {
+    "folder": "openclaw",
+    "repo": "openclaw/openclaw",
+    "sha": "a2b2087e9ecc182e65c3fdd213e21af051580030"
+  },
+  "hermes": {
+    "folder": "Hermes_agent",
+    "repo": "NousResearch/hermes-agent",
+    "sha": "56b897886c4709c56b915c6e8b3bf90654052fca"
+  },
+  "dify": {
+    "folder": "dify",
+    "repo": "langgenius/dify",
+    "sha": "6370002fa435abe25d579a299216bb33f7968d54"
+  }
+}

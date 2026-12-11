@@ -21,9 +21,9 @@ const OUTCOMES: Record<string, Outcome> = {
       { text: "弹窗，你点了允许", tone: "ok" },
     ],
     exec: [
-      { text: "读 app.toml · 持锁", tone: "run" },
-      { text: "写 app.toml · 等锁", tone: "run" },
-      { text: "跑测试 · 同时开跑", tone: "run" },
+      { text: "读配置 · 须取锁", tone: "run" },
+      { text: "写配置 · 须取锁", tone: "run" },
+      { text: "跑测试 · 不取锁", tone: "run" },
     ],
     result: [
       { text: "文件内容", tone: "ok" },
@@ -33,7 +33,7 @@ const OUTCOMES: Record<string, Outcome> = {
     lock: true,
     next: "三条结果按完成顺序回来，按 call ID 配对，模型继续采样。",
     status: "全部获准",
-    caption: "①和②都碰 app.toml，其中②是写入，所以两者共用一把批内锁、排队执行；③没有冲突，和它们同时跑。",
+    caption: "①的 ./app.toml 和②的 app.toml 归到同一把锁。③的命令参数不提供配置路径，所以测试可能先读到旧配置。要验证补丁，等②写完再单独跑③。",
   },
   reject: {
     prep: [

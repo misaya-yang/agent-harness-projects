@@ -57,7 +57,7 @@ function outcome(batch: Batch, kill: Kill, order: Order): Outcome {
   if (kill === "after") {
     return {
       db: `调用块（${calls}）和每条回执，按调用 id 配对。`,
-      world: batch === "mixed" ? "部署已经执行，结果已记录。" : "没有变化：两次都是只读。",
+      world: batch === "mixed" ? "工具已经返回，部署结果已记录。" : "没有变化：两次都是只读。",
       model: "一段完整的调用与结果，回合照常恢复。",
       verdict: "ok",
       label: "完整：照常恢复",
@@ -93,7 +93,7 @@ function outcome(batch: Batch, kill: Kill, order: Order): Outcome {
   return {
     db: `调用块（${calls}），没有回执。`,
     world: "不知道：terminal 可能已经执行，也可能没有。",
-    model: "整块保留。terminal 补一条“效果未知”结果，read_file 补一条“无副作用”结果。模型先核实部署状态，再决定是否重做。",
+    model: "整块保留。terminal 补一条“效果未知”结果，read_file 补一条“无副作用”结果。这提示模型先核实部署状态，再决定是否重做。",
     verdict: "ask",
     label: "UNKNOWN：先核实再行动",
   };

@@ -53,7 +53,7 @@
       <button class="theme-btn rail-theme" type="button" data-theme-toggle aria-label="切换到深色模式"><span aria-hidden="true" data-theme-icon>◐</span><span data-theme-label>深色模式</span></button>
     </aside>
     <main id="main">
-      <div data-series-nav data-variant="tabs"><nav class="course-tabs" aria-label="选择 Agent 课程"><a href="/">学习路径</a><a href="/codex">Codex</a><a href="/grok" aria-current="page">Grok Build</a><a href="/deepseek">DeepSeek Harness</a><a href="/pi">Pi Agent</a><a href="/opencode">OpenCode</a><a href="/openclaw">OpenClaw</a><a href="/hermes">Hermes Agent</a></nav></div>
+      <div data-series-nav data-variant="tabs"><nav class="course-tabs" aria-label="选择 Agent 课程"><a href="/">学习路径</a><a href="/codex">Codex</a><a href="/grok" aria-current="page">Grok Build</a><a href="/deepseek">DeepSeek Harness</a><a href="/pi">Pi Agent</a><a href="/opencode">OpenCode</a><a href="/openclaw">OpenClaw</a><a href="/hermes">Hermes Agent</a><a href="/dify">Dify</a></nav></div>
       <section class="hero shell" id="top" data-spy>
         <div class="hero-grid">
           <div data-reveal>
@@ -259,7 +259,7 @@
           <h3>朴素做法的问题：全串行太慢，全并发太乱</h3>
           <p>最省事的实现是一个接一个执行，可一批里常有几个互不相干的读取和搜索，串行就是白白排队。反过来全部并发，又有三个麻烦：同时读写同一个文件的调用会互相踩踏；三个审批框一起弹出来，你没法逐个判断；某个调用被拒后什么也没留下，下一次请求里这条调用没有对应的结果，模型看不出它发生了什么。</p>
           <h3>Grok 的做法：两个阶段，各用各的顺序</h3>
-          <p>Grok 把一批调用分成两段。<strong>准备阶段按模型给出的顺序串行</strong>：每个调用依次经过 PreToolUse hook、权限规则和审批，审批框一次只出现一个。<strong>执行阶段并行</strong>：所有获准的调用同时开跑，谁先完成谁先回来，结果按调用 ID 和原调用配对。并行带来的冲突用一把批内锁解决：如果这一批里有写入要碰某个路径，那么这一批里所有碰这个路径的调用，包括读取，都要先拿这个路径的锁，排队执行。</p>
+          <p>Grok 把一批调用分成两段。<strong>准备阶段按模型给出的顺序串行</strong>：每个调用依次经过 PreToolUse hook、权限规则和审批，审批框一次只出现一个。<strong>执行阶段并行</strong>：获准的调用可以并发，结果按调用 ID 和原调用配对。程序从可识别的参数里取出路径并归一化，比如把 <code>./app.toml</code> 和 <code>app.toml</code> 归到同一个路径。这一批有获准的调用要写这个路径时，其他解析到同一路径的调用也必须先拿锁，包括读取。</p>
           <p>被拒的调用也一定留下结果，而且不同的拒绝有不同的后果。<strong>你在审批框里点拒绝</strong>，表达的是“先停一下”：后面还没准备的调用不再弹窗，直接拿到“因前面被拒而取消”的结果；已经获准的照常执行；这一轮随后以“权限被拒”结束，交还给你。<strong>规则拒绝</strong>只说明这一条不合规：它拿到“未执行”加原因，同批其他调用照常准备，回合继续。在审批框里<strong>改为留言</strong>时，后续调用同样取消，你的话作为一条用户消息写进历史，回合继续。</p>
           <p><strong>让第二项分别被两种方式拒绝</strong>　A 已获准读取，B 申请编辑，C 还没准备。若 B 命中规则拒绝，B 返回未执行，C 仍可继续准备。若用户在 B 的审批框明确拒绝，后面的 C 被取消，但已获准的 A 仍可能执行。测试应逐项核对回执和回合终态。</p>
         </div>
@@ -273,13 +273,13 @@
             <div class="diagram-frame">
               <svg class="gk-svg" viewBox="0 0 720 290" role="img" aria-labelledby="gk-batch-title gk-batch-desc">
                 <title id="gk-batch-title">一批三个工具调用的准备、执行与回填</title>
-                <desc id="gk-batch-desc">三行分别是读 app.toml、改 app.toml、跑测试。三列依次是按顺序的准备、并行执行和按调用 ID 回填。第二个调用的结局决定其余调用的去向。</desc>
+                <desc id="gk-batch-desc">三行分别是读 ./app.toml、改 app.toml、跑测试。前两个调用解析到同一路径，测试命令不提供配置路径。三列依次是按顺序的准备、并行执行和按调用 ID 回填。第二个调用的结局决定其余调用的去向。</desc>
                 <defs><marker id="gk-batch-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="gk-head" d="M0 0 L10 5 L0 10 z"/></marker></defs>
                 <text class="t-mono" x="14" y="20">调用</text>
                 <text class="t-mono" x="166" y="20">① 准备（按顺序）</text>
                 <text class="t-mono" x="348" y="20">② 执行（并行）</text>
                 <text class="t-mono" x="530" y="20">③ 回填（按调用 ID）</text>
-                <g class="gk-node"><rect x="10" y="40" width="140" height="48" rx="8"/><text x="22" y="60">① read_file</text><text class="t-small" x="22" y="78">app.toml</text></g>
+                <g class="gk-node"><rect x="10" y="40" width="140" height="48" rx="8"/><text x="22" y="60">① read_file</text><text class="t-small" x="22" y="78">./app.toml</text></g>
                 <g class="gk-node"><rect x="10" y="104" width="140" height="48" rx="8"/><text x="22" y="124">② search_replace</text><text class="t-small" x="22" y="142">app.toml</text></g>
                 <g class="gk-node"><rect x="10" y="184" width="140" height="48" rx="8"/><text x="22" y="204">③ bash</text><text class="t-small" x="22" y="222">npm test</text></g>
                 <path class="gk-edge" d="M150 64 H162" marker-end="url(#gk-batch-arrow)"/>
@@ -342,9 +342,9 @@
           <h3>代价</h3>
           <p>串行准备意味着一批里有好几个需要审批的调用时，你得一个个回答，不能一眼批完。批内锁只认得出能从参数里解析出路径的调用：一条 shell 命令在脚本里改了 <code>app.toml</code>，锁看不见它。hooks 失败一律放行，只有 hook 明确返回 deny 才会拦截（唯一的例外是改写后的参数通不过工具 schema），所以一个超时或崩溃的安全 hook 挡不住任何东西；需要硬性禁止的事，应该写成 deny 规则。</p>
         </div>
-        <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“同一批里，你拒绝了第二个调用和规则拒绝了第二个调用，第三个调用的命运一样吗？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">不一样。你拒绝时，第三个调用不再准备，直接拿到“因前面被拒而取消”的结果，这一轮以“权限被拒”结束。规则拒绝时，第二个调用拿到“未执行”加原因，第三个照常准备、执行，回合继续。两种情况下第一个已获准的调用都照常执行，每个调用都有一条结果。</div></details></div></div>
+        <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“同一批里，你拒绝了第二个调用和规则拒绝了第二个调用，第三个调用的命运一样吗？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans"><p>你拒绝时，第三个调用不再准备，直接拿到“因前面被拒而取消”的结果，这一轮以“权限被拒”结束。规则拒绝时，第二个调用拿到“未执行”加原因，第三个照常准备、执行，回合继续。两种情况下第一个已获准的调用都照常执行，每个调用都有一条结果。</p><p>现在切回“全部获准”。如果测试启动时会读 <code>app.toml</code>，③ 报绿就验证了 ② 的补丁吗？批内锁只管能取到路径的读写调用。验证补丁需要先等到写入完成，再发出测试调用。</p></div></details></div></div>
         <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/session/acp_session_impl/tool_calls.rs#L483-L530">串行准备与“因前面被拒而取消”</a> · <a href="https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/session/acp_session_impl/tool_calls.rs#L612-L650">批内锁的路径与范围</a> · <a href="https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/session/acp_session_impl/tool_calls.rs#L1008-L1040">并行执行与按 ID 配对</a> · <a href="https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/session/acp_session_impl/tool_calls.rs#L1923-L1952">规则拒绝继续，用户拒绝中止</a> · <a href="https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/session/acp_session_impl/turn.rs#L3823-L3848">回合如何处理四种批次结局</a> · <a href="https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-workspace/src/permission/manager/mod.rs#L762-L768">deny 规则先于 always-approve</a> · <a href="https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/agent/folder_trust.rs#L1-L11">目录信任与“一键远程执行”</a> · <a href="https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-pager/docs/user-guide/09-plugins.md#L148-L154">插件信任与代理限制</a> · <a href="https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-pager/docs/user-guide/10-hooks.md#L189-L191">hook 失败放行与 schema 例外</a></p></details>
-        <p class="lesson-result" data-reveal><strong>本章小结：</strong>准备阶段按顺序过 hook、规则和审批，执行阶段并行，同一路径涉及写入时批内加锁，结果按调用 ID 配对。你的拒绝取消后续调用并结束本轮，规则拒绝只作用于那一条。扩展要过发现、信任、可见、派发四道关，仓库自带的配置要先过目录信任。</p>
+        <p class="lesson-result" data-reveal><strong>本章小结：</strong>准备阶段按顺序过 hook、规则和审批，执行阶段可并发，结果按调用 ID 配对。锁只覆盖批内能识别的文件路径，写入和依赖它的测试要分批发出。你的拒绝取消后续调用并结束本轮，规则拒绝只作用于那一条。扩展要过发现、信任、可见、派发四道关。</p>
       </section>
 
       <!-- ============ 04 副作用证据 ============ -->
@@ -518,19 +518,19 @@
           <p>最直观的子代理实现是一次函数调用：派出去，等返回值。可后台子代理不会让父代理干等，它的完成发生在父代理忙别的事、甚至用户已经叫停的时候。如果完成就等于“把结果塞给父代理，让模型继续”，那么用户按下 Ctrl+C 之后，模型还会被一个迟到的结果重新唤醒。多个子代理同时完成、同时有人在等、同时有人取消，这些状态如果散落在几处共享变量里，就会出现竞态。</p>
           <h3>Grok 的做法：一个协调 actor，一道唤醒闸门</h3>
           <p>每个子代理都是一个完整的子会话。整棵任务树由一个单写者的<strong>子代理协调 actor</strong> 管理：准入队列、待启动、运行中和已完成的子代理、阻塞等待者、前台时限、取消，以及结果最终怎么交付，全归它。源码注释特意写明，这个模块里没有任何共享的可变状态。并发子代理默认最多 32 个，超过的默认排队而不是失败。要求隔离工作树时，如果创建失败，会退回共享工作区继续；恢复一个子代理时，如果复制历史失败，则直接放弃这次启动。</p>
-          <p>子代理完成是一个事件。它能不能唤醒父代理，要过一道由七个条件组成的闸门：在后台运行、没被取消、自动唤醒开着、父代理没有已经阻塞等到这个结果、没被显式 kill、父会话没有 goal 循环在跑、父会话的命令通道还开着。七个全满足，协调 actor 才给父会话提交一条合成输入，把它叫醒。</p>
-          <p><strong>任务结束了，为什么父会话没说话</strong>　先按子任务 ID 找终态，再查父会话是否仍在等待该任务、完成事件是否已经处理、当前是否允许唤醒。若任务已取消，迟到的结果不应触发一轮新回复。若父会话还忙，先查交付路径再考虑补派。</p>
+          <p>子代理完成后，协调 actor 先确定完成摘要应送往哪个会话。根会话能被自己直接派出的子代理唤醒。若调查子代理又派了一个后台子任务，启用完成缓冲时，子任务的结果留给仍在运行的直接派发者。对于可向根会话呈现的完成事件，还要检查七项条件。阻塞等待者已经收件、任务被取消，或者父会话的命令通道关闭，都可以拦下唤醒。</p>
+          <p><strong>任务结束了，为什么父会话没说话</strong>　沿同一个任务 ID 查三件事。先看任务有没有终态，再看是否尝试排入一条唤醒输入，最后看完成提示是否写进了父会话。比如唤醒输入已经排队，用户发来的新消息却把它挤掉了。任务仍已完成，这次唤醒也确实尝试过，结果可以在回合之间作为提醒补送。</p>
         </div>
-        <div class="prose" data-reveal><p>下面把七个条件排成一排。默认全部满足，父代理会被唤醒；切换任意一个，看第一个拦下唤醒的是谁，以及源码给出的理由。先试“被取消了”，它就是开头的场景。</p></div>
+        <div class="prose" data-reveal><p>下面用根会话直接派出的子代理演示七项判定。先试“被取消了”，看唤醒在哪一步停下。再切换“等待者已收件”，想一想等过和收到之间差了什么。</p></div>
         <div class="machine" id="grok-wake" data-reveal>
-          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>子代理唤醒闸门</strong></span><span class="label-mono" data-status>wake gate · wake</span></div>
+          <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>子代理唤醒闸门</strong></span><span class="label-mono" data-status>wake gate · eligible</span></div>
           <div class="machine-body">
             <div class="diagram-frame">
               <svg class="gk-svg" viewBox="0 0 720 240" role="img" aria-labelledby="gk-wake-title gk-wake-desc">
                 <title id="gk-wake-title">子代理完成后依次经过七个唤醒条件</title>
-                <desc id="gk-wake-desc">左侧是子代理完成事件，向右依次经过后台运行、未被取消、自动唤醒开启、无人在等、未被 kill、无 goal 循环、父通道开着七个条件，最后决定是否唤醒父会话。</desc>
+                <desc id="gk-wake-desc">左侧是根会话直接派出的子代理的完成事件。向右依次检查后台运行、未被取消、自动唤醒开启、等待者尚未收到结果、未被 kill、无 goal 循环、父通道开着。七项都通过时允许尝试提交唤醒输入。</desc>
                 <defs><marker id="gk-wake-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="gk-head" d="M0 0 L10 5 L0 10 z"/></marker></defs>
-                <text class="t-mono" x="8" y="40">完成事件 → 七个条件依次检查 → 唤醒或留存</text>
+                <text class="t-mono" x="8" y="40">直属子代理完成 → 七项判定 → 是否尝试唤醒</text>
                 <g class="gk-node"><rect x="8" y="60" width="78" height="70" rx="8"/><text x="18" y="90">子代理</text><text x="18" y="110">完成</text></g>
                 <path class="gk-edge is-lit" d="M86 95 H93" marker-end="url(#gk-wake-arrow)"/>
                 <g class="gk-gate" data-gate="background"><rect x="96" y="60" width="74" height="70" rx="8"/><text class="t-mono" x="104" y="76">01</text><text x="104" y="98">后台运行</text><text class="t-small" x="104" y="120" data-gate-mark>✓ 通过</text></g>
@@ -539,7 +539,7 @@
                 <path class="gk-edge" data-gate-edge="1" d="M258 95 H269" marker-end="url(#gk-wake-arrow)"/>
                 <g class="gk-gate" data-gate="autowake"><rect x="272" y="60" width="74" height="70" rx="8"/><text class="t-mono" x="280" y="76">03</text><text x="280" y="98">自动唤醒</text><text class="t-small" x="280" y="120" data-gate-mark>✓ 通过</text></g>
                 <path class="gk-edge" data-gate-edge="2" d="M346 95 H357" marker-end="url(#gk-wake-arrow)"/>
-                <g class="gk-gate" data-gate="waited"><rect x="360" y="60" width="74" height="70" rx="8"/><text class="t-mono" x="368" y="76">04</text><text x="368" y="98">无人在等</text><text class="t-small" x="368" y="120" data-gate-mark>✓ 通过</text></g>
+                <g class="gk-gate" data-gate="waited"><rect x="360" y="60" width="74" height="70" rx="8"/><text class="t-mono" x="368" y="76">04</text><text x="368" y="98">未送达</text><text class="t-small" x="368" y="120" data-gate-mark>✓ 通过</text></g>
                 <path class="gk-edge" data-gate-edge="3" d="M434 95 H445" marker-end="url(#gk-wake-arrow)"/>
                 <g class="gk-gate" data-gate="killed"><rect x="448" y="60" width="74" height="70" rx="8"/><text class="t-mono" x="456" y="76">05</text><text x="456" y="98">未被 kill</text><text class="t-small" x="456" y="120" data-gate-mark>✓ 通过</text></g>
                 <path class="gk-edge" data-gate-edge="4" d="M522 95 H533" marker-end="url(#gk-wake-arrow)"/>
@@ -547,24 +547,24 @@
                 <path class="gk-edge" data-gate-edge="5" d="M610 95 H621" marker-end="url(#gk-wake-arrow)"/>
                 <g class="gk-gate" data-gate="channel"><rect x="624" y="60" width="74" height="70" rx="8"/><text class="t-mono" x="632" y="76">07</text><text x="632" y="98">通道开着</text><text class="t-small" x="632" y="120" data-gate-mark>✓ 通过</text></g>
                 <path class="gk-edge" data-gate-edge="6" d="M661 130 V166" marker-end="url(#gk-wake-arrow)"/>
-                <g class="gk-out is-wake" data-wake-out><rect x="96" y="170" width="602" height="50" rx="8"/><text x="112" y="200" data-wake-verdict>唤醒父会话：提交一条合成 prompt</text></g>
+                <g class="gk-out is-wake" data-wake-out><rect x="96" y="170" width="602" height="50" rx="8"/><text x="112" y="200" data-wake-verdict>允许尝试提交唤醒输入</text></g>
               </svg>
             </div>
             <div class="gk-toggles" role="group" aria-label="切换唤醒条件">
               <button class="cbtn" type="button" data-wake-toggle="background" aria-pressed="false">改成前台子代理</button>
               <button class="cbtn" type="button" data-wake-toggle="cancelled" aria-pressed="false">被取消了</button>
               <button class="cbtn" type="button" data-wake-toggle="autowake" aria-pressed="false">关掉自动唤醒</button>
-              <button class="cbtn" type="button" data-wake-toggle="waited" aria-pressed="false">父代理已阻塞等到</button>
+              <button class="cbtn" type="button" data-wake-toggle="waited" aria-pressed="false">等待者已收件</button>
               <button class="cbtn" type="button" data-wake-toggle="killed" aria-pressed="false">被显式 kill</button>
               <button class="cbtn" type="button" data-wake-toggle="goal" aria-pressed="false">goal 循环在跑</button>
               <button class="cbtn" type="button" data-wake-toggle="channel" aria-pressed="false">父通道已关闭</button>
               <button class="cbtn" type="button" data-wake-reset>全部复位</button>
             </div>
-            <p class="gk-caption" data-wake-caption aria-live="polite">七个条件全部满足：协调 actor 给父会话提交一条合成 prompt，父代理醒来读结果。</p>
+            <p class="gk-caption" data-wake-caption aria-live="polite">在可向父会话呈现的前提下，七项都通过，接下来会尝试提交一条合成输入。父会话写入这条提示后，才记为已报告。</p>
           </div>
         </div>
         <div class="cx-insight" data-reveal>
-          <p>两条源码注释值得记住。第一条解释为什么“被取消”永远不唤醒：Ctrl+C 和子代理转入后台之间有竞态，一个前台子代理可能在取消落地前的一瞬间被转进后台；这时如果唤醒，用户刚叫停一切，模型又开口了。第二条解释为什么“父通道开着”也算进闸门：唤醒最终要往父会话的通道里注入一条输入，通道关了注入就会放弃；把这一条提前算进判定，保证“将唤醒”这个标记永远不会许下做不到的承诺。</p>
+          <p>按下 Ctrl+C 时，一个前台子代理可能先转进后台，再收到取消。把“已取消”作为独立条件，可以挡住这个迟到的唤醒。父通道则可能在判定时开着、发送时已关闭。界面上的“将唤醒”记录的是判定时的意图，实际收件要回到父会话查。</p>
         </div>
         <div class="prose" id="surfaces" data-reveal>
           <h3>承载可以换，状态机不能分叉</h3>
@@ -574,11 +574,11 @@
         <div class="machine" id="grok-surfaces" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>运行表面交换台</strong></span><span class="label-mono" data-status>In-process TUI</span></div><div class="machine-body surface-layout"><div class="surface-choices" data-choices><button class="cbtn" type="button" data-key="tui">In-process TUI</button><button class="cbtn" type="button" data-key="headless">Headless relay</button><button class="cbtn" type="button" data-key="acp">ACP / stdio</button><button class="cbtn" type="button" data-key="serve">Computer Hub</button><button class="cbtn" type="button" data-key="leader">Leader</button></div><dl class="surface-detail" data-detail><div><dt>消费者</dt><dd>开发者</dd></div><div><dt>输入</dt><dd>交互式 Prompt</dd></div><div><dt>输出</dt><dd>全屏 Scrollback</dd></div><div><dt>共享内核</dt><dd>Session + Agent + Workspace</dd></div></dl></div></div>
         <div class="prose cx-cost" data-reveal>
           <h3>代价</h3>
-          <p>完成变成事件之后，父代理拿到结果的时机不再确定：自动唤醒关掉、goal 循环在跑或者被取消时，结果只是留在协调 actor 那里，等父代理自己来查。要求隔离工作树却创建失败时，子代理会退回共享工作区继续，几个子代理可能同时改同一份文件。共享 leader 省了资源，也多了一层进程边界；开了沙箱的会话就不走 leader。</p>
+          <p>异步交付多了排队和去重。合成输入排队时，父会话还没把结果记为已报告。若它先通过别的途径收到了同一任务的结果，出队时会跳过重复唤醒。要求隔离工作树却创建失败时，子代理会退回共享工作区继续，几个子代理可能同时改同一份文件。共享 leader 省了资源，也多了一层进程边界；开了沙箱的会话就不走 leader。</p>
         </div>
-        <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“子代理显示 cancelled，父会话空闲着。单凭这条完成事件，能把父代理叫醒吗？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">不能。闸门里“没被取消”是硬条件，被取消的子代理永远不唤醒父代理，被显式 kill 的也一样。如果只是父回合被取消，要先确认这个取消有没有传到这个子代理，再逐一核对其他六个条件。</div></details></div></div>
+        <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“根会话派 A，A 派后台子任务 B。B 成功时，根会话空闲、通道也开着。谁能收到 B 的结果？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans"><p>启用完成缓冲且 A 还在运行时，B 的完成摘要留给 A。根会话不会因 B 结束而自动唤醒。先查实际派发关系，再查自动唤醒的条件。</p><p>换成 A 结束。假如它的唤醒输入排队后被一条用户消息挤掉，A 的结果仍未报告。测试覆盖的路径会在回合之间补送一份摘要。查父会话里有没有这条摘要，才能判断结果是否交付。</p></div></details></div></div>
         <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/agent/subagent/spawn.rs#L437-L479">唤醒闸门的七个条件与两条注释</a> · <a href="https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-tools/src/implementations/grok_build/task/coordinator.rs#L1-L10">单写者协调 actor，无共享可变状态</a> · <a href="https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-tools/src/implementations/grok_build/task/admission.rs#L1-L14">并发上限与排队</a> · <a href="https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/agent/subagent/handle_request.rs#L705-L745">工作树失败退回共享工作区</a> · <a href="https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/agent/subagent/handle_request.rs#L965-L972">恢复复制失败即放弃</a> · <a href="https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/leader/mod.rs#L1-L33">leader 架构</a> · <a href="https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/leader/mod.rs#L103-L119">只许新版本替换旧版本</a></p></details>
-        <p class="lesson-result" data-reveal><strong>本章小结：</strong>子代理是完整的子会话，整棵任务树由一个没有共享可变状态的协调 actor 管理。子代理完成是事件，要过七个条件组成的唤醒闸门，被取消的永远不唤醒。承载层不拥有会话状态，多个客户端可以共用一个 leader，只许新版本替换旧版本。</p>
+        <p class="lesson-result" data-reveal><strong>本章小结：</strong>协调 actor 管任务终态和结果去向。唤醒判定通过后还要发送、排队，由父会话写入完成提示。承载层不拥有会话状态，多个客户端可以共用一个 leader，只许新版本替换旧版本。</p>
       </section>
 
       <!-- ============ 08 失败与全貌 ============ -->
@@ -615,7 +615,7 @@
             <g><text class="t-strong" x="30" y="170">副作用发生了吗</text><path class="edge-accent" d="M230 166 H316" marker-end="url(#gk-recap-arrow)"/><text x="330" y="170">Workspace 与退出状态</text><text class="t-small" x="560" y="170">回执里的 success</text></g>
             <g><text class="t-strong" x="30" y="208">命令最多碰得到什么</text><path class="edge-accent" d="M230 204 H316" marker-end="url(#gk-recap-arrow)"/><text x="330" y="208">启动时的进程沙箱</text><text class="t-small" x="560" y="208">这一次点的“允许”</text></g>
             <g><text class="t-strong" x="30" y="246">发生过什么</text><path class="edge-accent" d="M230 242 H316" marker-end="url(#gk-recap-arrow)"/><text x="330" y="246">只追加的 updates.jsonl</text><text class="t-small" x="560" y="246">压缩后的模型上下文</text></g>
-            <g><text class="t-strong" x="30" y="284">父代理该不该醒</text><path class="edge-accent" d="M230 280 H316" marker-end="url(#gk-recap-arrow)"/><text x="330" y="284">唤醒闸门的七个条件</text><text class="t-small" x="560" y="284">子代理完成事件本身</text></g>
+            <g><text class="t-strong" x="30" y="284">父代理该不该醒</text><path class="edge-accent" d="M230 280 H316" marker-end="url(#gk-recap-arrow)"/><text x="330" y="284">结果去向与唤醒判定</text><text class="t-small" x="560" y="284">子代理完成事件本身</text></g>
             <g><text class="t-strong" x="30" y="322">失败后怎么恢复</text><path class="edge-accent" d="M230 318 H316" marker-end="url(#gk-recap-arrow)"/><text x="330" y="322">错误分类与各自预算</text><text class="t-small" x="560" y="322">“再发一遍试试”</text></g>
           </svg>
           <figcaption>八个问题，八个各自的事实源。模型可以犯错，但它的错误被关在一次请求里，改不动会话状态，也越不过进程的边界。</figcaption>
@@ -626,10 +626,10 @@
         </div>
         <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-sampler/src/retry.rs#L93-L143">错误分类</a> · <a href="https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/session/acp_session_impl/sampler_turn.rs#L1270-L1294">token 超窗交回会话压缩</a> · <a href="https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-sampler/src/actor/request_task.rs#L366-L434">掐包时的剥图条件</a> · <a href="https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/session/acp_session_impl/turn.rs#L2704-L2720">每回合各自独立的恢复预算</a></p></details>
         <p class="lesson-result" data-reveal><strong>课程完成：</strong>失败先分类，再决定交给模型、交给会话压缩、等待还是停下；证据不足时不做有损恢复，每种恢复只花自己的预算。Grok Build 的六个设计押注，都是“一份状态一个写者，一个完成一个出处”的落地。</p>
-        <section aria-labelledby="glossary-title" data-reveal><h3 id="glossary-title">速查术语</h3><dl class="gloss"><div><dt>SessionActor</dt><dd>在会话专用线程上编排回合的单写者 actor，负责接纳输入、调度采样和工具、裁决终态。</dd></div><div><dt>ChatStateActor</dt><dd>独占对话历史、用量和持久化的 actor，按顺序处理命令。</dd></div><div><dt>TurnOutcome</dt><dd>把完成、取消、步数耗尽与原地打转分开的终态词汇。</dd></div><div><dt>Stationarity</dt><dd>按规范化、排序后的调用签名检测“动作没有进展”，先提醒，后硬停。</dd></div><div><dt>流归属</dt><dd>每次模型请求的登记，取消或回退时清除；没有登记的结果不提交。</dd></div><div><dt>批内锁</dt><dd>同一批里有写入碰到某个路径时，所有碰这个路径的调用排队执行。</dd></div><div><dt>Workspace</dt><dd>文件、进程和版本库副作用的统一接口，可以是本机，也可以经 RPC 连到远端。</dd></div><div><dt>updates.jsonl</dt><dd>每个会话只追加的事件日志，是唯一事实依据；回退和压缩都只追加标记。</dd></div><div><dt>三态写入</dt><dd>把没写、写了但未确认落盘和无法判定分开，另加“已存在”表示重复追加。</dd></div><div><dt>Full replace</dt><dd>压缩时整体替换历史：规则逐字放回，旧历史交给摘要，运行态重新生成。</dd></div><div><dt>Wake gate</dt><dd>决定后台子代理完成后是否唤醒父会话的七条件闸门。</dd></div><div><dt>Leader</dt><dd>本机共享的常驻进程，多个客户端经 Unix 套接字接入，只许新版本替换旧版本。</dd></div></dl></section>
+        <section aria-labelledby="glossary-title" data-reveal><h3 id="glossary-title">速查术语</h3><dl class="gloss"><div><dt>SessionActor</dt><dd>在会话专用线程上编排回合的单写者 actor，负责接纳输入、调度采样和工具、裁决终态。</dd></div><div><dt>ChatStateActor</dt><dd>独占对话历史、用量和持久化的 actor，按顺序处理命令。</dd></div><div><dt>TurnOutcome</dt><dd>把完成、取消、步数耗尽与原地打转分开的终态词汇。</dd></div><div><dt>Stationarity</dt><dd>按规范化、排序后的调用签名检测“动作没有进展”，先提醒，后硬停。</dd></div><div><dt>流归属</dt><dd>每次模型请求的登记，取消或回退时清除；没有登记的结果不提交。</dd></div><div><dt>批内锁</dt><dd>同批获准的写入和解析到同一路径的其他获准调用共用的锁。</dd></div><div><dt>Workspace</dt><dd>文件、进程和版本库副作用的统一接口，可以是本机，也可以经 RPC 连到远端。</dd></div><div><dt>updates.jsonl</dt><dd>每个会话只追加的事件日志，是唯一事实依据；回退和压缩都只追加标记。</dd></div><div><dt>三态写入</dt><dd>把没写、写了但未确认落盘和无法判定分开，另加“已存在”表示重复追加。</dd></div><div><dt>Full replace</dt><dd>压缩时整体替换历史：规则逐字放回，旧历史交给摘要，运行态重新生成。</dd></div><div><dt>Wake gate</dt><dd>检查可呈现的后台子代理完成事件是否允许尝试唤醒父会话。</dd></div><div><dt>Leader</dt><dd>本机共享的常驻进程，多个客户端经 Unix 套接字接入，只许新版本替换旧版本。</dd></div></dl></section>
         <section class="source-notes" aria-labelledby="sources-title" data-reveal><span class="label-mono">VERSION BOUNDARY · GROK BUILD 2bdd1d6a6369</span><h3 id="sources-title">继续查证</h3><p>本课基于 <code>xai-org/grok-build</code> 公开同步仓的固定提交。服务端行为只讨论客户端可观察到的部分。</p><details class="course-evidence" id="grok-sources">
           <summary>核对源码与版本</summary>
-          <p>xAI 的公开同步仓提交 <code>2bdd1d6a6369</code> 提交于 2026-09-29。仓内 <code>SOURCE_REV</code> 记录 SpaceXAI monorepo 来源 <code>559751fdcec0</code>。Rust CLI/TUI crate 清单为 <code>1.0.45</code>，npm 包清单为 <code>0.1.220-alpha.4</code>。远端服务端仅讨论客户端可观察到的行为。</p>
+          <p>xAI 的公开同步仓提交 <code>2bdd1d6a6369</code> 提交于 2026-09-29。SpaceXAI monorepo 的来源戳是 <code>559751fdcec0</code>。Rust CLI/TUI crate 清单为 <code>1.0.45</code>，npm 包清单为 <code>0.1.220-alpha.4</code>。课程于 2026-12-11 复核这一公开快照。</p>
           <ul>
             <li><a href="https://github.com/xai-org/grok-build/commit/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8">公开同步记录</a> · <a href="https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/SOURCE_REV">monorepo 来源戳</a></li>
             <li><a href="https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/session/acp_session_impl/spawn.rs#L2549">会话线程与 LocalSet</a> · <a href="https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/session/acp_session_impl/turn.rs">回合裁决</a></li>

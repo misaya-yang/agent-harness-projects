@@ -12,13 +12,13 @@ const GATES: Gate[] = [
   { key: "background", pass: true, why: "前台子代理的结果直接作为工具结果交还父代理，本来就不需要唤醒。" },
   { key: "cancelled", pass: false, why: "被取消的子代理永远不唤醒：Ctrl+C 可能恰好把一个前台子代理转入后台，这时再唤醒，等于你刚叫停一切，模型又开口了。" },
   { key: "autowake", pass: true, why: "自动唤醒被配置关掉了，结果留在协调 actor 那里，等父代理自己来查。" },
-  { key: "waited", pass: false, why: "父代理已经在阻塞等待，并且收下了这条结果，再唤醒一次就是重复投递。" },
+  { key: "waited", pass: false, why: "阻塞等待者已经收下结果，再唤醒一次就是重复投递。仅仅有人在等、结果还未送达时，这一项仍通过。" },
   { key: "killed", pass: false, why: "这个子代理是被显式 kill 的，它的结果不该再把谁叫醒。" },
   { key: "goal", pass: false, why: "goal 循环正在驱动父会话，这时不额外插入一次唤醒。" },
-  { key: "channel", pass: true, why: "父会话的命令通道已经关闭，注入无处可去。闸门把这一条算进判定，保证“将唤醒”的标记不会许下做不到的承诺。" },
+  { key: "channel", pass: true, why: "判定时父会话的命令通道已经关闭，无法提交唤醒输入。通道当时开着，也可能在真正发送前关闭。" },
 ];
 
-const WAKE_TEXT = "七个条件全部满足：协调 actor 给父会话提交一条合成 prompt，父代理醒来读结果。";
+const WAKE_TEXT = "在可向父会话呈现的前提下，七项都通过，接下来会尝试提交一条合成输入。父会话写入这条提示后，才记为已报告。";
 
 export function initGrokWake(root: HTMLElement | null): void {
   if (!root) return;
@@ -53,9 +53,9 @@ export function initGrokWake(root: HTMLElement | null): void {
     });
     outBox?.classList.toggle("is-wake", !blocker);
     outBox?.classList.toggle("is-sleep", Boolean(blocker));
-    if (verdict) verdict.textContent = blocker ? "不唤醒：结果留着，等父代理来查" : "唤醒父会话：提交一条合成 prompt";
+    if (verdict) verdict.textContent = blocker ? "本次不发送唤醒输入" : "允许尝试提交唤醒输入";
     if (caption) caption.textContent = blocker ? blocker.why : WAKE_TEXT;
-    if (status) status.textContent = blocker ? "wake gate · blocked" : "wake gate · wake";
+    if (status) status.textContent = blocker ? "wake gate · blocked" : "wake gate · eligible";
     root.querySelectorAll<HTMLButtonElement>("button[data-wake-toggle]").forEach((button) => {
       const key = button.dataset.wakeToggle ?? "";
       const gate = GATES.find((candidate) => candidate.key === key);

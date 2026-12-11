@@ -3,11 +3,12 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "七大开源 Agent Harness 的交互式工程课程",
+  "description": "开源 Agent 工程与工作流的交互式课程",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node scripts/embed-worker.mjs",
     "typecheck": "tsc --noEmit",
+    "check:sources": "node scripts/check-project-sources.mjs",
     "test": "tsc --noEmit && node --test tests/*.test.mjs",
     "preview": "vite preview",
     "build:netlify": "tsc --noEmit && vite build --mode netlify"

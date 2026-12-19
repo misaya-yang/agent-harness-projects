@@ -24,10 +24,10 @@
   <main class="atlas-wrap" id="main">
     <div class="atlas-hero review-title">
       <div>
-        <p class="qa-eyebrow">面试 QA · 20 道题 · 6 条心法</p>
+        <p class="qa-eyebrow">面试 QA · 6 条心法</p>
         <h1>多代理</h1>
         <p class="atlas-lede">20 道面试问答。从一次并行调查讲到交付：怎样划分任务、交换证据，以及验证并行带来的收益。</p>
-        <p class="qa-hook">一个人也能同时查两件事。多请一位助手，哪一步真的变快了？如果交回的只是“适合出发”，你还敢据此订票吗？</p>
+        <p class="qa-hook">你用一个助手同时查了天气和车次。现在气象台给了两万字的报告，值得再请一位助手单独读吗？用这次观星计划分清两种收益，早一点拿到结果，和少让主助手读一遍长文。</p>
       </div>
       <section id="scene" class="qa-scene" aria-labelledby="scene-title">
         <h2 id="scene-title">从 8 秒缩到 5 秒，要几个 Agent？</h2>
@@ -39,13 +39,13 @@
     <section class="qa-overview" aria-labelledby="qa-overview-title">
       <div class="qa-overview-head">
         <h2 id="qa-overview-title">6 条心法</h2>
-        <p>试着画出任务依赖，圈出能同时做的部分，再指出谁拥有最后的决定权。</p>
+        <p>先给一份调查排时间，再决定怎么分工。等第一份报告迟到、三份结论互相打架时，回到原先的问题，哪些材料足够支持你现在要说的那句话？</p>
       </div>
       <ol class="qa-principles">
         <li><a href="#divide"><span class="qa-no">01</span><span class="qa-principle-copy"><strong>并行只缩短独立的那一段</strong><small>拆分与控制权 · 3 题</small></span><span class="qa-meter" data-meter="divide" aria-hidden="true"></span></a></li>
-        <li><a href="#coordinate"><span class="qa-no">02</span><span class="qa-principle-copy"><strong>accepted 不是 done</strong><small>执行与交接 · 3 题</small></span><span class="qa-meter" data-meter="coordinate" aria-hidden="true"></span></a></li>
+        <li><a href="#coordinate"><span class="qa-no">02</span><span class="qa-principle-copy"><strong>接单、做完和交付各差哪一步？</strong><small>执行与交接 · 3 题</small></span><span class="qa-meter" data-meter="coordinate" aria-hidden="true"></span></a></li>
         <li><a href="#judge"><span class="qa-no">03</span><span class="qa-principle-copy"><strong>多一票，不等于多一份证据</strong><small>汇总与验证 · 2 题</small></span><span class="qa-meter" data-meter="judge" aria-hidden="true"></span></a></li>
-        <li><a href="#topology"><span class="qa-no">04</span><span class="qa-principle-copy"><strong>共享配额看总和，不看单个</strong><small>编排与容量 · 4 题</small></span><span class="qa-meter" data-meter="topology" aria-hidden="true"></span></a></li>
+        <li><a href="#topology"><span class="qa-no">04</span><span class="qa-principle-copy"><strong>多派一个人，哪一步会更快？</strong><small>编排与容量 · 4 题</small></span><span class="qa-meter" data-meter="topology" aria-hidden="true"></span></a></li>
         <li><a href="#protocols-team"><span class="qa-no">05</span><span class="qa-principle-copy"><strong>每条回执都说明它属于哪一次</strong><small>协作协议 · 4 题</small></span><span class="qa-meter" data-meter="protocols-team" aria-hidden="true"></span></a></li>
         <li><a href="#audit-team"><span class="qa-no">06</span><span class="qa-principle-copy"><strong>先独立作答，再交换意见</strong><small>汇总与责任 · 4 题</small></span><span class="qa-meter" data-meter="audit-team" aria-hidden="true"></span></a></li>
       </ol>
@@ -61,17 +61,17 @@
       </nav>
       <div class="review-sections">
         <section id="divide" class="review-group" aria-labelledby="divide-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">01</span><div><p class="qa-kicker">拆分与控制权</p><h2 id="divide-title" tabindex="-1">并行只缩短独立的那一段</h2><p class="qa-hook">4、6、8 分钟的三项调查，串行 18 分钟，并行最快 8 分钟，再加 3 分钟合并是 11 分钟。前提是它们真的互不依赖。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">01</span><div><p class="qa-kicker">拆分与控制权</p><h2 id="divide-title" tabindex="-1">并行只缩短独立的那一段</h2><p class="qa-hook">同时发两次查询，和把问题交给两个能自行判断下一步的助手，是两种不同的安排。前者能把等待时间叠起来，后者还要说清各人查什么、交给谁。先算哪一段能省时间，再看值不值得为它多做一次交接。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>一次调查有六个方向，为什么六个代理未必比一个快？</strong></summary>
             <div class="atlas-topic-body" data-case-topic>
               <p class="qa-think"><span class="qa-tag">先想</span>三项独立调查耗时 4、6、8 分钟，若只能同时跑两项，该先启动哪两项？</p>
               <div class="qa-answer">
                 <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">并行只缩短独立的那一段</span></p>
-                <p><strong>并行只能缩短彼此独立的部分。提出问题、等待最慢分支、解决矛盾和写最终结论，仍落在同一条交付路径上。</strong></p>
-                <p>教学算例：三项独立调查各用 4、6、8 分钟。串行调查要 18 分钟，并行调查最快也要 8 分钟，再加 3 分钟协调和合并就是 11 分钟。如果第二项必须用第一项的结论，或者服务限流让三者排同一条队，实际收益还会更小。先画依赖关系，再计算值得同时启动哪几项。</p>
+                <p><strong>假设六个人都要等同一封答复，拿到答复后还得由一人写结论。六个人只能分摊中间那段调查。把从开始到交卷之间必须前后相接的工序画出来，耗时最长的那条链决定了最早交卷时间，叫关键路径。</strong></p>
+                <p>先缩小到三项调查，各用 4、6、8 分钟。逐项做要 18 分钟，三人同时做，第 4 分钟收到第一份，第 6 分钟收到第二份，仍须等第 8 分钟那份。若多人方案额外花 3 分钟协调和合并，就是 11 分钟。若一人也需要 3 分钟写结论，比较时也得给单人那边加上，别漏算。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「六个代理并行，时间就是原来的六分之一。」</span>等最慢分支、协调和写结论仍在同一条路径上，依赖和限流还会吃掉收益。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>三种排法中，哪一种能最早交付？</summary><p>先跑 8 和 6，6 结束后补 4，调查在第 10 分钟完成。先跑 8 和 4 也要 10 分钟。若先跑 4 和 6，剩下的 8 最早到第 12 分钟才能结束。另加 3 分钟合并，前两种 13 分钟，最后一种 15 分钟。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>三项调查各用 4、6、8 分钟，只能同时做两项，最后还要 3 分钟合并。先做哪两项？</summary><p>让 8 分钟那项先占一个位置，另一个位置依次做 6 和 4，或先 4 后 6。另一边总要 10 分钟，算上合并共 13 分钟。若先做 4 和 6，最快第 4 分钟才腾出位置给最长那项，做完就是第 12 分钟，合计 15 分钟。让短任务先结束，并不总能让整份报告早交。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>一人查云量要四秒、查末班车三秒、定行程一秒。怎么在五秒内交卷？</summary><p>同一个人同时发出两次查询。三秒时车次先回来，第四秒才有云量，再花一秒合并。若必须先查云量才知道去哪一站，五秒就做不到了。</p></details>
                 <div class="topic-links"><a href="/multi-agent#when">分工的收益与成本</a></div>
               </div>
@@ -83,8 +83,8 @@
               <p class="qa-think"><span class="qa-tag">先想</span>用户在查库存时又说“不退了”。这句话由谁接收，谁负责停止后续动作？</p>
               <div class="qa-answer">
                 <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">看谁拿到下一步控制权</span></p>
-                <p><strong>看谁拿到下一步控制权。把子代理当工具时，主管等结果回来后继续作答；handoff 则把后续对话交给接手者。</strong></p>
-                <p>客服只是需要查一个库存数字，可以让专家返回结果，由原客服继续处理退款。如果后面十轮都由售后专家与用户协商，移交更自然。选择之前把三件事写清楚：用户接下来和谁对话、接手者能看到多少历史、最后由谁交付。否则两个代理都可能等待对方回复。</p>
+                <p><strong>看用户下一句话说给谁听。若原客服请仓库查件数，查完仍由原客服接着谈，这是委派。若售后客服接过整段对话，接下来用户直接与售后协商，这叫移交（handoff）。</strong></p>
+                <p>现在用户说“不退了”。委派时，原客服得记下撤销要求，即使库存结果随后到达也不能据此继续退款。移交后，售后要收到这句话。若双方都以为对方在跟进，这次改口就可能丢失。接手点要有一份双方能核对的当前负责人记录。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「两者只是写法不同。」</span>控制权不同：子代理交回结果，由主管继续作答；handoff 之后，接手者直接面对用户。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>移交到一半接手方离线，谁回用户？</summary><p>在接手确认前由原负责人跟进。确认后只保留一个当前负责人，后到的库存结果按任务号送给它。测试移交确认丢失和重复送达，检查同一请求是否得到两份相互矛盾的回复。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>在餐馆问一道菜含什么，服务员去问厨师和把你带到厨师面前，有什么区别？</summary><p>前一种，服务员取回信息后继续和我沟通。后一种，接下来由厨师直接确认我的要求。得先说清谁接过了问题，没人接时又找谁。</p></details>
@@ -97,9 +97,9 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>甲查出货量，乙查均价。能把两人给出的数字直接相乘吗？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">委派单要切开范围</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">让每个人知道自己查哪一段，交回来怎样拼到一起</span></p>
                 <p><strong>少了能区分工作的范围和完成标准。“研究市场规模”描述了方向，没有告诉每个人负责哪一部分、已有证据是什么、怎样算交付。</strong></p>
-                <p>比如让甲查官方出货数据，乙查独立渠道的价格，丙核对两者覆盖的地区和时间。各自带回可定位的来源、口径和缺口，主管才有条件把它们组合起来。如果希望两人独立复核同一个数字，就明确说这是有意的重叠，并让他们独立寻找证据。</p>
+                <p>甲拿到“国内全年出货 10 万台”，乙拿到“全球第四季度均价 2,000 元”。相乘的确得到 2 亿元，但这个均价未必能代表国内全年卖出的那批机器。丙的任务就是找出地区、时间、产品范围或计价方式对不上的行，缺的材料再按缺口补查。若确实需要两人复核同一个数字，就让他们各自找原始依据。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「多派几个人，覆盖面自然更广。」</span>不划分范围，几个人会从同一个最显眼的来源查起，产出大量重复。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>写一条让丙能直接执行的委派。</summary><p>“核对甲乙两份表的地区、时间、品类与税口径。返回可直接相乘的行号和出处，其余逐行标明缺什么。只做核对，不估算缺失价格。”即使两份表都真实，全球均价也不能直接套到一个地区。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>你派三个人挑露营地，怎样避免三人都只查了风景？</summary><p>甲查天气，乙查交通，丙查营地开放公告。每人交回地点、适用日期、原文和没查到的部分。三份结果要能在同一个周末用得上。</p></details>
@@ -109,17 +109,17 @@
           </details>
         </section>
         <section id="coordinate" class="review-group" aria-labelledby="coordinate-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">02</span><div><p class="qa-kicker">执行与交接</p><h2 id="coordinate-title" tabindex="-1">accepted 不是 done</h2><p class="qa-hook">“开始做”“做完了”“父任务已经收到”是三个状态。Git 干净合并也不等于语义一致：一边把价格改成分，另一边还按元比较，满减门槛就会用错。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">02</span><div><p class="qa-kicker">执行与交接</p><h2 id="coordinate-title" tabindex="-1">接单、做完和交付各差哪一步？</h2><p class="qa-hook">委派单写好了，接下来会收到几种长得很像的好消息。“已接单”“调查已结束”“结果已放进报告”各自能证明哪一步？即使所有人都说完成了，拼在一起还要查一次单位和版本。中途喊停也要沿着原路逐项核对。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>子任务接口返回 accepted，可以向用户报告调查完成了吗？</strong></summary>
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>子任务受理、执行成功、通知抵达、报告采用，少了哪一步仍不能交付？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">受理后还要追到结果被验收</span></p>
-                <p><strong>它只证明请求已受理。要等子任务进入终态、结果送达，而且父任务已经把这份结果纳入交付，才有理由宣布完成。</strong></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">调查已受理，离最终报告采用这份结果还差几步</span></p>
+                <p><strong><code>accepted</code> 相当于拿到了取餐号。请求已经登记，可能还在排队。即使子任务后来查完，通知也可能没送到。要对用户说“报告已完成”，还得看到负责汇总的人确实收到了正确结果，并把它写进最终报告。</strong></p>
                 <p>一个搜索任务可能受理后一直排队，也可能完成后回执丢失。为每次委派保留任务标识，分开记录运行状态和消费状态。收到重复回执时，按标识只合并一次；超过期限则查询权威状态，避免把暂时没收到通知误判成失败，再派一份重复工作。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「子任务接口返回成功，就可以告诉用户做完了。」</span>它只说明请求被受理，任务可能还在排队，结果也可能还没进交付。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>通知发了两次，第一次刚好在合并后崩溃，怎么防止重复计入？</summary><p>用任务、有效尝试和结果版本标识这次消费，把写入汇总和登记已消费放在同一事务里。若最终还需发邮件，单独追踪邮件交付状态。只在进程内记住“处理过”经不起重启。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>通知发了两次，第一次刚好在合并后崩溃，怎么防止重复计入？</summary><p>假设某地有 12 家门店。汇总先加 12，刚要记“这份已用”就断电，重启再加一次就成了 24。把加总和登记“这次结果已采用”放在同一个事务里，让它们一起生效或一起不生效。也可以按地区和有效版本保留唯一一行，再从这些行重新加总。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>餐厅给了排队号，现在能通知朋友“菜齐了”吗？</summary><p>排队号只证明进了队伍。叫号入座、厨房接单和实际出菜各有一次确认。要朋友现在赶来，得告诉他目前到哪一步。</p></details>
                 <div class="topic-links"><a href="/multi-agent#lifecycle">子任务生命周期</a></div>
               </div>
@@ -130,12 +130,12 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>实付 80 元，满 100 元减 10 元。上游改成输出 8000，下游仍用 100 作门槛，会怎样？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">文本没冲突，语义可能有</span></p>
-                <p><strong>worktree 隔离了工作目录，使两个代理不容易互相覆盖未提交文件。接口、数据库结构和测试假设等语义依赖，仍要在集成时验证。</strong></p>
-                <p>甲把价格单位从元改成分，乙沿用元来计算满减。两份代码可能改的是不同文件，Git 能干净合并，业务结果却差一百倍。派工前先约定跨模块契约和写入范围；合并后用同一笔订单跑端到端用例，检查数值和单位，比只看有没有文本冲突更有意义。</p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">两份代码可以合到一起，金额单位仍可能对不上</span></p>
+                <p><strong>可以把 <code>worktree</code> 理解成同一个仓库的另一份工作目录。两个人分别在自己的目录里改代码，彼此不容易覆盖未提交的文件。可一份代码交给另一份的数字是什么意思，目录隔离帮不上忙。</strong></p>
+                <p>订单实付 80 元，本来不够“满 100 元减 10 元”。甲把上游输出换成 8000 分，乙还按元判断，看到 8000 ≥ 100 就触发了本不该有的优惠。Git 可以把两个文件都合进去，因为它只看到两处不同的文字改动。把金额字段、单位和门槛一起约定好，再让同一张订单真的穿过两个模块。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「Git 合并没有冲突，代码就没问题。」</span>一边把单位改成分，另一边仍按元计算，文本不冲突，结果差一百倍。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样用三个样本抓到单位错配？</summary><p>在集成版本测 99.99、100、100.01 元，只有后两笔触发满减。核对传输字段是 9999、10000、10001 分以及下游门槛为 10000 分。两边单测若都沿用自己的旧假设，就会一起放过错误。</p></details>
-                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>两位裁缝分别做上衣和裤子，都按图完工，为什么整套还穿不上？</summary><p>一张图标厘米，另一张图按英寸裁，或连接处各留了不同的缝份。先约定共同尺寸、单位和接缝，再把两件合起来试穿。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>两位裁缝分别做一件外套的衣身和袖子，为什么最后缝不上？</summary><p>两人都按图上的“40”裁，甲把它当作含缝份的长度，乙还要另加缝份。单独看各自的纸样都说得通，放到袖窿处就对不上了。开工前先约定单位和缝份，再试着把两片合起来。</p></details>
                 <div class="topic-links"><a href="/multi-agent#concurrency">并发冲突</a></div>
               </div>
             </div>
@@ -146,10 +146,10 @@
               <p class="qa-think"><span class="qa-tag">先想</span>每层各派三个子任务，根以下四层。取消时最多需要追多少个后代？</p>
               <div class="qa-answer">
                 <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">取消要传到每一个后代</span></p>
-                <p><strong>把截止时间、预算与取消信号传给后代，并区分“发出了取消请求”和“外部动作已经停止”。</strong></p>
+                <p><strong>先停掉新的派发，再逐层通知已经派出去的任务。每人再找三个人，第一层 3 个，第二层 9 个，往下到第四层就是 3 + 9 + 27 + 81 = 120 个后代，根任务自己停下并不会自动结清这 120 份工作。</strong></p>
                 <p>假设父任务已经结束，子代理仍在等一次需付费的长查询。父任务应停止新的派发，要求执行器取消可取消的工作，并记录仍在途的请求。有些外部服务接单后无法取消，此时要登记可能产生的费用或结果，防止迟到回执又触发下一轮动作。限制派生深度和共享总预算，比只限制每个子代理的轮数更能控制整棵任务树。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「父任务结束了，子代理自然会停。」</span>不传递取消和截止时间，子代理会继续花预算，迟到的结果还可能触发新动作。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>有两个付费查询不支持取消，预算可立即退回吗？</summary><p>满树有 3 + 9 + 27 + 81 = 120 个后代。停止新派发后，两个在途查询的预留继续占用，按最终账单结算。否则退回的钱再次派出去，总费用会越过上限。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>有两个付费查询不支持取消，预算可立即退回吗？</summary><p>假如总预算 100 元，已经花了 80 元，两笔在途查询各预留 10 元。此时把 20 元释放给新任务，旧查询后来也扣款，总共就会花到 120 元。等对方确认取消或返回最终账单，再把没用掉的部分放回可用额度。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>临时取消郊游，群通知发出去后就能把所有费用退回吗？</summary><p>先别再下新单，请每位订票人确认已退、退不了或仍待查。已经付给司机的定金要等退款凭证，不能提前当成可用余额。</p></details>
                 <div class="topic-links"><a href="/multi-agent#failure">失败与成本</a></div>
               </div>
@@ -157,17 +157,17 @@
           </details>
         </section>
         <section id="judge" class="review-group" aria-labelledby="judge-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">03</span><div><p class="qa-kicker">汇总与验证</p><h2 id="judge-title" tabindex="-1">多一票，不等于多一份证据</h2><p class="qa-hook">两个代理引用同一篇转载，票数是二比一，证据只有一份。要证明多代理值得上线，得和强单代理在同样预算下比。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">03</span><div><p class="qa-kicker">汇总与验证</p><h2 id="judge-title" tabindex="-1">多一票，不等于多一份证据</h2><p class="qa-hook">三份报告终于摆在一起。两人说去年上市，一人说今年。先查这三个人各自看了什么，再问这次分工有没有让最终结论更准。否则花了三次钱，可能只是读到了同一篇报道的三个副本。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>三个代理里有两个都说产品去年上市，就该相信多数吗？</strong></summary>
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>两篇报道一字不差，第三篇来自厂商原始公告。到底有几条独立线索？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">多一票，不等于多一份证据</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">先查两票是不是都来自同一条消息</span></p>
                 <p><strong>先看两个结论是否来自独立证据，再对齐“上市”的定义。重复引用同一篇转载，票数增加了，证据并没有增加。</strong></p>
-                <p>把主张、原始来源、日期、适用地区列在一起。一个代理说的是内测开放，另一个说的是正式商用，两人可能都没查错。能核对到原始公告就拆开陈述；仍不确定就保留分歧。多数投票适合某些可重复且错误相对独立的任务，很难替代事实核验。</p>
+                <p>假设甲乙引用同一篇报道，报道把去年开放内测叫作“上市”。丙拿到的是厂商今年才发布的正式商用公告。三个人可能都抄对了日期。先问用户关心首次试用还是正式售卖，再核对原始公告、地区和时间。若还找不到依据，就保留分歧，别让同一篇报道多投一票。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「二比一，信多数。」</span>两票引用的若是同一篇转载，票数增加了，证据并没有增加。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>三人投票，每人独立答对的概率为 70%，多数正确的概率呢？</summary><p>三人全对是 0.7³，恰好两人对是 3 × 0.7² × 0.3，合计 78.4%。若三人照抄同一来源，同对同错，仍只有 70%。这个计算针对固定答案的二选一判断。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>三人投票，每人独立答对的概率为 70%，多数正确的概率呢？</summary><p>按同一道有固定答案的二选一题算，多数正确有两种情况。三人全对，占 0.7³ = 34.3%。恰好两人对，答错的可能是甲、乙、丙任一人，占 3 × 0.7² × 0.3 = 44.1%。合计 78.4%。这里用到了独立性。三人若照抄同一位正确率 70% 的答题者，就会同对同错，仍是 70%。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>三家报纸都说演出改到周日，第四家说没改，你会信哪边？</summary><p>先看前三家是否都转载同一条旧稿，再查剧院公告的场次、地点和日期。昨天的加场改期，未必改变今天原场次。</p></details>
                 <div class="topic-links"><a href="/multi-agent#aggregation">证据聚合</a></div>
               </div>
@@ -178,29 +178,29 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>多代理用三倍费用多答对五题。若把同样预算给单代理重试和核验呢？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">跟强单代理在同样预算下比</span></p>
-                <p><strong>把它与强单代理基线放在同一批任务上评测，同时报告质量、成本和交付时间。还应比较固定预算或固定质量时各自能做到什么。</strong></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">给一个助手同样的费用和重试机会，再比任务完成率</span></p>
+                <p><strong>我会先把多代理花掉的那笔钱也给一个助手，允许它自己多查几次、复核分歧。若在相同任务、相同总预算下，分工仍能多解决问题，才有证据说明收益不只是多买了几次尝试。</strong></p>
                 <p>挑一组可分解调查和一组强耦合修改，分别量最终正确率、有效引用覆盖、重复搜索和最慢分支耗时。多代理也许只在第一组明显获益；这时按任务类型选择架构，比全部请求一律开多个代理更合理。预算应计入所有子代理、汇总和重试，不能只看主代理的账单。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「多代理质量更高，就值得上线。」</span>如果它多花了几倍预算，强单代理在同样预算下也许做得一样好。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>按每个成功任务的成本比较，结论一定相同吗？</summary><p>教学算例中，100 题单代理花 60 元过 60 题，多代理花 90 元过 75 题。每成功一题分别 1 元和 1.2 元，新增 15 题平均多花 2 元。还要看新解决的题是否值得，以及固定 90 元时单代理能做到什么。</p></details>
-                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>三人小组送货比一人多送十箱，就该扩编吗？</summary><p>先把总工时、车辆和路线放到同一条件下，允许一个人改路线。比较按时送达的箱数和破损率，再看新增十箱是否值得额外成本。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>按每个成功任务的成本比较，结论一定相同吗？</summary><p>假设同一百题，单代理花 60 元过 60 题，多代理花 90 元过 75 题。平均每过一题分别花 1 元、1.2 元。若看加钱换来的收益，则是多花 30 元换来净增 15 题，平均每多过一题花 2 元。还要逐题核对新增和退步，15 是差额，不能推断原先答对的 60 题全保住了。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>三人小组一天多送十箱，能说明分工更有效吗？</summary><p>如果原来一人工作六小时，后来变成三人各工作六小时，就多用了十二个工时。给两组相同总工时和可比路线，再看准时送到多少箱、破损多少，才能判断分工本身有没有帮忙。</p></details>
                 <div class="topic-links"><a href="/multi-agent#practice">架构评审</a> · <a href="/eval#stats">评测波动</a></div>
               </div>
             </div>
           </details>
         </section>
         <section id="topology" class="review-group" aria-labelledby="topology-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">04</span><div><p class="qa-kicker">编排与容量</p><h2 id="topology-title" tabindex="-1">共享配额看总和，不看单个</h2><p class="qa-hook">8 个代理每分钟各要 15 次查询，单看都远低于 60 次的上限，合起来却是 120 次，是可持续供给的两倍。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">04</span><div><p class="qa-kicker">编排与容量</p><h2 id="topology-title" tabindex="-1">多派一个人，哪一步会更快？</h2><p class="qa-hook">就算某类调查确实值得拆，你也没必要给每件事都配一位主管。工单有的按固定步骤就能办完，有的要临时追线索。人手闲着、服务限流、方案尚未定稿，这三种等待要用不同办法缩短。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>每张工单都要先分类、再查资料、最后生成回复，真的需要一位“主管 Agent”吗？</strong></summary>
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>把主管换成一个条件分支，哪一种工单会处理不了？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">能写成规则，就别用主管</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">固定步骤交给程序，走到未知岔路再考虑临时规划</span></p>
                 <p><strong>当步骤固定、分支条件也能明确写出时，确定性的工作流通常更容易测试。只有下一步确实要根据未知线索重新规划时，模型调度才带来额外价值。</strong></p>
-                <p>例如订单号缺失时先询问、订单已找到时查物流，这两条边都可以直接验收。若调查途中才发现还涉及仓库盘点和跨境清关，主管才有理由提出新子任务。面试里可先给出简单基线，再举一个它无法处理的分支，说明为哪种不确定性付出调度成本。</p>
+                <p>工单缺订单号就请用户补充，已找到订单就查物流。每一步都有清楚的触发条件，写成普通程序即可。若调查时才发现货物横跨两家转运仓，追查哪条线索取决于刚拿到的回执，可以让主管提出下一步，同时限制它能调用的工具和预算。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「主管 Agent 调度更灵活、更智能。」</span>步骤固定时，确定性工作流更容易测试和排错，模型调度只增加了成本和不确定性。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>可以只让主管处理少数难例吗？</summary><p>例如 100 张工单中 90 张命中固定流程，剩下 10 张才需要规划。把分类错误也算进去，尤其检查复杂工单是否被误送到自动回复。入口规则能直接判断时，就无需付 100 次调度成本。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>可以只让主管处理少数难例吗？</summary><p>假设 100 张工单里 90 张本来就能按固定步骤办，另 10 张需要规划。如果入口把其中 2 张难例误送进普通流程，主管即使处理好交给它的全部 8 张，仍有 2 张难例漏掉了。验收时还得检查入口分流，不能只给主管收到的任务打分。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>早餐店每天都按取号、点单、取餐走，哪一步需要店长临场指挥？</summary><p>正常订单照流程走。若机器故障、客人赶车且需要替代餐品，才请人协调。看异常实际发生多少次，再决定是否每单都加一道调度。</p></details>
                 <div class="topic-links"><a href="/multi-agent#patterns">编排模式</a></div>
               </div>
@@ -211,11 +211,11 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>一个地区有 120 份独立公告，另一个只等一封官方回复。多出来的五人派到哪里？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">先看慢在哪，再决定加人</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">先判断最慢的一步能不能再分给别人</span></p>
                 <p><strong>检查最慢任务是否还能分解，以及拆开后的证据能否独立核验。平均每人一个地区看似公平，却未必平衡了工作量。</strong></p>
-                <p>若慢的是一个地区包含上百份互相独立的公告，可以按时间段或资料类型切开，让空闲者接手。若慢的是唯一权威数据源在等待回复，再多五个人查询同一处也不会更快。保留每个分片的覆盖边界和合并规则，避免为追求更短耗时而悄悄漏掉困难样本。</p>
+                <p>例如甲地的研究员还剩 120 份互不依赖的公告要读。把这些公告编成 1 到 120 号，连同原研究员一共六人，每人接连续 20 份，最后按编号检查有没有漏。若卡住的是等一个部门回信，即使六人都去问同一个人，也未必早收到一分钟。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「让空闲的五个人都去帮忙。」</span>如果慢在等唯一权威数据源回复，多五个人查同一处也不会更快。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>六人每人每分钟读两份公告，多久能交齐？</summary><p>若独立、无配额竞争且均匀分工，120 ÷ 12 = 10 分钟，再加汇总。若官方回复还要等 30 分钟，完整报告仍不早于第 30 分钟。加人缩短了局部工作，交付瓶颈却没动。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>还有 120 份公告，六人每人每分钟读两份。同时还得等一封半小时后到的回复，多久能交齐？</summary><p>若公告可均分、没有配额竞争，六人每分钟共读 12 份，10 分钟读完。一个人读要 60 分钟。两项同时开始，完整材料到齐的时刻就从第 60 分钟提前到第 30 分钟，再另加汇总时间。公告这一步快了 50 分钟，整份报告只快了 30 分钟。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>搬家时五个人空手等，第六个人还有一大柜书没装。谁该接手？</summary><p>把没装的几层按书架编号分出去，每箱标上来源。若剩下的是一件必须整件搬的家具，继续拆清单没用，要想办法一起抬。</p></details>
                 <div class="topic-links"><a href="/multi-agent#when">任务拆分</a> · <a href="/multi-agent#aggregation">合并与覆盖</a></div>
               </div>
@@ -226,11 +226,11 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>每分钟新增 120 次查询，只能服务 60 次。三分钟后队列有多长？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">共享配额看总和</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">所有人和每次重试都要从同一份额度里扣</span></p>
                 <p><strong>共享配额约束的是所有代理的总流量。每个代理单独低于上限，聚在一起仍可能持续限流，使等待和重试吞掉并行收益。</strong></p>
-                <p>假设每个代理平均每分钟需要 15 次查询，8 个同时工作共需 120 次，已是可持续供给的两倍。按服务设置共享队列或限速器，将重试也计入配额，按优先级分给任务；若能安全复用公开查询结果，再减少重复请求。看吞吐时要计入排队时间，否则每个代理的局部曲线都会显得很好看。</p>
+                <p>若每个代理每分钟发 15 次，总共 8 × 15 = 120 次。起初队列为空，服务每分钟处理 60 次，余下请求全部排队，三分钟就会积下 3 × (120 − 60) = 180 次。此时再开一个助手，等候的人又多一个，服务每分钟仍只能做 60 次。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「每个代理都在 60 次以内，就不会被限流。」</span>8 个代理各 15 次，合计 120 次，是可持续上限的两倍。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>若每分钟还要留 12 次给重试，八个代理如何分？</summary><p>假设初始为空且无拒绝，原需求三分钟积压 180 次。预留后新查询只剩每分钟 48 次，公平分配时每个代理 6 次。用共享计数器限制真实调用，队列预计超过截止时间就提前缩小范围。 </p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>若每分钟还要留 12 次给重试，八个代理如何分？</summary><p>在 60 次里先留出 12 次，常规查询只剩 48 次，均分每人 6 次。某人没用完的可以让别人用，但所有人都得从同一份余量里扣。若每人仍想每分钟交 15 次，就得合并重复查询、缩小范围或把部分任务延后。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>八个摊位合用一台每分钟印六十张票的机器，怎样预留十二张补票？</summary><p>常规票只分四十八张，平均每摊六张。空闲摊位的额度可以回收，但合计仍要守住四十八。补票也走同一台机器。</p></details>
                 <div class="topic-links"><a href="/multi-agent#failure">成本与预算</a></div>
               </div>
@@ -241,11 +241,11 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>草稿 v2 已跑完验证，批准的是 v3。哪些结果还能复用？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">草稿可以准备，不能执行</span></p>
-                <p><strong>尚未确认的中间结果可以提前用于可撤销的准备，不能自动当成已批准的执行依据。要先给“草稿”和“可执行版本”不同的状态。</strong></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">草稿可以用来做准备，正式执行要对准获批的版本</span></p>
+                <p><strong>这取决于下一步能否低成本地撤销。两个人同时工作看起来很快，若前一位一改稿，后一位就要回退已经影响用户的修改，省掉的等待可能远少于返工。</strong></p>
                 <p>设计者还在选数据库时，执行者可以估算两套方案的资源，或在一次性环境里生成样例。真正更新共享配置时，必须引用已确认的方案版本。若设计改了，旧版本的验证结果也要重新判断。这样既能重叠耗时，又能说清哪一步开始产生真实承诺。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「流水线越重叠越快，草稿一出就开始实施。」</span>草稿还会变，按草稿改共享配置，等于在没批准的方案上做出了真实承诺。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>只改了文档里的一个数字，是否全量重跑？</summary><p>看数字是否参与执行。更正说明文字且实际输入摘要未变，可复用对应验证。若副本数由 2 改为 20，容量、费用与发布审批都要重查。为验证结果标明它读过的输入版本。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>只改了文档里的一个数字，是否全量重跑？</summary><p>看这个数字是否真的被下一步使用。若只是纠正文档页码，实际配置和输入没变，原测试仍然有用。若把服务副本数从 2 改为 20，容量、费用与批准范围都要重查。记录每份验证结果依据的具体输入，就能只重跑受影响的部分。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>请柬还在改，印厂能先做什么？</summary><p>可以买纸、校色、做空白样张。正式印刷等地址和日期定稿。一旦更换会场，重做含地址的版面，已经裁好的同款纸还能用。</p></details>
                 <div class="topic-links"><a href="/multi-agent#communication">状态交接</a> · <a href="/harness#permissions">外部动作授权</a></div>
               </div>
@@ -253,7 +253,7 @@
           </details>
         </section>
         <section id="protocols-team" class="review-group" aria-labelledby="protocols-team-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">05</span><div><p class="qa-kicker">协作协议</p><h2 id="protocols-team-title" tabindex="-1">每条回执都说明它属于哪一次</h2><p class="qa-hook">重新派发之后，上一次的结果才到。任务标识说明是哪项工作，尝试编号说明是第几次执行；缺少尝试编号时，旧结果可能覆盖新决策。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">05</span><div><p class="qa-kicker">协作协议</p><h2 id="protocols-team-title" tabindex="-1">每条回执都说明它属于哪一次</h2><p class="qa-hook">工作一多，麻烦就从“谁有空”变成“谁在等哪份结果”。同一任务可以重派，两次执行的依据可能已经不同。让每条回执说清任务、尝试和依据的版本，既能挡住旧结论，也能顺着记录找到卡住的交接。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>父代理已经重新派发同一项调查，上一位研究员的结果现在才到，还能采用吗？</strong></summary>
             <div class="atlas-topic-body">
@@ -261,7 +261,7 @@
               <div class="qa-answer">
                 <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">每条回执带上尝试编号</span></p>
                 <p><strong>迟到本身不等于无效，关键是它对应哪一次委派、哪版问题和哪份输入。把逻辑任务标识与尝试编号分开，才能避免旧结果覆盖新决策。</strong></p>
-                <p>第一位研究员按 2024 年口径查市场规模，第二次委派已经改为 2025 年。旧回执可以另存为历史证据，却不应推进当前任务的完成状态。即便两批口径一致，也要只采纳一次完成事件；额外发现可作为补充材料交给汇总者。</p>
+                <p>给“调查市场规模”一个固定任务号 T。第一次尝试 T-A 查的是 2024 年，补派的 T-B 已经改查 2025 年。A 的回执有用，可以留作上年对照，但它不能把“2025 年调查”标成完成。同理，只有任务号 T 看不出结果来自哪次尝试，只有 A、B 又看不出它们原本在替同一件事交卷。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「迟到的结果一律丢弃。」</span>它也许仍有价值，只是不能推进当前任务的完成状态；关键是分清它属于哪次委派。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>两次都符合当前口径，而且同时返回成功，怎样只推进一次？</summary><p>让父任务按当前问题版本和仍有效的尝试做条件写入。首次成功将待验收改为已采用，后到者只追加证据。若要改采另一版，显式生成新决定并列明替代原因。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>你找第二个人去买蛋糕，第一位这时带着旧口味回来了。能收两份吗？</summary><p>先核对订单是否仍有效，有没有已经接收的蛋糕。旧口味不合要求就不能拿它交差。即使两份都合格，也只把一份记入这次交付，再处理多出的费用。</p></details>
@@ -274,11 +274,11 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>六人各写 1,000 token，再让其他五人都读。合计多读多少？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">共享存储不等于共享决定</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">共享记录之外，还要写清哪一版决定生效了</span></p>
                 <p><strong>共享存储只解决“大家在哪里看”，没有回答“哪条算数、由谁批准”。越多代理把猜测和结论混写，越容易互相引用尚未核实的信息。</strong></p>
-                <p>可以区分原始证据、待验证假设和已经采纳的决定，并给每个正式决定设负责人。研究员追加一份来源时不必互斥；修改“统一按含税价格计算”的决定时，应记录版本并通知依赖者。与其把全部聊天复制给每个人，不如让关键决定有稳定地址和明确状态。</p>
+                <p>六个人各写 1,000 个 token，每份又被其余五人读一次，合计多读 6 × 5 × 1,000 = 30,000 个 token。读完仍可能分不清“是否该用含税价格”是个建议还是最终决定。可以把原始证据和讨论留在各自记录里，只共享负责人确认过的决定、版本和出处。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「大家都能看到所有聊天记录，信息就一致了。」</span>猜测和结论混在一起，代理会互相引用还没核实的信息。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>共享决定改版后，所有工作都要推倒重来吗？</summary><p>一次全员互读就有 6 × 5 × 1,000 = 30,000 个输入 token。可以改为发布带版本的决定，任务记录引用了哪一版。含税口径改变时重算金额，无关的来源核实仍可沿用。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>共享决定改版后，所有工作都要推倒重来吗？</summary><p>查每份工作实际引用了哪一版决定。若改为含税价格，按旧口径做的金额汇总要重算，核对过的产品发布日期可以保留。把“引用了哪一版”写下来，既能少读消息，也能在变更时精准找到受影响的人。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>班级群里每天发一百条消息，怎么知道郊游到底几点集合？</summary><p>给最终决定留一张最新版通知，写明谁确认、哪天生效。改集合时间就通知负责接车的人，午餐份数没改，无需让订餐的人重下单。</p></details>
                 <div class="topic-links"><a href="/multi-agent#communication">通信与共享</a></div>
               </div>
@@ -289,9 +289,9 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>父任务能读文件正文，子任务只要计数。有办法连文件名都不交出去吗？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">只给完成任务需要的那一份</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">只统计数量时，可以让服务直接交回计数</span></p>
                 <p><strong>委派应传递完成任务必需的输入、范围与能力。父任务有权读取某份材料，不能自动推出每个子任务都需要看它；给出一段文字限制也不能代替真正的权限配置。</strong></p>
-                <p>统计数量可以传允许查看的目录和只读列举能力，通常不需要原用户邮件、修改工具或账号凭据。子代理遇到超出范围的目录时，返回“哪部分未统计、需要什么授权”，由父任务决定是否扩大范围。这样结果的不完整性可见，敏感内容也不会在代理间无目的复制。</p>
+                <p>若父任务只想知道获准目录里有多少份报告，可以让受控服务直接计数，子代理连文件名都不用收到。若还要按文件类型分组，再只交必要的类别。碰到不可读的子目录，回执要说清未统计范围，防止把“没有看见”误写成“目录为空”。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「把父代理的历史和权限都交给它，免得不够用。」</span>敏感内容被无目的复制，子代理出错时的影响范围也变大了。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>工具只返回一个数字，就没有泄露风险了吗？</summary><p>由受控服务在授权目录内计数，只交数量和覆盖范围。若调用者本来无权知道某项目是否存在，连计数也要受限。另测不可读子目录，不能把跳过的范围默默当成零。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>请人统计聚餐人数，是否得把大家的电话也发给他？</summary><p>给他去掉联系方式的报名名单，限定在这次活动内用。若只需总数，可以直接让报名系统统计。名单越短，越容易检查哪些信息被带出去。</p></details>
@@ -302,13 +302,13 @@
           <details class="atlas-topic">
             <summary><strong>甲等乙给价格，乙等甲给预算，两个任务看起来都在运行。怎样发现并解开？</strong></summary>
             <div class="atlas-topic-body">
-              <p class="qa-think"><span class="qa-tag">先想</span>甲等预算，乙等报价。两者同时显示“运行中”，谁还能独立产出新信息？</p>
+              <p class="qa-think"><span class="qa-tag">先想</span>甲要看报价才定预算，乙要知道预算才给报价。两人都显示“运行中”，谁还能独立推进？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">记录“在等谁”，而不只是“在运行”</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">把每个人在等谁、等什么写下来</span></p>
                 <p><strong>把“运行中”和“等待谁提供什么”分开记录。两个任务的等待关系形成环时，继续加超时时间或多开一个相同代理通常没有帮助。</strong></p>
-                <p>先查缺的是事实还是决定：价格可由报价服务独立查询，而预算需要用户或主管确认。可以让甲先提交分档报价，让负责人据此定预算，再恢复乙。对于固定工作流，在派发前检查依赖图；动态产生的等待，则要记录原因、负责人和期限，才能与普通慢查询区分。</p>
+                <p>甲在等乙报价，乙在等甲给预算。如果乙可以先向报价服务查出基础版和高级版两档价格，甲就能拿着价格请负责人定预算，再交给乙挑合适的一档。若必须先有预算才能询价，就要请有权决定的人先给上限。把每项工作在等谁、等什么写下来，便能分清是在等外部回复，还是两边都没有下一步。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「把超时调长，或者再多开一个代理。」</span>循环等待不会因为多等一会儿或多一个人而解开，只会一直显示“运行中”。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>发现依赖环就一定是死锁吗？</summary><p>还要看等待是否必须同时满足。如果乙能从外部报价服务取得分档价格，环可以被打破。只有双方都必须等对方、也没有超时替代或其他输入时，继续等才不会推进。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>发现依赖环就一定是死锁吗？</summary><p>假设乙除了等预算，还在等一份无需预算就能拿到的公开报价。报价一到，它能先给甲一份参考，等待就会解除。只有两边都必须先拿到对方的结果，又没有其他输入或退出办法，才会一直互等。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>你等朋友定餐厅才订车，朋友等你定车才选餐厅。怎样破局？</summary><p>先报能到达的区域和最晚返程时间，让朋友选出两家，再核对车次。若还有一份时刻表马上送到，先查它能否解除等待。</p></details>
                 <div class="topic-links"><a href="/multi-agent#patterns">任务依赖</a> · <a href="/multi-agent#lifecycle">任务状态</a></div>
               </div>
@@ -316,7 +316,7 @@
           </details>
         </section>
         <section id="audit-team" class="review-group" aria-labelledby="audit-team-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">06</span><div><p class="qa-kicker">汇总与责任</p><h2 id="audit-team-title" tabindex="-1">先独立作答，再交换意见</h2><p class="qa-hook">先公开结论可能让后面的人只顾查证已有说法。五份报告完成也不等于 83% 可靠：缺的那一份，可能正好推翻结论。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">06</span><div><p class="qa-kicker">汇总与责任</p><h2 id="audit-team-title" tabindex="-1">先独立作答，再交换意见</h2><p class="qa-hook">最后是签字交付。先各自检查，避免第一个人的猜测左右整组。再对照证据，决定该不该改、缺一份材料能否先交。如果交付后发现一个数字错了，保留下来的中间记录还能告诉你下一次该修哪里。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>投票前让每个代理先看前一位的答案，会让评审更可靠吗？</strong></summary>
             <div class="atlas-topic-body">
@@ -324,9 +324,9 @@
               <div class="qa-answer">
                 <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">先独立作答，再交换意见</span></p>
                 <p><strong>先看前一位的结论适合做定向复核，但会削弱独立发现问题的能力。想检验不同路径是否收敛，应先独立作答，再交换异议和证据。</strong></p>
-                <p>例如三位审查者先各自检查一份报价的税率、单位和有效期，然后公开发现并交叉核验。若第一位先说“只是四舍五入”，后两位可能围着这一解释寻找支持。记录独立阶段和讨论后的判断，才能知道共识来自新增证据，还是仅来自彼此影响。</p>
+                <p>三个人都拿到同一张报价。若第一位先说“只是四舍五入”，另两位很可能忙着重算小数，没人再核对单位。可以先各自写下疑点，再交换意见。第二轮专门让别人复算小数就很合适，因为这轮要回答的正是第一人的判断对不对。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「互相参考能减少错误。」</span>先看到前一位的解释，后两位往往围着它找支持，这时不能把共识当作多份独立证据。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>讨论后从二比一变成三比零，怎样判断讨论有价值？</summary><p>保存各自独立结论、改票理由和新增证据。用已知答案的案例统计由错转对与由对转错两类变化。若只是异议消失却没有更多题答对，共识增加不能证明质量改善。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>讨论后从二比一变成三比零，怎样判断讨论有价值？</summary><p>先保存讨论前的判断，再请改票者指出新看到的证据。假如在十道有标准答案的题上，讨论后有三道由错转对，另有两道由对转错，净增只有一道。若三比零只是大家照抄了同一个错误，意见更一致，答案却更糟。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>盲品咖啡时，为什么先写下各自的答案再讨论？</summary><p>第一位说“有柑橘味”会影响后面的人。先独立记下判断，再交换杯号和依据。讨论后若改票，我想知道是哪一口、哪条新线索改变了判断。</p></details>
                 <div class="topic-links"><a href="/multi-agent#aggregation">聚合与验证</a></div>
               </div>
@@ -337,9 +337,9 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>第三轮修正了两处漏项，却新引入三个错误，应该采纳吗？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">批评要有判据，修改要有终点</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">每条修改意见都要指出原文或验收依据</span></p>
                 <p><strong>批评意见需要可核对的判据。若批评者只被要求“找出不足”，即使答案已正确，它也可能继续建议改写，引入新错。</strong></p>
-                <p>评审合同摘要时，可以把每条意见绑定到原文段落、遗漏条款或与合同矛盾的数字。生成者只接受可复核且确实影响交付的修改；没有证据支持的风格偏好不触发新一轮。用同一批案例比较修改前后正确项和退化项，再决定何时停下。</p>
+                <p>假如评审指出“摘要漏了终止日期”，应能指到合同的那一段。先补这一处，再检查金额、期限等原本正确的项目有没有被顺手改错。若第三轮修好两个漏项又添三个同等严重的错误，保留上一版，只重做有证据的两处修正。没有新证据就停止。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「多几轮批评和修改，质量总会更好。」</span>批评者被要求“找不足”时，答案已经正确也会提出改写，反而引入新错。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>若其中一处是付款金额，另外三处只是格式呢？</summary><p>把金额、授权等硬条件与格式偏好分开。优先保留修正金额的最小变更，重跑硬条件检查，格式另处理。不能仅凭改对两处、改错三处就认定净损失为一。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>四位校对改来改去，稿子为什么反而错了？</summary><p>先把事实更正和措辞偏好分开。日期改动要对照原始邀请函，语气改动再看是否值得。留一份可退回的稿子，检查改错了什么。</p></details>
@@ -352,9 +352,9 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>五地已查，一地未知。对“全部允许”和“至少一地禁止”能作同一种答复吗？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">完成 5/6，不等于可靠 83%</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">缺的那一份，有没有可能改变结论？</span></p>
                 <p><strong>取决于缺失部分是否影响核心结论，以及用户接受的是阶段性交付还是完整结果。五份已完成不能简单换算成“答案可靠度 83%”。</strong></p>
-                <p>如果任务是列出各地已发布的规则，可先发五地证据并明确第六地尚未核实；如果任务是判断“所有地区都允许”，缺一地就不能给肯定结论。让汇总器输出覆盖范围、未决项和对应结论的限制，比把空白自动补成多数意见可靠。</p>
+                <p>假设五地都允许，第六地可能允许，也可能禁止。这两种情况与手上五份材料完全相容，却会让“全部允许”得到相反答案。可以先交一份写明地区范围的阶段报告，若用户需要确定全部允许，就还得取回最后那份证据。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「五份完成了，相当于 83% 可靠，可以先发。」</span>覆盖率不是可靠度；如果结论是“所有地区都允许”，缺一地就不能下肯定结论。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>已查的五地里有一地明确禁止，还必须等第六地吗？</summary><p>若只问是否全部允许，一个有效反例就足以否定，同时也能确认至少一地禁止。若任务要求完整列出禁止地区，还要等第六地或标明缺口。停止条件取决于问题里的“所有”“存在”或“列全”。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>六位朋友能否全都周六到场，五人已回，其中一人说不行，能下结论吗？</summary><p>“能否全到”已能回答，已有一个反例。要报确切人数仍要等第六人。若五人都说能来，也不能替未回复的人答应。</p></details>
@@ -367,11 +367,11 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>原文是 2.4 百万，交接时只剩 2.4，最后写成 2.4 万。最早该修哪里？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">沿数字第一次变样的地方追</span></p>
-                <p><strong>固定一次失败运行，沿数字第一次发生变化的位置追踪。主代理最后说错，不代表错误源头一定在主代理。</strong></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">找出单位最先消失或换错的那一步</span></p>
+                <p><strong>把同一个数字从原文一路抄到研究笔记、交接消息和最终报告旁边，寻找第一处丢失信息的位置。单位在中途消失时，最后的人即使抄对所有数字，也已经无法从那条消息还原数量。</strong></p>
                 <p>若原始来源是 2.4 百万，研究员提交的是 2.4 百万，而交接对象只保留了数值 2.4，先修缺失单位的结果契约。若交接完整、汇总仍写成 2.4 万，则用已知正确的固定输入单测汇总步骤。修复后再重跑全链路，把错误阶段的证据留成回归样本。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「最后是主代理写错的，就改主代理的提示词。」</span>错误可能出在研究员、交接协议或汇总任一环，最后说错的未必是源头。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>把单位改成必填就足够了吗？</summary><p>再测等值的两条输入，2.4 百万与 240 万应归一到 2,400,000。还要保留币种、时间和原始出处，遇到不同币种拒绝直接相加。用同一组数据分别测试交接和汇总。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>把单位改成必填就足够了吗？</summary><p>把“2.4 百万”和“240 万”都送进来。前者是 2.4 × 1,000,000，后者是 240 × 10,000，结果都应为 2,400,000。若只检查单位栏非空，计算仍可能错。还可以用两个不同币种测试，确认系统不会把不能直接相加的数合成一个总额。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>旅行账单把 35 欧元写成了 35 元，怎样找到谁先弄丢了单位？</summary><p>把发票、抄录单、转发消息和最后表格并排看。若转发时单位还在，汇总表却没写，先查汇总规则。若发票就没标清，先回去补证。</p></details>
                 <div class="topic-links"><a href="/eval#trajectory">轨迹归因</a> · <a href="/multi-agent#aggregation">聚合验证</a></div>
               </div>

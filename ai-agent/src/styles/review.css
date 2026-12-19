@@ -292,3 +292,17 @@ html.in-practice { overflow: hidden; scrollbar-gutter: stable; }
   .review-group .qa-rate span { flex-basis: 100%; }
   .review-group .qa-rate button { padding-inline: 9px; min-height: 40px; }
 }
+
+.qa-read-group {
+  margin-top:.6rem; padding:4px 0; background:none; border:0;
+  color:var(--accent); cursor:pointer; font:500 .95rem/1.75 var(--ff-body);
+}
+.qa-read-group:hover {text-decoration:underline; text-underline-offset:4px}
+.review-group.reading-group > .atlas-topic[open] {
+  background:none; border:0; border-top:1px solid var(--line); border-radius:0; padding-block:4px;
+}
+.review-group.reading-group .atlas-topic > summary {padding-inline:0}
+.review-group.reading-group .atlas-topic-body {padding-inline:0; font-size:1.05rem}
+.review-group.reading-group .atlas-topic > summary strong {font-size:1.23rem}
+.review-group.reading-group .qa-answer {gap:12px}
+.review-group.reading-group .qa-tag {font-size:.83rem}

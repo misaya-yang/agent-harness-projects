@@ -66,7 +66,7 @@
             <div class="hero-cta">
               <a class="btn-primary" href="#dsh-cut">把回合停在半路 <span class="arrow" aria-hidden="true">→</span></a>
               <a class="btn-secondary" href="#overview">先看全局图</a>
-              <a class="btn-secondary" href="#kernel-atlas" data-pp-map>按章节读</a>
+              <a class="btn-secondary" href="#kernel-atlas" data-pp-map>选一章读</a>
             </div>
             <ul class="hero-outcomes" aria-label="读完这门课你能讲清"><li>dsh 由哪几部分组成，为什么说它没有“特权内核”</li><li>一句插话为什么有时当场生效，有时要等下一回合</li><li>模型看到的历史怎样从日志推出来，崩溃后为什么还能重建</li><li>工具为什么并行执行却按调用顺序提交，沙箱缺失时为什么宁可报错</li><li>子代理重启后靠什么找回来，“又做了一遍”该从哪条事实查起</li></ul>
           </div>
@@ -98,10 +98,10 @@
         </header>
         <div class="prose" data-reveal>
           <h3>把一次输入拆成八个故障点</h3>
-          <p>设想程序把新输入放进一个数组，请模型给出下一步，执行工具后再追加结果。数组可以解释当前屏幕，进程突然退出后，你还需要重建它当时的状态。</p>
-          <p>头两处出在“改”和“插”。想换一个模型供应商、换一种会话存储，最小循环只能改核心代码；改得多了，你也说不清现在跑的到底是哪一版逻辑。用户在 agent 干活时补一句话，最小循环要么丢掉它，要么把它硬塞进一个已经发出去的请求。</p>
-          <p>中间三处出在“记”和“做”。消息数组既是下一次请求的输入，又是会话唯一的存档；进程一崩，模型刚才看到了什么、工具执行没有，全都说不清。模型一次提出几个工具调用，谁先跑完谁先写回，同样的调用会留下不同的历史。模型写出的命令直接在你的机器上执行；想换到一台远程开发机，又得改每一个工具。</p>
-          <p>最后三处在长任务里才出现。历史越来越长，迟早超出窗口。后台子代理跑到一半宿主重启，它就再也找不回来。网络一断就重试，可工具也许已经执行过一次。</p>
+          <p>把两句话分开发给助手。A 是“修复车次查询的超时测试”，B 是“修好后写一段变更说明”。列表先出现 A、B 两行，过一会儿只剩 B。就在这时进程退出。你会重发 A 吗？</p>
+          <p>一种解释是助手已经看到了 A，正在处理。另一种解释是负责准备请求的程序暂时拿走 A，连第一步都没有打开。若只保存排队列表，重启后两种历史看起来一模一样。直接重发可能让工具改同一份文件两次，直接丢弃又可能漏掉整项工作。</p>
+          <p>因此要记录<strong>从一个状态走到另一个状态的动作</strong>。例如，A 进入收件箱、有人取走 A、第一步正式开始、模型提出改动、工具报告结果。每一条叫作一个事件。把事件按先后排起来，就能问比“现在还剩几条”更有用的问题。例如 A 已经交给一个步骤了吗？最后一次写入有没有对应的结果？</p>
+          <p>这还牵涉运行环境。开发机可能用了新的检查插件，自动化脚本却沿用旧配置。两边都说“开始执行”，实际一个在本地运行，另一个交给远端。要重建这次修复，既要知道当时装进了哪些组件，也要找到它们交接时留下的事件。</p>
           <p>依次点“2 中途插话”和“3 崩溃后的历史”。要找一条刚被取走的输入，既要知道它进入哪条队列，还得知道日志里有没有结算。</p>
           <p><strong>先看接手者能拿到什么</strong>　用户要求在远端跑测试。界面显示“准备运行”时，先别把这句话当成进程回执。沿当前 Profile 找到负责循环的插件，再查它实际取得的执行环境，最后确认结算结果是否进入下次请求。这三步也限定了本课开发者预览快照能回答的问题。</p>
         </div>
@@ -181,10 +181,10 @@
         <div class="prose" data-reveal>
           <h3>一棵插件树，加一本日志</h3>
           <p>从外往里看，最外面是<strong>入口</strong>：浏览器里的 Web 应用、Electron 桌面应用、一次性运行的 Headless、给自动化客户端用的 ACP，以及 TypeScript 和 Python SDK。它们决定怎么收发，不决定怎么推理。</p>
-          <p>入口下面是 <strong>Profile</strong>，一份具名的组装清单：按顺序叠加几个组合包（bundle），再叠上几层 patch，得到一棵插件树。树建立在 Cordis 之上，这是 dsh 底层的插件框架：插件往共享上下文里注册服务、事件和副作用，卸载时这些注册自动撤销。</p>
+          <p>这门课里的 dsh 是 DeepSeek Harness 的命令行名称。入口选择一份具名清单 <code>Profile</code>，把成组的插件配置（bundle）和后来的修改（patch）按次序组合起来。可以把插件想成插进程序的一小块能力。底层框架 Cordis 让它注册服务和事件监听，卸载时撤回这些注册。清单让你知道程序准备装什么，最终注册情况才说明它能用什么。</p>
           <p>插件树上挂着真正干活的<strong>插件服务</strong>：驱动回合的 AgentLoop、提供模型工具入口的工具注册表、压缩历史的引擎、管理子代理的运行时，还有模型适配器、审批和沙箱策略。文件、进程和限制分别由 <code>ctx.fs</code>、<code>ctx.subprocess</code> 和 <code>ctx.sandbox</code> 提供。换执行环境时，先确认这次调用实际绑定了哪个提供方。</p>
-          <p>旁边是 <strong>Session 日志</strong>，每个会话一本，只追加。模型下一次请求读到的消息，是从这本日志折叠出来的视图，这个视图叫 <strong>Surface</strong>。</p>
-          <p>读后面几章只需要再认识三个词。<strong>Turn</strong>（回合）是 agent 为一批输入做的全部工作。<strong>Step</strong>（步）是一次逻辑上的模型请求，加上它触发的那批工具调用；一个 Turn 里通常有好几个 Step。<strong>Inbox</strong> 是 agent 的收件箱，用户和其他 agent 的输入都先投进这里。</p>
+          <p>每次对话还有一份只追加事件的 Session 日志。日志里会同时出现“某次请求失败”和“重试后得到了回答”。排障时两条都要看，发给模型时往往只需要已经结算的回答。dsh 按规则从这些事件算出当前哪些节点可以交给模型，这个视图叫 <code>Surface</code>。下一次请求会从这份视图提取消息。</p>
+          <p>回到 A 和 B。排队的地方叫 <code>Inbox</code>。一次取入的工作可以打开一个回合 <code>Turn</code>，回合内部又能走许多步 <code>Step</code>。一步包含一次逻辑模型请求和由它引出的工具批次。请求因网络问题重试几次，仍可能属于同一步。若在准备时就明确拒绝这批输入，甚至可以有一次 Turn、零个 Step。这个计数差异正好能帮我们判断 A 去了哪里。</p>
         </div>
         <div class="cx-insight" data-reveal>
           <p>如果只记一句话：dsh 的可靠，来自它架构文档里的一条规矩，“模型可见即已记录”。模型下一次请求里的每一样东西，都必须能从会话日志重建；哪个插件想让模型多看见一点什么，就得先往日志里追加一个事件。恢复、分叉、导出文本记录、遥测，全都从同一本日志推出来。</p>
@@ -203,11 +203,11 @@
         </header>
         <div class="prose" data-reveal>
           <h3>想换循环时，哪些地方也得跟着改？</h3>
-          <p>多数 agent 程序有一个“核心”：循环、请求构造、工具调度写在一起，扩展点是核心预留的几个钩子。想要的改动落在钩子之外，就只能 fork 核心。fork 一多，同一个产品会分裂成好几个版本，谁也说不清线上跑的是哪一套逻辑；排查问题时，也只能从最大的那个文件开始读。</p>
+          <p>你装了一个检查插件，希望助手在修测试时读取远端环境。启动 Web 页面能用，自动化脚本却连工具名都找不到。两次运行的是同一份代码，为什么还会不同？先把“安装在磁盘上”“这次启动选择了它”“它挂载后把工具注册成功”分开，逐层找最早的差异。</p>
           <h3>从最终插件树反查覆盖顺序</h3>
-          <p>dsh 底层的 Cordis 把“注册”当成插件的副作用：插件挂载时往共享上下文注册服务、工具和事件监听，卸载时这些注册自动撤销，不留孤儿。在这之上，dsh 把产品的每一部分都做成插件。发行版共享的底层组合包 base 里有一百来行插件配置，模型适配器、会话持久化、沙箱、审批、压缩、子代理都在其中，<code>agent-loop</code> 也只是其中一行：它挂载时把自己注册成 agent 工厂。换一个实现了同样接口的插件，循环就换掉了，不需要给谁打补丁。</p>
-          <p>树是叠出来的。启动时从一份空列表开始，依次应用 Profile 里有序的组合包、Profile 自己的 patch、Harness home 里的 patch，最后是命令行上的 <code>--patch</code>。每条 patch 按 id 找到一行配置，要么整行替换它的 config，要么插入新行。要注意是“整行替换”，不做字段级合并：开头那一行没生效，最常见的原因就是更靠后的某一层有同一个 id 的配置，把你改的那一整行盖掉了。</p>
-          <p><strong>同一个 ID 为什么会少一个选项</strong>　假设基础组合为插件设了目标环境和超时，本地补丁用同一 ID 只写了新超时。按整行替换，原行里的目标环境并不会自动合并进来。比较最终组合树与原条目，再判断是装配丢了参数，还是插件加载失败。</p>
+          <p>负责把组件放到一起的过程叫装配。Cordis 给各插件一份共享的上下文，可以在其中注册服务、工具和事件监听。dsh 连负责推进回合的 <code>agent-loop</code> 也放在发行版共用的 <code>base</code> 组合包里。它挂载时注册一项创建 agent 的服务。只要另一个实现满足同一接口，上层就能通过原来的入口创建实例。代价是单看循环的源文件，已经回答不了“当前运行到底用了哪套检查”。</p>
+          <p>启动时按顺序读 Profile 列出的组合包，再应用 Profile 自己的修改、Harness 主目录的修改和命令行 <code>--patch</code>。同名选项能否保留，取决于合并的单位。这里用条目 ID 找到一行配置，匹配后替换那一行的 <code>config</code>，没有匹配时可以插入新行。替换整块配置和逐字段修改的结果会很不同。</p>
+          <p>用一个简化配置算一遍。基础条目的设置为 <code>{host: "lab", timeout: 30}</code>，本地补丁沿用同一条目 ID，只提供 <code>{timeout: 60}</code>。最后一行只带超时值。旧的 <code>host</code> 没有自动回来，实际主机要看插件接下来怎样处理缺省值。排查 A 时先检查最终配置，缺少地址和插件压根没有挂载，需要两种不同的修复。</p>
         </div>
         <figure class="cx-figure" data-reveal>
           <svg viewBox="0 0 720 236" role="img" aria-labelledby="dsh-layers-title">
@@ -248,7 +248,7 @@
         <div class="prose" data-reveal id="surfaces">
           <h3>入口也只是另一组插件行</h3>
           <p>同样的思路延伸到入口。Web、Headless、SDK 和 ACP 四个 Profile 都以 base 为第一层，区别只在上面叠的那个组合包：web-app 加浏览器应用，headless 加不带服务器的一次性运行器，sdk-app 加 JSON-RPC 服务器，acp-app 加仅供自动化的 ACP 服务器。桌面应用打包一份 Host，窗口加载同一个 Web 应用。sdk-minimal 是刻意保留的例外：一个组合包自带完整的配置树，不用 base。</p>
-          <p>所以新接一个客户端，不需要复制一套循环。循环和 Session 只有一份，入口只回答“怎么收发、谁来审批、谁负责退出”。复制循环，就是给同一个会话制造第二个写者。下面的交换台列出六种入口，看它们各自的消费者、传输方式和共用组件。</p>
+          <p>所以先把 Web 和一次性脚本的清单分别展开。若两边都装上同一循环，就继续比较谁接审批、宿主怎样选取运行环境、退出前还等待哪些事件。把客户端换掉不必另写一套步骤逻辑。下面六个入口的差别，正好用来区分程序怎样对外收发，以及内部怎样推进工作。</p>
         </div>
         <div class="machine" id="dsh-surfaces" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>运行表面交换台</strong></span><span class="label-mono" data-status>选择表面</span></div><div class="machine-body surface-layout"><div class="surface-choices"><button class="cbtn" type="button" data-key="web">Web</button><button class="cbtn" type="button" data-key="desktop">Desktop</button><button class="cbtn" type="button" data-key="headless">Headless</button><button class="cbtn" type="button" data-key="acp">ACP</button><button class="cbtn" type="button" data-key="sdk">TS SDK / JSON-RPC</button><button class="cbtn" type="button" data-key="python">Python SDK</button></div><dl class="surface-detail" data-detail><div><dt>消费者</dt><dd>点一个入口，看它的消费者和传输方式</dd></div><div><dt>共享核心</dt><dd>Profile + Agent + Session + Services</dd></div></dl></div></div>
         <div class="prose" data-reveal><p>Headless 等活跃的子代理收尾、确认父代理安静、把会话 flush 之后，才取本次运行的末条非空助手文本作为输出，全程不启动 HTTP 服务器。ACP 是只给自动化用的 JSON-RPC stdio 入口，不能当成另一个 Web 界面。它们的差异都写在组合里，不写在循环的分支里。</p></div>
@@ -283,11 +283,12 @@
         </figure>
         <div class="prose" data-reveal>
           <h3>只看模型停下，能决定回合结束吗？</h3>
-          <p>最小循环只有一条规则：模型这一步没调工具就结束。用户在中途说的话没有去处，要么丢掉，要么拼进一个已经发出去的请求，和半截工具调用混在一起。它也分不清“现在就改方向”和“做完这件再说下一件”，可这两种插话需要完全不同的生效时机。</p>
+          <p>把 A、B 都当成需要各自答复的请求。A 在跑时你又补充 C，“只在远端测试，不要写本机”。C 应尽快影响余下步骤，B 仍要等这一轮做完。如果三条都按普通消息排成一列，C 就会排在 B 后面，等轮到它时，最需要它约束的工作可能已经结束了。</p>
           <h3>下一步插话与下一轮请求分开排</h3>
-          <p>dsh 把一次 Turn 拆成若干 Step。每个 Step 是一次逻辑模型请求加上它触发的那批工具调用；同一个 Step 里的网络重试，仍然算在这一步里。所有输入先进 Inbox，Inbox 有两条队列：<strong>next-step</strong> 在下一个步边界被取走，<strong>next-turn</strong> 要等当前回合结束、下一个回合开始时才取。三种投递方式就是这两个维度的组合：<code>steer</code> 进 next-step 并唤醒 agent；<code>followup</code> 进 next-turn 并唤醒，每个新回合最多取一条 next-turn 输入，也取当时已有的 next-step 输入；<code>inject</code> 进 next-step 但不唤醒，空闲的 agent 会让它一直等着，直到别的输入把它叫醒。</p>
-          <p>续步规则写在循环里。一个 Step 结束后，如果工具结果还欠模型一次请求，或者 next-step 队列里有新输入，就开下一个 Step；否则运行“准备停止”的钩子，钩子跑完再看一眼 next-step 队列，确实为空才写下 <code>turn/end</code>。开头那句“顺便更新测试”如果是以 followup 投递的，它就被留给下一个回合，当前回合照常收尾，看上去就是“提前宣布完成”。</p>
-          <p><strong>一句补充要求，三种时机</strong>　当前 Step 已发出模型请求。希望下一步改用只读方式，查 steer 何时被取出。希望本轮完成后再做另一项任务，查 followup。只想补充资料而不启动新回合，则要确认 inject 是否等到了后续输入。三者都不能倒过来取消已经发出的动作。</p>
+          <p>收件箱先按<strong>交付时点</strong>分成两队。<code>next-turn</code> 等下一回合，<code>next-step</code> 等下一步。新回合开始时取当前已有的全部 next-step 输入和至多一条 next-turn 请求，回合里的续步只取 next-step。模型请求在网络上重试几次，仍可能是同一个 Step，也就没有额外的回合去取 B。因此 A 被认领时，B 仍在队首等下一轮。</p>
+          <p>再决定是否唤醒空闲的助手。<code>followup</code> 投入 next-turn 并唤醒，适合 B。<code>steer</code> 投入 next-step 并唤醒，适合 C。<code>inject</code> 也放到 next-step，却不主动叫醒助手。用它补背景材料时，若之后没有其他工作，材料就会继续等在队里。</p>
+          <p>A 的第一步已经发出时，C 无法修改那份在路上的请求。等当前 Step 结束，如果还有工具结果要交给模型，或 next-step 有新输入，循环就打开下一步。否则先执行准备停止时的钩子。钩子也可能花时间，期间如果 C 到达，就需要在钩子结束后再查一次队列。若省掉这次复查，助手可能明明收到 C，却仍按旧判断结束回合。</p>
+          <p><strong>从队里取走 A</strong>只是暂时认领。准备阶段可能失败，系统还得知道把哪条消息放回。到了 <code>step/start</code> 才结算这份认领。假如故障恰好发生在步骤打开之后、普通用户消息写入之前，日志里虽然还没有 <code>user/message</code>，A 却已经离开收件箱的恢复范围。要查清它是否还能退回，得先找步骤开始记录。</p>
         </div>
         <div class="cx-insight" data-reveal>
           <p>Inbox 的入队和删除都写成 <code>agent/inbox/spliced</code>，再由投影折叠。删除还可能表示暂时认领：<code>step/start</code> 提交才结算这批输入。若 pre-step 抛异常或在此前被停止，仍未结算的输入会回到 next-turn 队首；明确清空队列会丢弃它。崩溃后的写恢复也会找回中断回合留下的未结算输入，分叉则只继承父会话当时仍在队列中的输入。</p>
@@ -316,12 +317,12 @@
         </header>
         <div class="prose" data-reveal>
           <h3>屏幕上的片段能直接拼成下一次请求吗？</h3>
-          <p>最小循环里，messages 数组是下一次请求的输入，也是会话唯一的记录。界面直接渲染它，持久化直接存它，压缩直接改它。结果是每个消费者都在改同一份东西：界面里有、请求里没有的内容说不清来源；改写一条旧消息，审计就失去了依据；进程在“发出请求”和“收到结果”之间崩溃，数组里根本没有能说明这一刻的记录。</p>
+          <p>浏览器显示“已定位错……”时刷新，半句话不见了。你可以把模型输出想成有人边说边打字。屏幕为了让人尽早看到进度，来一点就画一点。会话要把一段答复作为后续工作的依据，却还需要知道这次尝试怎样结束。把屏幕上出现过的每一个字都当作最终回答，重试时就可能把两次尝试拼成一句。</p>
           <h3>把日志投影成这次请求的消息</h3>
-          <p>如果进程在流式输出的中间硬崩溃，页面看过的增量可能还没进入持久结算。记录成 <code>assistant/attempt</code> 的材料可供诊断，也要另外检查它在当前 Surface 中是否成为模型消息。比对的单位是一次尝试、对应的结算事件和下一次请求的输入。</p>
-          <p>dsh 给每个会话一本只追加的事件日志，事件带连续的序号。回合边界、用户消息、system 提示、助手消息、工具调用与结果、压缩记录、收件箱变化，都是日志里的一条。模型看到的历史不另存一份，而是从日志折叠出来：Surface 维护“当前哪些节点模型可见”，<code>deriveMessages()</code> 再把这些节点变成下一次请求的消息。边界事件、失败的尝试、审计记录都留在日志里，但不进入模型历史。</p>
+          <p>从 A 的某次失败开始看。页面可能已经显示了几个实时片段，诊断日志又记下这次尝试失败，后一次请求终于带回有效答案。工程师需要知道两次尝试都发生过，下一步模型则需要一份不会把失败片段当作完整承诺的历史。</p>
+          <p>dsh 给事件连续编号。把它们按序读进来，每读一条就依照类型更新当前视图，这种计算常叫<strong>折叠</strong>。遇到收件箱删除，就改变待处理队列。遇到可见的助手消息，就给 Surface 增加节点。遇到压缩检查点，就按记录换掉一段可见历史。最后由 <code>deriveMessages()</code> 把选中的节点转成模型需要的消息。一个事件可以改变内部状态，却完全不出现在模型对话里。</p>
           <p>流式输出也守着这条线。生成过程中，界面收到的是实时帧，它们不进日志。结算时只写一个事件：成功就是一条 <code>assistant/message</code>，里面嵌着产生它的完整紧凑流记录；失败的尝试写成 <code>assistant/attempt</code>，供诊断使用。取消时已经形成可投影正文，则可以结算为带 interrupted 标记的 <code>assistant/message</code>。进程如果在结算之前硬崩溃，已经送到界面的那些增量就不会留在日志里，它们本来也不算事实。</p>
-          <p><strong>刷新之后缺了哪一层</strong>　同一段文字可能只出现于实时帧，也可能已收进一次 <code>assistant/attempt</code>。再查它有没有形成 Surface 当前采用的消息。最后区分内存中的 <code>session/event</code> 和经过 <code>session/flush</code> 的持久化检查点。界面看见过、可恢复、模型可见是三项独立检查。</p>
+          <p>把“已定位错误”分别放进三种地方。只在实时帧里，进程崩溃就可能无从找回。进入 <code>assistant/attempt</code>，诊断时可能找得到，仍不应把它当成已交给模型的回答。若已经形成可见消息，还要再查持久化进度。内存里提交的 <code>session/event</code> 和完成 <code>session/flush</code> 的检查点，能抵抗的故障不同。</p>
         </div>
         <div class="cx-insight" data-reveal>
           <p>架构文档里有一句分量很重的话：“模型可见即已记录。”任何插件想让模型多看到一点东西，都必须先往日志里追加一个事件；想改一条现有消息的呈现，也得注册纯粹的消息投影，让所有读日志的人用同一个函数。代价是写插件更麻烦，回报是每一个模型请求都能从日志原样重建。崩溃恢复、分叉会话、导出文本记录、遥测，用的都是同一本日志的同一套折叠，不存在“界面看到一份、模型看到另一份、磁盘上又是一份”。</p>
@@ -334,7 +335,8 @@
         </div>
         <div class="prose" data-reveal id="prompt">
           <h3>一次请求，怎样从日志里长出来</h3>
-          <p>每个 Step 开始时，循环快照模型选择，收集具名提示片段、工具声明和运行时上下文。提示片段按 order 和名称排序，首次建立 system 基线；之后按来源比较已经入账的片段，新增片段或更新说明经 <code>system/message</code> 进入历史，撤下已经生效的片段也留一条退役通知。压缩后如果需要重建，首部用当前指令重建。运行时状态可通过追加 user 消息更新。模型配置和工具声明记在 <code>request/header</code>，窗口和路由等信息由 <code>request/context</code> 记录，再从 Surface 派生消息构造请求。</p>
+          <p>这一轮模型还要读到“只在远端测试”的规则。每个 Step 会先固定模型选择和工具声明，收集具名的提示片段。片段按 <code>order</code> 和名称排列，第一次形成系统指令基线。此后要比较<strong>每个来源已经写入过什么</strong>，新增或更新可以追加 <code>system/message</code>，撤下已生效来源也需要退役通知，否则旧规则仍留在历史里。</p>
+          <p>模型配置和工具声明可以从 <code>request/header</code> 追查，窗口和路由等变化则看 <code>request/context</code>。运行时状态还可借新的用户消息更新。发生压缩并需要重建指令时，会按当前来源重建首部。由此可见，配置里今天排在第一条的规则，未必就位于这一份已运行多步的请求开头。</p>
           <p>在一次长任务中挂载仓库规则时，先比较“本次排序结果”和“已送给模型的更新”。下面从两段已入账的基线开始。挂 repo-rules 和 audit-note，再挂同为 order 10 的 shell-rules，观察它在排序清单里的位置，以及真实会追加哪条指令。</p>
         </div>
         <div class="machine" id="dsh-prompt" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>系统提示装配与入账台</strong></span><span class="label-mono" data-status aria-live="polite">基线：两段已入账</span></div><div class="machine-body state-layout"><div><div class="state-counters"><div><span class="label-mono">SECTIONS</span><strong data-sections>2</strong></div><div><span class="label-mono">本次 system 更新</span><strong data-prefix>0 条</strong></div><div><span class="label-mono">CTX SNAPSHOT</span><strong data-snap>0</strong></div></div><div class="state-actions"><button class="cbtn" type="button" data-toggle="repo" aria-pressed="false">挂 repo-rules @order 10</button><button class="cbtn" type="button" data-toggle="shell" aria-pressed="false">挂 shell-rules @order 10</button><button class="cbtn" type="button" data-toggle="audit" aria-pressed="false">挂 audit-note @order 100</button><button class="cbtn" type="button" data-toggle="early" aria-pressed="false">挂 urgent-hint @order -1100</button><button class="cbtn" type="button" data-toggle="persona" aria-pressed="false">改写 persona 文案</button><button class="cbtn" type="button" data-toggle="ctx" aria-pressed="false">注入 runtime context</button><button class="cbtn" type="button" data-reset>重置</button></div><p class="stage-note">每次操作模拟下一次模型请求前的入账。此处演示常规增量路径；压缩后的首部重建与实际缓存命中需另查。</p></div><div class="stream-log elog" data-log aria-live="polite"></div></div></div>
@@ -357,11 +359,11 @@
         </header>
         <div class="prose" data-reveal>
           <h3>完成顺序会改变下一次请求</h3>
-          <p>最简单的并行是全部同时派发、谁先完成谁先写回。这样同一组调用在两次运行里会留下顺序不同的历史，模型下一步读到的上下文取决于网络和磁盘的快慢，出了问题很难复现。更糟的是，“能不能并行”常常靠默认值：没声明就当能并行，一条改文件的命令就可能和正在读那个文件的调用同时跑。拦截也常常只有一道，审批框点了“允许”，后面就再没人能说“不”。</p>
+          <p>为了修 A，模型一次提出三项操作。先读完整测试日志，再找出超时的那行，最后运行一条会重写测试文件的命令。前两项若已明确允许并发，可以同时读。第三项却可能改变前两项正在观察的内容。调度器既要限制<strong>哪些动作可以重叠</strong>，还得决定结果以什么顺序成为下一步的输入。</p>
           <h3>按同一条执行路径调度与结算</h3>
           <p>每个调用先写一条 <code>tool/call</code> 进日志，参数就此冻结：后面的策略可以拒绝它、改变它的执行方式，但日志里记着的就是模型提出的样子。然后它经过一串可以由插件挂接的“瀑布”钩子，每个监听器可以自己处理，也可以调用 <code>next()</code> 交给下一层。<code>tools/pre-execute</code> 给出放行、拒绝、取消或请求审批；审批放行之后，还要过一组注册的单调守卫；接着是包裹执行的 <code>tools/execute</code>，超时、重试、计量都挂在这里；工具体跑完，<code>tools/post-execute</code> 接受、拦下或替换模型可见的结果。中间任何一步抛错，都会被规范化成一个错误结果，最后只写一条 <code>tool/result</code>。</p>
-          <p>调度上，只有工具的并发分类器对这组参数明确返回 <code>true</code>，调用才进入并发池；分类器缺失、抛错、返回别的值，一律独占执行。独占调用是一道屏障：前面那组并发调用都结束它才开始，它结束了后面的才开始。默认并发上限是 10。无论谁先完成，结果都按模型提出调用的顺序提交。</p>
-          <p><strong>用三次调用画时间线</strong>　A、B 明确允许并发，各用 6 秒和 2 秒。B 先结束，按序提交仍需等 A。后面 C 要独占执行，不能因为 B 已空闲就越过 A。若 B 已获审批却没启动，还要查接下来的守卫判定。只看耗时条无法解释拒绝。</p>
+          <p>工具可以用一段分类逻辑，根据本次实际参数判断是否允许并行。只有明确返回 <code>true</code> 的调用才进入并发池，这个快照默认上限为 10。分类器缺失、报错或没有确认安全，就用独占执行。把独占调用想成一条界线，前面在跑的都结束才能越过，后面的也不能提前穿过来。至于结果，无论谁先做完，都按模型提出调用的顺序提交。</p>
+          <p>假设两次读取同时开始，各需 6 秒和 2 秒，独占命令再花 3 秒。第 2 秒已有一份读取结果，但它排在第二，写回还要等 4 秒。独占命令也得等到第 6 秒才能启动，整批至少到第 9 秒才完。把命令改为夹在两次读取之间，第二个读取就要等到第 9 秒才开始，结束时间推迟到第 11 秒。两种排法做的工作量一样，依赖关系却不同。</p>
         </div>
         <figure class="cx-figure" data-reveal>
           <svg viewBox="0 0 720 250" role="img" aria-labelledby="dsh-pipe-title">
@@ -418,7 +420,7 @@
         </div>
         <div class="prose" data-reveal>
           <p>按完成顺序写回时，历史的顺序跟着快慢走；按调用顺序提交时，B 跑完要等 A，历史只取决于模型说了什么。夹进独占的 Bash 之后，朴素的全并行会让它和正在读文件的 A 同时跑；dsh 让它等前一组结束，后面的 D 再等它结束。</p>
-          <p>取消也守着配对：中止时等待已启动的调用完成结算，尚未派发的调用补合成结果。工具声明由当前注册表决定，批调度和策略链由共享工具服务承担。PTC 注册表把底层工具做成 <code>run_code</code> 的 TypeScript 绑定，子调用仍走相同策略链，并可用开始与结算两类事件对照执行。</p>
+          <p>若 C 的补充变成取消，已启动的调用要等结算，尚未派出的调用也会补一条说明未执行的结果，避免下一次请求留下无从配对的调用。另有一种工具入口叫 PTC，允许模型提交程序来组合工具。只作为 TypeScript 绑定提供的能力，要在 <code>run_code</code> 中使用。子调用仍走共享策略链，排查时要分开找外层程序和内层派发的记录。</p>
         </div>
         <aside class="course-update" data-reveal><span>源码更新 · 工具注册表</span><h3>看得见 TypeScript 签名，仍要用正确入口。</h3><p>发行 base 默认启用 Native 注册表。切换到 PTC 根后，模型直接调用只作为绑定出现的 <code>read</code>，会在审批与守卫之前得到 <code>UNKNOWN_TOOL</code>。改走 <code>run_code</code> 内的绑定才进入子调用策略。同一步的绑定定义保持固定，运行中热换工具要等下一步。</p><p><strong>验证：</strong>对照下方的直接调用反例与绑定固定测试，核对故障发生在声明、策略或工具体哪一层。</p><a href="/#topic-tools">返回「工具系统」主题 ↗</a></aside>
         <div class="prose cx-cost" data-reveal>
@@ -439,13 +441,14 @@
         </header>
         <div class="prose" data-reveal>
           <h3>每个工具自己挑机器会怎样？</h3>
-          <p>工具直接调本机的文件 API 和子进程，执行位置就散落在每个工具里。换执行环境要改所有工具，漏掉一个，就有一个工具还在本机跑。安全上更危险：沙箱成了工具里的一个 if，后端不可用时最省事的写法就是跳过它，任务照样“成功”，你却不知道刚才那次写入根本没有边界。</p>
+          <p>C 要求只在远端运行。假设读取工具连到了开发机，测试命令却在笔记本上启动。模型看到的代码属于一台机器，报告里的失败来自另一台机器，检查两遍内容也找不到一致的原因。能把工具从一台机器搬到另一台，前提是把“我要读哪个文件”和“到哪里去读”拆开。</p>
           <h3>把接口定义、实现和使用分开</h3>
-          <p>dsh 把每项可替换的能力叫一个 seam，由三个角色组成：Service Definition 声明接口，Service Provider 实现它，Consumer 使用它，通常是面向模型的工具。文件工具只认 <code>ctx.fs</code>，Bash 经 shell 服务起进程，进程原语在 <code>ctx.subprocess</code>，限制命令用 <code>ctx.sandbox</code>。文件和进程的 Provider 共享同一个执行世界，所以把它们指向远端，Bash、PTY 和 LSP 就一起搬过去了，上层工具一行不改。POSIX SSH 组合由宿主连接预装的 helper，远程文件、进程与沙箱 Provider 共用连接。另一个入口是显式装配的实验性 SSH 执行主机，它通过执行守护进程提供执行与文件复制。安装远程守护进程之前会先验证目标主机身份。</p>
+          <p>在 dsh 里，一项可替换能力有三个参与者。接口（Service Definition）规定能发什么请求、会收到什么结果。提供方（Provider）决定怎样访问具体环境。使用方（Consumer）例如读文件工具，只按接口提出请求。代码里把这种可替换的接合处称为 seam。</p>
+          <p>文件请求经 <code>ctx.fs</code>，Bash 经 shell 服务创建进程，底层由 <code>ctx.subprocess</code> 提供进程操作，<code>ctx.sandbox</code> 负责受限执行。把文件和进程指向同一个远端环境，命令、交互终端 PTY 和语言服务 LSP 才能围绕同一份代码工作。POSIX SSH 组合复用到预装辅助程序的连接，另有显式装配的实验性 SSH 执行主机，安装其远程守护进程前会先核验主机身份。</p>
           <p><strong>“远端可读，本地找不到”怎么解释</strong>　先比对调用选中的主机、工作目录和文件版本。选择远端工具并不会把本地工作区复制过去。交换台里的 POSIX SSH 演示预装 helper 的服务组合；实验性 SSH 执行主机另有复制与握手接口。确认连接成功后，还要核对该主机提供哪些能力。</p>
         </div>
         <div class="machine" id="dsh-capabilities" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>执行世界交换台</strong></span><span class="label-mono" data-status>选择 Provider</span></div><div class="machine-body surface-layout"><div class="surface-choices"><button class="cbtn" type="button" data-key="local">Local</button><button class="cbtn" type="button" data-key="sandbox">Sandboxed Local</button><button class="cbtn" type="button" data-key="ssh">POSIX SSH</button></div><dl class="surface-detail" data-detail><div><dt>Provider</dt><dd>点一种执行世界，看接口背后换了什么</dd></div><div><dt>Consumers</dt><dd>FS、Bash、PTY、LSP 保持同一接口</dd></div></dl></div></div>
-        <div class="prose" data-reveal><p>三种 Provider 下，Consumers 那一栏几乎不变，差异被封在边界里。能力上的差别则要在派发前暴露：例如子代理 Provider 会声明自己是否支持结构化输出、深度限制、工具过滤和 persona，调用方派发前就检查，不支持的选项不会被悄悄丢掉。</p></div>
+        <div class="prose" data-reveal><p>切换提供方后，实验中 Consumers 一栏的使用者几乎不变。文件工具始终向同一个接口索取内容，实际去哪里读则由提供方决定。能力上的差别则要在派发前暴露：例如子代理 Provider 会声明自己是否支持结构化输出、深度限制、工具过滤和 persona，调用方派发前就检查，不支持的选项不会被悄悄丢掉。</p></div>
         <div class="prose" data-reveal id="safety">
           <h3>沙箱缺失就报错，审批只开一次例外</h3>
           <p>文件效果有三种模式：<code>read-only</code>、<code>workspace-write</code>、<code>danger-full-access</code>。workspace-write 的主写入边界跟着 Session 当前的工作目录走，进入 worktree 之后就以新目录为准，额外的可写目录另行配置。真正执行时由平台 runner 落实：Linux 依次探测 bwrap 和 Landlock，macOS 用 Seatbelt，Windows 用受限令牌加 ACL。平台上一个可用的 runner 都没有时，受限执行直接返回 <code>SANDBOX_UNAVAILABLE</code>，命令不会运行。</p>
@@ -456,7 +459,7 @@
         </div>
         <div class="prose" data-reveal><p>下面的实验台固定一个前提：文件工具挂着受限后端，没有额外可写目录。选“写工作区外 + workspace-write + 普通调用”看判定，再换成“显式重试 · 获批”，最后试“升级 · 无审批服务”，比较审计日志里有没有 asked / decided 这一对。</p></div>
         <div class="machine" id="dsh-safety" data-reveal><div class="machine-bar"><span class="title"><span class="led"></span><strong>文件边界 × 审批通道实验台</strong></span><span class="label-mono">independent signals</span></div><div class="machine-body sim-layout"><div><div class="sim-group" data-op><span class="label-mono">01 · 操作</span><div class="seg-row"><button class="cbtn" type="button" data-v="read">读取工作区</button><button class="cbtn" type="button" data-v="write">写工作区</button><button class="cbtn" type="button" data-v="outside">写工作区外</button></div></div><div class="sim-group" data-mode><span class="label-mono">02 · Sandbox mode</span><div class="seg-row"><button class="cbtn" type="button" data-v="ro">read-only</button><button class="cbtn" type="button" data-v="ww">workspace-write</button><button class="cbtn" type="button" data-v="dfa">danger-full-access</button></div></div><div class="sim-group" data-approval><span class="label-mono">03 · 调用方式</span><div class="seg-row"><button class="cbtn" type="button" data-v="ordinary">普通调用</button><button class="cbtn" type="button" data-v="approved">显式重试 · 获批</button><button class="cbtn" type="button" data-v="unavailable">升级 · 无审批答复端</button><button class="cbtn" type="button" data-v="no-service">升级 · 无审批服务</button><button class="cbtn" type="button" data-v="never">升级 · never</button></div></div></div><div><div class="verdict-badge" data-verdict="ask"><span data-verdict-label>等待选择</span></div><ol class="trace-list" data-trace aria-live="polite"><li>先选择操作、文件模式和调用方式。假设文件工具已挂载受限后端，无额外可写目录。实验只比较文件写入与审批。</li></ol></div></div></div>
-        <div class="prose" data-reveal><p>普通调用直接被当前策略拒绝，返回 FS_SANDBOX_DENIED。获批后只有这一次放行，trace 写明下一次仍沿用当前 Session 的策略。没有审批服务时，升级直接返回 SANDBOX_ESCALATION_UNAVAILABLE，asked / decided 一条都没有；“无审批答复端”则会留下这一对，结论是 unavailable；<code>never</code> 不弹提示，但仍记下拒绝。</p></div>
+        <div class="prose" data-reveal><p>把失败记录放回刚才的远端任务。普通调用越界，先查文件策略。显式升级且获批，只允许这一笔，后续写入仍按原策略判定。若连审批服务都不存在，升级会失败，也不会出现成对的询问与裁决记录。另一种情况是有审批服务却没有人能应答，这时能查到一对事件，结论为 <code>unavailable</code>。配置为 <code>never</code> 时不弹提示，也仍可能记下拒绝。界面都没有弹窗，后台停下来的位置却不同。</p></div>
         <div class="prose cx-cost" data-reveal>
           <h3>换一个后端还要补齐哪些接口？</h3>
           <p>三角色设计让能力替换很干净，代价是每加一项能力，都要把定义、提供方和消费方一起设计，单写一个工具不算 seam。fail-closed 也有兼容性成本：没有可用沙箱后端的机器上，受限执行跑不起来，只能修后端，或者显式换成 danger-full-access。远程执行世界还多了一层故障面，连接断开时，已经发出的副作用要标为待核查。早期的 E2B Provider 已经从源码移除，仓库里的决策记录写的正是独立控制流、背压和取消带来的维护成本。</p>
@@ -475,10 +478,11 @@
         </header>
         <div class="prose" data-reveal>
           <h3>摘要可能过时，也可能更长</h3>
-          <p>常见做法是超过阈值就把旧消息交给模型写摘要，回来直接替换。它默认了三件不一定成立的事：摘要一定比原文短，摘要生成期间会话没变，被换掉的那一段没有切断工具调用和结果的配对。任何一件不成立，替换上去的视图要么更长，要么基于过期的历史，要么让一个工具调用丢了它的结果。</p>
+          <p>为了给 B 写变更说明，助手要保留失败断言、修改理由和新结果。压缩器刚读完旧历史，新的测试恰好结束。若直接用旧摘要盖掉整个窗口，新结果也会被遮住。只检查字数变少还不够，需要知道摘要对应的是哪一段历史，替换后调用和结果还能否成对出现。</p>
           <h3>持锁检查旧历史和新投影</h3>
-          <p>dsh 先用更便宜的办法瘦身：spill 在新结果产生时把超大文本外置；挂着剪枝插件时，压力检查会先缩小旧的大工具结果，重新测量后再决定要不要请摘要模型。真走到摘要这一步，就按事务来做。选区保留近期的尾部，切点不能落在调用和结果之间。选好之后立刻记一条 <code>compaction/start</code>，这条持久记录就是会话的压缩锁。摘要回来后再验证两件事：会话没有变（自动压缩要求整个 Surface 不变，手动压缩检查所选区间），以及摘要确实比被它遮住的内容小。都通过，才依次记 <code>compaction/summary</code>、替换用的 <code>user/message</code> 和 <code>compaction/end</code>；替换引用原事件的序号，原事件一条都不删。</p>
-          <p>触发阈值也算得保守：取“窗口乘以阈值比例（默认 0.8）”和“窗口减去输出预算与安全余量”两者中较小的那个，给这一轮的回答留出空间。摘要请求自己也有单独的输出上限。</p>
+          <p>最便宜的处理发生在大输出刚产生时。<code>spill</code> 把过大的文本放到外部，只留较小的可见内容。启用了剪枝插件，还能先缩短以前的大结果，重新测量后再决定是否请求摘要。真要做摘要，先把近期消息留在尾部，切点避开调用和结果中间，再记录 <code>compaction/start</code>。这条记录承担压缩锁的作用，标出有一份压缩正在进行。</p>
+          <p>候选返回后，自动压缩核对整个 Surface，手动压缩核对所选区间，同时还要确认候选比被替换的内容短。通过后依次记录 <code>compaction/summary</code>、用于替换的 <code>user/message</code> 和 <code>compaction/end</code>。替换引用原事件序号，原始记录仍可用于核对。锁能标出谁在压缩，真正防止旧摘要误盖新内容还得靠提交时的比较。</p>
+          <p>触发时间也能用算例核对。设窗口容量为 10,000 个 token，按默认比例 0.8 算出 8,000。若回答和安全余量合计要留 2,500，输入最多只能占 7,500。两条限制取较小值，实际就用 7,500。只看“还有两成空间”会少留 500 个 token。生成摘要的请求本身也有输出上限。</p>
           <p><strong>摘要更短为什么还要放弃</strong>　假设准备以 2k 摘要替换 12k 材料。若摘要返回时被替换范围已改变，节省 10k 也不能证明摘要覆盖了当前内容。反过来，范围没变却生成 13k 摘要，同样不满足缩小条件。最后还要用原始事件核对遗漏的约束。</p>
         </div>
         <div class="prose" data-reveal><p>下面的投影台用一份样例日志和 120 tok 的固定摘要演示。选 700，一条条重放，第一次越过阈值就点“触发 compaction”，看验证能不能通过；再重放一条，再压缩一次。</p></div>
@@ -506,11 +510,11 @@
         </header>
         <div class="prose" data-reveal>
           <h3>进程消失以后，句柄还能找到谁？</h3>
-          <p>最直接的多代理实现，是在内存里起一个子循环，拿着它的句柄等结果。句柄跟进程同生共死：宿主一重启，子代理连同它做到一半的工作一起蒸发。父子之间的消息通常也是一次函数调用，发消息的一方要等对方处理完才返回，一个慢子代理就能把整棵树拖住。</p>
+          <p>测试已经修好，你把 B 交给一个专写说明的子代理。主程序重启后，它在列表里显示 <code>inactive</code>。如果你手里只有旧进程里一个能指向任务的对象，也就是运行句柄，原进程一消失，句柄便再也找不到那个对象。要跨重启继续协作，需要一份能在磁盘上重新查到的身份，以及它当时正在处理的工作。</p>
           <h3>按会话身份投递和恢复</h3>
           <p>在 dsh 里，可续联的子代理是一个有自己 Session 的 agent。它的身份、历史和收件箱都在持久层，驻留在内存里的实例可以丢。<code>send_message</code> 把消息投进目标的 Inbox：目标正在运行，就在它的下一个 Step 以 steer 的形式收到，也就是第 03 章那条队列；目标不活跃，就开始或恢复一个回合。目标已经从内存卸载时，运行时先读它的历史尝试冷恢复，能不能成，取决于 Session 是否持久化、身份是否持久，以及这个子代理的 Provider 是否支持续联。只有目标本身被恢复，创建它的那些上级可以继续离线。</p>
-          <p>每个操作的返回值只证明它自己那一步。<code>list_agents</code> 的 inactive 只表示此刻没有正在执行的 Turn，不代表完成、成功或失败。<code>send_message</code> 成功只返回入箱的 messageId，从不返回对方的回复；回复是对方另发的一条 send_message，任务是否完成要看目标自己的会话或者共享任务板。</p>
-          <p><strong>收件箱有消息，收件人却没在运行</strong>　发送者得到 messageId 时，只能证明消息已进入目标收件箱。按持久身份找回会话，查看是否已有后续回合消费这条消息。目标显示 inactive 只说明当前没有 Turn，既可能尚未处理，也可能处理完了。要再找实际答复。</p>
+          <p>先解释两个看似矛盾的返回值。<code>list_agents</code> 里的 <code>inactive</code> 只回答“现在有没有 Turn 正在推进”。而 <code>send_message</code> 给你的 <code>messageId</code> 是本次投递的编号，只回答“消息有没有入箱”。刚处理完和还没开始处理都可能没有活动回合，入箱成功也不会把对方写好的文稿塞进同一个返回值。</p>
+          <p>若担心重复写说明，用同一个成员身份顺着查。先在收件箱确认 B 是否仍在等待，再找随后有没有回合接手，最后核对成员发回的另一条消息、文稿版本或共享任务板。只有入箱编号时，直接另开一名作者可能产生两份互相覆盖的稿件。若子代理只支持一次性运行，旧句柄结算后已经释放，就要另找它输出的工件。</p>
         </div>
         <figure class="cx-figure" data-reveal>
           <svg viewBox="0 0 720 236" role="img" aria-labelledby="dsh-agent-title">
@@ -560,10 +564,11 @@
         </header>
         <div class="prose" data-reveal>
           <h3>三道检查点：什么时候必须落盘</h3>
-          <p>日志里有事件，不等于磁盘上有。发行 base 挂着一个独立的检查点策略插件，它不存数据，只决定什么时候必须 flush：模型流发起之前，请求先落盘；顶层工具体运行之前，<code>tool/call</code> 先落盘，嵌套调用沿用外层的检查点；每个下一步的 pre-step 边界，上一步的回答和按序提交的工具结果先落盘。检查点失败是 fail-closed 的：落盘没成功，模型适配器或工具体就不运行。存数据和定时机分成两个插件，又是第 02 章那套组合思路。</p>
+          <p>现在用断电检验前面的设计。一次内存提交可以立刻让界面更新，但程序突然退出时，缓冲区里的内容还可能来不及写到存储。发行版的检查点策略专门决定何时必须等一次 <code>flush</code>，也就是等负责保存数据的后端把此前事件写出。</p>
+          <p>第一次在发起模型流之前，先保存请求。第二次在顶层工具运行之前，先保存 <code>tool/call</code>，嵌套调用沿用外层检查点。第三次在准备下一步时，先保存上一步的回答和按序提交的工具结果。若必须通过的检查点失败，对应模型适配器或工具体就不能启动。否则磁盘上根本没有执行意图，外部文件却可能已经改了。</p>
           <h3>崩溃落在哪一刻，决定恢复补什么</h3>
-          <p>写恢复由 SessionData 层读取历史并补齐悬空的尾部，再交给 SessionStore 构造会话。只读观察会在内存里补齐同一段尾部。如果模型已经提出工具调用、执行器还没记下 <code>tool/call</code>，这个调用就是没开始，补一条 <code>TOOL_NOT_STARTED</code> 的结果。如果 <code>tool/call</code> 已经落盘、结果没有，工具体可能还没启动，也可能已经成功或失败，补的是 <code>TOOL_OUTCOME_UNKNOWN</code>。然后补上没闭合的 <code>step/end</code> 和标记为 interrupted 的 <code>turn/end</code>。已经保存的结果原样保留，恢复只补齐日志。</p>
-          <p><strong>区分两个断电位置</strong>　固定同一批工具请求。第一处在已记录请求、尚无相应调用记录时中断，检查恢复补出的 <code>TOOL_NOT_STARTED</code>。第二处在已有 <code>tool/call</code>、仍缺结果时中断，检查 <code>TOOL_OUTCOME_UNKNOWN</code>。第二种需要再查外部证据。还有一个反例：从旧序号分叉时，分支里的 TOOL_NOT_STARTED 只说明继承前缀没有调用记录，父分支可能已经在截点之后执行。</p>
+          <p>接手时，写恢复由 SessionData 读取历史并补齐没有闭合的尾部，SessionStore 再据此构造会话。只读观察则在内存里补齐。若模型已提出工具调用，执行器还没记 <code>tool/call</code>，恢复可补 <code>TOOL_NOT_STARTED</code>。若调用记录已在，结果却没有，既可能刚写完记录还没动手，也可能文件早就写完，回执没来得及存下。这里补 <code>TOOL_OUTCOME_UNKNOWN</code>，再闭合 <code>step/end</code> 和标为 interrupted 的 <code>turn/end</code>。已有的结果原样保留。</p>
+          <p>把断点放在写测试文件之前，能确定未启动，就可以重新评估这项工作。把断点挪到写入后、回执落盘前，日志里只够判断“未知”，先读文件差异，再决定补记录还是补动作。还有一个边界，若你从旧序号分叉，分支里只有那一截前缀。即使分支看起来“未启动”，父会话也可能在分叉点之后完成了写入。</p>
         </div>
         <figure class="cx-figure" data-reveal>
           <svg viewBox="0 0 720 250" role="img" aria-labelledby="dsh-crash-title">
@@ -619,7 +624,7 @@
           <figcaption>八个问题，八个各自的事实源。模型和插件都可以出错，但错误不会悄悄变成系统状态。</figcaption>
         </figure>
         <div class="prose" data-reveal>
-          <p>这让模型和插件都可以出错，而系统仍说得清自己做过什么：模型以为做完了，循环还要再看一眼收件箱；界面上的半截回答丢了，日志里本来就没有它；工具跑得有快有慢，提交顺序不乱；沙箱后端没装，命令就不跑；进程崩了，日志尾部告诉你哪些调用该先核对。任何部件都能换，因为事实不在部件里，在日志里。</p>
+          <p>现在再看最初只剩 B 的列表。若 A 还停在未结算认领，恢复原会话可以找回它。若已有 <code>step/start</code>，就继续核对该步和工具结果，不要拿队列空缺当作重发依据。确认测试已通过后，B 的作者才有依据写“修复已完成”。一份能交接的说明应当把失败用例、实际修改、复测结果连起来，缺哪一项就写清还要查什么。</p>
           <p>输入被取走以后，另一个执行者能接手吗？换到<a href="/dify#df-resume">Dify 的两进程实验</a>，把取走消息改成读取暂停点，再找一次真正改变归属的时刻。</p>
         </div>
         <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/packages/session/session-checkpoint-policy/README.md#L46-L52">三道检查点与 fail-closed</a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/packages/bundle/base/cordis.patch.yml#L450-L453">base 挂载检查点策略</a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/packages/core/session/src/repair.ts#L15-L40">两种悬空调用与给模型的话</a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/packages/core/session/src/repair.ts#L200-L211">补齐中断的回合</a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/packages/core/agent-loop/src/index.ts#L575-L590">恢复时追加补齐事件</a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/packages/llm/llm-retry/README.md#L46-L55">默认重试策略</a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/packages/llm/llm-retry/tests/invalid-tool-arguments.spec.ts">请求级非法工具参数重试测试</a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/packages/llm/llm-retry/src/index.ts#L180-L189">先登记再等待</a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/packages/session/session-data-persisted/src/index.ts#L74-L117">写恢复与只读观察的区别</a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/packages/llm/llm-retry/src/index.ts#L160-L189">重试事件的真实写入与等待顺序</a></p></details>

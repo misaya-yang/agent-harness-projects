@@ -12,7 +12,7 @@
 .primer nav a:hover { color: var(--ink); }
 .primer nav a[aria-current] { color: var(--accent); border-color: currentColor; }
 .primer nav a.passed::after { content: " ✓"; color: var(--green); }
-.primer-step { scroll-margin-top: 360px; padding-top: 28px; color: var(--body); font-size: 1.065rem; line-height: 1.85; }
+.primer-step { scroll-margin-top: 44px; padding-top: 28px; color: var(--body); font-size: 1.065rem; line-height: 1.85; }
 .primer-step h2, .primer-step h3 { color: var(--ink); font: 650 clamp(1.27rem, 3vw, 1.6rem)/1.45 var(--font-serif); outline: none; }
 .primer-step h3 { margin-top: 24px; font-size: 1.22rem; }
 .primer-step > p, .primer-proof p { margin-block: 12px; }
@@ -97,3 +97,7 @@
   .primer .study-actions { gap: 8px 18px; }
   .primer [data-reset-example] { margin-left: 0; }
 }
+
+.primer nav {position:sticky; z-index:4; top:var(--reader-header-height, 64px);background:var(--ground);overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+.primer .cosmos-cta[href^="#"]{background:none;color:var(--accent);padding:2px 0;border:none;box-shadow:none}
+@media(max-width:760px){.primer nav{top:56px}}

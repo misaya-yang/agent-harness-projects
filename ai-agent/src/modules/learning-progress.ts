@@ -127,7 +127,7 @@ function updateProgressUI(courseId: string): void {
   const state = readState();
   const progress = state.courses[courseId] ?? emptyCourse();
   const stats = getCourseProgress(courseId);
-  const unit = courseId === "codex" ? "章" : "课";
+  const unit = "章";
   const completed = new Set(progress.completedChapters);
 
   document.querySelectorAll<HTMLAnchorElement>("#reader-map .reader-phase-list a").forEach((link) => {
@@ -172,15 +172,11 @@ function updateProgressUI(courseId: string): void {
     summary.innerHTML = `<div class="rail-progress-bar"><div class="rail-progress-fill" style="width:${stats.percent}%"></div></div><span class="rail-progress-text">${stats.completedCount}/${stats.totalCount} ${unit} · ${stats.percent}%</span>`;
   }
 
-  const activeId = document.querySelector<HTMLElement>(".reader-view.is-active")?.id ?? "";
-  const completeButton = document.querySelector<HTMLButtonElement>("[data-reader-complete]");
-  if (completeButton) {
-    const done = completed.has(activeId);
-    completeButton.disabled = !activeId || activeId === "top";
-    completeButton.setAttribute("aria-pressed", String(done));
-    completeButton.classList.toggle("primary", done);
-    const text = completeButton.querySelector(".btn-text");
-    if (text) text.textContent = done ? "已学完" : "完成这一节";
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-reader-complete]")) {
+    const done = completed.has(button.dataset.readerComplete ?? "");
+    button.setAttribute("aria-pressed", String(done));
+    const label = button.querySelector(".btn-text");
+    if (label) label.textContent = done ? "已学完" : "标记学完";
   }
 }
 

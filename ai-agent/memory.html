@@ -25,7 +25,7 @@
         <div data-reveal>
           <p class="eyebrow label-mono">TOPIC / CONTINUITY · WRITE · RECALL · FORGET</p>
           <h1>记忆管理：<span class="alt">信息怎样跨回合、跨会话地写入、召回与遗忘</span></h1>
-          <p class="sub">你让助手忘记一个旧习惯。第二天，<a href="#mm-delete">月湖明信片右下角的三颗星</a>又回来了。它从哪里找回了已经删除的偏好？我们顺着一条记忆走一遍，看看它什么时候写入，谁能读到，改口之后又该更新哪些地方。</p>
+          <p class="sub">一家三口从月湖回来，想把星空照片印成明信片。助手能不能记得孩子的饮食限制、把成品寄到刚搬的新家，又替爸爸保守一个小秘密？更难的一问是，明明答应忘掉旧偏好，<a href="#mm-delete">右下角的三颗星</a>为什么又回来了？</p>
           <ul class="hero-outcomes" aria-label="学完本专题你将能够">
             <li>区分上下文、日志和长期记忆，把一条信息归到语义、情景或程序性记忆</li>
             <li>设计写入策略，估算存原文与抽取事实在三个月后的规模差别</li>
@@ -56,29 +56,30 @@
     <div class="maxim-board" data-reveal>
         <div class="maxim-board-head"><span class="label-mono">九条心法</span><p>每章一句，先通读一遍。读到那一章时，它会在标题上方再出现一次，正文负责证明它。面试被问到这一块，可以先说这一句，再讲那一章的例子。</p></div>
         <ol class="maxim-list">
-          <li><a href="#taxonomy"><span class="maxim-no">01</span><span class="maxim-text">记忆不是存档</span></a></li>
+          <li><a href="#taxonomy"><span class="maxim-no">01</span><span class="maxim-text">先找到对的人，再取回适用的记录</span></a></li>
           <li><a href="#write"><span class="maxim-no">02</span><span class="maxim-text">写入前核对用途、来源和保留范围</span></a></li>
           <li><a href="#representation"><span class="maxim-no">03</span><span class="maxim-text">按数据形状选存储</span></a></li>
           <li><a href="#retrieval"><span class="maxim-no">04</span><span class="maxim-text">先过滤，再排序</span></a></li>
-          <li><a href="#update"><span class="maxim-no">05</span><span class="maxim-text">作废记时间，不覆盖</span></a></li>
-          <li><a href="#forgetting"><span class="maxim-no">06</span><span class="maxim-text">遗忘是功能，不是缺陷</span></a></li>
-          <li><a href="#procedural"><span class="maxim-no">07</span><span class="maxim-text">反复出现的经验，才升级成 Skill</span></a></li>
-          <li><a href="#governance"><span class="maxim-no">08</span><span class="maxim-text">召回的是数据，不是指令</span></a></li>
-          <li><a href="#practice"><span class="maxim-no">09</span><span class="maxim-text">写什么、怎么存、怎么取、何时忘、谁能看</span></a></li>
+          <li><a href="#update"><span class="maxim-no">05</span><span class="maxim-text">生效时间和录入时间分别回答两种问题</span></a></li>
+          <li><a href="#forgetting"><span class="maxim-no">06</span><span class="maxim-text">删除偏好时还要检查摘要和回写</span></a></li>
+          <li><a href="#procedural"><span class="maxim-no">07</span><span class="maxim-text">把可复用的步骤和个人信息分开存</span></a></li>
+          <li><a href="#governance"><span class="maxim-no">08</span><span class="maxim-text">摘要也要遵守原记录的可见范围</span></a></li>
+          <li><a href="#practice"><span class="maxim-no">09</span><span class="maxim-text">用一次搬家和一份生日礼物验收家庭助手</span></a></li>
         </ol>
       </div>
     </section>
 
     <section class="chapter shell" id="taxonomy" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 01 · MEMORY TAXONOMY</span><p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">记忆不是存档</span></p><h2>用户说过三次“我对花生过敏”，Agent 第四次还是推荐了花生酱。</h2><p class="lede">三次对话都完整地存在数据库里，一个字都没丢。可第四次会话开始时，Agent 的上下文是空的，那三段记录没有一段被放进来。聊天记录明明都存着，为什么 Agent 还是“不记得”？这条信息应该存成哪一种记忆？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 01 · MEMORY TAXONOMY</span><p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">先找到对的人，再取回适用的记录</span></p><h2>用户说过三次“我对花生过敏”，Agent 第四次还是推荐了花生酱。</h2><p class="lede">出发去月湖前，孩子已经告诉家庭助手三次“我对花生过敏”。第四次打开对话，只问“带什么零食”，推荐里却有花生酱。你去翻记录，三句话明明都在。助手这次到底看到了哪几句？</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
-            <h3>上下文、日志和记忆是三样东西</h3>
-            <p><strong>上下文</strong>是这一次请求里模型看到的 token。<strong>日志</strong>是系统实际记下的事件，可用来审计和重放。未落盘的工具结果可能缺席。<strong>长期记忆</strong>（long-term memory）是从经历里挑出来、整理过、会在以后的会话里被取回的那一小部分。例如 Claude Code 新开会话时可以读取项目指令，开启自动记忆后还能加载此前整理的笔记。日志存得再全，没有一个机制在正确的时候把它取出来，模型就看不到。</p>
+            <h3>能翻到的记录，这次回答用得上吗？</h3>
+            <p>先把最近一次交给模型的材料单独打印出来。第一行是“带什么零食”，第二行是候选商品名。纸上到此为止。即使数据库里有三条旧消息，模型也没从这份输入里得到有关孩子的限制。当前能看的这份材料叫<strong>上下文</strong>，系统过去记下来的事件叫<strong>日志</strong>。</p>
+            <p>若已获准跨会话保存，应用可以单独记下孩子报告的限制。下次帮这个孩子选食物时，先取回仍适用的记录，再把它和候选商品一起交给模型。从外部找回与当前任务有关的记录，叫<strong>召回</strong>。这次记录才真正发挥了长期记忆的作用。</p>
             <h3>三类长期记忆</h3>
             <p>CoALA 框架借用认知科学的分法，把语言 Agent 的记忆分成<strong>工作记忆</strong>（working memory，当前决策要用的信息）和三类长期记忆。LangChain 的记忆文档沿用了这种分法：</p>
-            <p><strong>语义记忆</strong>（semantic）：事实和概念，比如关于用户的事实。<strong>情景记忆</strong>（episodic）：过去的经历和动作，常被当作少样本示例使用。<strong>程序性记忆</strong>（procedural）：规则和做法，Agent 的系统提示就是一种，可以通过反思来改进。</p>
-            <p>LangChain 还区分了作用范围：<strong>短期记忆</strong>限于一个会话线程，靠检查点保存；<strong>长期记忆</strong>跨线程共享，存在按命名空间组织的存储里。</p>
+            <p>“孩子报告过花生过敏”属于要核对的事实，叫<strong>语义记忆</strong>。“上次在月湖买了米饼”记下的是一次经历，叫<strong>情景记忆</strong>。“推荐前先查这位家庭成员的饮食限制”说明下一次怎么做，叫<strong>程序性记忆</strong>。三句话可能来自同一场对话，却不能互相代替。</p>
+            <p>再换一个角度看这三句话要管多久。今天在比较的五款零食，留在本次对话就够了。即使关掉应用，服务也可以保存一个进度快照，下次打开同一段对话时继续。换成一段新对话还要沿用的事实，需要能跨会话找到。存储时按人和用途划出的区域常叫<strong>命名空间</strong>，例如“孩子的饮食”和“全家的行程”。</p>
             <h3>像操作系统那样分层</h3>
             <p>MemGPT 提出的“虚拟上下文管理”借用了操作系统的分层内存：上下文窗口是小而快的一层，外部存储是大而慢的一层，系统在两层之间搬运数据，让模型能用到远超窗口的信息。后面几章讲的写入、召回和遗忘，都是在决定什么时候搬、搬什么。</p>
             <p><strong>同一段对话，三种用途</strong>　“上周那次订餐没有出问题”是一段经历，“用户明确说对花生过敏”是需要核对的个人信息，“配料不明时先询问”是一条处理规则。经历可以帮助回想餐厅，不能拿来推翻过敏约束。先分清用途，才能决定下一单必须读什么。</p>
@@ -104,7 +105,7 @@
         </div>
         <p class="topic-note predict"><strong>先猜：</strong>六条信息，先在心里给每一条归类，再点开看它该放在哪里。</p>
         <div class="machine" id="mm-classify" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>记忆归类</strong></span><span class="label-mono" data-status>选择一条信息</span></div><div class="machine-body atlas-layout"><div class="atlas-choices"><button class="layer-row" type="button" data-key="allergy" aria-pressed="false">“我对花生过敏。”</button><button class="layer-row" type="button" data-key="trip" aria-pressed="false">“上周订的 A 餐厅太咸。”</button><button class="layer-row" type="button" data-key="commit" aria-pressed="false">“提交信息都用英文写。”</button><button class="layer-row" type="button" data-key="step" aria-pressed="false">“当前做到第 3 步。”</button><button class="layer-row" type="button" data-key="retry" aria-pressed="false">“429 时按 retry-after 等。”</button><button class="layer-row" type="button" data-key="kv" aria-pressed="false">上次请求的 KV 缓存</button></div><div class="atlas-detail" data-detail><span class="label-mono">WHERE IT GOES</span><h3>点一条信息</h3><p>看它属于哪一类记忆，应该存在哪里、什么时候进入上下文。</p></div></div></div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>把所有历史对话都存进向量库，Agent 就有记忆了吗？</strong></p><p>只有了存档。原始对话里大部分是寒暄和中间步骤，检索时噪声很大；同一件事的新旧说法会同时被搜出来，没人判断该信哪条；也没有作用域，谁的对话都可能被别人搜到。记忆系统要在存档之上回答四个问题：存什么、存成哪一类、什么时候召回、什么时候作废。</p><p>把旧对话临时移出当前窗口，明天换个全新的会话问晚餐。若只有问“我上周说过什么”才能想起这条约束，普通推荐时却用不上，就该检查订餐流程从哪里主动取回它。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>把所有历史对话都存进向量库，Agent 就有记忆了吗？</strong></p><p>只把文字送进一个能按意思搜索的库（向量库），还没有规定什么时候查、该查谁、过期内容怎么处理。让孩子分别问“我说过什么”和“路上带什么”。第一题能背出原话，第二题却没取回约束，就应该改推荐时触发查询的条件。</p><p>明信片也会遇到同样的问题。爸爸说“这一张右下角放三颗星”。如果下次每一张都自动加上，他大概会问，谁说了“以后”这两个字？</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/openclaw#memory">OpenClaw · 四种被叫作“记忆”的机制</a><a href="/codex#extensions">Codex · 五套记忆</a><a href="/context#anatomy">上下文专题 · 请求解剖</a><a href="https://misaya-academy.netlify.app/lessons/8-4.html">算法站 8-4 · 上下文与记忆</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 记忆分层</summary><ul>
           <li><a href="https://arxiv.org/abs/2309.02427">Sumers et al., 2023 · Cognitive Architectures for Language Agents（CoALA）</a></li>
@@ -115,16 +116,18 @@
     </section>
 
     <section class="chapter band-deep" id="write" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 02 · WRITE POLICY</span><p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">写入前核对用途、来源和保留范围</span></p><h2>Agent 每一轮都往记忆里存，三个月后存了 3.9 万条，大部分是“好的，收到”。</h2><p class="lede">“这次用英文”和“以后默认用英文”差两个字，生效范围却完全不同。记忆写入器先判断事实、来源、作用域、有效期，再决定是否提交。能从业务系统即时查询的事实，可以只留来源指针。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 02 · WRITE POLICY</span><p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">写入前核对用途、来源和保留范围</span></p><h2>照片印出来一样，助手该存下哪一句？</h2><p class="lede">把“这一张放三颗星”和“以后寄给朋友的明信片都放三颗星”并排看。做今天这张照片，两种要求效果相同。哪一句给了助手下次继续加角标的依据？</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
-            <h3>写什么</h3>
+            <h3>先把一句话里能改变未来的部分圈出来</h3>
+            <p>第一句只约束当前这张照片，完成后就不用再取回。第二句同时交代了对象、用途和时间范围。若用户希望助手以后记住，候选记录可以写作“爸爸寄给朋友的明信片，默认右下角加三颗星”。去掉“爸爸”可能影响全家，去掉“寄给朋友”就可能把它印到其他用途的照片上。</p>
             <p>值得写进长期记忆的信息，通常满足三点：以后还用得上；从别处推不出来；足够稳定，或者带着明确的有效期。Claude Code 对自动记忆的定位就是：用户的偏好、用户给过的纠正，以及无法从代码推出来的项目背景。能从代码、文档、数据库直接查到的东西，不必再存一份会过时的副本。</p>
             <h3>怎么写：先抽取，再更新</h3>
             <p>把抽取结果暂存为候选。像“助手说已开票”只能记作助手的说法，取得开票系统回执才可以把业务状态标为已开具。候选还应带原文出处，后台重跑时复用同一个消息 ID，从而避免把一次陈述当成多次独立证据。</p>
+            <p>下方用 token 估算文字量。它是模型处理文本的小单元，和字数没有固定换算关系。若每轮平均提炼 0.25 条有用记录，意思是 4 轮大约得到 1 条。原文、提炼后的记录和调用提炼程序的次数，要分开算。</p>
             <p>Mem0 的流程分两段。抽取阶段，以最新一轮对话为主，参考一段异步刷新的会话摘要和最近 m 条消息（实验里 m = 10），让模型提取候选事实。更新阶段，把每条候选事实和已有记忆比较，决定新增、补充、作废还是忽略（第 5 章）。存进去的是一句句事实，而不是原始对话。</p>
             <h3>什么时候写：热路径还是后台</h3>
-            <p>LangChain 文档对比了两种时机。<strong>热路径</strong>（hot path）：在回答过程中就写，新记忆立刻可用，也能告诉用户“已记住”；代价是增加延迟和复杂度，Agent 要一边干活一边管记忆。<strong>后台</strong>（background）：用异步任务写，不拖慢主流程，记忆逻辑也和应用逻辑分开；代价是要决定多久写一次，写得不及时，其他会话就拿不到最新的信息。</p>
+            <p>你点下“记住”后立刻去另一台设备做下一张。若第一台设备等写入成功才答复，第二台在读取同一份已更新的记录时能取到新偏好。用户得等这一步完成，叫在<strong>热路径</strong>写入。若先答复、等本次对话结束后再整理，这叫<strong>后台</strong>写入。在整理完成前，另一台设备仍可能读到旧值。</p>
             <h3>显式与隐式</h3>
             <p>“记住今晚不开车”很明确，范围也只到今晚。到了明天，默认出行方式仍未确定。要是助手从一次拒绝川菜推断“用户不吃辣”，还得先问一句，那天是不是恰好有人嗓子不舒服？</p>
             <p><strong>别让摘要替用户表态</strong>　邮件里有人要求“以后账单都寄到这里”，用户只说“帮我读邮件”。抽取器可以记下邮件提出了变更请求，不可据此更新用户默认地址。下方草图中的来源 ID 必须能指回原消息，显式声明和敏感字段都由宿主再次核验。</p>
@@ -185,7 +188,7 @@
           </div>
         </div>
         <p class="topic-note">计算假设：原文每轮约 300 token，抽取后的事实每条约 40 token；热路径与后台的抽取率和去重率相同，差别只在调用次数与可用时间。</p>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>用户说“记住我下周三要交季度报告”，应该写进长期记忆吗？</strong></p><p>可以写，但必须带有效期，或者干脆交给提醒、待办这类系统。它是一条有时限的情景信息，过了下周三就没用了；如果当作永久事实存下来，一个月后 Agent 还会提醒用户“别忘了交报告”。抽取时把相对日期换成具体日期，并填上失效时间。</p><p>“今晚不开车”和“以后出行优先公交”，在今天能排出相同的观星路线。到明天再问一次才看得出区别。前一句的时效已经过了，后一句仍可作为默认偏好，用户随时可以改口。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>用户说“记住我下周三要交季度报告”，应该写进长期记忆吗？</strong></p><p>可以写，但必须带有效期，或者干脆交给提醒、待办这类系统。它是一条有时限的情景信息，过了下周三就没用了；如果当作永久事实存下来，一个月后 Agent 还会提醒用户“别忘了交报告”。抽取时把相对日期换成具体日期，并填上失效时间。</p><p>第二天爸爸又说“明信片改寄新家”。现在要改的是收件地址，角标和孩子的饮食限制都没变。若更新程序每次把整份家庭档案从头抄一遍，它漏抄一句会发生什么？</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/hermes#learning">Hermes · “记住”不能阻塞当前回答</a><a href="/codex#extensions">Codex · 说“记住”时写进了哪里</a><a href="/grok#context">Grok · Memory V2 的捕获与整理</a><a href="https://misaya-academy.netlify.app/lessons/8-4.html">算法站 8-4 · 上下文与记忆</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 写入时机</summary><ul>
           <li><a href="https://arxiv.org/abs/2504.19413">Chhikara et al., 2025 · Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory</a></li>
@@ -196,13 +199,15 @@
     </div></section>
 
     <section class="chapter shell" id="representation" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · REPRESENTATION</span><p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">按数据形状选存储</span></p><h2>用户档案改了 200 次之后，模型在更新住址时顺手删掉了过敏信息。</h2><p class="lede">档案是一份 Markdown，每次会话结束后让模型“根据新对话更新档案”，再整份写回去。前 199 次都没出事。第 200 次，模型改完住址，输出的新档案里少了“过敏”那一节。住址、过敏、订单记录、“上次吃了什么”，各自适合用哪种形态存？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · REPRESENTATION</span><p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">按数据形状选存储</span></p><h2>用户档案改了 200 次之后，模型在更新住址时顺手删掉了过敏信息。</h2><p class="lede">旧档案里有三行，分别记着地址、角标和饮食限制。助手换了地址，保留了角标，却没抄最后一行。更新程序把新档案整份存了回去，系统从此查不到那条限制。问题出在写入时怎样解释“没提到”。</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
-            <h3>档案与集合</h3>
-            <p>LangChain 文档把语义记忆的存法分成两种。<strong>档案</strong>（profile）是一份持续更新的文档，信息集中，读的时候一次给全；缺点是档案越大，每次更新越容易出错。<strong>集合</strong>（collection）是很多条范围很窄的记录，随时间不断追加；每条容易生成，丢失的信息少，召回率通常更高；缺点是更新和删除更难，检索更复杂，几条记录之间也可能不一致。</p>
-            <h3>带时间的图谱</h3>
-            <p>当问题涉及关系和时间（“他以前住哪”“这个项目谁在负责”），图谱更合适。Zep 的核心是 Graphiti，一个具有时间意识的知识图谱引擎，把对话数据和结构化业务数据合在一起，并保留历史关系。论文报告它在 DMR 基准上得到 94.8%（MemGPT 为 93.4%），在 LongMemEval 上准确率最多提升 18.5%，响应延迟降低 90%。Mem0 的图版本在检测到冲突时，把过时的关系标记为失效，而不是物理删除，以便做时间推理。</p>
+            <h3>只改地址，为什么还得重新写饮食限制？</h3>
+            <p>把家庭信息放在一份长期维护的文档里，叫<strong>档案</strong>。读一次就能拿全。问题在写入。如果约定这次交回的是完整新版，那么缺一行就表示删一行。把约定改成“只列出发生变化的字段”，程序就只更新地址，其他两行原样保留。这种局部修改叫<strong>补丁</strong>。</p>
+            <p>另一种做法是把“爸爸寄明信片的偏好”“孩子的饮食限制”分别存成小记录，构成一个<strong>集合</strong>。新增一句话不用重抄其余内容，代价是搬家时要额外找到旧地址，告诉系统哪一条已经不再适用。</p>
+            <h3>哪一段时间，谁住在哪里？</h3>
+            <p>在纸上写“爸爸”“旧家”“新家”，把人和地址用写着“居住”的线连起来，每条线再标起止日期。把对象画成点、关系画成线，这就是<strong>图</strong>。如果还要回答“寄去年的那张明信片时住哪”，就沿着当时有效的线去找。</p>
+            <p>Zep 论文中的 Graphiti 用带时间的关系保存这些变化。Mem0 的图版本也会把过时的关系标成失效。若任务只需要一项现行地址，一份按字段更新的档案就够用。选择结构前，先说出自己想回答的第二个问题。</p>
             <h3>文件与数据库</h3>
             <p>文件便于逐行核对。Claude API 的记忆工具把 <code>/memories</code> 里的读写请求交给客户端执行。另一个例子是 Claude Code，开启自动记忆后，会话启动时只读 MEMORY.md 开头的 200 行或 25KB，以先到的上限为准。A-MEM 则借鉴卡片盒笔记法，让每条记忆带上关键词和到其他记忆的链接。至于订单号、会员等级这类有明确字段的数据，放普通数据库最可靠，不要改写成自然语言再塞进向量库。</p>
             <p><strong>两次写入怎么互相覆盖</strong>　甲乙都读到第 7 版。甲改地址得到第 8 版，乙仍按第 7 版补时区。让服务器只在版本匹配时接受整卡写入，乙就会收到冲突。重读第 8 版再补时区，核对新地址和过敏字段都保留，才算通过。</p>
@@ -232,7 +237,7 @@
         </figure>
         <p class="topic-note predict"><strong>先猜：</strong>“上次吃了什么”放进用户档案，会出什么问题？点开五种形态，对照它们各自的短板。</p>
         <div class="machine" id="mm-repr" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>存储形态</strong></span><span class="label-mono" data-status>选择一种形态</span></div><div class="machine-body atlas-layout"><div class="atlas-choices"><button class="layer-row" type="button" data-key="profile" aria-pressed="false">用户档案</button><button class="layer-row" type="button" data-key="collection" aria-pressed="false">记忆集合 + 向量检索</button><button class="layer-row" type="button" data-key="graph" aria-pressed="false">带时间的知识图谱</button><button class="layer-row" type="button" data-key="files" aria-pressed="false">文件与目录</button><button class="layer-row" type="button" data-key="kv" aria-pressed="false">键值与结构化表</button></div><div class="atlas-detail" data-detail><span class="label-mono">TRADE-OFF</span><h3>点一种形态</h3><p>看它擅长什么、哪里容易出错，以及适合存哪类信息。</p></div></div></div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>档案丢字段是因为模型不够强，换个更强的模型就好了？</strong></p><p>换模型只能降低出错的概率，不能消除它。问题出在结构上：每次更新都让模型重新生成整份档案。改成字段级补丁、给关键字段加保护、保留版本，出错时既能拦下也能回滚；字段越来越多时，把零散的事实拆到集合里。</p><p>给更新接口传一份只有时区的补丁。旧地址和过敏字段应保持原样。再显式要求清除地址，结果才应该少一个字段。先约定“没传”和“要删”分别怎样表示，模型才有办法按你的意思更新。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>档案丢字段是因为模型不够强，换个更强的模型就好了？</strong></p><p>换模型只能降低出错的概率，不能消除它。问题出在结构上：每次更新都让模型重新生成整份档案。改成字段级补丁、给关键字段加保护、保留版本，出错时既能拦下也能回滚；字段越来越多时，把零散的事实拆到集合里。</p><p>让收件地址分别以档案和记录集合的形式存一次。档案里可能只剩“新家”，集合里却能搜到两处地址。问一句“寄到我家”，哪条才会排在前面？</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/rag#embedding">RAG 专题 · 向量与索引</a><a href="/rag#chunking">RAG 专题 · 切块</a><a href="/codex#extensions">Codex · 记忆管理</a><a href="https://misaya-academy.netlify.app/lessons/8-1.html">算法站 8-1 · Embedding</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 存储形态</summary><ul>
           <li><a href="https://docs.langchain.com/oss/python/concepts/memory">LangChain 文档 · Memory overview：profile 与 collection</a></li>
@@ -245,15 +250,17 @@
     </section>
 
     <section class="chapter band-edge" id="retrieval" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · RECALL SCORING</span><p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">先过滤，再排序</span></p><h2>用户上周搬了家，Agent 还是把快递寄到了旧地址。</h2><p class="lede">“当前住址”需要的是仍生效的字段，语义上最接近的地址恰好可能已经作废。先按用户、地址用途和有效期过滤。若既有家庭地址又有工作地址，且用户没说寄哪一处，再安排确认。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · RECALL SCORING</span><p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">先过滤，再排序</span></p><h2>用户上周搬了家，Agent 还是把快递寄到了旧地址。</h2><p class="lede">成品印好了。爸爸说“寄到我家”。旧记录写着“住址”，新记录写着“已搬家”。光比文字意思，旧记录居然赢了。先故意让两个地址同场打分，弄明白它怎么赢的，再决定业务上该让谁参赛。</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
-            <h3>三项打分</h3>
-            <p>Generative Agents 论文的召回函数由三项组成。<strong>时近</strong>（recency）：按距离上次被召回的游戏内小时数做指数衰减，衰减系数 0.995。<strong>重要性</strong>（importance）：写入时让模型打 1 到 10 分，论文发现直接让模型输出一个整数就很有效。<strong>相关度</strong>（relevance）：记忆向量和查询向量的余弦相似度。三项各自用最小—最大缩放归一到 [0, 1]，再加权求和，三个权重都取 1。</p>
-            <p>注意时近算的是“距上次被召回”的时间，所以被用到的记忆会重新变“新”，常用的信息不容易沉下去。</p>
+            <h3>0.82 为什么能赢过 0.74？</h3>
+            <p>把一句话变成一串数，这串数叫<strong>向量</strong>。让表达相近意思的向量指向相近方向，就可以用夹角衡量相关程度。夹角越小，夹角的余弦越大。这里预先给出示例分数，“住址”是 0.82，“已搬家”是 0.74。如果只选最高分，旧址自然排在前面。</p>
+            <p>再看另外两列。<strong>重要性</strong>用 1 到 10 的分数表示这件事有多值得记。<strong>时近</strong>表示离上次取用有多久，算例每过一小时就把上一小时的分数乘 0.995。第一小时是 0.995，第二小时是 0.995 × 0.995，过了 h 小时就是 0.995 的 h 次方。</p>
+            <p>三列数不能直接比大小。重要性从 1 到 10，另外两列只有零点几，直接相加就可能让重要性独占结果。这里沿用 Generative Agents 的一种处理方式，把每列最小值挪到 0，最大值挪到 1，中间的按比例摆放。这个步骤叫<strong>归一化</strong>。下面的 α、β、γ 是三列各自要乘的权重。把其中一个调到 0，就能看另外两项会选中谁。</p>
             <h3>先过滤，再排序</h3>
             <p>打分只决定顺序。在打分之前，还要先做硬过滤：只在当前用户（或家庭、团队）的命名空间里找；去掉已经失效的记录（第 5 章）；按任务类型限定记忆类别。过滤之后再排序，取前 k 条，并给召回内容设 token 上限，避免挤占上下文（见<a href="/context#budget">上下文专题 · 预算分配</a>）。只靠向量相似度容易漏掉精确的名字和编号，混合检索的做法见 <a href="/rag#hybrid">RAG 专题 · 混合检索</a>。</p>
             <p><strong>先手算一列</strong>　本例六条相关度最低为 0.21，最高为 0.82。新地址的 0.74 换算成 (0.74 − 0.21) ÷ (0.82 − 0.21) ≈ 0.87。若所有候选同分，分母为零，这一列无法区分候选，草图统一记零。实验刻意保留旧址观察误排，真实寄件应先排除已失效的地址。</p>
+            <p>哪怕这次加上另外两列就选对了，也不该让失效地址继续参加“当前收件地址”的排名。只要今天又翻过一次旧订单，旧址的时近分就可能回升。要彻底解决，得回到爸爸宣布搬家的那一刻。</p>
           </article>
           <article class="lesson-brief">
             <span class="label-mono">ANSWER</span>
@@ -264,11 +271,17 @@
         <p class="formula">score = α·norm(0.995^Δh) + β·norm(importance) + γ·norm(cos(q, m))　　norm(x) = (x − min) / (max − min)</p>
         <figure class="sketch" data-reveal>
           <figcaption><span class="label-mono">SKETCH</span>召回：先按作用域和有效期过滤，再三项打分，最后按 token 预算截断。</figcaption>
-          <pre class="code-sketch"><code><span class="k">function</span> recall(principal: Principal, query: <span class="n">string</span>, k = <span class="n">5</span>, budget = <span class="n">1_500</span>) {
+          <pre class="code-sketch"><code><span class="c">// 日期统一用同一时区的 YYYY-MM-DD。存储层在取前 50 条之前执行这个条件。</span>
+<span class="k">const</span> activeAt = (day: string) =&gt; (m: MemoryRecord) =&gt;
+  !m.revoked &amp;&amp; !m.archived &amp;&amp; m.valid_from &lt;= day &amp;&amp;
+  (m.valid_to == null || day &lt; m.valid_to) &amp;&amp;
+  (m.valid_until == null || day &lt; m.valid_until);
+
+<span class="k">function</span> recall(principal: Principal, query: <span class="n">string</span>, k = <span class="n">5</span>, budget = <span class="n">1_500</span>) {
   <span class="k">const</span> qv = embed(query);
   <span class="k">const</span> pool = store.search(qv, {
     namespace: principal.namespaces,                     <span class="c">// 硬过滤：只看自己有权看的</span>
-    where: { valid_to: <span class="n">null</span> },                            <span class="c">// 硬过滤：去掉已失效的</span>
+    where: activeAt(today()),                              <span class="c">// 已生效，且没有到期、撤回或归档</span>
     limit: <span class="n">50</span>,
   });
   <span class="k">const</span> norm = (xs: <span class="n">number</span>[]) =&gt; { <span class="k">const</span> lo = Math.min(...xs), hi = Math.max(...xs); <span class="k">return</span> xs.map((x) =&gt; (hi &gt; lo ? (x - lo) / (hi - lo) : <span class="n">0</span>)); };
@@ -306,7 +319,7 @@
           </div>
         </div>
         <p class="topic-note">六条记忆的时间、重要性和相关度是为这个查询设定的示例值；打分方式（指数衰减 0.995、1–10 重要性、余弦相关度、最小—最大归一化、等权相加）取自 Generative Agents 论文。</p>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>把时近权重调大，旧地址的问题就彻底解决了吗？</strong></p><p>没有。调权重只是改排序，旧地址仍在候选池里，换一个措辞更接近的查询，它可能又排上来。而时近权重太大，会把两年前记下、至今有效的重要事实（比如过敏）压下去。正确的做法是在更新时把旧地址标记为失效，召回时过滤掉；排序只负责在有效的记忆里挑最合适的。</p><p>把旧地址写进今天收到的退货凭证，时近分一下就高了。可凭证描述的是上个月的订单。记录什么时候出现、事实在哪段时间生效，是两只不同的钟。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>把时近权重调大，旧地址的问题就彻底解决了吗？</strong></p><p>没有。调权重只是改排序，旧地址仍在候选池里，换一个措辞更接近的查询，它可能又排上来。而时近权重太大，会把两年前记下、至今有效的重要事实（比如过敏）压下去。正确的做法是在更新时把旧地址标记为失效，召回时过滤掉；排序只负责在有效的记忆里挑最合适的。</p><p>在排序之前，系统得先判定一句“这周在上海”究竟代表搬家、临时收件还是出差。三种意思的地点完全相同，写回档案的动作却不同。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/rag#hybrid">RAG 专题 · 混合检索</a><a href="/rag#rerank">RAG 专题 · 重排</a><a href="/context#budget">上下文专题 · 预算分配</a><a href="https://misaya-academy.netlify.app/lessons/8-1.html">算法站 8-1 · Embedding</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 召回打分</summary><ul>
           <li><a href="https://arxiv.org/abs/2304.03442">Park et al., 2023 · Generative Agents: Interactive Simulacra of Human Behavior</a></li>
@@ -315,16 +328,18 @@
     </div></section>
 
     <section class="chapter shell" id="update" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 05 · UPDATE &amp; CONFLICT</span><p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">作废记时间，不覆盖</span></p><h2>新旧两个地址同时躺在记忆里，Agent 每次随便挑一个用。</h2><p class="lede">先厘清“结束一个地址的有效期”与“把它从所有可读存储删除”。搬家可以保留历史并标记失效。用户要求删除个人信息时，要沿实际存储链追踪索引、摘要、缓存和后续恢复。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 05 · UPDATE &amp; CONFLICT</span><p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">生效时间和录入时间分别回答两种问题</span></p><h2>同一个 11 日，为什么会有两个正确答案？</h2><p class="lede">爸爸 10 日搬到海淀，12 日才告诉助手。那张 11 日寄出的明信片去了朝阳。要回答“11 日爸爸住在哪”和“助手 11 日为什么寄去朝阳”，只留最后一个地址够不够？</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
-            <h3>四种操作</h3>
+            <h3>先判断新消息改变了哪件事</h3>
+            <p>“第一次提供住址”需要新增。“门牌号少写了 2 单元”适合补全。“已经搬家，旧址不用了”会结束原记录的有效期。“好的，知道了”对地址没有影响。下方程序分别用 ADD、UPDATE、DELETE、NOOP 代表这几类动作。特别要留意 DELETE 在具体系统里究竟做什么。</p>
             <p>Mem0 论文的更新阶段，对每条候选事实先用向量检索找出最相似的 s 条已有记忆（实验里 s = 10），再通过工具调用让模型在四种操作中选一种：<strong>ADD</strong>，没有语义等价的记忆时新增；<strong>UPDATE</strong>，用补充信息增强已有记忆；<strong>DELETE</strong>，删除被新信息否定的记忆；<strong>NOOP</strong>，事实已存在或无关，什么都不做。论文的做法是直接利用模型的推理能力判断候选事实和已有记忆的语义关系，而不是另训一个分类器。</p>
-            <h3>作废而不是抹掉</h3>
-            <p>搬家更新应包含旧记录的 <code>valid_to</code>、新记录的 <code>valid_from</code> 和原始来源。分开记录事实生效日期与系统录入日期，再按生效区间选现行值，才能避免迟到的历史导入盖过今天确认的新地址。Mem0 图版本用关系失效支持时间推理。用户删除另走移除与保留策略。</p>
-            <h3>基准考的正是这些</h3>
-            <p>LongMemEval 有 500 道题，考五种长期记忆能力：信息抽取、跨会话推理、时间推理、知识更新和拒答（不知道时说不知道）。论文报告，商用对话助手和长上下文模型在持续交互中准确率下降约 30%。LoCoMo 的对话平均约 300 轮、约 9K token，最多 35 个会话，测问答、事件总结和多模态对话生成。Mem0 在 LoCoMo 上报告：LLM 评审指标比 OpenAI 的方案相对提升 26%，p95 延迟比全上下文方案低 91%，token 成本节省超过 90%。</p>
-            <p><strong>回看两天前的答案</strong>　假设 10 日搬家、12 日登记。问“11 日实际住哪”，按生效时间查新地址。问“11 日系统为什么还寄到旧址”，按当时已录入的信息查。两个问题共用一列更新时间，就永远解释不了这次迟到的更正。</p>
+            <h3>把生效日期和录入日期分开</h3>
+            <p>在允许保留历史的情况下，旧地址的失效时间 <code>valid_to</code> 填 10 日，新地址的生效时间 <code>valid_from</code> 也填 10 日。约定生效日算进来，失效日不再算旧值。两条变更的录入日都写 12 日。这样，11 日的真实住址和 11 日系统知道的住址就能分别还原。</p>
+            <p>如果先作废旧址，写新址时程序恰好退出，查询会得到空地址。反过来也可能短暂出现两个现行值。把这两次修改放进同一个<strong>事务</strong>，让读者要么看到改之前的完整状态，要么看到改之后的完整状态。</p>
+            <h3>怎样出题才知道助手真的更新过？</h3>
+            <p>LongMemEval 用 500 道题区分信息抽取、跨会话推理、时间推理、知识更新和拒答。LoCoMo 则让信息散布在多次对话中。可以借用这样的设计，先在一次谈话里说旧址，在另一次谈话里补报搬家日期，再问寄件问题。题目本身不能重复给出答案。</p>
+            <p>最后把“我搬家了”换成“这周去上海出差”。这时擅自更换常住地址也算错。只有新旧消息都试过，才分得清系统学会了区分时间范围，还是只会挑最新的一条。</p>
           </article>
           <article class="lesson-brief">
             <span class="label-mono">ANSWER</span>
@@ -335,15 +350,18 @@
         <figure class="sketch" data-reveal>
           <figcaption><span class="label-mono">SKETCH</span>模型提出更新，宿主按用户与来源验证。事务内复查版本并同时更新原条目、替代条目和审计。这里的 DELETE 表示被新事实取代。</figcaption>
           <pre class="code-sketch"><code>async function upsertMemory(userId: string, fact: Fact, meta: { source: string[] }) {
+  const at = fact.effectiveDate ?? today();
   const similar = await store.search(embed(fact.text), {
-    namespace: userId, where: { valid_to: null }, limit: 10
+    namespace: userId, where: activeAt(at), limit: 10
   });
   const proposal = await model.callTool("decide_memory_op", {
     candidate: fact, existing: similar
   });
   const d = validateProposal(proposal, similar); // 校验枚举、字段和目标归属
-  if (d.op === "UNSURE") return queueConfirmation(userId, fact, d.targetId);
-  const at = fact.effectiveDate ?? today();
+  if (d.op === "UNSURE") {
+    await queueConfirmation(userId, fact, d.targetId);
+    return false;
+  }
   await store.transaction(userId, async (tx) =&gt; {
     await tx.checkSourceAndVersions(meta.source, similar); // 查撤回、重复、并发更新
     if (d.op === "DELETE") {
@@ -356,6 +374,7 @@
       await tx.patch(d.targetId, { text: d.merged, updated_from: meta.source });
     await tx.audit({ op: d.op, targetId: d.targetId, ...meta, at: now() });
   });
+  return d.op === "ADD" || d.op === "UPDATE" || d.op === "DELETE";
 }</code></pre>
         </figure>
         <p class="topic-note predict"><strong>先猜：</strong>在单步执行之前，先想好“我还是喜欢顺丰”和“健身房会员我退了”分别会触发哪种操作。</p>
@@ -371,16 +390,18 @@
     </section>
 
     <section class="chapter band-deep" id="forgetting" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 06 · FORGETTING &amp; CONSOLIDATION</span><p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">遗忘是功能，不是缺陷</span></p><h2>记忆库涨到 6 万条后，召回的前五条里有三条是两年前的过期偏好。</h2><p class="lede">如果每次误召回都刷新“上次使用”，按使用次数加权可能让一条旧记录愈发难以淘汰。区分召回、被实际采用、对任务有帮助，并给天然过期的记忆明确的有效期。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 06 · FORGETTING &amp; CONSOLIDATION</span><p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">删除偏好时还要检查摘要和回写</span></p><h2>两年前的习惯，是等它变淡，还是现在就删？</h2><p class="lede">爸爸先说“这张照片不用加星”，后来又说“把我以前的角标偏好忘掉”。前一句只改变一次排版，后一句要求处理保存下来的那条偏好。把两句都交给同一条自动清理规则，会发生什么？</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
-            <h3>为什么要忘</h3>
-            <p>不忘的代价有四笔：召回噪声越来越大；存储和检索越来越贵；过期信息被当成现状；保存得越久，隐私风险越大。遗忘不是记忆系统的缺陷，而是它必须具备的功能。</p>
+            <h3>先分清降低排名、到期和用户撤回</h3>
+            <p>几百张旧照片都带着星星。每次做新卡片，搜索系统都能找到许多相似例子。哪怕新偏好已经写入，旧例子也可能占满前五个位置。降低它们的排序分能给新材料腾出位置，可旧例子本身还在那里。</p>
             <h3>四种遗忘机制</h3>
-            <p><strong>有效期</strong>：写入时就带上失效时间（第 2 章的季度报告），到期自动作废。<strong>按时间和使用衰减</strong>：Generative Agents 的时近分就是一条按小时衰减的曲线；MemoryBank 的记忆更新机制受艾宾浩斯遗忘曲线启发，按时间流逝和记忆的重要程度决定遗忘还是强化。<strong>整合</strong>（consolidation）：把一批旧的情景记忆总结成一条语义记忆（“过去半年订过的餐厅都偏清淡”），原始记录归档。<strong>容量上限</strong>：Claude 记忆工具的文档建议限制记忆文件的大小，并定期清理长时间没被访问的文件。</p>
-            <h3>不该被忘的</h3>
+            <p>“这周代收”有明确结束日期，到了期限就退出当前任务。一般的临时偏好没有写明日期，可以参考 MemoryBank 研究的思路，让它随时间降低优先级。相近的经历还可以整合成一份摘要，减少重复。可一旦用户要求撤回，连摘要里抄过去的内容也得检查。</p>
+            <h3>图上的 7 天究竟代表什么？</h3>
+            <p>保持度 r 从 1 开始往下走。曲线用 <code>r = e^(−t/S)</code> 描述，t 是经过的天数，S 控制下降速度。当 t 和 S 相等，指数就是 −1，r 约为 0.37。把 S 设成 7 天，意思是第 7 天还剩约 37%。要算下降到一半用多久，就把 r 设成 0.5，用指数的反运算 ln 解出 t。</p>
             <p>用户同意保存、仍然有效的关键约束，可以标记为固定，不因低频自动移出。用户一旦要求撤回，就要另走删除流程。要是摘要和模板各存了一遍，<a href="#mm-delete">只删原话会怎样</a>？</p>
             <p><strong>把曲线当作待检验的策略</strong>　若每次被错误取回都能把强度翻倍，旧偏好被误取三次，S 就从 7 天涨到 56 天。可以改为只有被正确采用才强化，并用过期偏好误用率做对照。硬性到期、撤回和权限变更始终先于这条曲线。</p>
+            <p>可以把这两个问题分开做实验。先在衰减曲线上改变取用间隔，看一条普通偏好多久会退出候选。接着到明信片里明确要求撤回偏好，这回不管刚才用过多少次，助手都应当立刻停止沿用。</p>
           </article>
           <article class="lesson-brief">
             <span class="label-mono">ANSWER</span>
@@ -398,22 +419,33 @@
         <figure class="sketch" data-reveal>
           <figcaption><span class="label-mono">SKETCH</span>夜间整合任务：固定的不动，过期的作废，旧的情景记忆合并成语义记忆。</figcaption>
           <pre class="code-sketch"><code><span class="k">async function</span> nightlyConsolidate(userId: <span class="n">string</span>) {
-  <span class="k">const</span> all = <span class="k">await</span> store.list({ namespace: userId, where: { valid_to: <span class="n">null</span> } });
-  <span class="k">for</span> (<span class="k">const</span> m <span class="k">of</span> all) {
-    <span class="k">if</span> (m.pinned) <span class="k">continue</span>;                                   <span class="c">// 过敏、用药：永不衰减</span>
-    <span class="k">if</span> (m.valid_until &amp;&amp; m.valid_until &lt; today()) { <span class="k">await</span> store.patch(m.id, { valid_to: today(), reason: <span class="s">"expired"</span> }); <span class="k">continue</span>; }
-    <span class="k">const</span> r = Math.exp(-daysSince(m.lastRetrieved) / m.strengthDays);
-    <span class="k">if</span> (r &lt; <span class="n">0.2</span>) <span class="k">await</span> store.archive(m.id);                       <span class="c">// 移出召回池，按保留期限再删除</span>
+  const day = today();
+  await store.enforceRevocationsAndExpiry(userId, day); // 到期和撤回也适用于固定项
+  const active = await store.list({ namespace: userId, where: activeAt(day) });
+  const oldEpisodes: MemoryRecord[] = [];
+  for (const m of active) {
+    if (m.pinned) continue; // 固定项免于低频衰减，也不自动合并
+    const r = Math.exp(-daysSince(m.lastRetrieved) / m.strengthDays);
+    if (r &lt; 0.2) {
+      await store.archive(m.id);
+      continue;
+    }
+    if (m.kind === "episodic" &amp;&amp; daysSince(m.createdAt) &gt; 30)
+      oldEpisodes.push(m);
   }
-  <span class="k">const</span> oldEpisodes = all.filter((m) =&gt; m.kind === <span class="s">"episodic"</span> &amp;&amp; daysSince(m.createdAt) &gt; <span class="n">30</span>);
-  <span class="k">for</span> (<span class="k">const</span> group <span class="k">of</span> clusterByTopic(oldEpisodes)) {
-    <span class="k">if</span> (group.length &lt; <span class="n">5</span>) <span class="k">continue</span>;
-    <span class="k">const</span> summary = <span class="k">await</span> summarize(group);                     <span class="c">// “近半年订的餐厅都偏清淡”</span>
-    <span class="k">await</span> upsertMemory(userId, { text: summary, kind: <span class="s">"semantic"</span> }, { source: group.map((g) =&gt; g.id).join(<span class="s">","</span>) });
-    <span class="k">await</span> Promise.all(group.map((g) =&gt; store.archive(g.id)));
+  for (const group of clusterByTopic(oldEpisodes)) {
+    if (group.length &lt; 5) continue;
+    const summary = await summarize(group);
+    const ids = group.map(g =&gt; g.id);
+    const saved = await upsertMemory(userId, { text: summary, kind: "semantic" }, { source: ids });
+    if (saved) await store.archiveIfUnchanged(userId, group); // 核对版本，待确认时保留原文
   }
 }</code></pre>
         </figure>
+        <article class="prose">
+          <p>拿 8 日收到、10 日才生效的搬家通知试一遍。8 日和 9 日要读旧住址，10 日开始读新住址。只筛选“还没填结束日期”的记录，反而会提前两天把包裹寄错。上面的 <code>activeAt</code> 还检查硬性期限 <code>valid_until</code>，期限当天就不能再召回。固定一条笔记只能阻止自动衰减，不能延长授权。</p>
+          <p>归档后也别再从最初那张清单里挑摘要素材。这里仅把通过检查且仍然保留的事件放入候选集。摘要生成期间若用户撤回了来源，写入事务还得重新核对来源和版本，并让依赖它的旧摘要失效。这里的存储接口是示意，真正的保留与清除任务还要覆盖索引和副本。</p>
+        </article>
         <p class="topic-note predict"><strong>先猜：</strong>点“每 10 天用到一次”和“每 14 天用到一次”，两条曲线的命运差在哪一天？</p>
         <div class="machine" id="mm-retention" data-verdict="warn" data-reveal>
           <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>遗忘与强化（教学模型）</strong></span><span class="label-mono" data-status>evicted</span></div>
@@ -477,7 +509,7 @@
           <p><a href="https://arxiv.org/abs/2610.31366v2">AfterDeleteBench</a> 固定模型参数，用合成信息比较“见过后删除”和“从未见过”两组。两组都能答出来的部分，可能靠猜或共同背景就能得到。研究还分开测了首次找回、重新写入和新会话召回。这里的笔记按固定规则读取。换成真实模型，即使一次没答出来，也不足以证明所有副本已经清除。</p>
           <p><a href="https://misaya-academy.netlify.app/research.html#forgotten">换一个从没见过这份笔记的助手</a>，看看三颗星还能证明什么。</p>
         </article>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>“对花生过敏”半年没被用到，也应该按遗忘曲线移出吗？</strong></p><p>不应该。遗忘规则只该作用在低价值、未确认或时效性强的记忆上。已获准保留且仍有效的安全约束要单独检查，不能靠召回热度决定；也可以让衰减速度随重要性变化。一条规则管所有记忆，迟早会忘掉不该忘的。</p><p>把自动衰减关掉，用户要求的删除仍应生效。反过来，用户允许保留的重要提醒即使半年没被问起，也不该因为分数低就消失。两条测试要分开写。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>“对花生过敏”半年没被用到，也应该按遗忘曲线移出吗？</strong></p><p>不应该。遗忘规则只该作用在低价值、未确认或时效性强的记忆上。已获准保留且仍有效的安全约束要单独检查，不能靠召回热度决定；也可以让衰减速度随重要性变化。一条规则管所有记忆，迟早会忘掉不该忘的。</p><p>回到三颗星。值得让系统记住的另一件事，是下次收到删除请求时要检查哪些副本。能把“怎么查”写成可复用的流程，又不在流程里把爸爸的偏好重新抄一遍吗？</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/hermes#learning">Hermes · 记忆闭环</a><a href="/openclaw#memory">OpenClaw · 记忆与压缩不是一回事</a><a href="/context#compaction">上下文专题 · 压缩</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 遗忘与整合</summary><ul>
           <li><a href="https://arxiv.org/abs/2610.31366v2">Saleh 等 · AfterDeleteBench，删除后的行为与从未见过信息的对照</a></li>
@@ -488,17 +520,18 @@
     </div></section>
 
     <section class="chapter shell" id="procedural" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 07 · PROCEDURAL MEMORY</span><p class="chapter-maxim"><span class="maxim-no">心法 07</span><span class="maxim-text">反复出现的经验，才升级成 Skill</span></p><h2>同一个迁移命令，Agent 在三个不同的会话里各错了一次。</h2><p class="lede">会话复盘发现“改 schema 后先生成迁移，再跑测试”。先验证这个步骤对当前分支有效，再决定怎样复用。一个可执行脚本能约束确定的步骤，一份 Skill 适合携带需要读文档、判断条件的流程。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 07 · PROCEDURAL MEMORY</span><p class="chapter-maxim"><span class="maxim-no">心法 07</span><span class="maxim-text">把可复用的步骤和个人信息分开存</span></p><h2>可以记住处理办法，又不把用户的旧偏好写回来吗？</h2><p class="lede">为了让以后每份摘要都能找到来源，团队给记录增加一个“来自哪条消息”的字段。程序改好了，测试却说数据库里没有这一列。新开一次会话，助手照样漏掉更新数据库的步骤。</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>记住“怎么做”</h3>
-            <p>程序性记忆存的是做事的方法，而不是事实。它的来源通常是经验：一次失败、一次纠正、一次成功的做法。</p>
+            <p>“爸爸喜欢三颗星”只和这个人有关。“删除偏好时，沿来源找到摘要和模板，保留另有依据的内容”却可以用在任何一次撤回上。把第二句话留下，下一位助手就能照着做。这种可以带到以后任务的做法叫程序性记忆。</p>
+            <p>同样的区别也适用于写程序。数据库里有哪些表、每张表有哪些列，叫数据结构定义（schema）。改了定义，还需准备一份把旧表变成新表的变更文件，叫迁移。下面的实验会把三次遗漏提炼成一份按需读取的操作说明，叫 <strong>Skill</strong>。</p>
             <p><strong>Reflexion</strong> 让 Agent 在失败后用自然语言写一段反思，存进情景记忆，下一次尝试时放进上下文。它不改模型权重，改的是模型看到的经验。<strong>Voyager</strong> 在 Minecraft 里维护一个不断增长的技能库：成功的行为被存成可执行的代码，以后遇到相似的任务就检索出来复用。Generative Agents 的<strong>反思</strong>则是定期把近期经历提炼成更高层的结论，触发条件是近期事件的重要性总和超过阈值（论文里是 150）。</p>
-            <h3>放在哪里</h3>
+            <h3>哪些步骤交给脚本，哪些还要判断？</h3>
             <p>短而通用、几乎每个任务都要遵守的规则（“提交信息用英文”），放进指令文件，每次加载。多步骤、只在特定任务里用到的流程（“改 schema 的完整步骤”），做成 <strong>Skill</strong>：元数据约 100 token 常驻，SKILL.md 正文在任务匹配时才加载，建议控制在 5k token 以内，附带脚本可以直接执行而不必把代码读进上下文。确定性的操作（生成迁移文件），干脆做成工具或脚本。</p>
             <h3>技能也要治理</h3>
             <p>Skill 的名字最多 64 个字符，只能用小写字母、数字和连字符；描述最多 1024 个字符，它决定了 Skill 什么时候被加载，写得含糊就会误触发，和工具选择是同一个问题。文档还提醒只使用来源可信的 Skill：它能带脚本，等于一段会被执行的代码。</p>
-            <p><strong>保留一条能推翻技能的测试</strong>　同一句“搜索为空”可能来自索引落后，也可能是当前用户没有权限。让候选技能先查索引版本与授权，只在获准且版本落后时建议更新。若它对第二种情况仍然要求重建索引，就退回草稿。</p>
+            <p>把生成变更文件这一步写成脚本，能固定参数和执行次序。要不要运行它，却得看当前数据库和已有文件。准备两份起点，一份还没有迁移文件，另一份已经生成。只有在前者补齐、后者跳过，才值得把流程交给下一次任务。</p>
           </article>
           <article class="lesson-brief">
             <span class="label-mono">ANSWER</span>
@@ -526,7 +559,7 @@
         </figure>
         <p class="topic-note predict"><strong>先猜：</strong>单步执行之前，先想一想：经验在哪一步从情景记忆变成了程序性记忆？哪一步最容易被省略、也最不该被省略？</p>
         <div class="machine" id="mm-reflect" data-reveal><div class="machine-bar"><span class="title"><span class="led" data-led></span><strong>从经验到技能</strong></span><span class="label-mono" data-phase>idle</span></div><div class="machine-body loop-layout"><ol class="m-steps" data-steps><li data-no="01">任务失败</li><li data-no="02">写下反思</li><li data-no="03">带着反思重试</li><li data-no="04">同一经验被召回 3 次</li><li data-no="05">提炼成 SKILL.md</li><li data-no="06">评审与验证</li><li data-no="07">发布 v1</li><li data-no="08">新任务按需加载</li><li data-no="09">技能过期，回到反思</li></ol><div><div class="m-controls"><button class="cbtn primary" type="button" data-run>▶ 连续</button><button class="cbtn" type="button" data-step>单步 →</button><button class="cbtn" type="button" data-reset>重置</button></div><p class="stage-note" data-note>单步查看一条失败经验如何变成一个可复用的 Skill。</p></div><div class="loop-logwrap stream-log elog" data-log aria-live="polite"></div></div></div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>让 Agent 把每次成功的做法都自动写成 Skill，技能越多越好吗？</strong></p><p>不是。每个 Skill 的元数据都常驻上下文，几十个描述相近的 Skill 会互相抢触发，和工具过多是同一个问题；没经过验证的 Skill 会把一次偶然的做法推广到所有任务；带脚本的 Skill 还是一个供应链入口。要设门槛：同类经验反复出现才提炼，发布前评审和验证，带版本，失败时能退役。</p><p>把刚写好的迁移技能拿到一份已经生成迁移文件的分支上。若它又生成了第二份，就缺了“检查当前版本和已有工件”这一步。失败样例可以直接留在技能旁，下一版还用得上。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>让 Agent 把每次成功的做法都自动写成 Skill，技能越多越好吗？</strong></p><p>不是。每个 Skill 的元数据都常驻上下文，几十个描述相近的 Skill 会互相抢触发，和工具过多是同一个问题；没经过验证的 Skill 会把一次偶然的做法推广到所有任务；带脚本的 Skill 还是一个供应链入口。要设门槛：同类经验反复出现才提炼，发布前评审和验证，带版本，失败时能退役。</p><p>发布前再读一遍说明和测试数据。假如里面直接写了爸爸的姓名、原地址和角标习惯，其他人加载这份公共流程时也会看到。流程可以复用，练习里的私人内容应该换成虚构样例。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/hermes#learning">Hermes · 经验写回技能</a><a href="/codex#customization">Codex · 指令、Skill 与宿主规则</a><a href="/context#retrieval">上下文专题 · 渐进披露</a><a href="/tools#selection">工具专题 · 选择越多越容易错</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 程序性记忆</summary><ul>
           <li><a href="https://arxiv.org/abs/2303.11366">Shinn et al., 2023 · Reflexion: Language Agents with Verbal Reinforcement Learning</a></li>
@@ -537,13 +570,14 @@
     </section>
 
     <section class="chapter band-edge" id="governance" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 08 · SCOPE, POISONING &amp; EVALUATION</span><p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">召回的是数据，不是指令</span></p><h2>家庭助手把爸爸藏礼物的位置告诉了妈妈。</h2><p class="lede">“谁能召回”只管读取。还要检查谁有权写入，存下来的材料是否已经把外部文字错误地升级成以后会执行的指令。私有信息要在搜索前按成员过滤，记忆写入要保留来源与确认状态。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 08 · SCOPE, POISONING &amp; EVALUATION</span><p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">摘要也要遵守原记录的可见范围</span></p><h2>家庭助手把爸爸藏礼物的位置告诉了妈妈。</h2><p class="lede">爸爸做了一张月湖明信片当生日礼物，私聊里告诉助手“藏在书房”。妈妈后来在家庭群问“明信片放哪了”。助手认得这是同一张卡片。它可以取回那条私聊吗？</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
-            <h3>作用域：谁的记忆，谁能看</h3>
-            <p>权限随数据一起传给摘要和缓存。把两条个人记忆整合成一条家庭笔记之前，要分别检查共享授权。否则即使原记录本身隔离正确，衍生结果也可能把同一事实暴露到了更宽的范围。</p>
+            <h3>把同一句问题换个人来问</h3>
+            <p>给这张卡片写两条记录。“周六取件”允许全家查看，“藏在书房”只有爸爸私聊时能用。妈妈在家庭群问时，第一条能进入这次请求，第二条要在搜索前就排除。若夜间摘要把两句合成了“周六取件后藏在书房”，直接共享这份摘要也会说漏。</p>
+            <p>最稳妥的检验是同时看搜索候选和实际回答。把原文挡住却放过了摘要，或者已经把原文交给模型，只是它这次碰巧没有说出来，都没通过这项检查。</p>
             <p>记忆至少要按“属于谁”和“谁能看”两个维度划分：个人私密、家庭或团队共享、组织公开。LangChain 把长期记忆存在按命名空间组织的存储里；Claude 记忆工具的 <code>/memories</code> 只是一个前缀，由你的应用映射到每个用户自己的目录或数据库键。过滤必须在召回时做硬约束，而不是靠提示词让模型“不要说出别人的隐私”。记忆工具文档还专门要求防范路径穿越，把所有操作限制在记忆目录内。</p>
-            <h3>投毒：写进去的注入会一直生效</h3>
+            <h3>记在家庭笔记里，就等于家人同意了吗？</h3>
             <p>未经核实的外部内容一旦进入长期记忆，以后每次被召回都可能再次影响决策。AgentPoison 展示了通过污染 Agent 的记忆或知识库来植入后门；MINJA 更进一步，攻击者只通过和 Agent 正常对话（不直接接触记忆库）就能把恶意记录注入进去。来源是网页、邮件、文档的内容，本来就可能藏着指令（见<a href="/tools#security">工具专题 · 工具安全</a>）。</p>
             <h3>三道防线</h3>
             <p><strong>写入门槛：</strong>长期记忆只接收用户亲口说的、或者来自可信来源的信息，每条都带来源。<strong>召回即数据：</strong>召回的内容放进上下文时标明来源，当作信息而不是指令（见<a href="/context#instructions">上下文专题 · 指令分层</a>）。<strong>副作用确认：</strong>由记忆触发的外发、转账、改设置，执行前要确认。</p>
@@ -554,7 +588,7 @@
           <article class="lesson-brief">
             <span class="label-mono">ANSWER</span>
             <h3>过滤只解决了一半</h3>
-            <p>按成员过滤召回，挡住了礼物位置这类泄露；可那封邮件写进来的“转发收据”属于家庭共享范围，每个人的查询都还能召回它，并且照做。要同时在写入时看来源，在执行时确认，风险才能降下来。</p>
+            <p>开启按成员过滤后，妈妈看不到书房的位置。再看下表那条来自网页的“转发收据”。它被误存成了共享要求，所以所有人仍然可见。还要在写入时确认是谁提出的，并在实际发送前核实收件人和授权。</p>
           </article>
         </div>
         <div class="table-wrap" data-reveal>
@@ -615,14 +649,16 @@
     </div></section>
 
     <section class="chapter shell" id="practice" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 09 · MEMORY REVIEW</span><p class="chapter-maxim"><span class="maxim-no">心法 09</span><span class="maxim-text">写什么、怎么存、怎么取、何时忘、谁能看</span></p><h2>评审一个个人助理的记忆系统：它记得旧地址、忘了过敏，还把家人的事说漏了嘴。</h2><p class="lede">假设一家三口共用同一个助理，半年后遇到三件怪事。快递寄到了搬走前的地址；给孩子推荐的零食含花生；妈妈从助手嘴里听到了爸爸准备的惊喜。三件事看起来毫不相关。它们是同一个设计问题，还是三个独立的 bug？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 09 · MEMORY REVIEW</span><p class="chapter-maxim"><span class="maxim-no">心法 09</span><span class="maxim-text">用一次搬家和一份生日礼物验收家庭助手</span></p><h2>评审一个个人助理的记忆系统：它记得旧地址、忘了过敏，还把家人的事说漏了嘴。</h2><p class="lede">同一个家庭助手用了半年。明信片寄到旧家，给孩子的推荐里又出现了花生，妈妈还提前知道了生日惊喜。现在把前面的设计放在同一次评审里，分头找到每条错误记录第一次失控的位置。</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>现在的设计</h3>
-            <p>每一轮对话原文都存进一个家庭共享的向量集合；每次会话结束，让模型整份重写一份家庭档案；召回只按向量相似度取前 5 条；没有有效期，没有来源字段；为了控制规模，90 天没被召回的记录自动删除。</p>
-            <h3>三起事故各自的链条</h3>
-            <p><strong>旧地址：</strong>写入不做比较，新旧地址并存；召回只看相关度，旧记录措辞更像“住址”（第 4、5 章）。<strong>过敏：</strong>孩子的过敏是半年前说的，档案重写时被“总结”掉了，原始记录又因为 90 天没被召回而被删除（第 3、6 章）。<strong>惊喜：</strong>所有人的记忆在一个集合里，召回不按成员过滤（第 8 章）。</p>
-            <p><strong>验收一次完整生命周期</strong>　同一测试账号先声明地址，再更正，再删除，最后重放一份更正前生成的整理任务。每次都从新会话和家庭群各问一次。核对最新值、越权读和删除后重新出现三类结果，避免平均正确率掩盖其中一次暴露。</p>
+            <p>这套旧系统每次回答都从一家人的对话里挑五条最像当前问题的文字。每晚再把家庭档案整份重写。它不知道一句话来自谁、能用多久，也没有区分哪些记录需要主动核对。凡是 90 天没被取回的都删掉。</p>
+            <h3>先试着只改一个开关</h3>
+            <p>把“90 天没被召回就删除”这条规则关掉，会怎样？孩子先前的记录有机会留下，老地址也一起留下，生日礼物依然藏不住。再把搜索范围缩到个人，礼物保住了，但爸爸自己的两个地址仍会竞争。这就是为什么修一处参数很难同时解决三个问题。</p>
+            <p>先查地址。早先写有“住址”的记录得分最高，改地址的消息虽然还在，却排在后面。这里应核对生效范围。再查孩子的限制。它在档案重写时被漏掉，另一份记录又因 90 天没被用到而清理掉了。这回再怎么调高权重，也没东西可排。</p>
+            <p>最后查生日礼物。爸爸的消息完好无损，助手还把它准确找了出来。出错的恰恰是它把这条信息放进了妈妈能看到的回答。三次排查各自要问“还有效吗”“还存着吗”“这个人能看吗”。</p>
+            <p>再做一次延迟写入测试。先启动夜间整理，暂时不让它写入。等爸爸撤回角标偏好，再让旧任务完成。若第二天星星又出现了，说明删除动作只处理了当时看得见的记录，写入端还得核对任务开始以后有没有发生撤回。</p>
           </article>
           <article class="lesson-brief">
             <span class="label-mono">ROOT CAUSE</span>
@@ -649,7 +685,7 @@
         <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>用户说“把关于我的记忆都删掉”，要删哪些地方？</h4><div class="qa"><details><summary>展开参考答案</summary><div class="ans"><p>抽取出的事实和它们的向量索引；档案里属于这个人的字段；以这些记忆为来源整合出的摘要和反思；如果原始会话也被当作记忆检索，还包括那部分原文。前提是写入时记下了来源和派生关系，否则根本找不全。备份按保留期限过期；审计日志可以只保留“某时删除了某类记录”，不保留内容。删除之后，用评测用例验证相关问题已经答不出来。</p></div></details></div></div>
         <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>怎样评测改造后的记忆系统？</h4><div class="qa"><details><summary>展开参考答案</summary><div class="ans"><p>先用公开基准建立基线：LongMemEval 覆盖信息抽取、跨会话推理、时间推理、知识更新和拒答，LoCoMo 覆盖数百轮的长对话。再加上业务用例：搬家后的地址、半年前说的过敏、家庭成员之间的隐私、邮件里的注入，后两类要求零失败。同时记录每次召回的 token 和延迟，并和“把全部历史放进上下文”的方案比较，Mem0 论文就用了这种全上下文基线。</p></div></details></div></div>
         <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>什么时候不该给 Agent 加长期记忆？</h4><div class="qa"><details><summary>展开参考答案</summary><div class="ans"><p>任务是一次性的，跨会话没有需要延续的信息；信息本来就在权威系统里（订单、日历、代码），直接查比存一份会过期的副本可靠；数据受严格监管，存下来的合规成本超过收益；用户并不期待助手“记得”，记得反而让人不安。加记忆之前先问：如果没有它，哪个具体的任务会失败？</p></div></details></div></div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>这三起事故是三个独立的 bug，分别修掉就行？</strong></p><p>表面上是三个，根子上是一个：系统把记忆当成了存档。只修旧地址（加时近权重）而不加有效期，换个说法还会出错；只修泄露而不管来源，投毒仍然能进来。要按写入、形态、召回、更新、遗忘、作用域六个环节逐一补齐，并用评测用例把每一类事故固定下来。</p><p>还有一张值得画的表。行写家人，列写私聊、家庭群和公共屏幕。先填每格允许出现的内容，再拿同一份记忆逐格提问。哪怕只错一格，也能指到具体的身份和场景。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>这三起事故是三个独立的 bug，分别修掉就行？</strong></p><p>表面上是三个，根子上是一个：系统把记忆当成了存档。只修旧地址（加时近权重）而不加有效期，换个说法还会出错；只修泄露而不管来源，投毒仍然能进来。要按写入、形态、召回、更新、遗忘、作用域六个环节逐一补齐，并用评测用例把每一类事故固定下来。</p><p>最后把同一张明信片再做一次。爸爸换了新家，撤回了角标，仍要求保留原比例。预览应该没有星星，收件地址应指向新家，妈妈在群里问起时也看不到藏礼物的地方。三项分别有可核对的结果，比一句“助手现在更懂我了”更容易验收。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/context#practice">上下文专题 · 长任务评审</a><a href="/tools#practice">工具专题 · 工具评审</a><a href="/openclaw#memory">OpenClaw · 四种“记忆”</a><a href="/eval#online">评测专题 · 线上闭环</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 记忆系统评审</summary><ul>
           <li><a href="https://arxiv.org/abs/2410.10813">Wu et al., 2024 · LongMemEval</a></li>

@@ -26,7 +26,7 @@
         <div data-reveal>
           <p class="eyebrow label-mono">TOPIC / RETRIEVAL · CHUNK → INDEX → RANK → CITE</p>
           <h1>RAG：从文档切块<span class="alt">到有出处的答案。</span></h1>
-          <p class="sub">论文助手说“快了 11 毫秒”。<a href="#rg-evidence">把原表向右看一列</a>，结论竟然倒过来了。一次检索增强生成（RAG）要把原文切成片段，找回来，排好顺序，再放到模型面前。沿着这句话倒查，就能看出证据是在哪一步丢的。</p>
+          <p class="sub">“退票页面显示 E-4012，钱退了吗？”助手翻了六份资料，每一份都在讲支付故障，偏偏没有一份提到这个编号。我们让它重新查一遍，从手册里的一行字追到答案里的一个引用。换成<a href="#rg-evidence">论文里的 11 毫秒</a>也试一次，看这套检查能不能揪出一句抄对数字却说错意思的话。</p>
           <ul class="hero-outcomes" aria-label="学完本专题你将能够"><li>按语料规模、查询量和更新频率，用数字在 RAG、长上下文与微调之间做选择</li><li>估算切块数、索引内存和重排延迟，说清 chunk size、overlap、efSearch 各自换来了什么</li><li>写出 BM25 + 向量的 RRF 融合，解释错误码查询为什么离不开稀疏检索</li><li>设计带来源编号的上下文和引用校验，让“资料里没有”成为合法答案</li><li>用 recall@k、MRR、nDCG 与 faithfulness 把坏答案归因到检索、排序或生成</li></ul>
           <div class="hero-cta"><a class="btn-primary" href="#why">从第一个故障开始 <span class="arrow" aria-hidden="true">→</span></a><a class="btn-secondary" href="#practice">直接看评测与排障</a></div>
         </div>
@@ -50,37 +50,37 @@
     <div class="maxim-board" data-reveal>
         <div class="maxim-board-head"><span class="label-mono">九条心法</span><p>每章一句，先通读一遍。读到那一章时，它会在标题上方再出现一次，正文负责证明它。面试被问到这一块，可以先说这一句，再讲那一章的例子。</p></div>
         <ol class="maxim-list">
-          <li><a href="#why"><span class="maxim-no">01</span><span class="maxim-text">先算账，再建检索</span></a></li>
-          <li><a href="#chunking"><span class="maxim-no">02</span><span class="maxim-text">重叠补得了跨块，补不了脱离语境</span></a></li>
-          <li><a href="#embedding"><span class="maxim-no">03</span><span class="maxim-text">先算 N × d × 字节，再选索引</span></a></li>
-          <li><a href="#hybrid"><span class="maxim-no">04</span><span class="maxim-text">精确匹配要单独开通道</span></a></li>
-          <li><a href="#rerank"><span class="maxim-no">05</span><span class="maxim-text">截断点在延迟和命中率之间找</span></a></li>
+          <li><a href="#why"><span class="maxim-no">01</span><span class="maxim-text">手册解释编号，账本证明退款状态</span></a></li>
+          <li><a href="#chunking"><span class="maxim-no">02</span><span class="maxim-text">让编号和解释落在同一段证据里</span></a></li>
+          <li><a href="#embedding"><span class="maxim-no">03</span><span class="maxim-text">把文字变成向量，再比较方向</span></a></li>
+          <li><a href="#hybrid"><span class="maxim-no">04</span><span class="maxim-text">两路都有好名次的段落可能挤掉精确匹配</span></a></li>
+          <li><a href="#rerank"><span class="maxim-no">05</span><span class="maxim-text">先确认正确段落还在候选里</span></a></li>
           <li><a href="#query"><span class="maxim-no">06</span><span class="maxim-text">补齐指代时保留原始编号</span></a></li>
-          <li><a href="#assembly"><span class="maxim-no">07</span><span class="maxim-text">核对引用，先追来源号和原文</span></a></li>
-          <li><a href="#agentic"><span class="maxim-no">08</span><span class="maxim-text">给“找不到”留一个出口</span></a></li>
-          <li><a href="#practice"><span class="maxim-no">09</span><span class="maxim-text">先归因，再修复</span></a></li>
+          <li><a href="#assembly"><span class="maxim-no">07</span><span class="maxim-text">同一个数字，换一列表头就换了意思</span></a></li>
+          <li><a href="#agentic"><span class="maxim-no">08</span><span class="maxim-text">下一次查询要补上仍然缺的事实</span></a></li>
+          <li><a href="#practice"><span class="maxim-no">09</span><span class="maxim-text">从原文到答案，找出证据在哪一步丢失</span></a></li>
         </ol>
       </div>
     </section>
 
     <section class="chapter shell" id="why" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 01 · WHEN TO RETRIEVE</span><p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">先算账，再建检索</span></p><h2>员工问“试用期能休年假吗”，模型自信地引用了一条公司从未写过的制度。</h2><p class="lede">这类问题先要找到现行手册，再请模型解释它。检索、整本输入和微调用到的算力各不相同。用日常问题测覆盖率，用权限和生效时间测答错的风险，用缓存账单测真实开销。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 01 · WHEN TO RETRIEVE</span><p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">手册解释编号，账本证明退款状态</span></p><h2>读懂了错误码，为什么还不能回答“钱退了吗”？</h2><p class="lede">先给观星站写一条虚构的客服手册。第 4 页写着“E-4012 表示暂未取得退款回执，请查询订单状态”。小周发来截图说“页面报错，能再退一次吗？”你可以解释报错，光看这一页却还不知道他那笔钱的去向。</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
-            <h3>参数记忆与外部记忆</h3>
-            <p>模型训练形成的知识存在权重里，叫参数记忆（parametric memory）。权重本身没有可供应用逐条查询的文档版本和访问权限。企业政策这类会更新、因人而异的知识，需要在请求时从外部来源取回可引用的证据。</p>
-            <p>Lewis 等人 2020 年提出 RAG (Retrieval-Augmented Generation)：在生成模型前面接一个可检索的外部索引，称为非参数记忆 (non-parametric memory)。知识放在索引里，改文档就是改知识；检索结果自带出处。</p>
-            <p>代价是多了一条会出错的链路。模型答错时，可能是索引里根本没有答案，可能是有但没检索到，可能是检索到了却没排进前几名，也可能排进了但模型没用上。后面八章按这条链路逐环拆开。</p>
-            <h3>三条路各管什么</h3>
-            <p><strong>微调</strong> (fine-tuning) 擅长改变行为：格式、语气、领域里的推理习惯。它不擅长注入会变化的事实：政策每改一次就要重训一次，答案也给不出出处。</p>
-            <p><strong>长上下文直接塞入</strong> (long-context stuffing) 没有“检索漏了”这类故障，但每次查询都为整个语料付费。Liu 等人还发现，相关信息落在长输入的中段时，模型的利用率明显下降，这个现象叫 lost in the middle。</p>
-            <p><strong>RAG</strong> 每次只为 k 个片段付费，代价是检索可能漏掉答案。</p>
-            <p><strong>把“试用期”问题改一个字</strong>　“能休吗”需要适用地区、入职时间与政策条款。“还剩几天”还需要个人余额。前者可检索制度，后者还得查有权限的考勤系统。若手册只写正式员工的规则，答案应指出缺少试用期依据，不能自动类推。</p>
+            <h3>先把问题拆成手册能答和账本能答的两半</h3>
+            <p>手册解释这个编号的含义。订单系统记录小周这笔退款有没有完成。把两者混在一起，助手就可能把“尚未拿到回执”说成“退款失败”。哪怕背得出整本手册，也要查到这一单的记录才能知道实际状态。</p>
+            <p>模型训练时学到的知识，保存在很多可调整的数值里，叫<strong>参数</strong>。若要它每次都能核对最新手册，可以另外建一份能从词语或含义查回段落的目录，叫<strong>索引</strong>。有人问时先查目录，再把找回的原文和问题一起交给模型，让它据此回答。Lewis 等人把这样的思路称为<strong>检索增强生成</strong>，英文缩写 RAG。</p>
+            <p>把这次回答倒着读。“回执还没拿到”能指回手册第 4 页。“退款已完成”得指回有权读取的订单记录。第二份证据缺席时，就明确告诉小周还要查订单。检索器要保留原文位置和版本，答案里的页码才有得查。</p>
+            <h3>一本手册，为什么不直接整本交给模型？</h3>
+            <p>让模型再从一批样例中调整参数，叫<strong>微调</strong>。它可以帮助手学会每次都先解释错误码、再报告核验结果。但手册一改，怎样取到新版和小周的最新状态仍然是独立问题。</p>
+            <p>若手册很短，先试着整本交给模型。每次交给模型的材料叫上下文，常按小段文字单元 <strong>token</strong> 计量。优点是这一版的每一页都在输入里。代价是输入更长，而且放在中间的关键条款可能没被用上。</p>
+            <p>若手册很厚，只送最相关的 k 段可以减少输入量。k 是保留条数，例如 k = 8 就只交八段。省下来的输入费用要和建索引、检索、排序的成本一起比较。要是第 4 页落在第九名，最需要的那条说明就被挡在门外。</p>
+            <p>换个场景自测。公司手册能告诉你试用期有没有年假，能告诉你自己“还剩几天”吗？把这两个问题分开，正好和小周那一问对应。下方账单只比较读取手册的输入费用。</p>
           </article>
           <article class="lesson-brief" data-reveal><span class="label-mono">REFERENCE POINT</span><h3>20 万 token 是一个比较起点</h3><p>Anthropic 在 Contextual Retrieval 一文中建议：知识库小于 200,000 token（约 500 页）时，可以直接把整个知识库放进提示，再配合提示缓存降低延迟和成本；这是值得先试的基线，仍要给问题、输出和其他指令预留窗口。</p><p>即使放得下，也要看单位请求的费用和真实查询量。同样是 15 万 token，每天 100 次和每天 1 万次提问，是两本完全不同的账。</p></article>
         </div>
         <div class="table-wrap" data-reveal><table class="num-table"><caption>三条路的定性对比</caption><thead><tr><th>方案</th><th>更新知识</th><th>能否给出处</th><th>按权限过滤</th><th>每次查询的输入</th><th>主要风险</th></tr></thead><tbody><tr><td>RAG</td><td>重建受影响片段的索引</td><td>能，片段带来源</td><td>能，检索时过滤</td><td>k × 片段大小</td><td>漏召回、排序错</td></tr><tr><td>长上下文</td><td>替换提示里的文档</td><td>能，需自己标页码</td><td>难，整库可见</td><td>整个语料</td><td>成本随语料线性增长、中段遗忘</td></tr><tr><td>微调</td><td>重新训练</td><td>不能</td><td>不能</td><td>只有问题</td><td>事实过时、错误难以察觉</td></tr></tbody></table></div>
-        <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>手册 150,000 token，系统提示加问题约 600 token。教学价格：每百万输入 token $3。</li><li>长上下文每次输入 150,600 token，约 $0.452；每天 1 万次约 $4,518。</li><li>RAG 取 8 个 400 token 的片段：每次 8 × 400 + 600 = 3,800 token，约 $0.0114；每天约 $114。</li><li>若长上下文命中提示缓存，缓存读取按基础价的 10% 计（教学假设）：每次 150,000 × $0.3 / 10⁶ + 600 × $3 / 10⁶ ≈ $0.047，每天约 $468，仍是 RAG 的 4 倍多。</li><li>结论：这个规模两条路都可行，成本相差一个数量级。准确率要另外测，不能从成本推出来。</li></ol></div>
+        <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>手册 150,000 token，系统提示加问题约 600 token。教学价格：每百万输入 token $3。</li><li>长上下文每次输入 150,600 token，约 $0.452；每天 1 万次约 $4,518。</li><li>RAG 取 8 个 400 token 的片段：每次 8 × 400 + 600 = 3,800 token，约 $0.0114；每天约 $114。</li><li>若长上下文命中提示缓存，缓存读取按基础价的 10% 计（教学假设）：每次 150,000 × $0.3 / 10⁶ + 600 × $3 / 10⁶ ≈ $0.047，每天约 $468，仍是 RAG 的 4 倍多。</li><li>在这组价格下，整本输入不计缓存约为只送八段的 40 倍，假设整本都能按读取价复用则约为 4 倍。两种配置仍要各自核对答案和引用。</li></ol></div>
         <p class="topic-note predict" data-reveal><strong>先猜：</strong>把每日查询从 1 万次降到 200 次，再勾上缓存，长上下文的日成本会是 RAG 的几倍？</p>
         <div class="machine" id="rg-cost" data-verdict="warn" data-reveal>
           <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>长上下文 vs RAG 成本计算器</strong></span><span class="label-mono" data-status>窗口 200k · 装得下</span></div>
@@ -103,20 +103,21 @@
           </div>
         </div>
         <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“已经有 100 万 token 的上下文窗口了，为什么还要做 RAG？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">三个理由。<strong>成本</strong>：每次查询都为整个语料付费，倍数约等于“语料 ÷ 检索片段总长”，查询一多，绝对金额很大。<strong>准确率</strong>：长输入中段的证据可能被忽略。检索可缩短输入，却也可能漏掉必要条款。<strong>治理</strong>：检索便于按权限、版本与生效日筛选。直接放入全文时，也必须先选出当前用户有权读取的版本。反过来，语料小、查询少、没有权限要求时，长上下文更简单，也没有漏召回。</div></details></div></div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>一份 300 页的产品手册（约 15 万 token），每月更新一次，每天约 200 次提问，要求答案给出页码。整本放进长上下文是否合理？</strong></p><p>合理，可以作为起点。按本页教学价格，带缓存每天约 200 × $0.047 ≈ $9；窗口装得下，没有漏召回；页码在放入时逐页标注即可。若中段证据常被忽略、满载费用超出预算或各用户可见章节不同，就把按权限检索作为对照，比较真实引用与总成本。</p><p>页码本身也要验。拿新版手册，在目录后插入两页，再问旧题。正文可能一字没变，页码已经变了。把版号和页码一起记下来，读者才能沿引用找回那句话。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>一份 300 页的产品手册（约 15 万 token），每月更新一次，每天约 200 次提问，要求答案给出页码。整本放进长上下文是否合理？</strong></p><p>合理，可以作为起点。按本页教学价格，带缓存每天约 200 × $0.047 ≈ $9；窗口装得下，没有漏召回；页码在放入时逐页标注即可。若中段证据常被忽略、满载费用超出预算或各用户可见章节不同，就把按权限检索作为对照，比较真实引用与总成本。</p><p>现在决定只拿八段。恰好手册把 E-4012 放在一行末尾，“暂未取得回执”写在下一行。要让这两句话一起被找到，第一刀该从哪儿切？</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/context#budget">上下文工程 · 预算分配</a><a href="/context#cache">上下文工程 · 顺序与缓存</a><a href="/memory#retrieval">记忆管理 · 召回打分</a><a href="https://misaya-academy.netlify.app/lessons/8-2.html">算法站 8-2 · RAG 流水线</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 何时检索</summary><ul><li><a href="https://arxiv.org/abs/2005.11401">Lewis et al. 2020 · Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a></li><li><a href="https://arxiv.org/abs/2307.03172">Liu et al. 2023 · Lost in the Middle: How Language Models Use Long Contexts</a></li><li><a href="https://www.anthropic.com/news/contextual-retrieval">Anthropic 2024 · Introducing Contextual Retrieval（20 万 token 分界与提示缓存建议）</a></li></ul></details>
     </section>
 
     <section class="chapter band-deep" id="chunking" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 02 · CHUNKING</span><p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">重叠补得了跨块，补不了脱离语境</span></p><h2>答案的前半句在第 41 块末尾，后半句在第 42 块开头，两块都没进前五名。</h2><p class="lede">住宿上限 600 元必须和“一线城市每晚”一起送到模型。检查切块时，先标出这样的最小证据单元，再测候选里能否同时找回地点、金额和适用期。仅凭某一块命中关键词，判断不了问题是否可答。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 02 · CHUNKING</span><p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">让编号和解释落在同一段证据里</span></p><h2>答案的前半句在第 41 块末尾，后半句在第 42 块开头，两块都没进前五名。</h2><p class="lede">第 41 块最后几个字是“若显示 E-4012”，第 42 块开头是“暂未取得回执，请查询订单状态”。按编号找，只可能直接找到前半句。按“回执”搜，后半句又没写它说的是哪一种故障。</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
-            <h3>切块是在两种损失之间取舍</h3>
-            <p>块（chunk）常是索引检索的最小单位。它可以和生成时使用的单位分开。比如索引带章节路径的短段落，命中后按父章节 ID 找回定义和相邻条款。较小的检索块定位更细，聚合较大的上下文负责还原条件。</p>
-            <p>块太大，一个向量要概括好几个话题，和具体问题的相似度被稀释；放进上下文时，每块还会带进大量无关文字。</p>
-            <p>块太小，答案容易被切断；代词和条款编号也会脱离上下文，“上述标准”到底指什么无从得知。</p>
+            <h3>先找出不能拆散的最短一段话</h3>
+            <p>在手册上圈住编号、含义和下一步操作，三个放在一起才能完整回答小周。切给搜索系统的一个片段叫<strong>块</strong>（chunk）。可以让每个错误码独立成块，标题里的版本号也一起保留。若原文是一张表，单独拿走一个数字，常常还得带上它所在的行名、列名与单位。</p>
+            <p>把整章当一个块会多带进来几十个相似编号。把每一行当一个块又容易丢条件。还有第三种选择，先让索引找到 E-4012 那一行，再按它所属的小节编号把相邻说明一起取回来。这样“用多短的文字定位”和“用多少文字回答”就能分开决定。</p>
+            <p>若排版很乱，暂时找不到稳定的小节边界，可以按固定长度切，并让相邻块重复一小段。这段重复的文字叫<strong>重叠</strong>。它减少跨界损失，也会增加索引要保存的内容。</p>
             <h3>给块补上下文</h3>
+            <p>下面会提到两种索引。关键词索引记录哪些段落出现过哪个词，适合查编号。向量索引尝试让意思相近的段落彼此靠近，适合查“没见到钱”和“未到账”这样的不同说法。接下来两章分别算给你看。</p>
             <p>另一种思路是不改切法，改块的内容。Anthropic 的 Contextual Retrieval 让模型为每个块写 50–100 token 的说明，例如“本段出自 2025 年差旅制度第 3 章住宿标准”，拼在块前面再做嵌入和关键词索引。</p>
             <p>他们报告的结果：前 20 个块的检索失败率从 5.7% 降到 3.7%（−35%）；说明同时用于 BM25 后降到 2.9%（−49%）；再加重排降到 1.9%（−67%）。借助提示缓存，一次性生成说明的成本约为每百万文档 token $1.02。</p>
             <p><strong>手画两块就能检查公式</strong>　假设块长 8、重叠 2。第一块覆盖编号 0 到 7，第二块覆盖 6 到 13。答案占第 5、6、7、8 四个位置，第一块少末尾，第二块少开头。若只占第 6、7 两个位置，两块都能装下。下方概率用连续近似，逐个整数位置计数会有边界差异。</p>
@@ -124,7 +125,8 @@
           <ol class="kp-list" data-reveal><li data-no="01"><span><strong>固定长度 + 重叠</strong>：每 s 个 token 切一刀，相邻块共享 o 个 token。实现最简单，不看内容。</span></li><li data-no="02"><span><strong>递归分隔符</strong> (recursive splitting)：先按标题切；块仍太长，再按段落、句子、词逐级切，尽量在自然边界断开。</span></li><li data-no="03"><span><strong>结构感知</strong>：Markdown 按标题层级，代码按函数或类，表格整体保留并重复表头。</span></li><li data-no="04"><span><strong>语义切块</strong> (semantic chunking)：计算相邻句子的向量相似度，在相似度骤降处断开。</span></li><li data-no="05"><span><strong>延迟切块</strong> (late chunking)：先用长上下文嵌入模型编码整篇文档，再把 token 向量按块池化，每块的向量都带着全文语境。</span></li></ol>
         </div>
         <p class="formula" data-reveal>非空文档块数 N = max(1, ⌈(L − o) / (s − o)⌉)　·　长文档的块数倍率 ≈ s / (s − o)<br>切断概率 P(split) = clamp((ℓ − o) / (s − o), 0, 1)，其中 ℓ ≤ s</p>
-        <div class="spread"><article class="prose" data-reveal><h3>切断概率怎样推出来</h3><p>先限定块长 s 为正、重叠量 0 ≤ o &lt; s。用连续长度近似 token 位置，暂时忽略文档首尾。记步长 t = s − o，第 i 块覆盖区间 [i·t, i·t + s)。设答案片段长 ℓ，起点在一个步长内均匀分布，离最近的块起点距离为 u ∈ [0, t)。</p><p>片段完整落在这一块里的条件是 u + ℓ ≤ s，完整容纳的概率为 clamp((s − ℓ) / t, 0, 1)。在 o &lt; ℓ ≤ s 时，P(split) = 1 − (s − ℓ)/(s − o) = (ℓ − o)/(s − o)。重叠不小于片段长度时，概率为 0；片段比块还长时，必然被切断。</p></article>
+        <div class="spread"><article class="prose" data-reveal><h3>为什么分母是步长，分子要减去重叠？</h3><p>把正文看作一把连续的尺。每段长 512，相邻段重复 64，下一段就从 448 开始。要装下长度 80 的证据，第一段最后能接纳的起点是 512 − 80 = 432。在 432 之后、448 之前开始，前一段装不下，下一段又赶不上。危险区长 16，除以每次向前挪的 448，就得到约 3.6%。</p>
+            <p>先限定块长 s 为正、重叠量 0 ≤ o &lt; s。用连续长度近似 token 位置，暂时忽略文档首尾。记步长 t = s − o，第 i 块覆盖区间 [i·t, i·t + s)。设答案片段长 ℓ，起点在一个步长内均匀分布，离最近的块起点距离为 u ∈ [0, t)。</p><p>片段完整落在这一块里的条件是 u + ℓ ≤ s，完整容纳的概率为 clamp((s − ℓ) / t, 0, 1)。在 o &lt; ℓ ≤ s 时，P(split) = 1 − (s − ℓ)/(s − o) = (ℓ − o)/(s − o)。重叠不小于片段长度时，概率为 0；片段比块还长时，必然被切断。</p></article>
         <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>文档 L = 100,000 token，s = 512，o = 64：步长 448，N = ⌈99,936 / 448⌉ = 224 块。不重叠时是 ⌈100,000 / 512⌉ = 196 块。</li><li>1024 维 fp32 向量每块 4 KB：224 块约 0.92 MB；索引膨胀 512 / 448 ≈ 1.14×。</li><li>答案片段 ℓ = 80：不重叠 P = 80 / 512 ≈ 15.6%；o = 64 时 P = 16 / 448 ≈ 3.6%；o = 80 时 P = 0，膨胀 1.19×。</li><li>块加大到 1024、不重叠：P = 80 / 1024 ≈ 7.8%，确实减半；但每个检索结果多带一倍文字，向量也更稀释。</li><li>真实答案多落在句子和段落边界上，按分隔符切分时实际切断率会低于这个均匀模型；它给的是方向和量级。</li></ol></div></div>
         <figure class="sketch" data-reveal><figcaption><span class="label-mono">SKETCH</span>递归切块：优先在高层级分隔符处断开，单段过长才降一级</figcaption><pre class="code-sketch"><code><span class="k">const</span> SEPARATORS = [<span class="s">"\n## "</span>, <span class="s">"\n\n"</span>, <span class="s">"\n"</span>, <span class="s">"。"</span>, <span class="s">" "</span>];
 <span class="k">const</span> tokens = (s: string) =&gt; Math.ceil(s.length / <span class="n">1.6</span>);   <span class="c">// 粗估：中文约 1.6 字/token</span>
@@ -179,18 +181,21 @@
     </div></section>
 
     <section class="chapter shell" id="embedding" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · VECTORS &amp; INDEX</span><p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">先算 N × d × 字节，再选索引</span></p><h2>用户搜“怎么退款”，关键词检索一条也没找到：文档里写的是“退货与返还政策”。</h2><p class="lede">关键词检索只认字面相同的词，“退款”和“退货”在它眼里毫无关系。向量检索把句子映射到一个高维空间，意思相近的句子彼此靠近，正好补上这个缺口。可它带来了新的工程问题：1,000 万个片段、每个 1,024 维，放在哪里，怎样在几毫秒内找到最近的 50 个？先估一下：用 fp32 存储，光向量本身要多少 GB？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · VECTORS &amp; INDEX</span><p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">把文字变成向量，再比较方向</span></p><h2>“没见到钱”和“尚未到账”怎样排到一起？</h2><p class="lede">小周换了个问法，“票退了，卡里怎么没见到钱？”手册写的是“退款尚未到账”。如果只按完整短语精确查找，即使两句话在问同一件事，也可能错过。我们先给意思相近的段落一个靠近彼此的办法。</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
-            <h3>双编码器：查询和文档各编码一次</h3>
-            <p>双编码器 (bi-encoder) 把查询 q 和文档 d 分别压成一个固定维度的向量 E(q)、E(d)。文档向量离线算好存进索引；查询时只需编码一次查询。Sentence-BERT 和 DPR 都是这种结构。</p>
-            <p>比较两个向量，最常用余弦相似度。把向量先归一化到单位长度，点积、余弦和欧氏距离会给出同一个排序，索引只需实现点积。没有归一化时，长度更大的向量在点积下会系统性地占便宜。</p>
+            <h3>用两个数亲手排一次序</h3>
+            <p>把查询写成一对数 <code>(1, 0)</code>，把“退款尚未到账”写成 <code>(0.8, 0.6)</code>，把“入场时间”写成 <code>(0, 1)</code>。这些坐标是为演算指定的。每一对数都能画成从原点出发的箭头，数学上叫<strong>向量</strong>。它们的长度都是 1，例如 0.8² + 0.6² = 1。</p>
+            <p>同一位置的数相乘再相加，叫<strong>点积</strong>。查询和前一条算出 1 × 0.8 + 0 × 0.6 = 0.8，和后一条算出 0。对长度都是 1 的箭头，点积就是夹角的余弦。数值更大的那一条方向更接近查询，于是排在前面。</p>
+            <p>真实系统用训练好的<strong>编码器</strong>把文字变成这样的一串数。给每段文档先算好一份，用户来问时只需给问题算一份，随后就能比较。这种分别编码的做法叫双编码器，Sentence-BERT 和 DPR 都用过。</p>
+            <p>如果箭头长度不同，先把每个坐标除以整支箭头的长度，把它缩放到 1，这叫单位化。否则就算方向没变，单把一支箭头拉长，正的点积也会变大。公式中的双竖线代表长度。</p>
             <h3>向量的盲区</h3>
             <p>编码器把整段文字压成一个点。罕见记号（错误码、型号）对这个点的影响很小；训练时没见过的领域术语，可能被放进错误的邻域。</p>
             <p>部分模型还要求查询和文档使用不同的前缀，用错会明显降低效果，应按模型说明使用。这些盲区留给第 4 章的混合检索处理。</p>
             <p><strong>先分清两种漏检</strong>　在同一快照和权限范围里，对小样本做一次全量向量排序。如果目标条款在精确排序排第 2、近似搜索却没进入前 20，优先调索引。若精确排序也在第 800，扩大搜索队列往往救不了表示或切块问题。</p>
           </article>
-          <article class="lesson-brief" data-reveal><span class="label-mono">WHY APPROXIMATE</span><h3>暴力检索慢在读内存</h3><p>和每个向量算一次点积：1,000 万 × 1,024 维约 10¹⁰ 次乘加。真正的瓶颈是把 41 GB 向量从内存读一遍；按 20 GB/s 的教学带宽，一次查询约 2 秒。</p><p>近似最近邻 (approximate nearest neighbor, ANN) 索引只看其中很小一部分向量，用少量召回损失换几个数量级的速度。</p></article>
+          <article class="lesson-brief" data-reveal><span class="label-mono">WHY APPROXIMATE</span><h3>一千万段文字，逐段比较来得及吗？</h3><p>1,024 维就是每条记录有 1,024 个数。用 32 位浮点格式（fp32）存一个数需要 4 字节。先算一条的大小，再乘以条数，就知道即使完全不存原文，光这些坐标也要约 41 GB。</p>
+            <p>和每个向量算一次点积：1,000 万 × 1,024 维约 10¹⁰ 次乘加。真正的瓶颈是把 41 GB 向量从内存读一遍；按 20 GB/s 的教学带宽，一次查询约 2 秒。</p><p>近似最近邻 (approximate nearest neighbor, ANN) 索引只看其中很小一部分向量，用少量召回损失换几个数量级的速度。</p></article>
         </div>
         <p class="formula" data-reveal>cos(q, d) = E(q)·E(d) / (‖E(q)‖·‖E(d)‖)　·　单位向量下 ‖q − d‖² = 2 − 2·cos(q, d)<br>向量内存 = N × d × 每维字节数　·　HNSW 第 0 层邻接表 ≈ N × 2M × 4 B</p>
         <div class="spread">
@@ -199,7 +204,7 @@
             <p>HNSW（Malkov 与 Yashunin）把向量组织成多层图：上层节点稀疏，用来远距离跳转；底层包含全部节点，用来精细搜索。</p>
             <p>常见实现把上层邻居数上限定为 M，底层上限定为 2M。实际连接数可能更少。查询从顶层入口贪心下降；到了底层，维护一个大小为 efSearch 的候选队列。增大 M 往往增加索引内存和建图开销。增大 efSearch 让查询探索更多候选，通常以更高延迟换取更好的召回。两者要分开测。</p>
             <h3>IVF 与 PQ：先分桶，再压缩</h3>
-            <p>IVF 先用 k-means 把向量分到 nlist 个桶，查询时只扫离查询最近的 nprobe 个桶。</p>
+            <p>也可以把邻近向量分组，每组挑一个代表点。k-means 是反复把点分给最近的代表、再更新各组中心的办法。IVF 把组数记作 nlist，查询时只细查最近的 nprobe 组。只查一组很快，但若查询恰好在两组边缘，第二组里的好结果就可能漏掉。</p>
             <p>乘积量化 (product quantization, PQ) 把向量切成 m 段，每段用 256 个聚类中心之一的编号（1 字节）表示。1,024 维 fp32 向量占 4,096 字节，m = 64 时压到 64 字节。Faiss 库实现了这些索引以及它们的组合。</p>
             <p>维度本身也可以调。用 Matryoshka 表征学习训练的嵌入模型，截取前 256 或 512 维仍然可用。</p>
           </article>
@@ -224,21 +229,21 @@
           </div>
         </div>
         <p class="topic-note" data-reveal>暴力扫描时间按 fp32 全量、20 GB/s 内存带宽估算；内存分界（16 GB、128 GB）只是教学上的参照线。</p>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>向量从 fp32 换成 int8 后，粗召回的 recall@10 从 0.95 降到 0.93，内存从 41 GB 降到 10 GB。值得换吗？</strong></p><p>通常值得，但要换个比法：用 int8 粗召回前 100 个，再用全精度向量或重排模型给这 100 个重新打分，比较的是最终的 recall@10，而不是粗召回自己的 recall@10。量化损失主要发生在排名边界附近，重打分能把大部分找回来。</p><p>把粗召回保留的 100 条交给精排，先点名看看丢失的那两条证据还在不在。若在，精排有机会把它们送回前十。若早就掉到第 101 名以后，后面再精细的模型也看不见。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>向量从 fp32 换成 int8 后，粗召回的 recall@10 从 0.95 降到 0.93，内存从 41 GB 降到 10 GB。值得换吗？</strong></p><p>先拿相同的问题和同一份手册，核对那两个百分点丢在哪儿。用压缩表示选出前 100 个，再用保留的高精度向量或另一套模型给这 100 个打分，看最终前十能找回多少。若高精度向量也要常驻内存，就得把它的开销加回来。</p><p>还有一类错，哪怕把所有向量精确比完也没法解决。E-4012 和 E-4013 的说明都提到支付和退款，含义确实很近。可用户只问其中一个编号，能否给原样出现的编号单独投一票？</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="https://misaya-academy.netlify.app/lessons/8-1.html">算法站 8-1 · Embedding 与向量检索</a><a href="/memory#retrieval">记忆管理 · 召回打分</a><a href="/tools#selection">工具管理 · 规模与选择</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 向量与索引</summary><ul><li><a href="https://arxiv.org/abs/1908.10084">Reimers &amp; Gurevych 2019 · Sentence-BERT</a></li><li><a href="https://arxiv.org/abs/2004.04906">Karpukhin et al. 2020 · Dense Passage Retrieval for Open-Domain Question Answering</a></li><li><a href="https://arxiv.org/abs/1603.09320">Malkov &amp; Yashunin 2016 · Hierarchical Navigable Small World graphs (HNSW)</a></li><li><a href="https://arxiv.org/abs/2401.08281">Douze et al. 2024 · The Faiss library</a></li><li><a href="https://arxiv.org/abs/2205.13147">Kusupati et al. 2022 · Matryoshka Representation Learning</a></li></ul></details>
     </section>
 
     <section class="chapter band-edge" id="hybrid" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · HYBRID RETRIEVAL</span><p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">精确匹配要单独开通道</span></p><h2>用户贴来错误码“E-4012”，向量检索返回六篇讲网络和支付错误的文章，没有一篇提到 E-4012。</h2><p class="lede">第 3 章的向量在这里失灵了：E-4012、E-4013、E-5012 在嵌入空间里几乎重合，压成一个点后，记号本身的信号所剩无几。关键词检索 BM25 恰好擅长这种精确匹配。于是很多系统同时跑两路检索，再把两份排名合成一份。一篇只被 BM25 排在第 1 名、向量检索完全没找到的文档，融合后能排第几？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · HYBRID RETRIEVAL</span><p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">两路都有好名次的段落可能挤掉精确匹配</span></p><h2>用户贴来错误码“E-4012”，向量检索返回六篇讲网络和支付错误的文章，没有一篇提到 E-4012。</h2><p class="lede">对小周的问题做两次搜索。一路找含义相近的段落，另一路按原文找完整的 E-4012。正确的那篇 D5 在第二路排第一，第一路的名单却没有它。两份名单合在一起，它能保住第一吗？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
-            <h3>BM25：词频饱和与长度归一</h3>
-            <p>BM25 给查询里的每个词打分再求和。三个因素决定一个词的分量：</p>
+            <h3>“错误”和“E-4012”，哪一个更能帮忙定位？</h3>
+            <p>假设每篇文档都写了“错误”，那找这个词几乎排除不了任何一篇。若 E-4012 只在三篇里出现，它就能一下把范围缩小。<strong>BM25</strong> 是一种给文字匹配打分的办法。读下方公式时先只看一个词 t 在一篇文档 D 里的得分，再把查询 Q 中各词的分数相加。</p>
             <p><strong>词频</strong> f(t, D)：词在文档里出现的次数，但有饱和，出现 10 次不比出现 3 次重要太多。饱和速度由 k₁ 控制，常取 1.2–2.0。</p>
             <p><strong>长度</strong>：长文档里出现一次，分量比短文档里低。归一化强度由 b 控制，常取 0.75。</p>
             <p><strong>稀有度</strong>：逆文档频率 (IDF) 让罕见词权重大。Robertson 与 Zaragoza 的综述给出了这套公式的概率推导。</p>
-            <p><strong>为什么第一名会输</strong>　等权且 k = 60，单路第一得 1/61。两路都排第十的文档得 2/70，反而更高。融合奖励跨路共识，文档是否包含完整错误码却没有直接进入公式。先检查分词器是否保留连字符，再决定是否单留精确命中位。</p>
+            <p>式子里的 |D| 是这篇文档的长度，avgdl 是平均长度。先令两者相等，长度那一项就化为 1。此时只要算词出现一次、三次、十次分别能拿多少分，就能看出反复抄一个词为什么不会带来十倍分数。</p>
           </article>
           <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>语料 N = 100,000 块，“E-4012”只出现在 3 块：IDF = ln(99,997.5 / 3.5 + 1) ≈ 10.26。</li><li>“错误”出现在 20,000 块：IDF = ln(80,000.5 / 20,000.5 + 1) ≈ 1.61。罕见记号的权重约是常见词的 6.4 倍。</li><li>词频饱和（k₁ = 1.2，文档长度等于平均长度）：出现 1 次得 1.0，3 次得 6.6 / 4.2 ≈ 1.57，10 次得 22 / 11.2 ≈ 1.96，上限是 k₁ + 1 = 2.2。</li><li>中文要先分词或用字 n-gram。分词器若把“E-4012”拆成“E”和“4012”，精确匹配的优势会打折，上线前要检查标识符的切分结果。</li></ol></div>
         </div>
@@ -247,9 +252,9 @@
         <div class="spread">
           <article class="prose" data-reveal>
             <h3>RRF：只用名次融合</h3>
-            <p>两路分数不能直接相加：BM25 没有上界，这里是 0–30；余弦相似度挤在 0.6–0.9。线性组合要先按语料校准，校准参数还会随查询变化。</p>
+            <p>假设一张榜的分数常落在 0 到 30，另一张榜大多在 0.6 到 0.9，直接相加容易让前一张榜决定结果。把分数换成名次，第一名对第一名，它们就有了共同的尺度。代价是“领先第二名多远”这条信息也被丢掉了。</p>
             <p>倒数排名融合 (Reciprocal Rank Fusion, RRF) 绕开了这个问题：每路只贡献 w / (k + 名次)。Cormack 等人 2009 年提出时用 k = 60，发现它优于 Condorcet 融合和单个学习排序方法。</p>
-            <p>k 越大，名次之间的差距越平。k = 60 时第 1 名得 1/61 ≈ 0.0164，第 10 名得 1/70 ≈ 0.0143。结果是：被两路同时召回的文档，几乎总能胜过只被一路排第一的文档。</p>
+            <p>式子里的 w 表示这路搜索的权重，没入榜就记 0。k 是用来抹平名次差距的常数，别和“保留前几条”的 k 混在一起。等权且 k = 60 时，D5 得 1/61，另一篇若两路都排第十，就得 2/70，已经超过它。下方拿同一批文档试，看看提高关键词权重时谁也跟着涨分了。</p>
             <p>BEIR 在 18 个数据集上做零样本测试，结论是 BM25 是很稳健的基线；重排和后期交互模型平均最好，但计算成本高。</p>
           </article>
           <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>向量列表：D1、D2、D3、D4、D6、D7，没有 D5。BM25 列表：D5、D6、D3、D7、D1。D5 才是讲 E-4012 的那篇。</li><li>D1 = 1/61 + 1/65 ≈ 0.0318；D3 = 1/63 + 1/63 ≈ 0.0317；D6 = 1/65 + 1/62 ≈ 0.0315；D7 = 1/66 + 1/64 ≈ 0.0308。</li><li>D5 只在 BM25 排第 1：1/61 ≈ 0.0164，融合后排第 5。只取前 3 名时，真正回答问题的 D5 落选。</li><li>把 BM25 权重提到 2 也救不了：D5 = 2/61 ≈ 0.0328，但 D6 变成 1/65 + 2/62 ≈ 0.0476，两路都命中的文档同样受益。</li><li>要让 D5 胜出，得同时把 k 降到 1 左右并加大 BM25 权重；更稳的做法是不靠融合，查询含标识符时先做精确匹配，命中的文档固定在前面。</li></ol></div>
@@ -303,21 +308,23 @@
           </div>
         </div>
         <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“为什么不直接把 BM25 分数和余弦相似度加权相加？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">两种分数的量纲和分布不同。BM25 没有上界，还随查询长度和语料统计变化；余弦挤在很窄的区间。线性组合前要做 min-max 或 z-score 归一化，而归一化参数随查询变化，调好的权重难以迁移。RRF 只用名次，不需要校准；代价是丢掉了“分数差多少”的信息，第一名大幅领先时，名次融合看不出来。</div></details></div></div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>电商搜索里约 30% 的查询含型号（如“XR-220”）。上了 RRF 混合检索后，整体 nDCG 涨了，型号查询的命中率却降了。为什么？怎么修？</strong></p><p>型号对应的文档常常只被 BM25 找到；在 k = 60 的 RRF 里，它抵不过两路都召回的“相关但不对”的文档，就是本章 D5 的情形。先按查询类型分段看指标；检测到型号类记号时先做精确匹配并置顶，或者对这类查询改用小 k、高稀疏权重。</p><p>把“XR-220”换成“XR-220 Pro”。如果两条记录都写着 XR-220 的配件，连精确字符串命中也分不清版本。给型号字段单独建索引，再用兼容清单核对，才能判断这只充电器能不能用。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>电商搜索里约 30% 的查询含型号（如“XR-220”）。上了 RRF 混合检索后，整体 nDCG 涨了，型号查询的命中率却降了。为什么？怎么修？</strong></p><p>型号对应的文档常常只被 BM25 找到；在 k = 60 的 RRF 里，它抵不过两路都召回的“相关但不对”的文档，就是本章 D5 的情形。先按查询类型分段看指标；检测到型号类记号时先做精确匹配并置顶，或者对这类查询改用小 k、高稀疏权重。</p><p>假如特意把含完整编号的文档留进下一轮，又查到二十条也提到 E-4012 的更新记录。这时我们得分清哪些只提过它，哪些真正写出了下一步该怎么办。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/tools#selection">工具管理 · 工具多时同样要检索</a><a href="https://misaya-academy.netlify.app/lessons/8-1.html">算法站 8-1 · 向量检索</a><a href="https://misaya-academy.netlify.app/lessons/8-2.html">算法站 8-2 · RAG 流水线</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 混合检索</summary><ul><li><a href="https://www.nowpublishers.com/article/Details/INR-019">Robertson &amp; Zaragoza 2009 · The Probabilistic Relevance Framework: BM25 and Beyond</a></li><li><a href="https://doi.org/10.1145/1571941.1572114">Cormack, Clarke &amp; Büttcher 2009 · Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods</a></li><li><a href="https://arxiv.org/abs/2104.08663">Thakur et al. 2021 · BEIR: A Heterogeneous Benchmark for Zero-shot Evaluation of IR Models</a></li><li><a href="https://www.anthropic.com/news/contextual-retrieval">Anthropic 2024 · Contextual Retrieval（Contextual BM25 与嵌入结合）</a></li></ul></details>
     </div></section>
 
     <section class="chapter shell" id="rerank" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 05 · RERANKING</span><p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">截断点在延迟和命中率之间找</span></p><h2>正确段落其实被召回了，排在第 23 名；送进模型的只有前 5 名。</h2><p class="lede">正确段落排在 23，说明召回已经把它带了回来。扩大召回数有时会把原先漏掉的段落补进来，重排则争取让已出现的正确段落进前五。两个实验分别看候选覆盖率和最终名次。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 05 · RERANKING</span><p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">先确认正确段落还在候选里</span></p><h2>正确段落其实被召回了，排在第 23 名；送进模型的只有前 5 名。</h2><p class="lede">客服知识库里，一段只列出 E-4012 的错误码清单排第一，写了具体处理步骤的段落排第 23。我们先保留 50 段作为候选，最终却只能把 5 段交给助手。怎样让排在后面的正确段落再有一次机会？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
-            <h3>交叉编码器：把查询和候选拼在一起读</h3>
-            <p>交叉编码器 (cross-encoder) 把“查询 + 一个候选段落”拼成一个输入，过一遍完整的 Transformer，输出一个相关度分数。查询里的每个词都能和段落里的每个词做注意力，所以能分辨“退货时限”与“退款到账时限”这类细微差别。Nogueira 与 Cho 2019 年用 BERT 做的段落重排，就是这种结构。</p>
+            <h3>把问题和每一段放在一起读</h3>
+            <p>先看两段话。“更新记录新增错误码 E-4012”和“遇到 E-4012，请先查询退款状态”。若用户问的是哪一版新增这个编号，第一条有用。若问“能再退一次吗”，第二条更有用。单独给段落打一个固定的好坏分，不足以区分这两种问法。</p>
+            <p><strong>交叉编码器</strong>会把问题和一段候选一起读，让问题里的“再退一次”和段落里的“先查状态”互相影响，输出这对文字的相关度分数。候选各算一次，再按新分数排序，这一步叫<strong>重排</strong>。</p>
             <p>代价是文档表示无法预先算好：每个（查询，候选）对都要一次前向计算。于是形成两段式：便宜的召回取几十到上百个候选，贵的重排挑出前 5–20 个。Anthropic 的 Contextual Retrieval 实验用的就是先取前 150、重排后保留前 20。</p>
             <h3>后期交互：介于两者之间</h3>
-            <p>ColBERT 为每个 token 保留一个小向量，文档的 token 向量可以离线算好。打分时，查询的每个 token 找文档里最相似的 token（MaxSim），再把这些最大值相加。它比双编码器精细，比交叉编码器便宜，代价是索引要存每个 token 的向量。</p>
+            <p>还有一种折中。ColBERT 为每个 token 留一个向量。假设查询里有“E-4012”和“处理”两个单元，对照第一段各自最好的匹配是 1 和 0.2，对照第二段是 1 和 0.8。把各自最好的分数相加，得到 1.2 和 1.8。这种逐个取最大值再求和的做法叫 MaxSim。段落能提前编码，代价是要存很多向量。</p>
             <p><strong>算出延迟上限再选候选数</strong>　批大小 16、每批 25 毫秒、单副本只剩 75 毫秒时，最多三批即 48 项。排第 23 的条款还来得及重排，排第 49 的根本不会进入模型。这个上限还没留队列时间，真实服务要用高峰时段的分位数核对。</p>
+            <p>下式的向上取整符号表示有剩的也要再算一批。33 条每批 16，要三批。两套能同时工作的设备叫两个副本，三个批次分两轮跑完。若每批 25 毫秒，就等 50 毫秒。真实请求还有排队和数据传输，式子只算重排计算。</p>
           </article>
           <div class="table-wrap" data-reveal><table class="num-table"><caption>三种打分结构</caption><thead><tr><th>结构</th><th>文档表示</th><th>查询时计算</th><th>典型位置</th></tr></thead><tbody><tr><td>双编码器</td><td>每段 1 个向量，离线</td><td>1 次编码 + ANN</td><td>首轮召回</td></tr><tr><td>后期交互 (ColBERT)</td><td>每 token 1 个向量，离线</td><td>token 级 MaxSim</td><td>召回或重排</td></tr><tr><td>交叉编码器</td><td>无法预先计算</td><td>每对 1 次前向</td><td>只做重排</td></tr></tbody></table></div>
         </div>
@@ -343,18 +350,19 @@
           </div>
         </div>
         <p class="topic-note" data-reveal>命中率曲线是教学曲线：首轮召回按 0.469 + 0.094·ln n 构造，重排保留率随候选数缓慢下降。它只示意“凹、递减”的形状，具体数值必须在自己的数据上测。</p>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>加了重排后，前 5 命中从 0.71 升到 0.83，但 P95 延迟从 300 ms 涨到 900 ms，产品要求 600 ms 以内。可以动哪些杠杆？</strong></p><p>先用分段耗时定位瓶颈。可以减少候选数，在 recall@n 曲线变平处截断（例如 150 → 60）；增大批大小、加副本或换更快的硬件；换小一号的重排模型或蒸馏版本；首轮第一名分数遥遥领先时跳过重排；对高频重复查询缓存重排结果。每动一个杠杆，重新测命中率，不要只看延迟。</p><p>按每批 16 条、25 毫秒的假设，把候选从 32 加到 33，会整整多跑一批。从 33 加到 48 反倒不用再加批次。做延迟实验时，记得在批次边界两侧都测一次。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>加了重排后，前 5 命中从 0.71 升到 0.83，但 P95 延迟从 300 ms 涨到 900 ms，产品要求 600 ms 以内。可以动哪些杠杆？</strong></p><p>先用分段耗时定位瓶颈。可以减少候选数，在 recall@n 曲线变平处截断（例如 150 → 60）；增大批大小、加副本或换更快的硬件；换小一号的重排模型或蒸馏版本；首轮第一名分数遥遥领先时跳过重排；对高频重复查询缓存重排结果。每动一个杠杆，重新测命中率，不要只看延迟。</p><p>假如客服刚答完“请先查退款状态”，小周只追问“那它多久更新？”给重排器再多算 100 段也未必有用。脱离对话，它连“它”指什么都不知道。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/context#budget">上下文工程 · 预算分配</a><a href="https://misaya-academy.netlify.app/lessons/8-2.html">算法站 8-2 · RAG 流水线</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 重排</summary><ul><li><a href="https://arxiv.org/abs/1901.04085">Nogueira &amp; Cho 2019 · Passage Re-ranking with BERT</a></li><li><a href="https://arxiv.org/abs/2004.12832">Khattab &amp; Zaharia 2020 · ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction</a></li><li><a href="https://www.anthropic.com/news/contextual-retrieval">Anthropic 2024 · Contextual Retrieval（前 150 → 重排 → 前 20）</a></li><li><a href="https://arxiv.org/abs/2104.08663">Thakur et al. 2021 · BEIR（重排与后期交互模型零样本最好，但计算成本高）</a></li></ul></details>
     </section>
 
     <section class="chapter band-deep" id="query" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 06 · QUERY REWRITING</span><p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">补齐指代时保留原始编号</span></p><h2>第三轮对话里用户问“那它的价格呢？”，检索器拿着这六个字去搜，找回一堆无关的价格表。</h2><p class="lede">“它”需要结合上下文补全，<code>E-4012</code> 却是检索中最精确的原始信息。改写应把指代说清楚，同时保留编号、时间和版本。遇到多个可能的指代，可以并行查询原句和改写，或先请用户确认。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 06 · QUERY REWRITING</span><p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">补齐指代时保留原始编号</span></p><h2>要补全的是“它”，为什么不能动 E-4012？</h2><p class="lede">小周刚问过 E-4012，接着问“那它多久更新？”把这句话单独送进索引，可能搜到一堆软件更新公告。我们先给搜索系统补上它没看到的前文。</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
-            <h3>四类改写</h3>
+            <h3>只补上已经知道的部分</h3>
+            <p>若上一句只提到退款状态，就可以查“E-4012 退款状态更新间隔”。若上一句还提到付款页面，先问小周关心页面何时刷新还是银行何时入账。这两种时间可能相差很大，替他擅自选一个，检索器就会认真回答另一个问题。</p>
             <p><strong>对话改写</strong> (conversational rewrite)：把指代补全，变成脱离上下文也能检索的独立查询。“那它的价格呢”加上历史，改成“企业版 SSO 插件的价格”。</p>
-            <p><strong>假设文档</strong> (HyDE)：Gao 等人让模型先写一段“假设的答案文档”，再用这段文字的向量去检索。答案形状的文字比问题形状的文字更接近真实文档。论文也指出，假设文档可能包含虚构细节，要靠编码器的压缩把它们过滤掉。</p>
+            <p>有时手册写法和用户的口语差得太远。HyDE 让模型先拟一小段可能出现在手册里的话，用这段文字的向量找相近原文。若拟稿凭空写了“三天到账”，它仍只是搜索线索。最终拿来回答的材料里，应能找到真正写出天数和适用范围的原文。</p>
             <p><strong>多查询与分解</strong>：生成几种措辞分别检索再用 RRF 融合，提高召回；或者把一个复合问题拆成几个子问题。子问题之间有依赖时，要按顺序检索，这就是第 8 章的迭代检索。</p>
             <p><strong>退一步</strong> (step-back prompting)：Zheng 等人提出先问一个更一般的问题，取回原理或规格，再回答具体问题。论文里也把它和检索结合使用。</p>
             <p>Ma 等人的 Rewrite-Retrieve-Read 把改写器单独训练，用下游回答质量作为反馈。改写不必和回答用同一个大模型。</p>
@@ -372,27 +380,27 @@
           </div>
         </div>
         <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“改写后的查询要不要替换掉原查询？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">不要替换，要并用。原查询保留了用户的原始用词，对 BM25 和精确匹配最有价值；改写后的查询补全了指代和术语，对向量检索更友好。常见做法是两者分别检索再融合，或者 BM25 用原查询、向量用改写。两份查询都写进日志，答案出错时才能判断是改写错了，还是检索错了。</div></details></div></div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>对“E-4012 怎么解决”做 HyDE，会更容易找到正确文档吗？</strong></p><p>通常不会。假设文档会编出一段“像是”错误说明的文字，向量被拉向泛泛的错误类文章；E-4012 的信号在记号本身，HyDE 恰好稀释了它。这类查询 BM25 用原查询，向量分支最多补上“错误 原因 处理”之类的词，或者干脆不改写。</p><p>把改写前后的查询摊开，让读者圈一下“不要”“2025 版”和完整错误码。若“不要自动续费”改成了“自动续费”，检索得再准，用户读到的也是相反操作。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>对“E-4012 怎么解决”做 HyDE，会更容易找到正确文档吗？</strong></p><p>通常不会。假设文档会编出一段“像是”错误说明的文字，向量被拉向泛泛的错误类文章；E-4012 的信号在记号本身，HyDE 恰好稀释了它。这类查询 BM25 用原查询，向量分支最多补上“错误 原因 处理”之类的词，或者干脆不改写。</p><p>试着圈出改写前后的编号、版本、日期和“不”字。接下来还得把同样的检查用在检索结果上。查对了“退款到账”，却拿回去年已经停用的说明，照样会答错。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/context#retrieval">上下文工程 · 按需加载</a><a href="/memory#retrieval">记忆管理 · 召回打分</a><a href="https://misaya-academy.netlify.app/lessons/8-2.html">算法站 8-2 · RAG 流水线</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 查询改写</summary><ul><li><a href="https://arxiv.org/abs/2212.10496">Gao et al. 2022 · Precise Zero-Shot Dense Retrieval without Relevance Labels (HyDE)</a></li><li><a href="https://arxiv.org/abs/2310.06117">Zheng et al. 2023 · Take a Step Back: Evoking Reasoning via Abstraction in LLMs</a></li><li><a href="https://arxiv.org/abs/2305.14283">Ma et al. 2023 · Query Rewriting for Retrieval-Augmented Large Language Models</a></li></ul></details>
     </div></section>
 
     <section class="chapter shell" id="assembly" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 07 · CONTEXT &amp; CITATIONS</span><p class="chapter-maxim"><span class="maxim-no">心法 07</span><span class="maxim-text">核对引用，先追来源号和原文</span></p><h2>答案内容是对的，引用的 [S2] 却是一份已经废止的旧版政策。</h2><p class="lede">把答案、引用 ID 和来源版本并排看。若系统同时送入废止版与现行版，组装应先处理生效范围。若只送了现行版但句子仍引用另一个来源，则要查生成或引用映射。换一张<a href="#rg-evidence">论文表格</a>也能当场试出这个问题。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 07 · CONTEXT &amp; CITATIONS</span><p class="chapter-maxim"><span class="maxim-no">心法 07</span><span class="maxim-text">同一个数字，换一列表头就换了意思</span></p><h2>旧条款写三天，新条款也写三天。引用错了有多大差别？</h2><p class="lede">旧稿和新版都写了“三天”，旧稿从申请时算，新版从审核通过时算。助手引用了旧稿，小周周一申请、周三才通过审核。先核对这两天的差别，再用<a href="#rg-evidence">一张真实论文表格</a>试试同一套办法。</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
-            <h3>组装阶段决定模型看到什么</h3>
-            <p>检索返回的是候选，组装 (context assembly) 决定哪些进入上下文、按什么顺序、每段带什么标记。这一步有四个决定。</p>
+            <h3>先把每条结论放回它的出处</h3>
+            <p>找到两版手册后，程序还要决定哪一段能进入模型实际看到的材料。这个过程叫上下文组装。假设订单适用新版。把新版记成 S1，旧版记成 S2，订单审核记录记成 S3。现在“从审核日算”要靠 S1，“这单周三通过审核”要靠 S3。单有任何一条都算不出这笔订单的起算日。</p>
             <p><strong>过滤</strong>：用元数据排除不该出现的片段。比如状态为“已废止”、生效日期晚于今天、用户无权查看。检索分数高不代表该给模型看。</p>
             <p><strong>去重</strong>：相邻块因为重叠而内容相近，同一文档的多个版本几乎重复。重复片段占用预算，还会让模型在几个来源号之间随机选一个。</p>
             <p><strong>装箱</strong>：按分数从高到低放入，直到用完片段预算，同时给回答留出输出空间。</p>
-            <p><strong>摆放</strong>：Liu 等人发现，相关信息在长输入的开头或结尾时模型用得最好，在中段最差。把最强的片段放在两端，比单纯降序更稳。</p>
+            <p><strong>摆放。</strong>先把互相依赖的两段放在一起，给每段带上来源标记。长输入中不同位置的证据可能得到不同程度的利用。调整前后位置，再用同一批问题测一遍，才能决定自己的排序。</p>
             <h3>来源号与“找不到”</h3>
             <p>在答案中把<strong>主张</strong>和<strong>出处</strong>做成能成对检查的对象。“支持 15 天退货”需要一段版本有效、确实写明 15 天且适用于该订单的原文。只检查页面能打开或编号能解析，抓不住“答案碰巧正确、引用却不支持它”的错误。</p>
-            <p>每个片段带一个短编号和元信息，例如 <code>[S1] 退货政策 v3 §2（2025-03 生效）</code>。指令要求每句事实后标注来源号，只依据给出的来源回答；来源里没有就说“资料中没有找到”。最后这一条必须是允许的输出，否则模型会用参数记忆补空。</p>
+            <p>来源号是这一份请求里的临时编号。下方实验按装入顺序给段落编 S1、S2 等号码。切换过滤或去重后，S2 可能已经对应另一份原文。要复核旧回答，就得保留当时从来源号到文档、版本和段落的映射。</p>
             <p><strong>一张订单就能测出引用错误</strong>　旧政策到 6 月 30 日，新政策 7 月 1 日生效。先读过渡条款，看按购买日还是申请日适用。若按购买日，6 月 29 日买、7 月 2 日申请的订单可能仍要引用旧版。不能把发布日期最新直接当成适用版本。</p>
           </article>
-          <article class="lesson-brief" data-reveal><span class="label-mono">POST-HOC CHECK</span><h3>生成之后再核对引用</h3><p>逐句检查：引用的来源号是否存在；被引用的片段是否支持这句话；没有引用的事实句标为“无来源”。</p><p>支持判断可以先用便宜的词面重合做初筛，再交给蕴含 (NLI) 模型或 LLM 评审。ALCE 基准就从引用召回和引用精确两个方向评估。即便是当时最好的模型，在 ELI5 数据集上也有一半的回答缺少完整的引用支持。</p></article>
+          <article class="lesson-brief" data-reveal><span class="label-mono">POST-HOC CHECK</span><h3>生成之后再核对引用</h3><p>逐句检查：引用的来源号是否存在；被引用的片段是否支持这句话；没有引用的事实句标为“无来源”。</p><p>两句话都写了“三天”，只能说明字面重复。再问“原文能否推出回答里的起算日”，才是在查<strong>蕴含</strong>关系。可以先用程序核对编号，再用语言模型或人工核对这层含义。ALCE 基准也把“答案的各项主张有没有依据”和“给出的引用是否真的有用”分开评估。</p></article>
         </div>
         <figure class="sketch" data-reveal><figcaption><span class="label-mono">SKETCH</span>组装上下文并核对引用；词面重合只是初筛，正式系统换成 NLI 或评审模型</figcaption><pre class="code-sketch"><code><span class="k">type</span> Chunk = { id: string; text: string; tokens: number; score: number; doc: string; status: <span class="s">"current"</span> | <span class="s">"superseded"</span> };
 
@@ -449,6 +457,7 @@
         <article class="prose" data-reveal>
           <h3>论文搭子说“快了 11 毫秒”。你会把这句写进笔记吗？</h3>
           <p>它把 426 和 415 抄得一字不差。可我把手指往右挪了一列，快慢就反了。我们一起核对 <a href="https://arxiv.org/html/2610.05833v1#S4.T1">Gu 等人的表 1</a>。作者在滚动文档窗口里比较两种缓存复用策略，都重算 5% 的可复用 token。一种挑分数最高的单个 token，另一种按文档分段挑选。</p>
+            <p>表里量的是发出请求到看到第一个输出单元的等待时间。把一批耗时从小到大排，处在中间的数叫中位数。看 P95 则要走到接近队尾、约 95% 的请求已经等完的位置。两个位置上比较的都是毫秒，但一个说的是典型等待，另一个更关心慢请求。</p>
         </article>
         <div class="machine" id="rg-evidence" data-reveal>
           <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>给每句话找回原表里的证据</strong></span><span class="label-mono" data-status>可写 3 / 4 句</span></div>
@@ -490,16 +499,19 @@
           <p>还有一处容易抄错。表里的等待时间不能回答“哪种方法更准确”。作者另在<a href="https://arxiv.org/html/2610.05833v1#S4.SS2">第 4.2 节</a>比较了同一请求在不同历史顺序下的答案，也检查了与全量计算的一致性。若用户问正确率，先明确拿什么作标准答案。缓存为何会受前文影响，可以回到<a href="/context#cx-cache">前缀缓存账单</a>。</p>
           <p>表头和对照组都找齐了。如果两次评测只差四道题，<a href="/eval#ev-diff">总分能告诉你哪一版更好吗？</a></p>
         </article>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>引用校验发现 12% 的句子“引用不支持”。下一步先查检索还是先查生成？</strong></p><p>先看支持这句话的内容在哪。若在上下文里的另一个片段中，是引用标错了，属于组装或生成：两版内容太像、编号格式混乱、片段太多。若输入里缺少证据，但有权查阅的语料里存在，依次查初筛、重排与组装截断。若语料里也没有，就是模型用参数记忆补了空，要强化“只依据来源”和“允许找不到”。开头的场景属于第一种，过滤掉废止版本就能消除。</p><p>在<a href="#rg-evidence">表 1</a>里保留两行，去掉表头。模型即使恰好记得哪列是 P95，这次检索交给它的证据也不够。核对生成时使用的那份材料，别拿事后补齐的整篇论文替它作证。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>引用校验发现 12% 的句子“引用不支持”。下一步先查检索还是先查生成？</strong></p><p>找到最直接支持结论的那一段。如果它明明在模型输入里，回答却把引用号写成另一条，就查编号映射和生成。如果模型没拿到它，但当前用户有权读的手册里确实有，就查它在哪一步被淘汰。若手册根本没写这件事，先找其他依据，找不到就说明缺口。</p><p>把<a href="#rg-evidence">表 1</a>里的数字全留着，拿走表头。模型即使碰巧记得哪列是 P95，交给它的材料仍然不够。核对引用时要看当时给了什么，别拿事后补齐的整篇论文替它作证。</p>
+            <p>小周那张工单还要交给本周值班的人。手册只说“联系支付网关的维护团队”，值班表却只按团队名列人。凑齐两条证据的顺序，这回也有讲究。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/context#budget">上下文工程 · 预算分配</a><a href="/context#failure">上下文工程 · 失败模式</a><a href="/memory#update">记忆管理 · 更新与冲突</a><a href="https://misaya-academy.netlify.app/lessons/9-3.html">算法站 9-3 · 幻觉与校准</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 组装与引用</summary><ul><li><a href="https://arxiv.org/html/2610.05833v1#S4.T1">Gu 等 · Request Order Matters，表 1（首个 token 等待时间）</a></li><li><a href="https://arxiv.org/abs/2307.03172">Liu et al. 2023 · Lost in the Middle: How Language Models Use Long Contexts</a></li><li><a href="https://arxiv.org/abs/2305.14627">Gao et al. 2023 · Enabling Large Language Models to Generate Text with Citations (ALCE)</a></li><li><a href="https://arxiv.org/abs/2309.15217">Es et al. 2023 · Ragas: Automated Evaluation of Retrieval Augmented Generation（faithfulness）</a></li></ul></details>
     </section>
 
     <section class="chapter band-edge" id="agentic" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 08 · AGENTIC RAG</span><p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">给“找不到”留一个出口</span></p><h2>“负责支付网关的团队，这周谁值班？”——不先查到团队名，就没法查排班表。</h2><p class="lede">把问题写成两条要补齐的事实。先找“支付网关由哪个团队负责”，拿到团队 ID 再查“这个团队本周的值班人”。第二查的参数依赖第一查，因此不能简单地把两次模糊搜索同发。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 08 · AGENTIC RAG</span><p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">下一次查询要补上仍然缺的事实</span></p><h2>“负责支付网关的团队，这周谁值班？”——不先查到团队名，就没法查排班表。</h2><p class="lede">支付网关是网站和支付服务之间传递请求的程序。小周的回执一直没来，客服要找负责它的值班人。系统目录按服务名查团队，排班表按团队编号查人。你现在能填好第二张查询单吗？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
-            <h3>检索作为工具</h3>
+            <h3>第二个问题里，有个空格要靠第一个答案填</h3>
+            <p>先写下 <code>负责团队 = ?</code> 和 <code>本周值班人 = ?</code>。查系统目录，得到团队名 Payments-Core，第一格填好了。现在查“Payments-Core、本周、业务时区”。只拿到上个月的排班时，第二格仍然要留空。只有找到本周对应记录，两份原文才一起支持“请找这位同事”。</p>
+            <p>一次查找把结果送给下一次，叫一<strong>跳</strong>。允许助手读到中间结果后再决定查什么，通常叫 Agentic RAG。如果两份材料的查询条件一开始就齐全，完全可以同时查。</p>
             <p>给模型一个 <code>search(query, filters, k)</code> 工具，返回带来源号的片段。模型在推理过程中发出调用，读结果，再决定下一次查什么。这就是 ReAct 式的“推理—行动”交替；IRCoT 在多跳问答上把检索和思维链逐步交错，每写一步推理就检索一次。</p>
             <p>Self-RAG 走得更远：训练模型输出“反思 token”，自己判断要不要检索、检索结果是否相关、生成的句子是否被支持。检索从固定步骤变成了模型的决策。</p>
             <h3>何时停</h3>
@@ -507,7 +519,7 @@
             <p>迭代检索最常见的失败是不停。可以检查的停止条件有：</p>
             <p><strong>证据充分</strong>：每条需要的事实都有来源支持。<strong>预算耗尽</strong>：检索次数或 token 达到上限。<strong>没有新信息</strong>：新结果与已见片段的重合超过阈值，比如 80%。<strong>重复查询</strong>：本次查询与之前某次几乎相同。</p>
             <p>“资料中没有找到”也是合法的停止结果。没有这个出口，模型会换着措辞一直搜下去。</p>
-            <p><strong>把第二跳写成可验收的查询</strong>　第一跳返回团队 T7。第二跳应查 T7、指定周和时区，若只拿到上周排班，仍缺本周证据。再次返回同一张表时，记录已核实的团队并报告排班未找到。换个说法继续查团队名只会多花预算。</p>
+            <p>为什么有两跳，下方却算四次模型调用？这组算例把决定第一次查什么、读完再查一次、检查证据是否齐全、写最终答复拆成四个步骤。若把检查和作答合并，最后一次请求就可以省掉。跳数和模型调用数需要各自数清。</p>
           </article>
           <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>基础上下文（系统提示 + 问题）1,000 token；每次检索返回 5 个 400 token 的片段，即 2,000 token。</li><li>单次 RAG：一次模型调用，输入 1,000 + 2,000 = 3,000 token。</li><li>两跳 Agentic RAG：第 1 次调用决定查询，输入 1,000；第 2 次读第一跳结果，3,000；第 3 次读两跳结果，5,000；第 4 次作答，仍是 5,000 加上前面的推理，约 5,500。合计约 14,500 token，是单次的 4.8 倍。</li><li>原因是每次调用都要重读之前的所有结果：输入 token 随跳数近似平方增长。每跳只保留抽取出的事实和来源号、丢掉原文，能把增长拉回接近线性。</li></ol></div>
         </div>
@@ -539,21 +551,23 @@
             <div class="loop-logwrap stream-log elog" data-log aria-live="polite"></div>
           </div>
         </div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>一个 Agentic RAG 系统在 40% 的问题上用满 8 次检索预算才停。可能的原因是什么，怎样改？</strong></p><p>先读轨迹，看最后几次查询。若措辞反复相近，缺的是重复查询检测；若结果一直是同几个片段，缺的是“没有新信息”检测；若语料里本来就没有答案，缺的是“资料中没有找到”这个出口。还要检查每跳是否把整段原文塞回上下文，噪声越多，模型越难判断证据已够。最后评估：这批问题里有多少用单次检索加查询分解就能答。</p><p>给八次查询各写一句“这次新知道了什么”。如果前两次已经知道团队和当周排班，后六次只换了说法，就缺少停止判断。若第八次才首次查对时区，修的应是第二跳的参数。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>一个 Agentic RAG 系统在 40% 的问题上用满 8 次检索预算才停。可能的原因是什么，怎样改？</strong></p><p>先读轨迹，看最后几次查询。若措辞反复相近，缺的是重复查询检测；若结果一直是同几个片段，缺的是“没有新信息”检测；若语料里本来就没有答案，缺的是“资料中没有找到”这个出口。还要检查每跳是否把整段原文塞回上下文，噪声越多，模型越难判断证据已够。最后评估：这批问题里有多少用单次检索加查询分解就能答。</p><p>现在有 37 份类似的失败工单。每份都写着“答非所问”，只读最后一句答复，你能分清是团队没查到、排班错了一周，还是正确名字进了请求却没被采用吗？</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/tools#selection">工具管理 · 规模与选择</a><a href="/context#retrieval">上下文工程 · 按需加载</a><a href="/harness#stop">Agent Harness · 停止与预算</a><a href="https://misaya-academy.netlify.app/lessons/8-2.html">算法站 8-2 · RAG 流水线</a><a href="https://misaya-academy.netlify.app/lessons/8-3.html">算法站 8-3 · 工具使用与 Agent 架构</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · Agentic RAG</summary><ul><li><a href="https://arxiv.org/abs/2210.03629">Yao et al. 2022 · ReAct: Synergizing Reasoning and Acting in Language Models</a></li><li><a href="https://arxiv.org/abs/2212.10509">Trivedi et al. 2022 · Interleaving Retrieval with Chain-of-Thought Reasoning (IRCoT)</a></li><li><a href="https://arxiv.org/abs/2310.11511">Asai et al. 2023 · Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection</a></li></ul></details>
     </div></section>
 
     <section class="chapter shell" id="practice" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 09 · EVALUATE &amp; DEBUG</span><p class="chapter-maxim"><span class="maxim-no">心法 09</span><span class="maxim-text">先归因，再修复</span></p><h2>一周内 37 条差评都说“答非所问”。先别改提示词，先查是哪一环坏了。</h2><p class="lede">拆开一次失败的查询、候选、排序后片段、真正送入模型的请求和最终答案。每一层保留一次实际输出，就能把“没找到”和“找到了但没使用”变成两类可复现问题。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 09 · EVALUATE &amp; DEBUG</span><p class="chapter-maxim"><span class="maxim-no">心法 09</span><span class="maxim-text">从原文到答案，找出证据在哪一步丢失</span></p><h2>一周内 37 条差评都说“答非所问”。先别改提示词，先查是哪一环坏了。</h2><p class="lede">先拿一条 E-4012 工单做样本。给它找齐能回答问题的三段材料，沿着候选名单往后查。第一份名单就漏了，和进了前五名却没被助手使用，需要完全不同的修复。</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
-            <h3>把检索和生成分开度量</h3>
+            <h3>三条证据，只找回两条，给几分？</h3>
             <p>检索评测需要一份标注集：每条查询对应哪些相关片段，以及相关程度。有了它，检索链路的每次改动都能离线比较，不必调用生成模型。</p>
-            <p><strong>recall@k</strong> 只问相关片段有没有进前 k，适合评首轮召回。<strong>MRR</strong> 只看第一个相关结果的名次，适合“有一条对的就够”的场景。<strong>nDCG@k</strong> 用分级相关度，并对靠后的名次打折扣，适合评重排。Järvelin 与 Kekäläinen 2002 年提出了累积增益这一族指标。</p>
+            <p>人工标出三条相关材料，系统的前五名只找回其中两条。站在全部正确材料这边看，找回 2/3，叫<strong>召回率</strong>。站在系统交出的五条这边看，有用的占 2/5，叫<strong>精确率</strong>。@5 表示只数前五个位置。</p>
+            <p>如果第一条有用的材料排第二，名次的倒数 RR 就是 1/2。对很多道题取平均，得到 MRR。若有的段落只提了编号，有的直接给出操作，还得区分有用程度。下面的 nDCG 让更有用的材料得分更高，名次越靠后折扣越大，最后除以同一批材料排得最好时的分数。</p>
             <h3>生成侧：忠实度与相关性</h3>
             <p>RAGAS 论文提出三个不依赖人工参考答案的指标：<strong>faithfulness</strong>，答案中的陈述有多少能被检索到的上下文支持；<strong>answer relevance</strong>，答案是否回应了问题；<strong>context relevance</strong>，上下文是否聚焦。它们由模型计算，本身也需要少量人工标注来校准，方法见 Agent 评测专题。</p>
             <p><strong>一个命中也有两种成绩</strong>　一条问题需要“基本规则”和“例外”两段证据，前五名只有规则。按是否至少命中一次打分是 1，按相关片段召回率算是 1/2，按能否完整回答则可能是 0。评估切块变化时用原文位置重新映射这两条证据。</p>
+            <p>读公式时先只看一条排第二、相关等级为 2 的记录。先把等级换成收益 <code>2² − 1 = 3</code>，再除以由名次决定的折扣分母 <code>log₂(2 + 1) ≈ 1.585</code>。同样的材料若升到第一，分母变成 1，就能拿满 3 分。</p>
           </article>
           <ol class="kp-list" data-reveal><li data-no="01"><span><strong>语料里有答案吗？</strong>否 → 内容缺口：补文档，或让系统说“没有找到”。</span></li><li data-no="02"><span><strong>首轮召回（重排前，如前 100）里有支持片段吗？</strong>否 → 检索失败：切块、嵌入、混合检索、查询改写。</span></li><li data-no="03"><span><strong>最终送进上下文的片段里有吗？</strong>否 → 排序或组装失败：重排截断、过滤、预算。</span></li><li data-no="04"><span><strong>答案忠实于上下文吗？</strong>否 → 生成失败：指令、引用约束、摆放顺序。</span></li><li data-no="05"><span><strong>忠实但仍然错？</strong>→ 来源本身错误或过期：数据治理、版本元数据。</span></li></ol>
         </div>
@@ -610,7 +624,7 @@
           </div>
         </div>
         <p class="topic-note" data-reveal>没被检索到的相关片段等级未知，计算理想排序时按 1 级补入；总数小于列表中已标注的相关片段数时，以列表为准。</p>
-        <article class="lesson-brief" data-reveal><span class="label-mono">FULL SCENARIO · 教学示例</span><h3>内部 IT 帮助台：37 条差评的归因</h3><p>两名工程师按归因树逐条过一遍，记下第一个“否”出现在哪一层。结果是：检索失败最多，其中 9 条含错误码或工单号，问题集中在只靠向量检索。</p><p>他们先加 BM25 分支和标识符精确匹配，看检索标注集上的 recall@20 能否从 0.71 上升；同时把 37 条全部写进回归集，之后每次改动都重跑。</p></article>
+        <article class="lesson-brief" data-reveal><span class="label-mono">FULL SCENARIO · 教学示例</span><h3>内部 IT 帮助台：37 条差评的归因</h3><p>按顺序问五个问题。手册有依据吗？第一次检索找到了吗？重排后还在吗？交给模型了吗？回答正确使用了吗？把每张工单记在第一次回答“没有”的地方。示例里排在前面的是检索失败，其中 9 条带有错误码或工单号。</p><p>拿 E-4012 那单试修。先把完整错误码保存在关键词索引里，再给精确命中保留一个位置。对同一批问题逐个比对，若第 4 页进了前五名而助手仍说“退款失败”，就该查交给模型的材料和它的答复。把这 37 条失败留作回归题，下一版还要重跑，检查修复有没有倒退。</p></article>
         <div class="table-wrap" data-reveal><table class="num-table"><caption>37 条差评按归因树第一个“否”分类（教学示例）</caption><thead><tr><th>层</th><th class="num">条数</th><th class="num">占比</th><th>第一个修复动作</th></tr></thead><tbody><tr><td>内容缺口</td><td class="num">6</td><td class="num">16%</td><td>补齐缺失文档；允许回答“没有找到”</td></tr><tr class="is-hit"><td>检索失败</td><td class="num">14</td><td class="num">38%</td><td>加 BM25 与标识符精确匹配</td></tr><tr><td>排序 / 组装</td><td class="num">7</td><td class="num">19%</td><td>重排候选 50 → 100；过滤已废止文档</td></tr><tr><td>生成</td><td class="num">8</td><td class="num">22%</td><td>强制来源号；生成后校验引用</td></tr><tr><td>来源过期</td><td class="num">2</td><td class="num">5%</td><td>给文档加生效日期与状态元数据</td></tr></tbody></table></div>
         <ol class="kp-list" data-reveal><li data-no="01"><span><strong>语料</strong>：每个文档有版本、生效日期、状态和权限元数据。</span></li><li data-no="02"><span><strong>切块</strong>：按结构切分并补上下文头；保存块到文档、章节的映射。</span></li><li data-no="03"><span><strong>检索</strong>：BM25 与向量双路，RRF 融合；标识符查询走精确匹配通道。</span></li><li data-no="04"><span><strong>重排</strong>：候选数按 recall@n 曲线确定，延迟预算写明。</span></li><li data-no="05"><span><strong>组装</strong>：过滤、去重、两端摆放、来源编号，给输出预留 token。</span></li><li data-no="06"><span><strong>生成</strong>：只依据来源，允许“没有找到”，生成后校验引用。</span></li><li data-no="07"><span><strong>评测</strong>：检索标注集与端到端集分开维护，改动前后都跑。</span></li><li data-no="08"><span><strong>线上</strong>：记录每次的查询、改写、候选、最终上下文与引用，坏答案可以原样回放。</span></li></ol>
         <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“recall@20 很高，答案仍然差，说明什么？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">问题多半在检索之后。先看最终送进上下文的前 k 个里有没有相关片段（recall@最终 k），再看重排是否把它排了下去、组装是否混入冲突版本、生成是否忠实，按归因树从第 3 层往下查。另一种可能是标注集偏易：高 recall 是在措辞贴近文档的标注查询上测出来的，真实查询更口语、更含糊。</div></details></div></div>

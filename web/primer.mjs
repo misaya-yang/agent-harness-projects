@@ -119,16 +119,20 @@ function mark(panel, passed) {
   link.classList.toggle("passed", passed);
 }
 
-function show(moveFocus) {
-  active = panels.find(panel => "#" + panel.id === location.hash) ?? panels[0];
-  for (const panel of panels) panel.hidden = panel !== active;
+function indicate(panel) {
+  if (active === panel) return;
+  active = panel;
   for (const link of links) {
     if (link.hash === "#" + active.id) link.setAttribute("aria-current", "step");
     else link.removeAttribute("aria-current");
   }
-  if (moveFocus) active.querySelector("h2").focus({ preventScroll: true });
-  window.scrollTo(0, 0);
   save();
+}
+
+function locate() {
+  const cursor = Math.min(210, innerHeight * .32);
+  const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+  indicate(atEnd ? panels.at(-1) : panels.findLast(p => p.getBoundingClientRect().top <= cursor) ?? panels[0]);
 }
 
 try {
@@ -166,11 +170,22 @@ for (const option of root.querySelectorAll(".primer-check button")) {
     for (const choice of check.querySelectorAll("button")) choice.setAttribute("aria-pressed", String(choice === option));
     const correct = option.dataset.right === "true";
     check.querySelector("p").textContent = (correct ? "答对了。" : "再想一步。") + option.dataset.reason;
-    mark(active, correct);
+    mark(check.closest(".primer-step"), correct);
     save();
   });
 }
 
 draw();
-show(false);
-window.addEventListener("hashchange", () => show(true));
+indicate(panels.find(p => "#" + p.id === location.hash) ?? panels[0]);
+let scheduled = false;
+addEventListener("scroll", () => {
+  if (scheduled) return;
+  scheduled = true;
+  requestAnimationFrame(() => { scheduled = false; locate(); });
+}, { passive: true });
+addEventListener("hashchange", () => {
+  const target = panels.find(p => "#" + p.id === location.hash);
+  if (!target) return;
+  indicate(target);
+  target.querySelector("h2").focus({ preventScroll: true });
+});

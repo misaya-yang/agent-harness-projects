@@ -1,0 +1,27 @@
+.paired-study {margin:30px 0; padding:clamp(14px,3vw,26px); border:1px solid var(--line-strong); border-radius:18px}
+.paired-study figcaption {font:600 1.16rem/1.6 var(--font-serif);color:var(--ink);text-wrap:pretty}
+.pair-tabs {display:flex; gap:4px; border-radius:12px; padding:4px; margin:18px 0;background:var(--raised)}
+.pair-tabs button {flex:1; border:0; border-radius:8px; padding:8px 2px; font:500 .95rem/1.65 var(--font-mono);background:transparent;color:var(--muted)}
+.pair-tabs button[aria-pressed=true] {background:var(--raised-2);color:var(--ink)}
+.pair-grid {display:grid; grid-template-columns:1fr 1.12fr; gap:clamp(18px,4vw,50px); align-items:center; padding:10px 0}
+.pair-grid svg {width:min(100%,268px); margin:auto}
+.pair-0 {fill:var(--c-sage);background:var(--c-sage)}
+.pair-1 {fill:var(--c-rose);background:var(--c-rose)}
+.pair-2 {fill:var(--c-blue);background:var(--c-blue)}
+.pair-3 {fill:var(--muted);background:var(--muted);opacity:.32}
+.pair-score {font:600 1.14rem/1.8 var(--font-serif);color:var(--ink)}
+.pair-grid dl {margin:14px 0 0; font-size:1rem}
+.pair-grid dl div {display:flex;justify-content:space-between;align-items:center;line-height:2}
+.pair-grid dt i {display:inline-block;width:.69em;height:.69em;margin-right:12px}
+.pair-grid dt .pair-1 {transform:scale(.84) rotate(45deg)}
+.pair-grid dd {margin:0;font:500 1rem/1.5 var(--font-mono)}
+.pair-claim {border-block-start:1px solid var(--line);padding-top:16px;margin:14px 0 5px}
+.paired-study .pair-claim p {margin:8px 0}
+.paired-study small {display:block;color:var(--muted);line-height:1.65;font-size:.88rem}
+@media(max-width:560px){
+  .pair-grid {grid-template-columns:1fr;gap:16px}
+  .pair-grid svg {width: min(100%,206px)}
+  .pair-grid dl {margin:4px 0}
+  .pair-tabs button {font-size:.84rem}
+  .pair-score {text-align:center}
+}

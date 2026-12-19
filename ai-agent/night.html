@@ -95,9 +95,14 @@
           <div class="night-links"><a download data-save>下载行程单</a><a href="#timing">回放助手的三次调用</a></div>
         </div>
         <p class="night-fine">小城、云量和车次均为虚构。三处都能按时抵达，返程各有一班车，站点就在观星处。</p>
+        <h3 class="night-note">月湖有两个“10 分钟”，哪一个能用来多看会儿星星？</h3>
+        <p class="night-copy">按最初的约定，21:30 收起望远镜，21:40 坐上月湖的车。中间的 10 分钟可以继续看星星。车在 22:20 到家，离 22:30 也差 10 分钟。这一段是留给路上耽搁的。要是把两段加起来，在湖边多待 20 分钟，车早已开走了。</p>
+        <p class="night-note">因此要做两次减法。<strong>发车时间减想看到的时间</strong>，北山得出 −50 分钟，意思是得提前走。<strong>最晚到家时间减实际到家时间</strong>，旧码头得出 −20 分钟，意思是回家太晚。只有月湖两项都过关。把到家余量提高到 15 分钟，月湖也还差 5 分钟。这时助手该问你愿意改哪个条件。</p>
+        <p class="night-note">如果改成 23:00 到家，旧码头就有 10 分钟余量，月湖有 40 分钟。旧码头的云量少 7 个百分点，代价是少留半小时。到家时限决定哪些地方<strong>能去</strong>，更喜欢晴空还是从容，决定你<strong>想去</strong>哪里。</p>
       </section>
       <section id="timing" aria-labelledby="timing-title">
         <h2 id="timing-title">查天气和查车次，谁需要等谁？</h2>
+        <p class="night-copy">把这份计划交给一个能调用程序的 AI 助手，也就是这里的 Agent。它先从你的话里读出限制，再请天气和车次两个<strong>工具</strong>查事实，最后把同一地点、同一晚的两条记录放在一起算。图上每条线都从发出请求的那一秒开始。</p>
         <div class="night-race">
           <div class="night-timeline">
             <span>查云量 <small>4 秒</small></span><span>查车次 <small>3 秒</small></span>
@@ -141,14 +146,19 @@
           <div><dt>查车次 <small>0–3 秒</small></dt><dd>21:40 发车，22:20 到家</dd></div>
           <div><dt>合并行程 <small>4–5 秒</small></dt><dd>月湖可行，还余 10 分钟</dd></div>
         </dl>
+        <p class="night-note">只要两项查询都能用地名，助手把“月湖”交给天气工具后，就能接着问车次。两段等待时间重叠了，这叫<strong>并发</strong>。如果非得先等 4 秒拿天气，再用 3 秒查车，最后 1 秒合并，就要 8 秒。若第 0 秒就一起查，合并只需等到较晚的那个结果回来。图上的 <code>max</code> 就是取两个结束时间里较大的那个。</p>
+        <p class="night-note">有个小挑战，<strong>把车次晚发 1 秒，能不能仍在第 5 秒交卷？</strong>车次会在第 1 + 3 = 4 秒回来，恰好赶上天气。再晚 1 秒，交卷就跟着晚了。决定总用时的那串步骤叫<strong>关键路径</strong>。当车次只能用天气工具返回的站号查询时，查车这一步也进了关键路径，再请一位助手也省不掉这段等待。</p>
+        <p class="night-note">在两次查询同时启动的那一轮，第 3 秒就可以告诉你末班车几点开。要是天气查询失败，仍然可以保留这条车次，同时说明云量未知。把缺失的云量填成 0%，恰好会让资料最少的地方看起来最晴。</p>
         <details class="night-note"><summary>换成查两篇论文，哪一步得等？</summary>
-          <p>两篇论文各用什么方法，可以同时读。要说哪种方法更好，得等两份记录都回来，再核对测试集和指标。决定交卷时间的是耗时最长的依赖链，叫作<strong>关键路径</strong>。把较快那篇再读快一点，总时间可能一秒也没变。</p>
+          <p>两篇论文各用什么方法，可以同时读。要比较效果，得等两份实验记录都回来，核对是否使用相同的测试集、训练预算和指标。若第二篇只报了另一套测试集的成绩，就把可比的部分列出来，保留“还不能排名”这个结论。</p>
+          <p class="night-note">想看代码，可以对照 <a href="https://docs.python.org/zh-cn/3/library/asyncio-task.html#running-tasks-concurrently">Python 的并发调用示例</a>。两个查询都成功时，<code>await asyncio.gather(查云量(), 查车次())</code> 一起等两份结果。默认情况下有一个报错就可能先把异常交给调用方，另一路仍能继续。要保留部分结果，还得分别检查两路的返回值。</p>
         </details>
         <div class="night-links"><a href="/tools#execution" data-trip>工具怎样并发执行</a><a href="/grok#workspace">Grok 如何安排工作区任务</a><a href="/codex#tools" data-trip>在 Codex 里重排这两次调用</a></div>
       </section>
       <section id="delegate" aria-labelledby="delegate-title">
         <h2 id="delegate-title">两次查询只要一个人，什么时候多请一位？</h2>
-        <p class="night-copy">把刚才的天气查询换成一份两万字的《海湾夜报》。你还想接着问附近哪里能吃晚饭，愿意让整份天气报告一直占着对话窗口吗？</p>
+        <p class="night-copy">把刚才的天气查询换成一份两万字的《海湾夜报》。读到第 14 页才知道月湖今晚的云量。你接着问“附近哪里能吃饭”，回答需要地点和发车时间，还用得着整份夜报吗？</p>
+        <p class="night-note">每次让模型做判断，程序都会给它一份此刻能读到的材料，叫<strong>上下文</strong>。能放下的总量有限。让另一个助手单独读报告、自己决定还要翻哪几页，最后只把发现交回来，这叫<strong>委派</strong>。接下这份独立工作的助手就是子 Agent。</p>
         <div class="night-choices">
           <fieldset class="night-switch" data-reader disabled>
             <legend class="sr-only">谁读天气报告</legend>
@@ -169,14 +179,16 @@
         </fieldset>
         <blockquote data-report>今晚 20:00–22:00，月湖云量 15%（《海湾夜报》第 14 页）。山路和水边的照明情况待核实。</blockquote>
         <p class="night-copy" data-verdict role="status">观星时段有预报，月湖也有合适的返程车。可以列入行程，照明情况仍需单独核实。</p>
+        <p class="night-note">自己读，最慢的一路花 6 秒，再用 1 秒合并，合计 7 秒。请人读，派单、阅读、回传依次花 1、6、1 秒，查车早就结束了。等报告到手才能合并，合计 9 秒。多花的两秒换来<strong>上下文隔离</strong>，夜报全文只在子助手那里出现。这个安排省下了主窗口的位置，读全文的工作依然要做。</p>
+        <p class="night-note">只交回“适合出发”，主助手怎么知道那说的是月湖今晚，还是北山明早？一份能用的答复要让人查回原文。比如“月湖今晚 20:00–22:00 云量 15%，见第 14 页，照明情况未知”。有了时段才能核对 21:30，有了页码才能追查分歧。若改去旧码头，月湖这份证据也就不能沿用了。</p>
         <details class="night-note"><summary>面试追问 · 多花两秒换来了什么？</summary>
-          <p>查两件互不依赖的事，一个 Agent 就能同时发起调用。请子 Agent 的收益在于<strong>上下文隔离</strong>。它可以单独翻遍两万字，只把影响行程的几行交回来。整份报告仍然有人要读，还多了一来一回的通信。若工具能直接按地点和时段摘出带出处的预报，先试那条更短的路。</p>
+          <p>我会先试按地名和时段直接查出带页码的段落。只有预报分散在正文、附表和临时更正里，还得有人判断该接着查什么时，我才考虑派出子 Agent。比较两种做法时，我会数遗漏了几份更正，测从提问到拿到可核对答案的时间，也看主窗口还剩多少空间。</p>
         </details>
         <div class="night-links"><a href="/multi-agent#when">算算拆分值不值</a><a href="/multi-agent#delegation">写一份委派简报</a><a href="/context#isolation">哪些内容要隔离</a></div>
       </section>
       <section id="memory" aria-labelledby="memory-title">
         <h2 id="memory-title">“我<mark>今天</mark>不开车。”明天还记得吗？</h2>
-        <p class="night-copy">明早又要去车站。助手该直接排除开车这条路吗？试着决定，今晚的话能管多久。</p>
+        <p class="night-copy">明早又要去车站。这一次，助手没把开车列进方案。你问为什么，它翻出了昨晚的原话。原话一字没错，哪一步推错了？</p>
         <fieldset class="night-switch" data-memory disabled>
           <legend class="sr-only">如何处理今晚的约束</legend>
           <button type="button" value="once" aria-pressed="true">仅本次</button>
@@ -184,6 +196,8 @@
         </fieldset>
         <blockquote data-next>“明早可以坐公交、打车或自己开车。你更想选哪一种？”</blockquote>
         <p class="night-copy" data-scope role="status">今晚的行程结束，出行限制就到期。第二天重新比较可用的交通方式。</p>
+        <p class="night-note">把“今天”删掉再存，临时安排就变成了长期偏好。更稳妥的记录是“这位用户在这次观星行程中不自驾”。<strong>仅本次</strong>让这条限制随行程结束。<strong>以后再问</strong>留给明天的是一句“这次也不开车吗？”，在你回答前，开车和其他出行方式都保留。</p>
+        <p class="night-note">还可以这样考助手。今夜临时改去旧码头，能不能继续遵守不开车的约定？明天你明确说“我开车去车站”，能不能按新要求规划？两次都答对，才说明它既记住了条件，也知道何时停用。要是接着请它买票，光记得你的偏好还不能代你下单。<a href="/start#intent">去看一张差点被退掉的车票</a>。</p>
         <p class="night-fine">这里只演示两次对话，不会为你写入长期偏好。</p>
         <div class="night-links"><a href="/memory#write">什么时候值得写入记忆</a><a href="/personal#context">个人助手应该带上什么</a></div>
         <div class="night-ending">

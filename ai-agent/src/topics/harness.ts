@@ -4,7 +4,7 @@ import { bootTopic, initStepper, initCalculator, barsSvg, fmt, pct, compact, esc
 // Agent Harness 专题的交互实验。所有数字都在这里按公式计算；HTML 里的初始读数由同一套函数预先算出。
 
 const usd = (value: number): string => `$${value >= 100 ? fmt(value, 0) : value >= 1 ? fmt(value, 2) : fmt(value, 3)}`;
-const secs = (value: number): string => (value >= 90 ? `${fmt(value / 60, 1)} min` : `${fmt(value, 1)} s`);
+const secs = (value: number): string => (value > 0 && value < .1 ? `${fmt(value*1000, 1)} ms` : value >= 90 ? `${fmt(value / 60, 1)} min` : `${fmt(value, 1)} s`);
 
 /* ---------- 01 一次回合的步进机 ---------- */
 function turnLab(): void {
@@ -215,25 +215,32 @@ export function backoffCalc(v: CalcValues): CalcResult {
     waits.push({ lo, hi, mean, raw });
   }
   const worst = waits.reduce((s, x) => s + x.hi, 0);
-  const mean = waits.reduce((s, x) => s + x.mean, 0);
+  // Wait i is reached only when the preceding i+1 attempts have all failed.
+  const full = waits.reduce((s, x) => s + x.mean, 0);
+  const mean = waits.reduce((s, x, i) => s + x.mean * (1 - p) ** (i + 1), 0);
   const success = 1 - (1 - p) ** n;
-  const w = 520, h = 120, padL = 16, padR = 16;
-  const span = Math.max(worst, 0.001);
-  const x = (t: number) => padL + (t / span) * (w - padL - padR);
-  let t = 0;
-  const marks: string[] = [`<circle class="mark-accent" cx="${fmt(x(0), 1)}" cy="64" r="6"/><text class="tick" x="${fmt(x(0), 1)}" y="88" text-anchor="middle">#1</text>`];
-  waits.forEach((wt, i) => {
-    const start = t;
-    marks.push(`<rect class="mark-mute" x="${fmt(x(start + wt.lo), 1)}" y="56" width="${fmt(Math.max(1.5, x(start + wt.hi) - x(start + wt.lo)), 1)}" height="16" rx="3"/>`);
-    t += wt.hi;
-    marks.push(`<circle class="mark-accent" cx="${fmt(x(t), 1)}" cy="64" r="6"/><text class="tick" x="${fmt(x(t), 1)}" y="88" text-anchor="middle">#${i + 2}</text><text class="tick" x="${fmt(x(start + wt.hi / 2), 1)}" y="46" text-anchor="middle">${fmt(wt.hi, 1)}s</text>`);
+  const time = (s: number) => s > 0 && s < .001 ? "<0.001 s" : fmt(s, 3) + " s";
+  const rows = waits.map((wt, i) => {
+    const reach = (1 - p) ** (i + 1);
+    const chance = reach < .0001 && reach > 0 ? "&lt;0.01%" : pct(reach, 2);
+    const weight = esc(time(wt.mean * reach));
+    return `<div class="wait-row">
+      <span>第 ${i + 2} 次前</span><span data-reach>${chance}</span><span>${esc(time(wt.mean))}</span><b>${weight}</b>
+      <svg aria-hidden="true" viewBox="0 0 100 2" preserveAspectRatio="none">
+        <rect class="mark-mute" width="${100 * wt.mean / full}" height="2"/>
+        <rect class="mark-accent" width="${100 * wt.mean * reach / full}" height="2"/>
+      </svg>
+    </div>`;
   });
-  const view = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="最坏情况下每次重试的发送时刻，灰条是抖动可能落入的区间"><line class="axis" x1="${padL}" x2="${w - padR}" y1="64" y2="64"/>${marks.join("")}<text class="tick" x="${padL}" y="112">0 s</text><text class="tick" x="${w - padR}" y="112" text-anchor="end">最坏 ${fmt(worst, 1)} s</text></svg>`;
+  const view = n === 1 ? "" : `<div class="wait-shares"><div class="wait-row"><span>等在哪</span><span>走到这段</span><span>本段均值</span><span>贡献</span></div>
+    ${rows.join("")}
+    <p>灰条是走到这段才会等的平均时长，亮条乘上了发生概率。亮条相加就是每次任务的平均等待。</p></div>`;
   const capped = waits.filter((x) => x.raw >= cap).length;
   return {
-    outputs: { worst: secs(worst), mean: secs(mean), success: pct(success, 1), requests: String(n) },
+    outputs: { worst: secs(worst), mean: secs(mean), success: pct(success, 1), requests: String(n), full: secs(full) },
     view,
-    note: `每次独立成功率 ${pct(p, 0)} 时，${n} 次内至少成功一次的概率是 1 − (1 − ${fmt(p, 2)})^${n} = ${pct(success, 1)}。${capped ? `有 ${capped} 次等待被上限 ${cap}s 截住。` : ""}${jitter === 0 ? "没有抖动时，同时失败的客户端会在同一时刻一起重试。" : jitter === 1 ? "全抖动把等待均匀摊到 [0, d]，平均只等一半。" : "等抖动保留至少一半的等待，再随机摊开另一半。"}${ra > 0 ? ` 服务端要求至少等 ${ra}s，抖动不能低于它。` : ""}`,
+    note: n === 1 ? "只有一次请求，失败也没有下一次等待。" :
+      `每次独立成功率 ${pct(p, 0)} 时，${n} 次内至少成功一次的概率是 1 − (1 − ${fmt(p, 2)})^${n} ≈ ${pct(success, 1)}。只有前 ${n - 1} 次都失败，才会等最后一段。走完所有退避的平均等待是 ${secs(full)}，成功就停时平均等 ${secs(mean)}。均不计请求本身耗时。${capped ? `有 ${capped} 段退避达到 ${cap}s 上限。` : ""}${ra > 0 ? ` 服务端要求至少等 ${ra}s，取它和抖动值中的较大者。` : ""}`,
     status: `${n} attempts · ${["no jitter", "full jitter", "equal jitter"][jitter]}`,
     verdict: success >= 0.95 ? "ok" : success >= 0.8 ? "warn" : "deny",
   };

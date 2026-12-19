@@ -66,35 +66,48 @@ function ciLab(v: CalcValues): CalcResult {
 
 /* ---------- 04 LLM 评审：与人工标签的一致性 ---------- */
 export function agreement(tp: number, fn: number, fp: number, tn: number) {
-  const n = tp + fn + fp + tn || 1;
-  const po = (tp + tn) / n;
-  const human = (tp + fn) / n; const judge = (tp + fp) / n;
-  const pe = human * judge + (1 - human) * (1 - judge);
-  const kappa = pe === 1 ? 0 : (po - pe) / (1 - pe);
-  const tpr = tp + fn ? tp / (tp + fn) : 0; const tnr = tn + fp ? tn / (tn + fp) : 0;
-  const j = tpr + tnr - 1;
-  const corrected = j > 0 ? clamp((judge - (1 - tnr)) / j, 0, 1) : NaN;
+  const n = tp + fn + fp + tn;
+  const po = n ? (tp + tn) / n : null;
+  const human = n ? (tp + fn) / n : null;
+  const judge = n ? (tp + fp) / n : null;
+  const pe = human !== null && judge !== null ? human * judge + (1 - human) * (1 - judge) : null;
+  const kappa = pe === null || po === null || pe === 1 ? null : (po - pe) / (1 - pe);
+  const tpr = tp + fn ? tp / (tp + fn) : null;
+  const tnr = tn + fp ? tn / (tn + fp) : null;
+  const j = tpr === null || tnr === null ? null : tpr + tnr - 1;
+  const corrected = j !== null && Math.abs(j) > 1e-10 && judge !== null && tnr !== null
+    ? clamp((judge - (1 - tnr)) / j, 0, 1) : null;
   return { n, po, human, judge, pe, kappa, tpr, tnr, j, corrected };
 }
-function judgeLab(v: CalcValues): CalcResult {
+export function judgeLab(v: CalcValues): CalcResult {
   const a = agreement(v.tp, v.fn, v.fp, v.tn);
+  const percent = (n: number | null, digits = 1) => n === null ? "未定义" : pct(n, digits);
+  const number = (n: number | null) => n === null ? "未定义" : fmt(n, 3);
+  const verdict = (a.kappa ?? -1) >= 0.6 ? "ok" : (a.kappa ?? -1) >= 0.4 ? "warn" : "deny";
   const table = `<div class="table-wrap"><table class="mini-table"><thead><tr><th></th><th class="num">评审：通过</th><th class="num">评审：不通过</th></tr></thead><tbody><tr><td>人工：通过</td><td class="num">${v.tp}</td><td class="num">${v.fn}</td></tr><tr><td>人工：不通过</td><td class="num">${v.fp}</td><td class="num">${v.tn}</td></tr></tbody></table></div>`;
   const bars = barsSvg([
-    { label: "一致率", value: a.po, tone: "mute", text: pct(a.po) },
-    { label: "Cohen's κ", value: Math.max(0, a.kappa), tone: a.kappa >= 0.6 ? "ok" : a.kappa >= 0.4 ? "accent" : "deny", text: fmt(a.kappa, 3) },
-    { label: "TPR 真通过判对", value: a.tpr, tone: "accent", text: pct(a.tpr) },
-    { label: "TNR 真失败判对", value: a.tnr, tone: a.tnr < 0.7 ? "deny" : "accent", text: pct(a.tnr) },
+    { label: "一致率", value: a.po ?? 0, tone: "mute", text: percent(a.po) },
+    { label: (a.kappa ?? 0) < 0 ? "κ 反向（条长取绝对值）" : "Cohen's κ", value: Math.abs(a.kappa ?? 0), tone: verdict === "warn" ? "accent" : verdict, text: number(a.kappa) },
+    { label: "TPR 真通过判对", value: a.tpr ?? 0, tone: "accent", text: percent(a.tpr) },
+    { label: "TNR 真失败判对", value: a.tnr ?? 0, tone: (a.tnr ?? 0) < 0.7 ? "deny" : "accent", text: percent(a.tnr) },
   ], 1);
-  const bias = a.judge - a.human;
-  const note = a.j <= 0
-    ? "TPR + TNR ≤ 1：这个评审和抛硬币没有区别，它的分数不携带任何信息。"
-    : `评审给出 ${pct(a.judge)} 的通过率，人工是 ${pct(a.human)}，${bias >= 0 ? "偏宽" : "偏严"} ${fmt(Math.abs(bias) * 100, 1)} 个点。用 TPR、TNR 反推的真实通过率约 ${pct(a.corrected)}。真实提升 5 个点，在这个评审眼里只显示 ${fmt(5 * a.j, 1)} 个点。`;
+  let note: string;
+  if (a.human === null || a.judge === null) note = "还没有对照样本。先放入人工判通过和人工判失败的回答。";
+  else if (a.j === null) note = "缺少一类人工样本。没有人工判失败的回答就无法估计真负率，没有人工判通过的回答就无法估计真阳率。要同时覆盖两组才能校正通过率。";
+  else if (a.corrected === null) note = "两组的评审通过率相同，J = 0。即便真实通过率变了，评审总通过率也分辨不出来。总说通过和随机猜测都可能出现这种情况。";
+  else if (a.j < 0) note = `评审更容易放过人工判错的回答。J = ${fmt(a.j, 3)}，方向反了。若两类误判率保持不变，人工通过率提高 5 个百分点，评审通过率反而会下降 ${fmt(-5*a.j, 2)} 个百分点。${a.j === -1 ? "这里每条判断都相反，翻转标签就能全部对齐。" : "先检查标签约定，再用独立样本复核。"}`;
+  else {
+    const bias = a.judge - a.human;
+    const gap = Math.abs(bias) < 1e-10 ? "两个总分相同，还要逐题看" : `${bias > 0 ? "偏宽" : "偏严"} ${fmt(Math.abs(bias)*100, 1)} 个百分点`;
+    note = `评审通过率 ${pct(a.judge)}，人工 ${pct(a.human)}，${gap}。用本表的两类判对率代回，得到 ${pct(a.corrected)}。如果误判率稳定，真实通过率相差 5 个百分点，评审只能看到约 ${fmt(5*a.j, 1)} 个百分点。`;
+  }
   return {
-    outputs: { po: pct(a.po), kappa: fmt(a.kappa, 3), tpr: pct(a.tpr), tnr: pct(a.tnr), rates: `${pct(a.judge, 0)} / ${pct(a.human, 0)}`, j: fmt(a.j, 3) },
+    outputs: { po: percent(a.po), kappa: number(a.kappa), tpr: percent(a.tpr), tnr: percent(a.tnr), rates: `${percent(a.judge, 0)} / ${percent(a.human, 0)}`, j: number(a.j) },
     view: table + bars, note, status: `${a.n} 条对照`,
-    verdict: a.kappa >= 0.6 ? "ok" : a.kappa >= 0.4 ? "warn" : "deny",
+    verdict,
   };
 }
+
 
 /* ---------- 05 统计：pass@k 与 pass^k ---------- */
 function passLab(v: CalcValues): CalcResult {

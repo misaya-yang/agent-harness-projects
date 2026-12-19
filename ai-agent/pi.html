@@ -77,7 +77,7 @@
             <div class="hero-cta">
               <a class="btn-primary" href="#pi-search">试着查一次工具 <span class="arrow" aria-hidden="true">→</span></a>
               <a class="btn-secondary" href="#layers">先看全局图</a>
-              <a class="btn-secondary" href="#pi-atlas" data-pp-map>按章节读</a>
+              <a class="btn-secondary" href="#pi-atlas" data-pp-map>选一章读</a>
             </div>
             <ul class="hero-outcomes" aria-label="读完这门课你能讲清"><li>Pi 由哪几层组成，小内核守住了哪几条不变量</li><li>一次 run 什么时候继续、什么时候停，插话为什么分成 Steer 和 Follow-up</li><li>为什么无论并行、截断还是取消，每个工具调用都恰好有一个结果</li><li>会话树怎样只追加不改写，压缩为什么只是多写一条记录</li><li>Pi 为什么不做权限系统，IDE 又该等哪个信号才算真正结束</li></ul>
           </div>
@@ -121,9 +121,9 @@
         </header>
         <div class="prose" data-reveal>
           <h3>把审阅工具接进最小循环</h3>
-          <p>把本地搜索的结果交还给模型，模型还想查远端，就再跑一次工具。这个小循环先要守住几条约定。否则，搜索结果可能对错提问，或者同一段历史根本无法换模型重读。</p>
-          <p>第一处是<strong>停</strong>。最小循环把“模型这一步没调用工具”当成结束，再写死一个请求上限；可用户也许正在补一句话，而“这个任务值得跑几轮”本该由使用它的人决定。第二处是<strong>工具批次</strong>：模型一次发出几个调用，有的快有的慢，有的因为输出被截断只剩半截参数，用户还可能中途取消；历史里的调用和结果一旦对不上，下一次请求就是坏的。第三处是<strong>换模型</strong>：同一段历史，各家 API 对工具 ID、thinking 片段和图片的写法各有要求。第四处是<strong>历史</strong>：它越来越长，你还想回到早先某一步换条路。</p>
-          <p>后三处在接进真实环境之后才出现。模型写出的命令有真实的<strong>副作用</strong>，团队还想加工具、加流程、接外部系统。同一个 agent 要进终端、IDE 和脚本，甚至要在进程重启后接着跑，这是<strong>外壳</strong>。网络抖动、配额用尽、上下文溢出，这是<strong>失败</strong>。</p>
+          <p>设你要批准一个改名请求。开发者把 <code>findRoute</code> 改成 <code>planRoute</code>，声称所有调用方都已经迁移。助手在本地仓库搜不到旧名字，远端的几个项目却还没查到。审阅报告该写“未发现本地引用”，还是“可以删除旧入口”？两句话只差半行字，需要的证据却相差好几个仓库。</p>
+          <p>先给模型一项本地搜索工具。它提交工具名和参数，程序执行搜索，把结果放进下一次请求，模型再作判断。若本地查完、远端还在连接，这个循环接下来要分清两件事。第一，<strong>哪个请求得到了哪个结果</strong>，否则模型会把“本地没有匹配”误读成“远端也没有匹配”。第二，<strong>这份审阅要覆盖哪些仓库</strong>，否则连何时可以交卷都说不清。</p>
+          <p>前一条在换项目、换模型之后也要守住，适合放进内核。后一条由使用 Pi 的程序决定，这个程序叫宿主。交互式助手可以先报告本地发现，发布检查则可能要求所有依赖库都已核实。把一种要求写死在公共循环里，换个场景就得重写循环。Pi 把这类选择交给宿主，也让接入者承担了设定预算、保存会话与隔离执行环境的责任。</p>
           <p>点“2 工具批次”，记下谁负责把结果配回调用。再换到“3 换模型”，看看供应商要求的格式变化落在哪一层。</p>
           <p><strong>先确定自己接的是哪一层</strong>　假设你只引入底层 Agent 循环，收到完整的工具结果后立刻退出进程。能在内存里看到消息，不能推出重启后会自动恢复。再看上层有没有把它写入会话树，或实际使用的是否为独立的 Durable 运行时。后两条路线提供的保证不能互相借用。</p>
         </div>
@@ -199,10 +199,10 @@
         </div>
         <div class="prose" data-reveal>
           <h3>一个小内核，外面套三圈</h3>
-          <p>最里面是两个包。<strong>pi-ai</strong> 把各家模型统一成一种输入（模型、上下文、选项）和一种输出（助手消息的事件流）。<strong>agent-core</strong> 是循环本身：它跑回合、执行工具批次、管理两条输入队列，每发生一件事就发出一个事件。它不数轮数，不判断权限，也不写磁盘。</p>
-          <p>往外一圈是 <strong>AgentSession</strong>，也就是 Coding Agent 的会话壳。它把内核的事件写成磁盘上的会话树，决定什么时候压缩、什么时候重试，并在所有自动动作结束后宣布结算。<strong>扩展</strong>和事件钩子可在 Pi 进程内运行，Skill 提供按需读取的说明。MCP 服务器可能是独立子进程或远端服务，要另看服务器的权限。</p>
+          <p>把第一次搜索顺着代码走一遍。<code>pi-ai</code> 接收模型、上下文与选项，把不同供应商的回复整理成一连串事件。<code>agent-core</code> 根据这些事件推进循环，执行工具、配对结果、处理两条输入队列。内核单独使用时，没有替你规定审阅最多能跑多少轮，也不负责磁盘存档或操作系统权限。</p>
+          <p>使用 Coding Agent 时，外面还有 <code>AgentSession</code>。这层程序把需要保存的消息写进会话树，决定何时压缩、是否重试，以及所有自动处理何时结束。扩展代码和事件钩子可以在 Pi 进程内执行，Skill 则提供按需读取的操作说明。远端搜索若来自 MCP 工具服务，还要看那台服务能访问哪些仓库。</p>
           <p>再往外是<strong>外壳</strong>：交互式终端界面、print 与 JSON 模式、给 IDE 用的 RPC 子进程，以及直接嵌入 Node 应用的 SDK。最外面是<strong>宿主进程</strong>本身。Pi 不内建权限系统，命令能碰到什么，完全由启动它的用户和你给它套上的容器或虚拟机决定。旁边还有一套独立的运行时 Pi Durable，负责任务级的持久化和进程重启之后的恢复。</p>
-          <p>读后面几章只需要再认识三个词。<strong>Turn</strong>（回合）是一次助手响应，加上紧随其后的那一批工具调用；用户问一次，可能跑好几个回合。<strong>Run</strong> 是从循环开始到它停下的一整次执行。<strong>Entry</strong> 是会话树上的一条记录，每条都带着自己的 id 和父节点的 id。</p>
+          <p>给这次审阅数一遍工作量。模型先提搜索，搜索结果返回，构成一个 Turn。模型读完结果写出报告，又是一个 Turn。两轮都可以属于同一次从启动到停止的 Run。保存到会话树里的每条记录叫 Entry，它有自己的编号和指向父节点的编号。这样既能数出请求次数，又能查某条结论是沿哪条历史得到的。</p>
         </div>
         <div class="cx-insight" data-reveal>
           <p>如果只记一句话：Pi 的内核只守几条不变量，其余全部交给宿主。事件按顺序发出，一条消息到 message_end 才算数；每个工具调用恰好对应一个结果，并按调用顺序写回；失败作为数据返回，而不是异常；历史只追加，不改写。轮数上限、权限、压缩策略、子代理、界面，这些“策略”一样都不在内核里。</p>
@@ -221,13 +221,13 @@
         </header>
         <div class="prose" data-reveal>
           <h3>一段实时输出能说明什么？</h3>
-          <p>最小循环里，屏幕上的字、内存里的消息、磁盘上的记录是同一个东西，正在生成的半句话也会被当成结果。停止条件则写死在循环里：模型没再调用工具就停，再加一个硬编码的请求上限。前者让业务读到不完整的消息；后者把一个策略问题（这个任务值得跑几轮）焊死在机制里，换一个宿主就得改循环。</p>
+          <p>你刚看到“没有其他……”几个字，就想让自动发布程序继续。下一段却可能是“没有其他本地引用，但远端未查完”。如果前端把正在生成的文字当作最终答复，半句话就足以误发一份审阅结论。要准确更新状态，得找到消息定稿和整次工作结束各自的信号。</p>
         </div>
         <div class="prose" data-reveal id="state">
           <h3>根据已经发生的事件更新公开状态</h3>
-          <p>Pi 的 Agent 对外只做一件事：按顺序发事件，并在每个事件到来时更新自己的公开状态。message_start 和 message_update 带来的是“正在生成的那条消息”，Agent 把它放进 streamingMessage，不往历史里写；只有 message_end 到来，这条消息才追加进 messages。工具开始和结束时，Agent 增删 pendingToolCalls。正在生成的消息、待完成的工具这些运行期状态，只随事件变化；宿主可以在两次 run 之间整体替换消息列表，但一次 run 里的新消息只从 message_end 进来。</p>
-          <p>画字读 partial，确认消息定稿读 message_end。Coding Agent 会把这条最终消息写入会话树；监听回调触发时，写入可能还未完成。还有一个更细的时刻：agent_end 只表示循环不会再发事件，Agent 还要按注册顺序逐个等完 agent_end 的监听器，才清掉运行状态，waitForIdle() 在那之后才返回。一个慢监听器还在收尾时就开新 run，两次 run 的动作会交错在一起。</p>
-          <p><strong>把两句补充放进一次运行</strong>　执行工具 A 时，用户先说“只看失败项”，又说“做完再写一份总结”。前一句若走 Steer，可以随批次结果进入下一次采样。后一句若走 Follow-up，要等内部循环收口。只要工具结果还要交给模型，队列里有总结请求却尚未处理就是合理状态。</p>
+          <p>从一份空历史开始。<code>message_start</code> 建立正在生成的消息，<code>message_update</code> 让它逐渐变长。你在 <code>streamingMessage</code> 中能看到内容，此时正式列表 <code>messages</code> 仍有 0 条。等 <code>message_end</code> 到来，第一条消息才追加进去。工具也有自己的进度，开始时把调用编号加入 <code>pendingToolCalls</code>，结束时移除。根据事件顺序更新这些值，就能同时回答“屏幕该画什么”和“哪几项工作还没结束”。</p>
+          <p>即使已经看到 <code>message_end</code>，Coding Agent 写会话树的监听器也可能还没完成。监听器是收到特定事件后执行的一段程序。再往后，<code>agent_end</code> 表示低层循环不再产生新事件。Agent 还要按注册顺序等这一事件的监听器收尾，清掉运行状态，<code>waitForIdle()</code> 才返回。若下一轮一看见事件就抢先写报告，可能和上一轮的保存动作交错。</p>
+          <p>远端还在查时，你先补“只看改动涉及的项目”，接着又补“做完再写一份总结”。前一句应该影响下一次模型判断，适合 Steer。后一句应当等审阅本来就能停下时再进入，适合 Follow-up。工具返回时，第一句可以和结果一起进入下一次请求，第二句仍然排在队里。这就解释了为什么收到工具结果后，用户的两句话看起来只生效了一句。</p>
         </div>
         <figure class="cx-figure" data-reveal>
           <svg viewBox="0 0 720 196" role="img" aria-labelledby="pi-reads-title">
@@ -255,13 +255,13 @@
         <div class="machine" id="pi-state" data-reveal><div class="machine-bar"><span class="title"><span class="led" data-led></span><strong>事件 × 公开状态实验</strong></span><span class="label-mono" data-phase>idle</span></div><div class="machine-body state-layout"><div><div class="state-counters"><div><span class="label-mono">RUN 活跃</span><strong data-streaming>NO</strong></div><div><span class="label-mono">MESSAGES</span><strong data-messages>0</strong></div><div><span class="label-mono">PENDING TOOLS</span><strong data-tools>0</strong></div></div><div class="state-actions"><button class="cbtn primary" type="button" data-state-event="message_start">message_start</button><button class="cbtn" type="button" data-state-event="message_update">message_update</button><button class="cbtn" type="button" data-state-event="message_end">message_end</button><button class="cbtn" type="button" data-state-event="tool_start">tool_start</button><button class="cbtn" type="button" data-state-event="tool_end">tool_end</button><button class="cbtn" type="button" data-state-event="tool_result">写入 toolResult</button><button class="cbtn" type="button" data-state-event="agent_end">agent_end</button><button class="cbtn" type="button" data-state-event="idle">监听器完成</button><button class="cbtn" type="button" data-state-event="reset">重置</button></div></div><div class="stream-log elog" data-log aria-live="polite"></div></div></div>
         <div class="prose" data-reveal>
           <h3>续跑看三样东西，喊停的是宿主</h3>
-          <p>每个回合结束时，循环问三个问题。这批工具有结果吗？有，就要把结果交给模型再请求一次，除非整批结果都声明了 terminate。转向队列里有消息吗？有，就在下一次请求前带进去。都没有时循环本该停了，它再看一眼跟进队列。三者都空，run 才结束。用户问一次引出五次请求，在这里是正常的：读文件、看结果、再搜索、再判断，每一步都是一个回合。</p>
+          <p>按默认流程，模型提出搜索，程序就先收好这一批结果。通常还要再问模型一次，好让它读到搜索内容。只有本批所有结果都声明了 <code>terminate</code>，工具这一项才不再要求续跑。此时若转向队列还有补充，仍可能需要下一次请求。等内层真正安静下来，外层才读取跟进队列。用户只按过一次发送，也可能因此产生多次模型请求。</p>
           <p>循环里没有轮数计数器，也没有超时。决定权交给宿主的几个钩子：finishTurn 在每个回合收尾时可以回答“结束”或“再来一次”；prepareNextTurn 在下一回合开始前可以替换上下文、模型和思考档位，Coding Agent 就在这里检查要不要先压缩；prepareRequest 在每次模型请求前做最后的修改。只有出错和取消是硬退出，任何钩子都拦不住。</p>
         </div>
         <div class="prose" data-reveal><p>步进机走的是一条“工具结果促成第二次请求”的 run。单步走到第 9 步，看说明里为什么没有第三次请求。</p></div>
         <div class="machine" id="pi-loop" data-reveal><div class="machine-bar"><span class="title"><span class="led" data-led></span><strong>一次 run 的事件步进机</strong></span><span class="label-mono" data-phase>idle</span></div><div class="machine-body loop-layout"><ol class="m-steps" data-steps><li data-no="01">agent_start</li><li data-no="02">turn_start</li><li data-no="03">user message</li><li data-no="04">transform → convert</li><li data-no="05">provider stream</li><li data-no="06">assistant message_end</li><li data-no="07">tool execution</li><li data-no="08">toolResult messages</li><li data-no="09">turn_end → 下一回合</li><li data-no="10">agent_end</li></ol><div><div class="m-controls"><button class="cbtn primary" type="button" data-run>▶ 连续</button><button class="cbtn" type="button" data-step>单步 →</button><button class="cbtn" type="button" data-reset>重置</button></div><p class="stage-note" data-note>工具结果写回之后，会不会再请求一次模型？单步走一遍。</p></div><div class="loop-logwrap stream-log elog" data-log aria-live="polite"></div></div></div>
         <div class="cx-insight" data-reveal>
-          <p>这一章最值得记住的，是循环里“缺了什么”。没有轮数上限，没有超时，没有权限判断。它只回答一个问题：下一次请求之前，有没有新的事实要交给模型，工具结果、转向消息、跟进消息都算。所以开头那块监控面板该担心的不是“五次请求”，而是“宿主有没有接预算”：低层循环本身没有为整个任务规定时间预算，具体请求或执行器仍可能超时。</p>
+          <p>怎样判断一次审阅跑得太久？五次请求里如果每次都读到了新材料，可能只是正常推进。反复读同一份空目录就值得检查。低层循环负责判断还有哪些结果和消息要交给模型，整项任务能跑多少轮、可以等多久，需要宿主自己设预算。单独的请求或执行器仍然可能先超时。</p>
           <p>插话也因此不需要特殊通道。转向消息和工具结果走同一个边界进入下一次请求，那时这批工具都已有结果，历史是完整的。</p>
         </div>
         <div class="prose" data-reveal id="queues">
@@ -285,15 +285,15 @@
         <header class="chapter-head" data-reveal>
           <span class="label-mono">DESIGN 02 · CALL / RESULT PAIRING</span>
           <p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">批次结算时，逐项核对调用和结果</span></p><h2>三个工具只执行了两个，历史怎么补？</h2>
-          <p class="lede">本地读取已完成，远端搜索还在等，第三项被取消。下一次请求要带上三个调用的去向。若把未启动项直接从历史里抹掉，模型还能分清没查过和查无结果吗？</p>
+          <p class="lede">两个本地搜索已经运行，第三个查远端的调用却在启动前被取消。下一次请求要带上三个调用的去向。若把未启动项直接从历史里抹掉，模型还能分清没查过和查无结果吗？</p>
         </header>
         <div class="prose" data-reveal>
           <h3>少一个结果会留下怎样的请求？</h3>
-          <p>谁先完成谁先写回，模型下一次读到的结果顺序就和它发出调用的顺序对不上，同一组调用跑两次可能得到两份不同的历史。截断时照常执行，就可能拿半截参数跑了一个命令。取消时什么都不留，历史里就多出一个只有调用、没有结果的孤儿。几乎所有模型 API 都要求每个工具调用后面跟着对应的结果，少一个、多一个或顺序乱了，下一次请求要么被拒，要么让模型困惑。</p>
+          <p>给三次调用分别编上号。A 在本地查旧函数名，B 在本地查新函数名，C 去远端找依赖。若 A 得到空列表，表示它执行过、没找到匹配。若 C 根本没启动，它也拿不到引用。把两项都显示为空列表，审阅者就会把“远端未知”当成“远端已清理”。一条带调用编号和失败原因的结果，能保留这两者的差别。</p>
           <h3>把调用与结果配对写进内核约定</h3>
-          <p>在练习里给三个工具标上 A、B、C。若 B 先结束，界面可以报告 B 的进度。历史里仍按 A、B、C 找回各自结果，C 即使被跳过也要有对应的说明。回放看的是配对和结算出来的消息，调进度看的是实时事件。</p>
-          <p>一个工具批次分三段。<strong>预备</strong>按模型列出的顺序逐个进行：发出开始事件，查找工具、规范参数、按 schema 校验、运行调用前钩子，任何一步失败都直接生成一条错误结果。通过预备的调用<strong>并发执行</strong>；只要有一个工具声明必须串行，整批就改为逐个执行。最后等所有结果到齐，按调用顺序生成工具结果消息<strong>写回</strong>。进度事件按完成顺序发，界面能最快显示哪个好了；写进历史的顺序只认调用顺序。</p>
-          <p>两种例外也走同一条路。助手的回答因长度截断时，Pi 一个工具都不执行，而是为批次里每个调用各写一条错误结果，让模型重发。取消发生时，还没开始的调用各补一条 “Operation aborted” 错误结果。批次结束后，只有每一个结果都声明了 terminate，才会取消“把结果交给模型”的那次续跑。</p>
+          <p>再看时间。假设 B 最先结束，界面可以立即把 B 的进度改成完成。历史却要等这一批结算后，按 A、B、C 收下三项各自的结果。编号回答内容属于谁，顺序回答下一次请求怎样排列它们。两件事都处理好，远端偶尔变慢才不会改变历史的排列。</p>
+          <p>先按原次序做准备，查找工具，把参数整理成约定格式，按参数结构说明（schema）校验，再运行调用前钩子。若缺了仓库名这种必填字段，这一项就可以得到错误结果，不必发起搜索。并行模式下，通过准备的调用可以重叠执行。若有一个工具明确声明必须串行，这个版本会让整批逐项执行。最后等结果齐了，按原顺序生成消息。</p>
+          <p>为什么响应因为长度限制被截断时，连看起来完整的 A 也不执行？模型可能只写完了一半参数，程序无法把整批视作一次完整提议。Pi 会给这些调用逐一记录错误，留给后续请求重新提出。取消又是另一种情况，已开始的工作可能产生过效果，尚未开始的调用补一条 <code>Operation aborted</code>。两条路径都保住了调用与结果的对应关系，但只有核对实际执行过什么，才能评估要不要重做。</p>
           <p><strong>“不再续跑”也要逐项判断</strong>　A 报成功并声明 terminate，B 却返回一条需要模型处理的错误，没声明结束。只看 A 会吞掉 B。先按调用 ID 找全两项结果，再检查整个批次是否满足终止条件。若上游消息因长度截断，连参数看似完整的 A 也不能先执行。</p>
         </div>
         <div class="cx-insight" data-reveal>
@@ -334,12 +334,12 @@
         </header>
         <div class="prose" data-reveal>
           <h3>把供应商分支写进循环会发生什么？</h3>
-          <p>最直接的修法是在循环里写“如果是 B，就把 ID 截短、把 thinking 删掉”。每接一家新 API，循环就多一个分支，最后变成各家规矩的合集。错误处理也一样：有的 SDK 抛异常，有的返回错误对象，有的在流中途断开，循环得为每种失败形态各写一套 catch。</p>
+          <p>这次审阅到一半，你把模型从甲换成乙。甲发过一个工具调用，编号很长，结果消息也靠同一个编号引用它。乙的接口若不接受这种写法，只修改调用那一端，结果就找不到主人。历史里还可能有甲专用的推理块和乙读不了的截图。每次切换模型，都要让旧消息能被新接口接收，同时尽量保留原有对应关系。</p>
           <h3>适配器把不同响应译成统一事件</h3>
-          <p>pi-ai 只暴露一种调用形状：输入是模型、上下文和流式选项，输出是助手消息的事件流，文本、thinking、工具调用各有开始、增量和结束事件，最后以 done 或 error 收口。循环只认识这一种流，从不关心对面是哪家。</p>
-          <p>消息在去往模型的路上要过三道转换，各管一件事。第一道是应用层的 transformContext，按需裁剪或注入 Agent 消息。第二道是 convertToLlm，把只给界面用的自定义角色过滤掉，变成标准消息。第三道在 pi-ai 内部：按目标模型重放历史，降级它不支持的图片、规范工具调用 ID、丢弃别的模型留下的 thinking 块，再由各家适配器写成私有格式。</p>
+          <p>Pi 用适配器隔开这些差异。适配器可以理解为两头各讲一种格式的翻译程序。对循环这一头，<code>pi-ai</code> 接收模型、上下文和选项，返回助手消息的事件流。文字、推理片段、工具调用都有各自的开始、增量和结束事件，最后以 <code>done</code> 或 <code>error</code> 收口。对供应商那一头，则按对方的协议发请求和读响应。</p>
+          <p>把一张审阅截图沿请求走一次。第一层 <code>transformContext</code> 让应用决定是否裁剪旧材料或补充新内容。第二层 <code>convertToLlm</code> 把内部消息转成模型接口需要的角色，界面专用条目可在这里过滤。第三层才轮到 <code>pi-ai</code> 按目标模型重放历史，处理不支持的图片、规范工具调用编号、移除其他模型专用的推理块，再组装成供应商要求的格式。原会话里仍有截图，并不保证乙收到了像素。</p>
           <p>失败被收进同一条流。流式函数的合同写得很明确：一旦返回了流，请求、模型和运行时的失败都要编码在流里，以一条 stopReason 为 error 或 aborted 的助手消息结束。于是循环只看一个字段：error 或 aborted 就结束 run，length 进入“整批不执行”的安全分支，toolUse 进入工具回合。</p>
-          <p><strong>换模型后谁该处理失败</strong>　一个参数校验错误会成为对应工具的结果，模型有机会据此修正。若供应商的流本身失败，则先看助手消息的 <code>stopReason</code>。适配层把两者都转成普通文字，会让宿主既分不出是否应重试，也不知道哪条调用还欠回执。</p>
+          <p>举个具体的错误。如果远端工具说“缺少仓库名”，这是有调用 ID 的工具错误，下一次模型请求可以补上参数。若模型的响应流在写参数时就失败了，则要看助手消息的 <code>stopReason</code>，也就是它结束的原因。把这两种错误都拼成一段普通文本，宿主就很难看出该修参数还是重试模型通信，已有的调用也可能少一条配对结果。</p>
         </div>
         <div class="prose" data-reveal>
           <p><strong>换了模型，提示词里的模型也得换</strong>　假设扩展在每轮开始前读取系统提示、追加一段项目规则，再把整段提示交回宿主。选定模型已从 A 切到 B，如果扩展还看到上次重载时的模型 A，就会把错误身份送给 B，即使 provider 适配完全正确。1.9.1 加入随模型切换更新的 <code>model</code> 段，1.10.0 让扩展的 <code>before_agent_start</code> 也拿到新模型的段落与选项。对照两次受控请求，可观察原始会话里的首条声明仍指向 A，新请求的 system 增量更新到 B。</p>
@@ -368,11 +368,11 @@
         </header>
         <div class="prose" data-reveal>
           <h3>如果撤销时直接删掉后面的记录</h3>
-          <p>最小循环的历史是内存里的一个数组。回到过去就截断数组，压缩就把前半段换成摘要，省略某条消息就把它删掉。每一步都在改写：原来那条路走到了哪里、模型当时到底看到了什么，事后都说不清；进程一重启，内存里的改动也没了。</p>
+          <p>你想试两种审阅策略。第一条先删旧入口再观察测试失败，第二条先查所有依赖再决定。它们共享前两条消息。若直接从历史数组里删掉第一条路线，等第二次审阅漏掉了某处引用，你也失去了能解释差异的第一份记录。</p>
           <h3>从当前节点向上重建请求</h3>
-          <p>Coding Agent 把会话存成一个 JSONL 文件。每条 entry 带一个短 id 和父节点 id，新 entry 永远追加在当前 <strong>leaf</strong>（叶子）下面。回到早先某一步，只是把 leaf 指针移过去，原来的分支一条都不删；下一次追加时，新 entry 的父节点是那个旧位置，树上才多出一条分支。</p>
-          <p>发给模型的上下文是从树上算出来的<strong>投影</strong>：从当前 leaf 走回根，取这条路径；路径上如果有压缩记录，用最新一次的摘要加上它保留的部分；再应用路径上最新的 context_edit，按来源 id 省略或替换某些消息。省略、替换、压缩都是追加的新记录，原始 entry 始终可以回读。</p>
-          <p><strong>沿树走一次</strong>　假设路径是 A → B → C，在 B 处分支写入 D。新叶的祖先路径是 A、B、D，旧记录 C 仍可从旧分支找到。若 C 已经改过磁盘，切换到 D 后模型历史可能没有那条修改记录，文件却保留了改动。续跑前重新读取工作区差异。</p>
+          <p>Coding Agent 在 JSONL 文件中逐行追加记录，每一行都是一份 JSON 数据。各条 Entry 用 ID 标出自己，用父 ID 指向它所接续的上一条。程序把当前所在位置称为 leaf。你从 C 回到 B，<code>branch()</code> 只移动当前位置。等下一条 D 真正写入时，它的父节点才记为 B。此时文件里的先后顺序仍是 A、B、C、D。</p>
+          <p>那么第二次审阅会读到 C 吗？从当前 D 反向找父节点，路径是 D、B、A。把顺序调回来交给模型，就是 A、B、D。沿某个位置算出当前应该读取的内容，叫作<strong>投影</strong>。路径上若有压缩，就用最近一次对应的摘要和保留内容，再按该路径上的上下文编辑记录 <code>context_edit</code> 处理省略或替换。</p>
+          <p>还有一个值得亲手试的时点。如果只把指针移回 B 就退出，并没有留下 D，重新打开时会从文件最后一条记录恢复。要让另一条思路在重开后有自己的落点，需要真的留下新条目。省略消息和生成摘要也都是通过追加记录改变投影，原始条目仍可以在文件里核对。</p>
         </div>
         <figure class="cx-figure" data-reveal>
           <svg viewBox="0 0 720 250" role="img" aria-labelledby="pi-tree-title">
@@ -403,7 +403,7 @@
           <figcaption>树只增不减，模型看到的是当前路径的投影。省略本身也是一条记录。</figcaption>
         </figure>
         <div class="prose" data-reveal>
-          <p>工作区不在树里。回到第一轮，第二轮改过的文件还是改过的样子；想让代码一起回退，得靠 Git 或隔离的工作区。会话树回得去，工作区回不去。</p>
+          <p>现在假设 C 真的删掉过旧入口。D 的历史里没有这次删除，工作区却仍是改过的样子。第二次审阅开始前，重新查看文件差异，必要时用独立检出做对照。否则你以为只换了审阅顺序，实际上连被审的版本也一起变了。</p>
           <p>实验台里先追加两条消息，再点“追加省略”：ENTRIES 和 CONTEXT 两个计数谁增谁减？然后点 Branch earlier：BRANCHES 会立刻变成 2 吗？</p>
         </div>
         <div class="machine" id="pi-session" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>会话树实验台</strong></span><span class="label-mono">CURRENT · v3</span></div><div class="machine-body state-layout"><div><div class="state-counters"><div><span class="label-mono">ENTRIES</span><strong data-entries>0</strong></div><div><span class="label-mono">BRANCHES</span><strong data-branches>1</strong></div><div><span class="label-mono">CONTEXT</span><strong data-context>0</strong></div></div><div class="state-actions"><button class="cbtn primary" type="button" data-tree="message">+ Message</button><button class="cbtn" type="button" data-tree="tool">+ Tool Batch</button><button class="cbtn" type="button" data-tree="omit">追加省略</button><button class="cbtn" type="button" data-tree="branch">Branch earlier</button><button class="cbtn" type="button" data-tree="compact">Compact</button><button class="cbtn" type="button" data-tree="reset">重置</button></div></div><div class="stream-log elog" data-log aria-live="polite"></div></div></div>
@@ -451,11 +451,11 @@
         </figure>
         <div class="prose" data-reveal>
           <h3>进程内的权限检查能拦住哪些动作？</h3>
-          <p>常见的做法是在 agent 里加一层权限：执行前弹框，按命令前缀放行，给工具打危险标签。问题在于这一层和 agent 同处一个进程。它拦得住模型提出的调用，拦不住扩展代码、包安装脚本、语言服务器这些同样跑在进程里的东西。它还容易制造一种错觉，好像点过几次“允许”，系统就安全了。</p>
+          <p>先把查工具和执行工具分开。远端服务仍在连接时，跨库搜索的结果里没有旧函数名，最多能说明已经查过的目录里没有对应匹配。等服务注册工具，才有可调用的远端入口。真正发起查询后，还要知道它是用哪台机器、哪个账户和哪份权限执行的。只看清单里有没有一个名字，推不出以上任何一项已经完成。</p>
           <h3>由宿主安排能力，隔离交给进程外部</h3>
           <p>Pi 的 README 直说：它没有内建权限系统，不限制文件、进程、网络和凭证，默认以启动它的用户和进程的权限运行。需要更强的边界，就把它放进容器或沙箱。官方文档给了三种做法：用 Gondolin 扩展把内建工具和 ! 命令送进本地的微型虚拟机，Pi 和模型凭证留在宿主上；把整个 Pi 进程放进 Docker；或者放进按策略控制的 OpenShell 沙箱。</p>
           <p><strong>Project Trust</strong> 也因此只回答一个问题：要不要加载这个项目带来的东西，包括项目设置、.pi/mcp.json，以及 .pi 下的扩展、Skill、提示词模板和主题。拒绝信任就跳过它们；但 AGENTS.md 这类上下文文件照常加载，选择会话目录用的 sessionDir 设置也在信任判断之前就读了。信任一旦给出，项目扩展就是 Pi 进程里的一段代码，你能读的文件、能用的凭证，它都能。</p>
-          <p><strong>信任项目以后还要问什么</strong>　允许加载一个扩展，只说明接受这段代码进入当前进程。若它能以启动用户身份访问文件，把模型工具清单缩到只剩读取，也不能替进程建立隔离。分别验收加载来源、模型可见能力和运行账户的实际权限。</p>
+          <p>例如，把模型可选的工具只留“搜索”，模型确实不能再直接从清单里选择写文件。可是已加载的扩展本身仍是运行中的程序，它能访问什么，取决于进程的实际权限。团队要求“审阅时不能修改源代码”，就应把这条限制落实到工作区挂载或执行环境，再检查远端服务是否也只授予读取能力。</p>
         </div>
         <figure class="cx-figure" data-reveal>
           <svg viewBox="0 0 720 240" role="img" aria-labelledby="pi-trust-title">
@@ -488,8 +488,8 @@
         </div>
         <div class="machine" id="pi-extensions" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>机制选择练习</strong></span><span class="label-mono" data-status>选择需求</span></div><div class="machine-body atlas-layout"><div class="atlas-choices"><button class="layer-row" type="button" data-key="tool">新增可执行能力</button><button class="layer-row" type="button" data-key="skill">注入按需流程</button><button class="layer-row" type="button" data-key="hook">调用前阻断参数</button><button class="layer-row" type="button" data-key="state">持久扩展状态</button></div><div class="atlas-detail" data-detail><span class="label-mono">RIGHT MECHANISM</span><h3>这个需求该用哪种机制？</h3><p>先想一想，再点击核对：工具、Skill、钩子与 custom entry 各管一件事。</p></div></div></div>
         <div class="prose" data-reveal>
-          <p>MCP 工具的暴露方式决定模型何时看到声明。direct 在可用时直接声明，适合小而常用的工具；deferred 可由 <code>tool_search</code> 激活，在下一次请求中声明；codemode 是默认值，模型通常在脚本里查找和调用工具；hidden 对模型和脚本均不可调用。deferred 与 codemode 都能通过已启用的两种发现入口访问。</p>
-          <p><strong>工具还在连接时，脚本何时要等</strong>　假设本地审阅工具已经加载，远端索引服务器慢十几秒。在 1.10.0，已启用的 Codemode 可以马上跑本地步骤。命名查找或调用远端工具时，才为相应的 <code>connecting</code> 命名空间等待，最多一分钟。跨命名空间的脚本搜索立即返回已有匹配，并标记哪些库还在连。代价是早期搜索的结果可能不全。独立的 <code>tool_search</code> 会等待服务器，开场提示也可能为 direct 工具等待最多十秒。</p>
+          <p>MCP 是让外部服务把工具介绍给宿主并接受调用的协议。<strong>何时把介绍交给模型</strong>又可以单独选择。<code>direct</code> 在工具可用时直接声明，适合经常用的搜索。<code>deferred</code> 可以先由 <code>tool_search</code> 激活，再在下一次请求中声明。默认的 <code>codemode</code> 让模型在脚本里找工具、调工具。<code>hidden</code> 对模型和脚本都不可调用。用到按需发现时，<code>deferred</code> 和 <code>codemode</code> 工具都可以通过已启用的对应发现入口访问。</p>
+          <p>回到本地和远端两份目录。把每个服务的一组工具名放在自己的命名空间里，就能区分“本地的 search”和“远端的 search”。假设远端 15 秒后才就绪，脚本现在可以先查本地。跨空间搜索会标出哪些库还在连。若脚本指名要远端工具，就在用到这个名字时等，最长一分钟。独立的 <code>tool_search</code> 有自己的服务器等待路径，首次提示也可能为 direct 工具最多等十秒。要证明没有远端依赖，必须重新核实索引覆盖和查询结果，不能把尚在连接的标记删掉再交卷。</p>
         </div>
         <div class="machine" id="pi-mcp-exposure" data-reveal>
           <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>MCP 工具暴露实验</strong></span><span class="label-mono" data-status>选择 exposure</span></div>
@@ -524,10 +524,11 @@
         </header>
         <div class="prose" data-reveal>
           <h3>把界面末行当成作业回执的风险</h3>
-          <p>最直接的判断是“循环结束了就是结束了”，或者“屏幕不动了就是卡住了”。可在 Pi 里，低层循环结束之后，会话壳还可能自动重试、做溢出恢复、压缩、处理排队的转向和跟进；终端界面只重画变化的行，屏幕安静可能只是没有新内容。重启时直接重新提交，又可能让同一个请求跑两遍。</p>
+          <p>审阅脚本读到最后一行文字就退出，偶尔会漏掉一次重试后的正式结论。问题出在它只看到了输出流，却没等到驱动这次审阅的会话完成收尾。反过来，若屏幕静了好几秒，程序也可能只是在等远端目录。要决定能否关闭进程，得先选对观察对象。</p>
           <h3>从同一会话生成不同客户端视图</h3>
           <p>Coding Agent 的所有入口都驱动同一个 AgentSession：交互式终端界面、print 模式、把会话事件逐行输出的 JSON 模式、给 IDE 和跨语言客户端用的 RPC 子进程，以及直接嵌入 Node 应用的 SDK。它们的差别只在怎样呈现事件、怎样收集输入。</p>
-          <p>判断“结束”要看三个信号，各回答一个问题。RPC 的 prompt 响应带一个 data.disposition：started 表示开了新 run，queued 表示排进了队列，handled 表示被扩展消费、不会为它开 run。agent_end 表示一次低层 run 结束，会话壳转发它时还附上 willRetry，告诉你后面是否还有重试。<strong>agent_settled</strong> 表示会话壳的所有自动动作都结束了，Pi 不会再自己继续。IDE 要等的是最后这一个，而且要先订阅事件再发 prompt，否则可能漏掉一次很快的完成。</p>
+          <p>连接 IDE 时先订阅事件，再发 <code>prompt</code>。否则一次很快的完成可能落在发送和订阅之间。先读远程命令的处理结果 <code>data.disposition</code>。<code>started</code> 表示启动，<code>queued</code> 表示已排队，<code>handled</code> 表示请求已由扩展消费。最后一种不必为这条输入等待一个不会产生的新运行。</p>
+          <p>对于进入会话执行的工作，接下来看到的 <code>agent_end</code> 表示一次低层 Run 结束。会话转发它时附带 <code>willRetry</code>，有时马上还要继续。等到 <code>agent_settled</code>，自动重试、压缩等处理都已收尾，客户端才有合适的时机读取终态。结算也可以得到失败结论，仍要检查结果本身。</p>
           <p><strong>哪个事件可以点亮“已完成”</strong>　基础 Agent 发出 <code>agent_end</code> 时，监听器可能还在处理收尾。Coding Agent 的会话壳如果提示 <code>willRetry</code>，还可能启动下一次尝试。接 IDE 时要按对应层的结算事件更新最终状态。只订阅底层循环的宿主则要等自己的监听器结束。</p>
         </div>
         <figure class="cx-figure" data-reveal>
@@ -573,7 +574,8 @@
         <div class="course-update" data-reveal><span>1.6.0 更新 · 组件接口</span><h3>render() 返回只读数组，改之前先复制。</h3><p>1.6.0 起，组件的 render() 返回 readonly string[]，子组件没有变化时 Container 直接复用缓存的数组。扩展如果原地修改渲染结果，会把被缓存、被复用的那一份一起改掉，所以要先复制再改。</p></div>
         <div class="prose" data-reveal>
           <h3>Durable：进程重启之后接着跑</h3>
-          <p>需要任务跨越进程重启，用的是另一套运行时 Pi Durable。一次模型请求是一个 pi.generation 任务，它拥有若干 pi.tool 子任务；任务可以提交 checkpoint，也可以 park，在等计时器、信号或别的任务时先释放执行进程。重启之后打开同一个存储并调用 resume()，没做完的任务接着跑。同一个 requestId 再提交一次，拿回的是原来那次提交，而不是新开一份。</p>
+          <p>如果审阅必须跨进程重启继续，Pi 还有独立运行时 Durable。模型生成是一项 <code>pi.generation</code> 任务，工具分别成为它的 <code>pi.tool</code> 子任务。等外部信号或计时器时，可以保存检查点，把任务挂起（park），释放当前执行进程。重启后打开同一存储并调用 <code>resume()</code>，系统能找回这些等待关系。同一对话重复提交同一 <code>requestId</code>，会得到原来的提交记录。</p>
+          <p>但若程序在工具体执行中途崩溃，工具已经做了多少就不一定知道。默认返回 <code>interrupted</code> 和已提交的输出。只有显式声明 <code>replay: "safe"</code> 的调用才会在重开时自动重做，连续中断达到 <code>settings.restartLimit</code> 仍会以 <code>restart_limit</code> 结束。把审阅意见发到外部平台之前，还得为发帖设计独立的去重与回执检查。</p>
         </div>
         <div class="cx-insight" data-reveal>
           <p>Durable 最关键的一步发生在工具执行之前：每个工具调用都是一个独立的持久任务，它的意图先提交，execute() 才运行。所以进程死在工具中途时，重启后的 Durable 知道“这个调用开始了，但没有结果”。默认它不重做，而是给模型一条 interrupted 错误结果，连同已经提交的输出；声明了 replay: "safe" 的工具可在重启后重做。如果连续重启达到上限，也会收到 restart_limit 错误结果。调用和结果隔了一次崩溃仍能配对，但刚完成的外部操作是否已生效，要靠外部回执或幂等标识判断。</p>
@@ -596,8 +598,9 @@
         </header>
         <div class="prose" data-reveal>
           <h3>先给失败分类，再决定交给谁</h3>
-          <p>Pi 给每类失败只留一条出路。工具抛错、参数校验失败、被钩子拦下，都变成一条 isError 的工具结果交回模型，让它下一轮自己纠正。模型请求失败时先看错误文本：过载、限流、5xx、断流这类瞬态错误，在重试预算之内做可取消的指数退避。上下文溢出不走普通重试，交给压缩，只恢复一次。用户的 Abort 不重试。剩下的配额、账单和不认识的错误，交回用户。</p>
-          <p><strong>同一请求重现两次，先查哪两个标识</strong>　在 Durable 路径上先用 requestId 查是否重复提交了同一意图，再用工具操作标识查外部效果。提交去重即使工作正常，进程也可能死在工具完成与回执保存之间。只有满足安全重放条件的调用才适合自动继续。</p>
+          <p>先把几百次请求拆开数。搜索参数错误、工具抛错或被钩子阻止，通常折成带 <code>isError</code> 的工具结果。下一次模型请求是在读错误、修正参数。若错误来自模型服务本身，例如短时过载、限流、5xx 或断流，宿主才考虑在重试预算内逐渐拉长等待，每次失败后仍允许取消。看似都是“又发了一次”，一次改变输入，一次等待服务恢复。</p>
+          <p>窗口溢出要减小输入，符合条件时走一次压缩恢复。若明确是额度或账单问题，单纯等几秒重发通常不会增加可用额度。用户已经发出 Abort，也不应自动替他重新开始。排查账单时还要把模型在一次成功响应后主动提出的下一项查询算进去。</p>
+          <p>用审阅机器人举例。Durable 的请求 ID 能阻止同一份输入重复提交。若机器人已经发出评审意见，却在把平台回执存下来之前退出，下次靠同一个请求 ID 仍无法证明平台有没有收到。要查平台操作号或已发布的评论。对于不能安全重放的工具，把不确定性明确交还给调用方，能避免在同一处留下两条意见。</p>
         </div>
         <div class="cx-insight" data-reveal>
           <p>最容易出错的是 429。HTTP 429 通常意味着“稍后再试”，可不少服务在配额用尽、订阅额度耗完时也返回 429，退避多少次都不会好。Pi 在判断“可以重试”之前，先用一张不可重试名单把这类错误挑出来：insufficient_quota、quota exceeded、billing，以及几家服务的月度或订阅额度错误。命中名单的，哪怕状态码是 429，也直接交回用户。开头那场风暴里，最贵的就是这一种。</p>
@@ -635,7 +638,7 @@
           <figcaption>八个问题，八个各自的事实源。内核只负责其中最底下的几条，其余交给会话壳、宿主和操作系统。</figcaption>
         </figure>
         <div class="prose" data-reveal>
-          <p>这让模型可以犯错、宿主可以换策略，而历史不会坏：模型以为做完了，循环会再看一眼队列；输出被截断，整批调用不执行；换了模型，适配层负责翻译；想回头重来，树上的旧分支都在；扩展再能干，也只是进程里的一段代码，边界在进程外面。Pi 把内核做小，换来的是每一层都能被替换，而替换时不必担心破坏那几条不变量。</p>
+          <p>最初那个改名请求，现在可以写出两份不同的结论。只有本地搜索时，写“本仓库没有发现旧调用，远端索引仍在连接，暂不能确认可删除”。补查成功后，再列出覆盖到的依赖库、版本与没有检查的范围。即使两次都顺利收到了 <code>agent_settled</code>，后一次的证据也更充分。程序是否结束和论据是否足够，各有自己的检查方法。</p>
           <p>现在让另一位助手去查远端。读<a href="/openclaw#oclaw-receipt">OpenClaw 的投递工单</a>，找出子任务完成到你收到回复之间多出来的证据。</p>
         </div>
         <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/ai/src/utils/retry.ts#L7-L36">不可重试名单</a> · <a href="https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/ai/src/utils/retry.ts#L329-L334">先查名单再判断可重试</a> · <a href="https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/coding-agent/src/core/agent-session.ts#L3955-L3963">溢出不走普通重试</a> · <a href="https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/coding-agent/docs/compaction.md#overflow-and-length-recovery-ordering">溢出恢复的顺序</a></p></details>

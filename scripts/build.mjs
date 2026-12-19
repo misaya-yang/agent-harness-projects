@@ -45,12 +45,12 @@ await Promise.all([
   ...["fonts", "assets"].map(asset =>
     cp(input(`web/${asset}`), resolve(dist, asset), { recursive: true })),
   stylesheet("academy.css", "misaya/typefaces.css", "academy.css"),
-  ...["labs.css", "tech-map.css", "primer.css", "misaya/starfield.css", "rose.css", "album.css"].map(name => stylesheet(name, name)),
+  ...["labs.css", "tech-map.css", "primer.css", "misaya/starfield.css", "rose.css", "album.css", "paired-study.css"].map(name => stylesheet(name, name)),
   cp(input("node_modules/katex/dist/katex.min.css"), resolve(dist, "katex/katex.min.css")),
   cp(input("node_modules/katex/dist/fonts"), resolve(dist, "katex/fonts"), { recursive: true }),
   build({
     absWorkingDir: root,
-    entryPoints: { app: "web/app.mjs", primer: "web/primer.mjs", rose: "web/rose.mjs", album: "web/album.mjs", sky: "web/starfield/scene.ts", "tech-map": "web/tech-map.mjs", "labs/client": "web/labs/client.mjs" },
+    entryPoints: { app: "web/app.mjs", "paired-study": "web/paired-study.mjs", primer: "web/primer.mjs", rose: "web/rose.mjs", album: "web/album.mjs", sky: "web/starfield/scene.ts", "tech-map": "web/tech-map.mjs", "labs/client": "web/labs/client.mjs" },
     alias: { "@/lib/skyEvents": input("web/lib/skyEvents.ts") },
     define: { "import.meta.env.DEV": "false" },
     outdir: dist, bundle: true, minify: true, charset: "utf8", format: "esm", target: ["es2022"],

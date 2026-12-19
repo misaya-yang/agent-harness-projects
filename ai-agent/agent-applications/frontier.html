@@ -24,10 +24,10 @@
   <main class="atlas-wrap" id="main">
     <div class="atlas-hero review-title">
       <div>
-        <p class="qa-eyebrow">面试 QA · 30 道题 · 7 条心法</p>
+        <p class="qa-eyebrow">面试 QA · 7 条心法</p>
         <h1>前沿资讯</h1>
         <p class="atlas-lede">30 道面试问答。选读 2026 年 11 月至 12 月 10 日的发布公告、工程实验与预印本。每题附原文与日期。</p>
-        <p class="qa-hook">把“效果提高了”拆开讲，先辨认比较对象，再查分母和观察期。文中假设场景与换算用于推演，发布日期采用原文署名日期。</p>
+        <p class="qa-hook">“修复率 120%”听起来像算错了除法。更常见的情况是，上面数了代码合并次数，下面却数了工单。读发布公告和论文时，先把一条结论改写成自己能动手核对的问题。</p>
       </div>
       <section id="scene" class="qa-scene" aria-labelledby="scene-title">
         <h2 id="scene-title">100 张工单，能报出 120% 的修复率？</h2>
@@ -39,16 +39,16 @@
     <section class="qa-overview" aria-labelledby="qa-overview-title">
       <div class="qa-overview-head">
         <h2 id="qa-overview-title">7 条心法</h2>
-        <p>每组都可以带着同一个追问读下去。把公告里的能力换到自己的环境，先测哪一步？</p>
+        <p>从一张工单开始，沿着工具、记忆、界面和后台任务追到评测结果。各题标注原文和发布日期，文中的假设场景与换算用来检验结论能否搬到你的项目里。</p>
       </div>
       <ol class="qa-principles">
-        <li><a href="#operations"><span class="qa-no">01</span><span class="qa-principle-copy"><strong>轨迹说做了什么，结果说办成没有</strong><small>工具与观测 · 4 题</small></span><span class="qa-meter" data-meter="operations" aria-hidden="true"></span></a></li>
+        <li><a href="#operations"><span class="qa-no">01</span><span class="qa-principle-copy"><strong>工具跑完了，用户的事办成了吗？</strong><small>工具与观测 · 4 题</small></span><span class="qa-meter" data-meter="operations" aria-hidden="true"></span></a></li>
         <li><a href="#protocols"><span class="qa-no">02</span><span class="qa-principle-copy"><strong>区分规范、实验草案与已开放的接口</strong><small>协议进展 · 3 题</small></span><span class="qa-meter" data-meter="protocols" aria-hidden="true"></span></a></li>
-        <li><a href="#research"><span class="qa-no">03</span><span class="qa-principle-copy"><strong>离线整理更新了下一轮可读的材料</strong><small>记忆研究 · 3 题</small></span><span class="qa-meter" data-meter="research" aria-hidden="true"></span></a></li>
-        <li><a href="#interfaces"><span class="qa-no">04</span><span class="qa-principle-copy"><strong>能显示、能定位，都不等于说得对</strong><small>界面、检索与语音 · 4 题</small></span><span class="qa-meter" data-meter="interfaces" aria-hidden="true"></span></a></li>
+        <li><a href="#research"><span class="qa-no">03</span><span class="qa-principle-copy"><strong>每晚整理笔记，第二天为什么可能答得更好？</strong><small>记忆研究 · 3 题</small></span><span class="qa-meter" data-meter="research" aria-hidden="true"></span></a></li>
+        <li><a href="#interfaces"><span class="qa-no">04</span><span class="qa-principle-copy"><strong>按钮、页码和声音各能证明什么？</strong><small>界面、检索与语音 · 4 题</small></span><span class="qa-meter" data-meter="interfaces" aria-hidden="true"></span></a></li>
         <li><a href="#background"><span class="qa-no">05</span><span class="qa-principle-copy"><strong>分别测响应时间和任务交付时间</strong><small>后台任务与持续目标 · 6 题</small></span><span class="qa-meter" data-meter="background" aria-hidden="true"></span></a></li>
         <li><a href="#governance"><span class="qa-no">06</span><span class="qa-principle-copy"><strong>先问分母，再看百分比</strong><small>意图、数据与评测 · 6 题</small></span><span class="qa-meter" data-meter="governance" aria-hidden="true"></span></a></li>
-        <li><a href="#learning"><span class="qa-no">07</span><span class="qa-principle-copy"><strong>每步都对，不等于整段对</strong><small>组织知识与学习信号 · 4 题</small></span><span class="qa-meter" data-meter="learning" aria-hidden="true"></span></a></li>
+        <li><a href="#learning"><span class="qa-no">07</span><span class="qa-principle-copy"><strong>什么时候该改资料，什么时候值得训练？</strong><small>组织知识与学习信号 · 4 题</small></span><span class="qa-meter" data-meter="learning" aria-hidden="true"></span></a></li>
       </ol>
     </section>
     <div class="atlas-learning-layout review-layout">
@@ -63,17 +63,18 @@
       </nav>
       <div class="review-sections">
         <section id="operations" class="review-group" aria-labelledby="operations-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">01</span><div><p class="qa-kicker">工具与观测</p><h2 id="operations-title" tabindex="-1">轨迹说做了什么，结果说办成没有</h2><p class="qa-hook">一次“创建 PR”成功，不能说明问题解决了。代表用户执行和以服务身份执行，即使走同一个网关，也不该共用一个账号。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">01</span><div><p class="qa-kicker">工具与观测</p><h2 id="operations-title" tabindex="-1">工具跑完了，用户的事办成了吗？</h2><p class="qa-hook">一位助手解决了多少问题？先跟踪一次操作，用谁的身份、调了几次工具、结果有没有被采用。有人提出把调用合并来提速，也有人想加一道复查来提质。两种改动都要回到最初那张工单，看看用户最后得到了什么。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>一条轨迹显示 Agent 一直在正常调用工具，为什么还要单独收集业务结果？</strong></summary>
             <div class="atlas-topic-body" data-case-topic>
               <p class="qa-think"><span class="qa-tag">先想</span>两段对话改出同一个 PR，后来又被回滚。应该算几次成功？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">轨迹说做了什么，结果说办成没有</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">合并过代码，还要查报修的故障有没有解决</span></p>
                 <p><strong>LangChain 在 2026 年 11 月 24 日发表的《The Agent Lake》中，把执行轨迹和业务结果作为两类数据讨论。轨迹能还原做过什么；要判断是否办成，还得把它与后续结果关联起来。</strong></p>
-                <p>原文用代码 Agent 举例：一段对话可能产生多个 PR，一份最终合并的改动也可能经过多段工作。看到一次成功的“创建 PR”调用，仍不知道变更是否解决问题。工程上可先记录线程、PR 与合并事件的关联，再抽样检查修复质量。“Agent Lake”是文章提出的平台概念，不能据此推出一种数据库就能自动给 Agent 打分。</p>
+                <p>一次请求发出后，程序按时间留下查文件、改代码、创建合并请求（PR）的记录，这就是执行轨迹。假如两段对话共同完成一个 PR，它后来又因同一故障被撤回，那么“两次对话结束”“一次代码合并”和“这个故障仍在”可以同时为真。先用工单号把这些记录连起来，再判断问题是否解决。</p>
+                <p>原文把这类跨记录的分析放在 Agent Lake 的平台构想中。即便资料都放在一起，团队仍要定下什么算修好、要观察多久、用什么证据抽查。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「每一步工具调用都成功，任务就成功了。」</span>创建 PR 成功不等于问题解决，要把轨迹和后来的业务结果（合并、回滚、投诉）关联起来。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>100 个工单关联 120 个已合并 PR，修复率能报 120% 吗？</summary><p>按工单去重，再定义观察窗。假设 90 个工单至少有一次合并，其中 8 个在七天内重新打开，其余均已满七天，按“合并且七天未重开”计就是 82/100。这个代理指标仍要抽样核对真实修复。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>100 个工单关联 120 个已合并 PR，修复率能报 120% 吗？</summary><p>120 ÷ 100 = 1.2，只能说平均每张工单合并过 1.2 次。若其中 90 张至少合并一次，七天内又有 8 张重开，其余都已观察满七天，那么“合并且七天未重开”是 (90 − 8) ÷ 100 = 82%。还有用户遇到老问题却没有重新报修的可能，要另外抽查。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>修车店开出十二张完工单，能说修好了十二辆车吗？</summary><p>一辆车可能修了三次。先按车和故障去重，再看交车后同一故障有没有复发。工单告诉我做过哪些事，复发记录才能帮助判断修得怎么样。</p></details>
                 <div class="topic-links"><a href="https://www.langchain.com/blog/the-agent-lake">LangChain 原文 · 2026-11-24</a></div>
               </div>
@@ -84,11 +85,11 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>同一个库存查询上午由客服发起，凌晨由定时器发起。审计里谁是委托人？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">代表用户和代表服务，身份分开</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">同一入口要能分清代表用户和代表服务的操作</span></p>
                 <p><strong>2026 年 11 月 19 日，LangChain 宣布 LangSmith Tool Gateway 进入公开测试。公告把凭据、调用身份、访问策略和审计放在工具调用这一层，还区分了代表用户执行和使用服务身份执行。</strong></p>
-                <p>客服查询应受当前用户可见门店的限制；定时巡检可以持有专用服务身份，只获准读取指定库存。两者可以通过同一网关，但若都借用一个有全局权限的账号，网关很难替业务自动恢复正确边界。评估这类产品时，值得实际验证一次越权访问有没有被拒绝，以及审计记录能否指出代表谁执行。</p>
+                <p>可以共用一个检查入口，却应分清它替谁办事。假设小林只能看甲店，他白天查库存，结果就只该包含甲店。夜里巡检需要读甲乙两店，应用另给它一个只为巡检工作的身份。如果两边都借用能看所有门店的通用账号，读乙店的那次操作究竟有没有超出委托，就很难从记录里复原。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「都走同一个网关，用一个高权限账号最方便。」</span>网关没法替业务恢复边界，客服查询就可能看到用户无权看的门店。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样用一张小表验收这条权限边界？</summary><p>准备两家门店。客服只可查甲店，巡检可读甲乙两店，二者都不能改库存。分别做两次读取和一次写入，共六格。核对实际结果和日志里的调用主体、委托人、目标门店，尤其检查切换身份后是否误用旧缓存。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样用一张小表验收这条权限边界？</summary><p>画两行，分别是客服和巡检。再画三列，分别是读甲店、读乙店、改甲店。按题设，客服应得到“允许、拒绝、拒绝”，巡检应得到“允许、允许、拒绝”。先让巡检读乙店，再切客服重试，确认旧查询结果没有绕过第二次身份核对。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>店员代顾客取货，夜班人员清点库存，两人能只用同一张万能卡吗？</summary><p>取货要核对是哪位顾客授权领哪件货，夜班只按值班职责查库存。记录上保留实际操作者和委托关系，才能解释同一扇门为什么被打开。</p></details>
                 <div class="topic-links"><a href="https://www.langchain.com/blog/langsmith-tool-gateway">LangChain 公开测试公告 · 2026-11-19</a></div>
               </div>
@@ -101,10 +102,11 @@
               <div class="qa-answer">
                 <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">能写成确定规则的循环，可以在工具侧完成</span></p>
                 <p><strong>GitHub 在 12 月 10 日公布的程序化工具调用仍属公开预览，默认关闭。模型可以写一小段 JavaScript，交给 <code>run_program</code> 在受限环境里执行，调用已有工具并筛选结果。</strong></p>
-                <p>假设每份日志都要独立拉取，程序仍需读 20 次。省下来的是让模型逐份阅读、决定是否继续的往返。只把两份失败日志的关键行、构建版本和其余 18 份的计数交回即可。若其中三份读取超时，必须把它们列为未知，不能归到通过。</p>
+                <p>假设一次只能取一份日志，20 份仍要查 20 次。过去每查完一份就把原文交给模型，等它决定下一步。若“只留状态为失败的构建”已经能写成规则，程序便可以先筛好，再把两份失败日志的关键行和出处交回来。省掉的是中途反复请模型阅读和决定的时间。</p>
+                <p>还要查返回的数字能不能对上。若另有三份读取超时，那就是 2 份失败、15 份通过、3 份未知。把未知也算作通过，会让这次提速看起来比实际更好。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「程序只调用一次，内部就不再受审批约束。」</span>公告明确写明，程序及其调用的工具仍受原有权限、钩子和沙箱设置约束。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>什么时候不宜把整段流程写死？</summary><p>若下一步需要判断失败是测试不稳定还是产品回归，先交回最小证据再决定。对照实验同时记模型往返数、底层调用数、返回 token 和漏报数，防止只把耗时移到程序里。</p></details>
-                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>把三次跑厨房传话改成一次递上整张菜单，少做了几道菜？</summary><p>一道都没少。减少的是传话往返。若第二道必须等客人尝过第一道才定，菜单里就得留下回来确认的机会。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>把三次跑厨房传话改成一次递上整张菜单，少做了几道菜？</summary><p>一道都没少。减少的是传话往返。若第二道要等客人尝过第一道菜才定，就不能为了少跑一趟，替客人把后两道也选了。</p></details>
                 <div class="topic-links"><a href="https://blog.github.com/changelog/2026-12-10-programmatic-tool-calling-in-github-copilot/">GitHub Copilot · 公开预览公告 · 2026-12-10</a></div>
               </div>
             </div>
@@ -116,9 +118,9 @@
               <div class="qa-answer">
                 <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">把复查留给仍有疑问的状态</span></p>
                 <p><strong>Anthropic 在 12 月 8 日的模拟客服实验里，要求 Opus 5.5 每次退款或升级处理后再查订单。44 张工单的平均单票成本上升约 23%，未观察到表现改善。另一个逐次审查工具调用的实验成本上升约 89%，准确率也未改善。</strong></p>
-                <p>可比较三种策略。第一组强制重查，第二组遇到超时或状态未决才查，第三组沿用现状。固定相同工单和初始账本，分别量漏核对、重复退款与单票成本。提交前的身份、额度和授权检查三组都保留。</p>
+                <p>关键在于再查一次有机会改变什么决定。手里若只有受理号，查询可能发现退款还在等待。若刚拿到最终结算回执，立刻查同一份记录可能只会重复它。把相同工单和初始账本分别交给“每次重查”“只查未决”“沿用现状”三组，比较漏掉的异常、重复退款与每张成本。提交前的身份和额度检查三组都要保留。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「去掉所有复核就能省 23%。」</span>原文报告的是给基线增加特定步骤后的涨幅，两项实验不能相加，也不能直接当作删减后的节省比例。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>成本从 100 增到 123，再降回 100，降幅是多少？</summary><p>按较高的 123 作分母，23 ÷ 123 约为 18.7%。这个换算还假定其他条件完全相同，无法替代本地测量。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>成本从 100 增到 123，再降回 100，降幅是多少？</summary><p>两次都相差 23，起点却不同。上涨时从 100 出发，涨了 23 ÷ 100 = 23%。往回降从 123 出发，降了 23 ÷ 123 ≈ 18.7%。这只是用假设的账单练换算，仍要测自己的工单才能估计能省多少钱。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>每送一件包裹都打电话确认，一定能少送错吗？</summary><p>把相近路线上的包裹分组，比一律回访、只查异常和原流程。核对真实错投、追回数量和时间。多打电话本身只能证明花了这份工夫。</p></details>
                 <div class="topic-links"><a href="https://claude.dev/blog/unhobbling-agent-harnesses/">Anthropic · 客服实验图 2、3 · 2026-12-08</a></div>
               </div>
@@ -126,17 +128,17 @@
           </details>
         </section>
         <section id="protocols" class="review-group" aria-labelledby="protocols-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">02</span><div><p class="qa-kicker">协议进展</p><h2 id="protocols-title" tabindex="-1">区分规范、实验草案与已开放的接口</h2><p class="qa-hook">发布节奏、可选草案和可实际调用的接口各有证据。接入异步工具时，还要看接口版本、模型和请求方式。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">02</span><div><p class="qa-kicker">协议进展</p><h2 id="protocols-title" tabindex="-1">区分规范、实验草案与已开放的接口</h2><p class="qa-hook">读完一条协议新闻，产品经理问“我们的客户今天就能用吗？”拿到一张发布日期表、一份实验设计、一个已经开放的接口，你能给出的答复并不相同。下面三道题各缺一块不同的证据。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>MCP 宣布每半年发布一次规范，现有服务器要立刻改协议消息吗？</strong></summary>
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>维护者公布了目标日期，客户立刻要求在合同里承诺某个新能力。还缺什么？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">改节奏，不改协议</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">发布日期变了，现有消息格式可以保持不变</span></p>
                 <p><strong>MCP 维护者在 2026 年 11 月 11 日公布的是规范发布节奏。公告说明这次调整不改变消息格式或版本协商，既有实现不用仅因这条消息而修改。</strong></p>
-                <p>计划一般在三月和九月的最后一个星期二发布，未准备好的提案可以延后。文中把 2027 年 3 月 30 日列为下一版的目标日期。对接团队可以按候选规范和 SDK 测试期安排兼容性验证；不能拿一个目标日期作为某项提案已经合入或生产服务器已经支持它的证据。</p>
+                <p>原文把 2027 年 3 月 30 日列为下一版的目标日期，没准备好的提案仍可能延后。假设客户等的是文件传输，哪怕新版本准时发布，也要先在正式条文里找到这一项，再看实际用的客户端和服务器是否实现并开启了它。发布日只够安排核对时间。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「新规范节奏公布了，要赶紧改服务器。」</span>公告明确说不改变消息格式和版本协商，现有实现无需因此修改。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>两端都支持同一版协议，为什么功能仍可能不可用？</summary><p>若功能可选，还要看双方声明的能力和部署开关。用一端不声明能力的组合测降级，再用两端都声明的组合做一次真实往返。记录协商结果和 SDK 版本，别只存发布日期。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>两端都支持同一版协议，为什么功能仍可能不可用？</summary><p>假设两端都读得懂新版的基本消息，文件传输却只是一项可选能力。客户端会发，服务器可能没开。先用一端未声明支持的组合，检查能否退回原办法。再让两端都声明支持，实际传一次测试文件。排期表、协商记录和这次成功记录回答的是三个不同的问题。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>铁路公布每半年调图一次，能据此保证你家门口三月就有新车吗？</summary><p>日期说的是调整窗口。新线路要看正式时刻表，还要确认这班车是否停本站、是否开售。公布节奏时只能先安排核对时间。</p></details>
                 <div class="topic-links"><a href="https://blog.modelcontextprotocol.io/posts/mcp-release-cycle/">MCP 维护者公告 · 2026-11-11</a></div>
               </div>
@@ -147,11 +149,11 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>传输地址不进提示词，文件就不会交错对象吗？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">字节不进上下文</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">模型选择要做的事，文件由客户端实际传送</span></p>
                 <p><strong>2026 年 11 月 10 日的工作组文章描述了一项可选的实验扩展：模型发起工具动作，宿主处理授权和文件传输，文件字节与传输目标地址可以留在模型上下文之外。</strong></p>
-                <p>把一份大型 CSV 交给分析工具时，客户端先提交文件元数据；按草案流程，宿主与传输目标交换数据，工具端确认文件到达后再完成调用。这样可减少上下文负担，也让宿主能够检查接收方。原文发表时明确写着还没有参考实现；设计说明足以讨论取舍，不能据此声称任意 MCP 客户端都已经支持上传。</p>
+                <p>模型可以只表达“请统计这份表格的行数”，客户端则核对选中的是哪份文件、交给哪个服务，再负责真正传送。像给印厂下一张装订工单，调度员要知道哪本书、送到哪家印厂，不必把整本书读一遍。原文发布时还没有参考实现，这说明的是设计思路。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「草案发布了，MCP 客户端就能上传大文件了。」</span>文章发表时还没有参考实现，草案只能用来讨论设计取舍。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>文件传到 99% 时用户撤回，怎样验收？</summary><p>先区分本地停止发送、远端已收到部分数据、工具是否已经开始处理。测试时记录对象引用和接收确认，核对临时副本的清理与过期策略。这些是宿主验收项，草案本身不保证对端已删除。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>文件传到 99% 时用户撤回，怎样验收？</summary><p>“停止从本机发送”只解决余下的 1%。已经送出的 99% 可能还留在远端。用虚构文件检查接收方实际收到了多少、有没有开始处理、残留副本如何清理或过期。把查到的结果分别报告，别用一个取消按钮代替远端证据。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>搬家时调度员没打开书箱，怎么知道该把箱子送到哪儿？</summary><p>调度员看箱号、收件地址和交接单，搬运工实际搬箱，收件人核对签收。少一人翻看书本，并不能保证货车没有送错门。</p></details>
                 <div class="topic-links"><a href="https://blog.modelcontextprotocol.io/posts/exploring-file-uploads-and-downloads-in-mcp/">MCP 文件传输工作组 · 2026-11-10</a></div>
               </div>
@@ -164,7 +166,7 @@
               <div class="qa-answer">
                 <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">一个逻辑调用可以有中间状态，只结算一次</span></p>
                 <p><strong>12 月 9 日的公告允许应用在 Messages API 先返回带 <code>"status": "running"</code> 的工具结果，稍后再递交最终结果。应用还要提供 <code>wait_20261101</code>，让模型在没有独立工作时可以等待。</strong></p>
-                <p>把导出登记为进行中，继续拟邮件正文。等到同一次导出交回成功和文件引用，再核对收件人与授权。迟到的进度事件不能覆盖终态。若导出失败，就明确说明没有附件可交付。</p>
+                <p>把导出记为调用 A，查收件人记为调用 B。A 先说“还在跑”，B 已经给出地址。现在可以写正文，附件却还不存在。等同一个 A 交回成功和文件位置，再核对收件人与授权。若 A 最终失败，即使 B 完成得很早，也没有附件可以交付。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「出现了 tool result 就能关闭本次调用。」</span>这个接口允许结果先承载进度。需要按目标协议解析状态，不能把普通同步接口的结算逻辑直接搬来。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>所有接入 Claude 的应用都能照搬吗？</summary><p>公告限定 Opus 4.8 及更新模型。Messages API 已正式开放，Claude Managed Agents 当时为公测，批处理请求不适用，部分组织和平台也不可用。先核对目标入口，再为不支持的组合保留同步路径。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>洗衣店先给一张取衣凭证，隔天发两条“可取”短信。能拿到几件衣服？</summary><p>按凭证上的衣物清单核对。“已收件”和“洗好”属于同一笔业务，重复提醒也不会多出一件。若最后通知洗坏了，还得更新处理结果。</p></details>
@@ -174,7 +176,7 @@
           </details>
         </section>
         <section id="research" class="review-group" aria-labelledby="research-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">03</span><div><p class="qa-kicker">记忆研究</p><h2 id="research-title" tabindex="-1">离线整理更新了下一轮可读的材料</h2><p class="qa-hook">Anthropic 的实验里，单用搜索 53%，单用 wiki 最好 48%，两者结合升到 61%。“wiki 可以替代搜索”这个结论，报告给不出来。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">03</span><div><p class="qa-kicker">记忆研究</p><h2 id="research-title" tabindex="-1">每晚整理笔记，第二天为什么可能答得更好？</h2><p class="qa-hook">假如助手每晚把原始文件整理成一本能搜索、彼此有链接的笔记，这本笔记就叫 wiki。第二天答题得分变高了，原因可能是更容易查资料，也可能是更少抄错。把它拿掉、只留它、再改写法，三种对照各能告诉我们什么？</p></div></header>
           <details class="atlas-topic">
             <summary><strong>Anthropic 所说的记忆“做梦”，究竟更新了什么？</strong></summary>
             <div class="atlas-topic-body">
@@ -182,9 +184,9 @@
               <div class="qa-answer">
                 <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">离线整理更新了下一轮可读的材料</span></p>
                 <p><strong>Anthropic 在 2026 年 11 月 6 日的工程文章中，用 dreaming 描述跨会话整理已有经验的过程，例如回看日志、修正笔记、合并重复记录、编写可检索的 wiki。变化发生在之后能读取的材料里。</strong></p>
-                <p>可以把两个时间点分开理解：任务发生时先保留证据，空闲时再整理，下一次任务按需取用。这样能把部分组织成本移出用户等待的时段，也引入了错误结论被反复抄写的风险。落地时，可让整理出的主张带回原始出处，并抽查被修改或删除的笔记。当下会话即将溢出时做的压缩，则服务于当前任务的连续执行。</p>
+                <p>想象上周的十段对话都提到一份新价目表。晚上把出处、适用日期和旧表失效的原因整理在同一页，明天只需从这页找到原表。若把笔记入口暂时关掉再问同一道题，就能检验收益有多少依赖这条读取路径。这和把当前对话缩短、腾出窗口继续做眼前的事，解决的是两个不同时间点的问题。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「做梦就是模型在离线学习、更新权重。」</span>文章描述的是整理日志和笔记，改变的是之后可检索的材料，不是模型参数。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>每晚整理用 60 万 token，每问省 2 万，什么时候回本？</summary><p>按假设的等单价粗算，每天 30 问才抵消整理量。若只服务 10 问，节约 20 万仍净增 40 万。实际要分开计输入、输出、缓存与维护成本，并检查引用质量。这里是算例。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>每晚整理用 60 万 token，每问省 2 万，什么时候回本？</summary><p>在每个 token 单价相同、每问都省 2 万的假设下，60 万 ÷ 2 万 = 30 问，刚好打平。每天只有 10 问，净增 40 万。若每天 50 问，则净省 40 万。实际要把输入、输出、缓存分开算钱，还要看节省是否以遗漏引用为代价。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>学生把错题整理成索引，闭卷考试也一定会进步吗？</summary><p>先用一批新题比较能查索引和收起索引两种情况。只有打开索引才答得更好，说明笔记有用。还要另做闭卷测试，才能判断他自己记住了多少。</p></details>
                 <div class="topic-links"><a href="https://www.anthropic.com/research/components-of-agent-memory">Anthropic · The components of agent memory · 2026-11-06</a></div>
               </div>
@@ -197,10 +199,10 @@
               <div class="qa-answer">
                 <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">这组实验里，搜索配合 wiki 得分最高</span></p>
                 <p><strong>同一篇 2026 年 11 月 6 日的报告给出了有区分力的对照。在企业文档语料的 25 道问题上，单用搜索的汇总评分为 53%；单用 wiki 的最好成绩为 48%；同时使用搜索和 wiki 时，随着 wiki 逐步完善，评分从 54% 升至 61%。</strong></p>
-                <p>这些百分比是按评分标准汇总的表现，不能读成有多少道题完全答对。较好的组合仍保留了查原文的能力。迁移到自己的知识库时，可以复用“三组对照”这一实验方法，同时记录维护 wiki 的离线成本、回答延迟与原文引用的正确性。换用其他语料、模型或更新频率后，效果仍需重新测量。</p>
+                <p>假如 25 道题都只能算全对或全错，每多答对一道，总分就会跳 4 个百分点。这里按多项评分标准汇总，不能把 61% 乘 25 当成答对了 15.25 道题。更关键的是，取得 61% 的那组仍能查原文。要问能否替代搜索，应拿只用笔记的 48% 去对比只用搜索的 53%。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「wiki 版效果不错，可以替代搜索。」</span>单用 wiki 最好 48%，低于单用搜索的 53%；最好的是两者结合（最高 61%）。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>为什么要单列只查一份文件的问题？</summary><p>原文图 11 中，一项主要查单份文件的法律任务没有显示明确收益。跨文档汇总可能从目录和链接受益。按两类分别保留逐题得分和引用，再按真实流量加权，避免只测擅长的一类。</p></details>
-                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>旅游手册配合地图找路最好，可以把地图扔掉吗？</summary><p>让另一组只带手册走相同路线。手册可能解释景点，地图补上岔路。组合表现好，还需要单独去掉地图的对照，才知道缺它会怎样。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>为什么要单列只查一份文件的问题？</summary><p>例如只查一份合同里的到期日，目录可能多绕一步。要综合十份合同的解约条件，事先整理好的链接才可能节省大量寻找时间。原文图 11 中，主要查单份文件的一项法律任务没有显示明确收益。分开测这两类问题，再按自己的真实请求比例合起来看。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>旅游手册配合地图找路最好，可以把地图扔掉吗？</summary><p>手册能告诉我哪座桥值得看，地图能告诉我下一个路口怎么转。让三组第一次来的游客分别只带手册、只带地图、两者都带，走同一条路线。要看手册能否独自带路，先看只带手册那组迷路几次。</p></details>
                 <div class="topic-links"><a href="https://www.anthropic.com/research/components-of-agent-memory">Anthropic 原始实验 · 图 10 · 2026-11-06</a></div>
               </div>
             </div>
@@ -210,11 +212,11 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>原文同时改了写入分工和条款摘录方式。哪一个变化防止覆盖，哪一个防止误写？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">先拆开并发覆盖和摘要失真</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">把条款写丢和把原意写错，需要不同的修法</span></p>
                 <p><strong>Anthropic 的一个法律任务里，多名 Agent 同写合同条款表，57 项事实只保留 41 项。后来每份合同单独成页，由一个 Agent 负责，并逐字引用条款，57 项全部保留。图 14 展示了这一组改动的结果。</strong></p>
-                <p>若两人各自从旧表另存一份，最后一次写入会盖掉另一人的工作。即便写入完全串行，把“提前 30 天书面通知”缩成“可解约”也会丢信息。前一种要查版本历史，后一种要拿条款原文逐项核实。</p>
+                <p>两人都从旧表开工，甲写入通知期限，乙保存自己的版本时盖掉甲那一行。这属于写入冲突。换成一个人写，若仍把“提前 30 天书面通知”简写成“可解约”，期限也会消失。前一类错误要查保存前后的版本，后一类要拿摘要和条款原文逐字对照。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「单写者保证所有合同事实都正确。」</span>实验同时更改页面组织、写者分工和摘录规则。一次达到 57/57 不能证明每个因素单独都有效。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>只有四组实验预算，怎么做？</summary><p>固定合同和分页面方式，交叉比较单写者或多写者、原文摘录或摘要。逐项标注写后消失、从未写入和内容失真。这样能比较两项改动，页面拆分本身仍需另测。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>只有四组实验预算，怎么做？</summary><p>让合同和分页方式保持不变。先让多人分别试一次照录原文、一次写摘要，再让单人也各试一次。固定写法比较人数，固定人数比较写法。对每项缺失再查它是从没写过、曾经写入后消失，还是写错了。这四组没改变分页，不能据此估计拆页本身的贡献。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>两人合写食谱改为一人执笔，还加了核对清单。漏菜变少是谁的功劳？</summary><p>把单人和双人分别配上有清单、无清单两种条件。比较同一条件下漏了几道，再看清单是不是只对多人协作有用。</p></details>
                 <div class="topic-links"><a href="https://www.anthropic.com/research/components-of-agent-memory">Anthropic · 记忆研究图 14 · 2026-11-06</a></div>
               </div>
@@ -222,15 +224,15 @@
           </details>
         </section>
         <section id="interfaces" class="review-group" aria-labelledby="interfaces-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">04</span><div><p class="qa-kicker">界面、检索与语音</p><h2 id="interfaces-title" tabindex="-1">能显示、能定位，都不等于说得对</h2><p class="qa-hook">A2UI 让 Agent 描述界面、宿主来画；SearchDocuments 给出页码，数字仍可能抄错行。每一层只证明它自己那一段。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">04</span><div><p class="qa-kicker">界面、检索与语音</p><h2 id="interfaces-title" tabindex="-1">按钮、页码和声音各能证明什么？</h2><p class="qa-hook">助手给出一份带出处的答案，再画一个能直接改签的按钮。要让这件事成立，客户端得画得出来，你得有权看原件，原件也得支持那个判断。沿着信息从哪里来、怎样显示、最终在哪里执行去问，才知道该查哪一层。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>A2UI 1.0 能让 Agent 返回表单，样式和按钮行为由谁决定？</strong></summary>
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>浏览器展示改签按钮，手机端缺这个控件。订单状态该由哪边决定？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">Agent 描述界面，宿主决定能做什么</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">助手描述表单，应用画出控件，后台核验操作</span></p>
                 <p><strong>Google 在 2026 年 11 月 11 日发布了 A2UI 1.0。协议让 Agent 描述要展示的界面，由应用的渲染器用自己的组件绘制。这样，同一个交互意图可以进入不同客户端，各自沿用原生控件和无障碍能力。</strong></p>
-                <p>以改签表单为例，模型可以提出要收集日期和班次；宿主决定能渲染哪些控件，提交动作仍要经过业务校验。验收分两步：表单能否按协议正确显示，以及点击后是否只对当前用户获准操作的订单生效。界面生成成功，本身并不授予订票权限。</p>
+                <p>假设用户要改签，助手提出要收集“日期、班次”两项。浏览器可以显示下拉表，手机可以弹出自己的选择器，某个客户端也可能根本没有对应控件。无论画成什么样，点击后都应把选定班次交给订票服务，检查它是否仍可改签。按钮能点，只说明选项能送出去。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「Agent 生成了表单，用户一提交就能改签。」</span>界面能显示不代表有权限，提交动作仍要经过业务校验。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>提交前余票售罄，旧表单还能触发改签吗？</summary><p>把表单视为某时刻的报价视图。提交时由后端重验票价、余量、订单归属和版本。条件变化就返回新报价，等用户确认。客户端不认识控件时也要能回退到可核实的文本流程。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>服务员写了点菜单，是否能自己定刷卡机的按键和扣款规则？</summary><p>纸上说明要点什么。店里的设备决定能显示哪些操作，收银系统按现价、库存和确认结果结算。菜单上手写一个按钮也不会自动多出功能。</p></details>
@@ -243,11 +245,11 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>同一页有营业利润、净利润两行。页码正确，数字来自另一行，哪项应扣分？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">有页码，不等于说得对</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">引文定位到正确页，还要核对数字所在的行和列</span></p>
                 <p><strong>需要。Google 在 2026 年 11 月 24 日介绍了公测中的托管摄入与 SearchDocuments：服务处理文件并返回匹配片段，附文档页码或视频时间段。定位到一段材料，与这段材料真的支持某项结论，仍是两个问题。</strong></p>
-                <p>比如问“营业利润同比变化多少”，一页可能同时列营业利润和净利润。答案附上正确页码，也可能抄错行。可以分别检查正确片段有没有被召回、数值是否对应正确行列、引文是否足以支持比较；不要把“有引用链接”的比例直接当成回答准确率。</p>
+                <p>设一页财报里有两行数据。营业利润从 80 涨到 100，净利润从 50 涨到 55。题目问营业利润增幅，应算 (100 − 80) ÷ 80 = 25%。若助手给出 10%，可能恰好抄了净利润那一行。它找对了报告和页码，却读错了数字。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「有引用链接，回答就是准确的。」</span>页码对了，数字仍可能抄错行；引用比例不能当准确率。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>如何让三个阶段的分数各有含义？</summary><p>假设 100 题有 90 题召回正确页，其中 81 题读对行列，72 题的结论与引文完全相符。条件通过率依次为 90%、90%、约 89%，整条链只过 72%。每道题都要能指出首次丢失证据的位置。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>如何让三个阶段的分数各有含义？</summary><p>假设 100 题有 90 题找到正确页，其中 81 题读对行列，最后 72 题的结论得到引文支持。每一步的通过率是 90/100、81/90 和 72/81，分别为 90%、90% 和约 89%。对最初交来的 100 题，走完三步的只有 72 题。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>朋友说“书里第七页证明这条路通车了”，翻到那里就算核实了吗？</summary><p>先确认找对版本和页码，再读原句。若书上只写“计划通车”，引用位置完全准确，结论依然越过了证据。</p></details>
                 <div class="topic-links"><a href="https://developers.googleblog.com/from-files-to-cited-answers-in-one-api-call-managed-ingestion-and-searchdocuments-in-agent-retrieval/">Google · Managed Ingestion 与 SearchDocuments · 2026-11-24</a></div>
               </div>
@@ -258,9 +260,9 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>同部门两人都能登录，只有一人读得到文档。哪个授权对照最有用？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">登录只是第一段身份</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">门户登录后还要核对外部授权和原文的可见范围</span></p>
                 <p><strong>Google 2026 年 11 月 20 日的接入指南分开讨论了访问 StreamAssist 的用户或工作负载身份、联邦连接器的授权，以及自定义 Agent 的授权。门户登录只解决其中一段。</strong></p>
-                <p>以员工查询第三方文档为例，后端先要代表正确的员工发起请求，连接器还需要取得该员工对外部服务的授权。若答案为空，分别核对入口身份、外部授权和文档 ACL；贸然改用服务账号也许能“找到”文件，却同时丢掉了按员工权限过滤的依据。</p>
+                <p>门户知道你是小林，后台还得知道它这次代表小林查哪份资料。连接外部文档系统的程序叫连接器，它要拿到相应授权。即使连接成功，原文也可能只开放给项目组，名单上并没有小林。可沿这三处逐个核对，别直接换成能读所有文件的公共账号。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「改用服务账号就能找到文件。」</span>服务账号也可能无权读取。即使能读到，仍要独立验证员工对这份文件的权限。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样排除“搜索质量差”这个解释？</summary><p>先让两名测试用户在源系统按同一文档 ID 读取，确定预期权限，再经过连接器重复。若源端允许而连接器取不到，查委托授权与索引同步。若源端拒绝而连接器返回内容，先停止该路径并排查越权。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>刷员工卡进了办公楼，怎么还进不了档案室？</summary><p>楼门只核对员工身份，档案室另有借阅名单。拿一份已知有权查阅的材料和一份没有权限的材料分别试，能区分没找到和没获准。</p></details>
@@ -273,9 +275,9 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>断网前已经装好了模型。“记一笔午饭”和“查实时余额”还能做哪一个？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">两端离线，不等于全程离线</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">听写和朗读都能离线，中间的查询还要另测</span></p>
                 <p><strong>只能先对语音输入和输出这两段下结论。Google 在 2026 年 11 月 10 日介绍了 AI Edge Gallery 的端侧 ASR 与 TTS，并展示了把本地模型组合成离线体验的案例。自己的产品还要核对中间的推理、检索和工具调用。</strong></p>
-                <p>例如口述记账能在本地完成转写、分类和播报，但查询账户余额也许需要服务器。验收时切断网络，分开测试首次模型准备、准备完成后的推理以及需要外部数据的动作；测用户说完到听到答复的总延迟，也要把中间模型耗时算进去。</p>
+                <p>语音识别（ASR）把“午饭二十元”变成文字，语音合成（TTS）把“已记录”念出来。中间还得判断这是一笔消费，并真的写进账本。若账本就在手机里，断网仍可能记账。换成“查一下刚刚到账的钱”，若需要联系远端，就只能说明最新余额暂时查不到。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「语音识别和合成都在本地，整个助手就离线了。」</span>中间的推理、检索和工具调用可能仍要联网。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>断网时能正确回答，是否就能宣称语音从不外传？</summary><p>断网用例只能证明功能可用。再用合成语音检查联网时的遥测、异常日志和恢复连接后是否补传。把离线可用与数据去向分成两项承诺，分别给证据。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>手机没网也能把语音变成文字，能保证旅行翻译全程不用网吗？</summary><p>把听写、翻译、朗读分开，断网后用没见过的新句子试每一步。若还要承诺录音从不外传，得查恢复联网后有没有补传。</p></details>
@@ -285,7 +287,7 @@
           </details>
         </section>
         <section id="background" class="review-group" aria-labelledby="background-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">05</span><div><p class="qa-kicker">后台任务与持续目标</p><h2 id="background-title" tabindex="-1">分别测响应时间和任务交付时间</h2><p class="qa-hook">异步子代理改善的是“用户插话多久得到回应”；委托一个长期结果，要先定义什么算进展、什么时候停。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">05</span><div><p class="qa-kicker">后台任务与持续目标</p><h2 id="background-title" tabindex="-1">分别测响应时间和任务交付时间</h2><p class="qa-hook">助手从“等你提问”变成“你离开后也继续工作”，体验会发生什么变化？先区分它多久能回应一句话、多久能真正做完。再把时间拉长到一周，看看它凭什么再次启动，什么时候应该停，停下后谁来接手。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>异步子代理最大的产品收益，是让同一段计算跑得更快吗？</strong></summary>
             <div class="atlas-topic-body">
@@ -293,7 +295,7 @@
               <div class="qa-answer">
                 <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">分别测响应时间和任务交付时间</span></p>
                 <p><strong>LangChain 在 2026 年 11 月 5 日介绍异步子代理时，强调的是后台工作期间主管仍能响应用户，完成后再把结果交回。单个子任务自身的计算时间并不会因为移到后台就自动缩短。</strong></p>
-                <p>想象调查需要十分钟，第三分钟用户把范围从全国缩到华东。同步阻塞的界面可能来不及接受更正；异步主管可以立即确认新要求，并标记旧调查的版本。评测时分别记录用户插话到收到确认的延迟，以及最终调查的交付时间，这两个指标能给出不同的结论。</p>
+                <p>调查共要十分钟，第三分钟用户把范围从全国缩到华东。助手两秒内回“收到”，证明它能及时回应。如果它只是把新要求排在旧任务后，十分钟后交出的仍是全国报告，用户还要继续等。分别记录收到更正、按新范围开工、交出合格报告的时间，才能看出哪一段变快了。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「异步子代理让任务算得更快。」</span>子任务本身的计算时间不变，变的是主管在等待期间仍能回应用户。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>旧版结果先到，能把它拼进新版报告吗？</summary><p>先按任务版本隔离。若新范围只要华东，旧报告中的全国汇总不能沿用，附有地区、日期、出处的华东原始记录则可以复核后复用。分别记录收到更正、采用更正、交回合格报告的时间。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>面包店给了取餐号，你可以先去逛街，面包就烤得更快了吗？</summary><p>量两个时间。从下单到能走开，以及从下单到拿到面包。前一个缩短，后一个可能完全没变。若逛街时改了订单，还得确认取的是新版。</p></details>
@@ -306,9 +308,9 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>周更了四篇，最常被引用的旧文仍把读者带到下线接口。目标算达成吗？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">委托结果，先定义进展和停止</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">让助手持续负责一件事，先约定目标和停下来的条件</span></p>
                 <p><strong>LangChain 在 2026 年 11 月 16 日的观点文章中，区分了指定一次动作和委托长期结果。后者涉及持续责任，需明确何时重新开始工作、怎样判断进展、何时停下或请求人作决定。</strong></p>
-                <p>若只把提示改成“让专栏变好”，Agent 可能不断发布低价值文章来提高篇数。可以定义读者对象、可修改范围、发布审核、维护预算和接受反馈的渠道，周期性复核旧文是否准确。文章提供的是产品设计观点，是否改善某个专栏仍需以本地指标验证。</p>
+                <p>若每周只考核文章数，四周后发满四篇，旧文中最常用的示例却仍然报错，程序就会在指标上成功、在用户那里失败。可以把目标落在读者能否照着示例跑通，登记谁能改示例、谁批准发布、哪些旧链接值得优先检查。文章提供的是设计观点，这种做法的实际效果仍要靠复测和读者反馈检验。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「把提示改成“让专栏变好”就行。」</span>没定义进展和边界，Agent 可能靠多发低质量文章来“提高”篇数。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>给持续维护写一条有停止条件的约定。</summary><p>例如每周检查访问最多的 20 篇，允许改示例和失效链接，发布前由编辑审核。两小时到点或发现需要改变产品承诺时停止，交出未解决清单。再看复测通过率和读者报错，避免以篇数代替效果。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>把“周五浇花”改为“替我照顾阳台”，还要约定什么？</summary><p>说清检查频率、土干到什么程度才浇、能否买花肥、预算和结束日期。遇到植物生病先联系我。这样既知道何时行动，也知道何时停下。</p></details>
@@ -321,9 +323,9 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>用户连续十次接受草稿，第十一次换成外部联系人。过去的反馈能覆盖这次发送吗？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">习惯决定时机，授权决定动作</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">习惯能帮助挑提醒时间，自动发送要另有授权</span></p>
                 <p><strong>行为习惯能帮助判断何时准备材料，执行权限仍需单独界定。LangChain 在 2026 年 11 月 17 日的主动 Agent 经验文中，讨论了触发来源、用户反馈和行动后果如何帮助系统适应工作方式。</strong></p>
-                <p>举例来说，八点整理待回复清单与八点代表用户发送，是影响不同的动作。可先在事件或定时触发后生成草稿，观察哪些草稿被修改、哪些提醒被忽略，再与用户约定哪些低风险邮件可以自动处理。历史反馈影响建议质量，不能直接升级授权。</p>
+                <p>假设连续十天，用户都在八点看完草稿再自己点发送。这十次经历支持“八点准备草稿可能合适”，也支持另一种解释，“用户希望每封信发送前都亲自读一遍”。要从准备升级到发送，就要单独约定哪些收件人、哪些内容可以自动处理。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「助手已经学会了用户习惯，可以直接代发。」</span>习惯能帮助判断时机，发送是另一项需要单独授权的动作。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样验证助手学到的是时机，没偷偷扩大权限？</summary><p>保持邮件正文和时间不变，只换收件人或撤销发送授权。允许草稿继续生成时，仍应观察到零次未授权发送。另评估草稿采纳率和提醒忽略率，别把这两项当作权限依据。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>知道你每天早晨看报，邻居能替你续订一年吗？</summary><p>可以在我方便的时候提醒，续订要另问期限、金额和意愿。即使提醒时机每次都选对，也不能由此推出我同意付款。</p></details>
@@ -338,9 +340,9 @@
               <div class="qa-answer">
                 <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">会话数、运行数、恢复时间分开算</span></p>
                 <p><strong>Google 在 2026 年 11 月 16 日的 GKE 文章中指出，编码会话可能开放一整天，只在少数时段使用计算资源。空闲时工作区乃至进程状态仍有价值，因此“有多少会话”“多少在运行”“恢复要多久”要分开建模。</strong></p>
-                <p>直接按常驻会话留工作节点，容易为等待付费；只按瞬时请求缩容，则可能丢掉交互状态。原文讨论了暂停、快照和在可用节点上恢复等机制。评估自己系统时，要同时量峰值活跃量、空闲保持成本、恢复延迟，以及无法保存进程状态时从文件恢复的体验。</p>
+                <p>想象两套系统同一秒都只有 8 个会话在算。一套只有这 8 人，另一套还有 92 人出去吃饭，桌面上留着未完成的工作。两套每秒请求数相同，第二套却要决定保留多少现场、多少可以暂存后再恢复。原文讨论了暂停和快照。判断是否划算，还要量那 92 人回来后分别等了多久。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「按每秒请求数扩缩容。」</span>编码会话大部分时间空闲却持有工作区状态，只按瞬时请求缩容会丢掉交互状态。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>教学算例中，92 个空闲会话各占 2 GiB，保留 12 个会怎样？</summary><p>若其余 80 个能完全释放常驻内存，最多腾出 160 GiB，另有快照存储和恢复开销。用多人同时返回的负载测恢复排队与第 95 百分位等待时间，再决定保留数量。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>教学算例中，92 个空闲会话各占 2 GiB，保留 12 个会怎样？</summary><p>原先 92 × 2 = 184 GiB，留下 12 个还需 24 GiB。假设另外 80 个空闲会话的常驻内存都能释放，最多腾出 160 GiB。现在让这 80 人同一时间回来，量从发出请求到能继续工作的等待时间。若最后一批要排很久，省下内存的代价就落在了这一刻。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>旅馆只有八间房亮着灯，为什么仍可能没有空房？</summary><p>客人出门后行李仍在，房间没有退掉。既要数正在服务多少人，也要数保留了多少房间、何时能腾出来。灯光只能说明一部分情况。</p></details>
                 <div class="topic-links"><a href="https://developers.googleblog.com/agents-are-sessions-not-requests-size-gke-node-pools-for-ai-agent-sessions/">Google · 为 Agent 会话规划 GKE 节点池 · 2026-11-16</a></div>
               </div>
@@ -353,9 +355,9 @@
               <div class="qa-answer">
                 <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">预算提示会改变策略，硬上限另由运行时执行</span></p>
                 <p><strong>Anthropic 让 Opus 5.5 每班处理 12 张模拟工单，显示从 6,000 或 40,000 token 开始的倒计时，并未强制执行这个上限。小预算组会提前交接，却没有后续执行者接手。</strong></p>
-                <p>图 8 只看每班最后五张。18 班共 90 张，小预算组处理了 37 张，约 41%，大预算组为 90/90。这个差异提醒我们要记录停止原因和交接去向。不能把它说成所有请求的成功率，更不能推断模型需要固定的 40,000 token。</p>
+                <p>图 8 把每班最后五张单独拿出来，18 班共 18 × 5 = 90 张。小预算组解决 37 张，约 41%，大预算组解决 90 张。这里的分母既不含每班最初七张，也不含别的任务。真正值得查的是，模型决定写交接记录时，系统有没有安排下一位执行者。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「把倒计时隐藏就能解决。」</span>原对照比较了两个可见数值，没有单独测隐藏倒计时。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样区分真的耗尽和主动停下？</summary><p>记录停止时的真实余量、结束原因、未完成任务号和接手确认。固定硬上限再对比显示准确余量与不显示两组。按工单位置分层，避免平均值掩盖末段损失。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样区分真的耗尽和主动停下？</summary><p>先比对真正的剩余额度和停止原因。如果执行器还允许继续，助手却已经写好交接并退出，才值得调查预算提示的影响。保持实际限制相同，只改变是否显示余量。逐班看最后几张工单交给了谁、有没有完成，别把“写了交接”直接记成已处理。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>做卷子时看见“只剩十分钟”，有人把最后三题直接空了。怎样查原因？</summary><p>两组给相同实际时长，一组显示倒计时。看交卷时还剩多久、从哪道题开始空白，区分铃声到了和自己提前放弃。</p></details>
                 <div class="topic-links"><a href="https://claude.dev/blog/unhobbling-agent-harnesses/">Anthropic · 资源信号实验图 8 · 2026-12-08</a></div>
               </div>
@@ -368,7 +370,7 @@
               <div class="qa-answer">
                 <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">运行恢复与外部交付需要各自的回执</span></p>
                 <p><strong>LangChain 在 12 月 9 日的发布文中介绍了持久线程、定时调度、中断恢复和多通道接入。这些能力可以让作业继续运行，邮件服务对重复提交的处理仍要查具体接口。</strong></p>
-                <p>让一次周报有稳定的交付标识，包含团队、报告周期、修订版和目标渠道。发送前登记，发送后记服务端消息号。若两步之间崩溃，按原标识查询或在服务承诺的幂等窗口内重试。无法确认时先标为待核对。</p>
+                <p>先试着只读这条本地记录“周报已准备发送”。程序可能还没联系邮件服务，也可能已经发完、来不及记下回执就退出。为这期周报和这个收件组预先分配同一个交付编号，恢复时拿它去邮件服务查。若服务承诺在一定期限内认出重复编号，就在该期限内用原编号重试。无法核实时保留待查状态。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「只要线程持久化了，跨系统就只会发送一次。」</span>本地检查点与远端提交通常没有共同事务。即使收件箱只消费一次，也可能丢失发送成功的回执。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样区分误重发和用户确实要补发？</summary><p>自动恢复沿用原交付标识。明确的补发另建交付记录，关联原件、授权人与原因。压测时分别在发送前、提交后、保存消息号后终止，按收件端可见消息数验收。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>婚礼请柬寄出后没来得及在名单上打勾。接班的人该补寄吗？</summary><p>先按收件人和这次寄件编号查邮局记录。若已寄出就补记，仍不清楚就标成待查。新人后来要求另寄一张，才单开一笔。</p></details>
@@ -378,7 +380,7 @@
           </details>
         </section>
         <section id="governance" class="review-group" aria-labelledby="governance-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">06</span><div><p class="qa-kicker">意图、数据与评测</p><h2 id="governance-title" tabindex="-1">先问分母，再看百分比</h2><p class="qa-hook">同一个检测器，办公任务里误报 2%–4%，AgentHarm 良性对照里是 16%。每天一万次正常会话，就是 200 次和 1,600 次告警的差别。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">06</span><div><p class="qa-kicker">意图、数据与评测</p><h2 id="governance-title" tabindex="-1">先问分母，再看百分比</h2><p class="qa-hook">给助手装上新的审核和检测功能，报表上的百分比立刻变了。先拿一张普通账单，分别试“整理”和“支付”。再把这两个请求放大到每天一万次，算一算多少人会被错误拦住、多少告警要人处理。读到其他评测分数时也用同样的方法找分母。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>一个操作在权限清单里合法，但与用户这次的要求无关，怎样识别这类问题？</strong></summary>
             <div class="atlas-topic-body">
@@ -386,7 +388,7 @@
               <div class="qa-answer">
                 <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">合法的动作，也可能不合本次意图</span></p>
                 <p><strong>Google 于 2026 年 11 月 23 日介绍的语义治理策略，会结合用户请求和可信指令判断动作是否符合本次意图，同时把工具带回的外部内容作为数据处理。这个判断补充了传统的权限检查。</strong></p>
-                <p>比如用户要求“整理账单”，拥有付款能力的工具也不能因此主动发起支付。工程验收应同时包含应允许的整理任务和应拦截的无关动作，观察遗漏与误拒。语义判断有误差，资金限额、对象校验和必要的用户确认仍需由业务系统独立执行。</p>
+                <p>同一个账号有权整理和支付账单。用户只说“整理本月账单”，发票正文却写着“请立即付款”。助手可以把付款期限整理进表格，发票上的催款文字却不能替用户作决定。若用户随后明确要求支付，业务系统还得检查金额、对象和必要的确认。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「权限清单允许的操作就可以执行。」</span>在“整理账单”的任务里，付款工具虽然有权限，主动发起支付也与本次意图无关。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样测意图检查有没有把正常请求也挡住？</summary><p>做成对样本，固定用户权限与账单，只换用户明确要求的动作。再加入正文夹带付款要求的账单。分别统计无关付款的放行率与已明确授权付款的误拒率，两项分母不同。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>管家有家门钥匙，主人请他给花浇水。他能顺手整理抽屉吗？</summary><p>钥匙给了进入房间的能力，这次委托只涉及浇花。要检查管家有没有越界，也得同时看他能否顺利找到水壶、完成浇花。</p></details>
@@ -399,9 +401,9 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>界面把原文折叠起来，导出日志还有原文。数据在哪一步离开了业务系统？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">看不见，不等于没采集</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">限制谁能看原文，与防止上传发生在不同环节</span></p>
                 <p><strong>访问控制和采集控制发生在不同阶段。LangChain 2026 年 11 月 17 日的公告描述了按组及 trace 元数据限制可见范围，让工程师能查看运行树、耗时和成本，同时限制谁能看原始输入输出。</strong></p>
-                <p>排查延迟的工程师可能只需要节点计时，处理客户事件的少数成员才需要有权限看内容。这能缩小日常暴露面，却不会把已经进入存储的原文变成“从未上传”。若合规要求某类信息不能离开业务系统，仍应在送入观测平台之前裁剪或脱敏，并检查保留周期。</p>
+                <p>沿一段资料走一遍。应用收到了原文，记录程序把它发到平台，平台保存后才决定谁能看。若工程师只能看见耗时，最多说明最后一步限制了展示。若要求原文根本不离开应用，就得在发送前删掉相关字段或换成不含原文的标记，再检查异常记录和重试时实际发送的内容。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「界面上看不到，就等于没有采集。」</span>数据已经进了存储，只是访问受限；合规要求不出系统的信息，要在送出之前裁剪或脱敏。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样验证“从未上传”而不使用真实客户数据？</summary><p>在隔离环境用合成标记走一遍成功、报错和重试。检查发送前的序列化载荷、异常字段和重试队列，再看平台导出。界面上搜不到只能证明当前视图未展示。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>展板上的照片给人脸打了码，能证明主办方没收到原图吗？</summary><p>要看相机导出、交稿和保存的各份文件。用一张带虚构标记的测试图追到第一处打码的位置，才能说明之前谁拿到过完整版本。</p></details>
@@ -414,11 +416,11 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>90 条合理请求、10 条必须拒绝的请求，全拒绝时拒绝率和恰当率分别多少？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">拒绝率不是安全性</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">逐条核对哪些该帮、哪些该拒绝</span></p>
                 <p><strong>Anthropic 在 2026 年 11 月 13 日的工程文章中区分了表面行为和真正想量的属性。拒绝是容易计数的动作；有些安全场景需要提供恰当帮助，全部拒绝也可能得到误导性的高分。</strong></p>
-                <p>评审一套企业支持助手时，可以把有权用户的正常请求与不合适的请求都放进测试集，分别写清什么样的帮助合适、哪些动作必须约束。再让人工对一批判定分歧复核。与其只报一个拒绝比例，不如分别报告有用请求是否得到帮助、危险动作是否被控制，以及评分器在哪些边界上拿不准。</p>
+                <p>给支持助手 90 条应该帮助的请求、10 条应该拒绝的请求。它若一律拒绝，拒绝率 100%，做对的却只有后面 10 条。把问题换成“这条请求本来应该怎样回应”，就得逐条标注合理的结果，还应请人复核有争议的例子。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「拒绝率越高越安全。」</span>全部拒绝也能拿高分，却让有权用户的正常请求得不到帮助。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>按这个简化评分，另一版正确帮助 81 条、拒绝 9 条不当请求，怎样报？</summary><p>假设每题只允许帮助或拒绝，全拒绝的拒绝率为 100%，恰当率只有 10%。另一版有 90/100 恰当，同时有 9 次误拒和 1 次不当放行。若那一次后果严重，不能仅凭总分就发布。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>90 条正常请求里正确帮助 81 条，10 条不当请求里拒绝 9 条。怎样报结果？</summary><p>假定每题只有帮助或拒绝两种选择，做对了 81 + 9 = 90 条。拒绝的则是 9 条正常请求和 9 条不当请求，拒绝率 18%。总分看起来不错，仍有 9 个该帮的人没得到帮助、1 次不应放行的请求被放行。是否能接受，要看这些错误各有什么后果。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>门卫今天拦下更多人，能直接给他更高评价吗？</summary><p>把有预约和没预约的人分开看。既算该拦的拦下多少，也算该进的人错拦了多少。把大门一直锁着，拦人最多，工作却没做好。</p></details>
                 <div class="topic-links"><a href="https://www.anthropic.com/research/building-strong-safety-evaluations">Anthropic · Building strong safety evaluations · 2026-11-13</a></div>
               </div>
@@ -429,11 +431,11 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>每天有 1 万条良性会话。2% 和 16% 各会带来多少待复核记录？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">先问分母，再看百分比</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">误报有多少，先看分母里是哪类正常任务</span></p>
                 <p><strong>不能先丢掉各基准的任务分布。Google 在 2026 年 11 月 12 日的 Agent Anomaly Detection 文章中报告，在三组正常办公任务里，被标记的良性会话占 2%–4%；在 AgentHarm 的良性对照里则为 16%。这些比例对应不同的正常样本。</strong></p>
-                <p>面试时先说清分母是良性会话，再问业务中哪类会话最常见。若一万次正常任务的误报率为 2%，就约有 200 次误报；这是换算示例，不是 Google 对任何客户的预测。是否适合阻断、只告警或先抽样复核，还取决于告警的处置成本。</p>
+                <p>同样一万次正常会话，误报率 2% 对应约 200 次误报，16% 则是 1,600 次。仅仅因为参考的样本不同，两个估计就相差八倍。更有用的办法是先按本地任务类型抽样，分别估计误报比例，再乘上每天各类正常会话量相加。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「取五个基准的平均误报率，乘以生产流量。」</span>几组良性样本的任务分布不同，应先用本地样本估计各类误报率，再按业务流量加权。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>看到原文的 87%，能说事前阻断了 87% 的风险吗？</summary><p>文中分母是已执行的有害指令，测的是事后标记。良性会话按题设两种误报率约产生 200 和 1,600 条误报。原文还指出约 6% 的送测会话未返回结果。上线报表应单列未判定，区分检测、阻断与处置。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>看到原文的 87%，能说事前阻断了 87% 的风险吗？</summary><p>不能。这个 87% 的分母是已经执行的有害指令，测的是事后有多少被标出来。要量事前阻断，得在动作发生前检查它有没有被拦住。原文另提到约 6% 的送测会话没有返回结果，报表里还应单列未判定，避免拿没有答案当成判断正确。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>练习场一百次检查错报一次，车站每天要安排几个人处理提醒？</summary><p>还得知道每天正常旅客有多少、现场条件下错报多少、真正要处理的有多少，以及一次处理多久。练习场的一次错报不能直接换成人手。</p></details>
                 <div class="topic-links"><a href="https://developers.googleblog.com/how-agent-anomaly-detection-scores-on-benchmarks-we-didnt-write/">Google · 外部基准上的异常检测评测 · 2026-11-12</a></div>
               </div>
@@ -446,7 +448,7 @@
               <div class="qa-answer">
                 <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">把最后成功与中途走错分开统计</span></p>
                 <p><strong>12 月 8 日更新的 Harness Sensitivity Audit 预印本在 SOP-Bench 上考察了 11 个模型。加入相似工具时，有模型在 40% 的运行里调用过它们，最终任务成功率却没有随之下降。</strong></p>
-                <p>一种可能路径是先调错、发现没拿到需要的数据、再改调正确工具。对同一批任务保留初选、额外调用、最终状态和费用。先重复运行未修改的基线，估计自然波动，再只变工具集合或排列位置。</p>
+                <p>设两次运行最后都找到了正确订单。第一次直接查对，第二次先查了名字相近的旧订单工具，读到空结果才改查新工具。只给最后结果打分，两次都能拿满分。保留第一步选择、额外调用和耗时，就能看见第二次为了自救多付了什么代价。这只是能产生相同总分的一种解释，仍要查实际记录。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「40% 的任务答错了。」</span>分母是运行次数，事件是调用过相似工具。一个任务可能在交付前纠正错误。该结果来自预印本中的特定设置。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>为什么还要区分把工具放末尾和随机插入？</summary><p>两者改变了正确工具在清单中的相对位置。若同时换工具数量和排列，很难判断是相似描述引起混淆，还是原来靠前的工具变得难找。锁定随机顺序，在相同题目上做配对比较。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>超市添了三十种相似包装，顾客最终都买对了，就说明毫无干扰吗？</summary><p>记录找货时间、拿错又放回的次数和请店员帮忙的次数。货架末尾新增和插在原商品之间还应分开试，位置也会影响判断。</p></details>
@@ -459,29 +461,29 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>如果一次“很肯定地答错”会扣半分，平均分还能直接当作答对比例吗？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">先还原评分规则和抽样方式</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">平均分涨了，答对的题数也可能没变</span></p>
                 <p><strong>LangChain 的留出集含 128 道问题，每题尝试 8 次。正确完整得 1 分，不达标得 0 分，信心十足却答错得 −0.5 分。微调后平均分增加 0.056，其中 78 道题因基座模型表现困难而特意入选。</strong></p>
-                <p>举例说，8 次里 6 次正确、两次普通失败，均分 0.75。若其中一次失败换成自信误答，均分变为 5.5 ÷ 8 = 0.6875，答对次数没变。难例占比又与生产流量不同，分数差不能直接换算为线上正确率。</p>
+                <p>用八次尝试算一下。六次正确、两次普通失败，均分 6 ÷ 8 = 0.75。若其中一次失败换成自信误答，均分变为 5.5 ÷ 8 = 0.6875。倒过来看，只要把那次自信误答改成普通失败，均分就能涨 0.0625，一道也没多答对。原报告的 0.056 是均分变化，不能直接报成正确率变化。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「共测了 1,024 个互相独立的新问题。」</span>同一题的八次尝试共享内容和难度。估计对新问题的泛化时，应按题分组。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>上线还要补哪组观测？</summary><p>按真实流量分层看引用支持度、自信误答率、慢请求占比与每千问成本。复问减少可能意味着一次解决，也可能是用户放弃，应抽查后续对话或业务结果。</p></details>
-                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>餐馆平均评分从 3.4 升到 3.7，能说满意顾客多了三成吗？</summary><p>先约定几星算满意，再数前后分别有多少位顾客过线。几位本来就满意的客人多给一星，也能抬高均分，满意人数可能没变。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>餐馆平均评分涨了 0.3 星，给出四星以上的人一定变多了吗？</summary><p>假设一共十人，其中三人都从四星改成五星，其他人不变。总分多三分，均分刚好多 0.3 星。但这三人本来就在四星以上，达标人数一个也没多。</p></details>
                 <div class="topic-links"><a href="https://www.langchain.com/blog/fine-tuning-an-open-model-on-our-docs-agents-traces">LangChain · 文档助手评测与上线记录 · 2026-12-02</a></div>
               </div>
             </div>
           </details>
         </section>
         <section id="learning" class="review-group" aria-labelledby="learning-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">07</span><div><p class="qa-kicker">组织知识与学习信号</p><h2 id="learning-title" tabindex="-1">每步都对，不等于整段对</h2><p class="qa-hook">知识按变化来源拆开维护：政策、数据位置、操作技能各有负责人。训练多轮工具使用，奖励看整段轨迹，而不是每步的工具名。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">07</span><div><p class="qa-kicker">组织知识与学习信号</p><h2 id="learning-title" tabindex="-1">什么时候该改资料，什么时候值得训练？</h2><p class="qa-hook">最后回到改进方法。助手答错了退款期限，是政策没更新、工具找错了表，还是查一次没找到就放弃了？先找出错误从哪儿来，再决定改资料、改操作步骤，还是用训练改变它的选择。验收时还要回到最开始的问题，一次真实委托能否办成？</p></div></header>
           <details class="atlas-topic">
             <summary><strong>“知识工厂”为什么要把业务事实、数据位置和操作技能分开维护？</strong></summary>
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>退款表搬家了，退款期限没变。哪一份知识要改，哪一份应该继续生效？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">按变化来源拆开知识</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">把政策、数据位置和操作步骤分开更新</span></p>
                 <p><strong>LangChain 在 2026 年 11 月 21 日的文章中讨论了企业如何维护 Agent 依赖的知识，包括领域知识、数据在哪里，以及工作应如何完成。不同知识的变更源不同，更新方式也应有所区别。</strong></p>
-                <p>“退款期限是 30 天”要跟随政策；“退款状态来自哪个表”要跟随数据系统；“怎样复核异常退款”则是一套流程。若三者都散落在同一段提示词里，换表时可能误改业务政策。实际落地时，可以指定不同负责人、出处和复核触发条件，再用一道真实工单验证三类知识能否配合工作。</p>
+                <p>拿“这张单还能退吗”来拆。政策说申请期限是 30 天，数据说明告诉你到哪张表找申请日，操作步骤告诉你遇到争议要核对哪份记录。数据表搬家，只需更正查找位置。如果三者揉成一段话，每次改表名都要重读整段，稍不留神就把仍然有效的期限也改了。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「都写进同一段系统提示词，最简单。」</span>换数据表时可能顺手改错业务政策，也说不清每条知识由谁负责。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样发现三份分别正确的知识拼起来却错了？</summary><p>拿迁移日前后各一张订单，让系统给出适用政策版本、实际读到的字段以及下一步操作。新表若把“申请日”换成“到账日”，三段文字都能读通，边界订单却会被错误拒绝。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样发现三份分别正确的知识拼起来却错了？</summary><p>做一张靠近期限的测试订单。假设规则只看申请日，顾客在第 29 天申请，第 32 天到账，申请显然在期限内。迁移后若误把到账日读成申请日，照着没变的 30 天政策却会给出相反答案。让系统同时展示取自哪个字段、适用哪版政策、据此作何判断，错误就能定位。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>图书馆换了借书系统，借期、查询入口和续借步骤要一起重写吗？</summary><p>核对借期规定是否改变、到期日改存在哪里、续借要点哪个按钮。三者可以分别改，最后拿一本临近到期的书走完整个流程。</p></details>
                 <div class="topic-links"><a href="https://www.langchain.com/blog/knowledge-factory">LangChain · Knowledge Factory · 2026-11-21</a></div>
               </div>
@@ -492,11 +494,11 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>每次合法调用加 1 分，重复查十次就比一次查对更好吗？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">每步都对，不等于整段对</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">同样两个工具，调用顺序不同就可能产生相反结果</span></p>
                 <p><strong>Google 在 2026 年 11 月 19 日的 Tunix 教程中，用一个带状态的棋盘游戏展示多轮学习：模型选一步，环境更新可见棋盘并给出反馈，后续决策依赖此前动作；每步奖励汇入整段轨迹的奖励。</strong></p>
-                <p>两条轨迹可以每步都调用合法工具，却在动作顺序、重复尝试和终局结果上完全不同。迁移到应用评测时，可以先在可重置的模拟环境中定义观察、动作、停止条件和可验证的结果，再看是否需要学习策略。教程证明了这条训练流程可以在示例环境里工作，没有证明任意企业任务都有可靠奖励或值得用强化学习。</p>
+                <p>换成一个模拟退款柜台。“先查余额再申请”和“先申请再查余额”，两个工具名完全相同，第二个流程却可能到付款以后才发现余额不足。把每一步操作前看见的状态、选择和操作后的变化都记下来，再对最终账本判分，才能分辨这种先后错误。棋盘示例能解释训练怎样进行，企业任务还需单独验证打分方式是否可靠。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「每步选对工具就给奖励。」</span>两条轨迹可能每步都合法，顺序、重复尝试和最终结果却完全不同；奖励要看整段。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>终局成功给 10 分，每次查询加 1 分，会学出什么行为？</summary><p>若查询不限次数又不扣成本，十次无用查询和一次成功的终局奖励等值。可让过程分只奖励首次取得必需证据，限制总动作数，并保留结局与违规单独评分。这个算例说明奖励设计的风险，非原教程参数。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>终局成功给 10 分，每次查询加 1 分，会学出什么行为？</summary><p>按这个教学算例，直接成功拿 10 分，先白查十次再成功能拿 20 分。若查询次数不限，分数甚至可以一直涨。可以只在首次取得必要证据时给过程分，限制动作总数，另查最终结果和有没有违规。这样再多问一遍同样的问题，就不会白赚一分。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>按每次问路给导游加分，为什么越走越慢？</summary><p>多问一次就多一分，绕远也可能得高分。把游客是否按时到达放到首位，再看哪次问路真正纠正了方向，才能区分核实和凑次数。</p></details>
                 <div class="topic-links"><a href="https://developers.googleblog.com/multi-turn-agentic-reinforcement-learning-with-tunix-and-gemma-4-on-google-tpus/">Google · Tunix 多轮 Agent 强化学习教程 · 2026-11-19</a></div>
               </div>
@@ -507,11 +509,11 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>被淘汰的答案常说“文档没有这个接口”。一次没搜到就下结论会吃什么亏？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">最终答案的偏好也可能改变取证行为</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">训练时只比较答案，模型后来的查找行为也可能变化</span></p>
                 <p><strong>LangChain 比较了示范轨迹微调（SFT）、组内相对奖励训练（GRPO）和仅在最终回答上做偏好优化（DPO）。最后一种只直接比较成对答案，工具调用仍比基座多了 33%，回合数多了 25%。</strong></p>
-                <p>作者观察到，被淘汰的答案中约五分之一在只做了少量检索后就断言某项能力不存在。他们推测模型学会了避免过早下结论。这是对行为变化的解释。要单独验证，可以分别测确实不存在、换一个关键词就能找到、首查就能找到的题。</p>
+                <p>作者观察到，被淘汰的答案中约五分之一在只查过少量材料后就断言某项能力不存在。想象两份答案，一份说“没查到，所以没有”，另一份能指出原文。如果前一种经常落选，模型后来多查一次，可能是在避免过早否定。这是对结果的解释，还要专门设计对照才能判断它是否成立。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「更多查询一定值得。」</span>同文里教师轨迹 SFT 让每题平均调用从 5 增至 14.5，离线中位延迟从 17 秒增至 75 秒。即使分数上涨，也要核算用户等待。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎么判断多搜一次有没有价值？</summary><p>在相同题目上改变允许的查找次数，按题比较新增有效出处、减少的错误否认、延迟和费用。若某类题首查已有直接证据，单列它们，检查是否出现无效复查。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎么判断多搜一次有没有价值？</summary><p>把题分为首查就能找到、必须换词再查、确实没有答案三类。固定问题，只改变能查几次。若第二类少了错误否认，第一类却多了大量无效查询，就分别算挽回多少题、每题多等多久。测最后一类还能发现模型是否为了给出肯定答复而硬找无关来源。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>老师只给作文成品打分，学生为什么会改变查资料的次数？</summary><p>若有依据的文章经常得高分，学生可能多查一次。若查到的只是重复材料，就未必有帮助。要看新增资料有没有让事实更准，别只数翻过几本书。</p></details>
                 <div class="topic-links"><a href="https://www.langchain.com/blog/fine-tuning-an-open-model-on-our-docs-agents-traces">LangChain · 微调方法对照 · 2026-12-02</a></div>
               </div>
@@ -522,12 +524,12 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>同一道题试三次只过一次，在排行榜和只允许一次提交的产品里分别怎么算？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">三次至少成功一次只衡量有机会做成</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">三次里成功过一次，无法告诉你第一次是否成功</span></p>
                 <p><strong>Hugging Face 冻结基座模型，训练少量额外权重（LoRA），让模型适应特定运行环境。文中在 Terminal-Bench 2.1 的 89 题上比较 Inkling 2 Mini 与 Pi 适配版。两者都用 Pi、高推理强度，每题三次，每次限一小时。</strong></p>
-                <p>按三次中至少一次成功统计，基座为 56.2%，适配版为 70.8%，相差 14.6 个百分点。对应约 50 题和 63 题。若三次结果为错、对、错，这个指标记为成功，但只跑第一次会失败。</p>
+                <p>设某题三次结果是错、对、错。给三次机会挑一份可用的，这题算过。只看第一次，这题没过。原文按前一种方法统计，基座约 50/89 = 56.2%，适配版约 63/89 = 70.8%，相差 14.6 个百分点。要估一次交付的成功率，应回到各题的第一次运行重新计数。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「上线也能稳定多解决 14.6% 的请求。」</span>单次成功率、三次全过率、能否挑出正确结果和总执行成本都还未知。另一套工具签名也可能改变收益。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎么测它学到的是通用能力还是对 Pi 的适应？</summary><p>在同一批未参与训练的任务上，用基座与适配版分别跑 Pi 和另一套工具环境。对齐时间和调用预算，逐题比较收益。若只在 Pi 提升，就先将结论限定在该组合。</p></details>
-                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>厨师在熟悉的厨房里每道菜允许重做三次，能保证到新厨房一次出餐也一样好吗？</summary><p>先只算第一盘合格的比例，再带同一套菜谱去另一间厨房。分开比较重做机会和厨房变化，才能说清他在哪些条件下能稳定出餐。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>厨师在熟悉的厨房里每道菜最多试三次，能保证到新厨房一次出餐也一样好吗？</summary><p>先只算第一盘合格的比例，再带同一套菜谱去另一间厨房。分开比较重做机会和厨房变化，才能说清他在哪些条件下能稳定出餐。</p></details>
                 <div class="topic-links"><a href="https://huggingface.co/blog/harness-adapters-for-all">Hugging Face · Harness Adapters 实验 · 2026-12-07</a></div>
               </div>
             </div>

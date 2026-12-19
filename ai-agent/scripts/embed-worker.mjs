@@ -11,7 +11,9 @@ async function collect(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     const path = join(directory, entry.name);
     const key = `/${relative(dist, path).split(sep).join("/")}`;
-    if (key === "/_headers" || key.startsWith("/server/") || key.startsWith("/.openai/")) continue;
+    // Share previews use the web-sized JPEG. Keep the original PNG in the
+    // source tree without embedding another 1.5 MB of base64 in the Worker.
+    if (key === "/og.png" || key === "/_headers" || key.startsWith("/server/") || key.startsWith("/.openai/")) continue;
     if (entry.isDirectory()) {
       await collect(path);
       continue;
@@ -41,6 +43,7 @@ const types = ${JSON.stringify({
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".png": "image/png",
+  ".jpg": "image/jpeg",
   ".webp": "image/webp",
   ".svg": "image/svg+xml; charset=utf-8",
 })};
@@ -60,6 +63,7 @@ function decodeBase64(value) {
 export default {
   async fetch(request) {
     const url = new URL(request.url);
+    if (url.pathname === "/og.png") return Response.redirect(new URL("/og.jpg", url).href, 308);
     const routeAliases = { "/": "/index.html", "/start": "/start.html", "/codex": "/codex.html", "/grok": "/grok.html", "/deepseek": "/deepseek.html", "/pi": "/pi.html", "/opencode": "/opencode.html", "/openclaw": "/openclaw.html", "/hermes": "/hermes.html", "/dify": "/dify.html", "/harness": "/harness.html", "/tools": "/tools.html", "/context": "/context.html", "/memory": "/memory.html", "/rag": "/rag.html", "/eval": "/eval.html", "/multi-agent": "/multi-agent.html", "/personal": "/personal.html" };
     Object.assign(routeAliases, { "/night": "/night.html" }, ${JSON.stringify(reviewRoutes)});
     if (Object.hasOwn(routeAliases, url.pathname + "/")) {

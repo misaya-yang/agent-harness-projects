@@ -9,6 +9,7 @@ import { lessonTopics } from "./lesson-topics.mjs";
 import hljs from "highlight.js/lib/core";
 import python from "highlight.js/lib/languages/python";
 import { lessonById } from "./curriculum.mjs";
+import { conceptNotes } from "./concept-notes.mjs";
 
 const md = new MarkdownIt({ html: false, linkify: true });
 const escape = md.utils.escapeHtml;
@@ -65,6 +66,7 @@ const originalText = md.renderer.rules.text;
 md.renderer.rules.text = (tokens, index, options, env, self) => {
   const value = tokens[index].content;
   if (env.roadmap) return originalText(tokens, index, options, env, self);
+  const annotate = plain => env.notes.annotate(plain, escape, tokens[index].meta);
   let result = "";
   let offset = 0;
   const references = /→\s*(\d+\.\d+)(?:\s*§\s*(\d+))?|arXiv[：:\s]+(\d{4}\.\d{4,5}(?:v\d+)?)|§(\d+(?:\.\d+)?)/gi;
@@ -83,12 +85,12 @@ md.renderer.rules.text = (tokens, index, options, env, self) => {
       if (lesson?.url) url = lesson.url + (match[2] ? "#section-" + match[2] : "");
     }
     if (!url) continue;
-    result += escape(value.slice(offset, match.index));
+    result += annotate(value.slice(offset, match.index));
     const attrs = citation ? ` class="inline-source" title="${escape(citation.label)}" target="_blank" rel="noreferrer"` : "";
     result += `<a href="${escape(url)}"${attrs}>${escape(match[0])}</a>`;
     offset = match.index + match[0].length;
   }
-  return result + escape(value.slice(offset));
+  return result + annotate(value.slice(offset));
 };
 
 function prepareTokens(tokens, env) {
@@ -129,10 +131,13 @@ function prepareTokens(tokens, env) {
     }
     if (token.type === "inline") {
       let linked = false;
+      const prose = env.outline.length && !quizSection && token.level === 1 &&
+        tokens[i - 1]?.type === "paragraph_open" ? { found: false } : null;
       for (const part of token.children) {
         if (part.type === "link_open") linked = true;
         if (part.type === "link_close") linked = false;
         if (linked && part.type === "text") part.type = "literal_text";
+        if (prose && part.type === "text") part.meta = { prose };
       }
     }
   }
@@ -158,7 +163,7 @@ export function renderMarkdown(markdown, { isRoadmap = false, id } = {}) {
     if (match[2]) arxiv.set(match[1]+match[2], source);
     if (!arxiv.has(match[1]) || !match[2]) arxiv.set(match[1], source);
   }
-  const env = { roadmap: isRoadmap, lesson: id, topic: lessonTopics(id), outline: [], arxiv };
+  const env = { roadmap: isRoadmap, lesson: id, topic: lessonTopics(id), outline: [], arxiv, notes: conceptNotes(id ?? "") };
   // The opening quote contains the core intuition and a separate set of recall cues.
   const source = markdown.replace(/^(> [^\n]+\n)(> \*\*唤醒标签\*\*)/, "$1>\n$2");
   // The structured bibliography replaces the trailing source paragraph. Keep other notes.
@@ -190,19 +195,19 @@ export function renderMarkdown(markdown, { isRoadmap = false, id } = {}) {
         const label = body[j + 1].content?.match(/^\*\*([^*]+)\*\*$/)?.[1];
         return label ? [{ label, start: j }] : [];
       });
-      if (markers[0]?.start === 0 && markers.some(marker => marker.label.includes("与工程"))) {
+      if (markers[0]?.start === 0 && markers.length > 1) {
         groups = markers.map(({ label, start }, j) => {
           const group = body.slice(start + 3, markers[j + 1]?.start);
           return { id: section.id + "-note-" + (j + 1), label, html: render(group), searchText: searchable(group) };
         });
       }
     }
-    // Fold the implementation without hiding an experiment or the lesson's main argument.
+    // Only a self-contained implementation gets an optional fold, initially open.
     const codeSection = section.kind === "text" && /复算|代码|从零实现/.test(section.title)
       && body.some(token => token.attrGet("id")?.startsWith("worked-example"))
       && !body.some(token => token.type === "fence" && token.info.trim() === "academy-lab");
     return { ...section, kind: codeSection ? "code" : section.kind,
       html: groups ? "" : render(body), groups, searchText: searchable(body) };
   });
-  return { intro, introText: searchable(opening), labs, parts, outline: env.outline, plain };
+  return { intro, introText: searchable(opening), labs, parts, outline: env.outline, plain, notes: env.notes.html() };
 }

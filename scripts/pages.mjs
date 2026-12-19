@@ -10,6 +10,7 @@ import { roseContent, roseOutline } from "./rose.mjs";
 import { albumContent, albumOutline } from "./album.mjs";
 import { workshopShelf, moduleExperiment, openExperiment } from "./experiences.mjs";
 import { readings } from "./research.mjs";
+import { regimes, compareWindow } from "../web/paired-study.mjs";
 import { recap } from "./prerequisite-notes.mjs";
 
 const themeScript = readFileSync(new URL("../web/theme.js", import.meta.url), "utf8");
@@ -66,6 +67,7 @@ function shell({ name, summary = description, url, type = "public", activeModule
   ${id ? '<link rel="stylesheet" href="/labs.css">' : ""}
   ${type === "roadmap" ? '<link rel="stylesheet" href="/tech-map.css">' : ""}
   ${type === "primer" ? '<link rel="stylesheet" href="/primer.css"><script type="module" src="/primer.js"></script>' : ""}
+  ${type === "research" ? '<link rel="stylesheet" href="/paired-study.css"><script type="module" src="/paired-study.js"></script>' : ""}
   ${type === "rose" || type === "album" ? `<link rel="stylesheet" href="/${type}.css"><script type="module" src="/${type}.js"></script>` : ""}
   ${hasLabs ? `<link rel="modulepreload" href="/labs/client.js"><script type="module" src="/labs/lesson-${id}.js"></script>` : ""}
   <script type="module" src="/app.js"></script>
@@ -204,6 +206,22 @@ function readingLink(reading) {
   return `<a href="/research.html#${reading.id}">${escape(reading.title)}</a>`;
 }
 
+function pairedStudy() {
+  return `<p>先在原文表 4 里找分母。最初有 187 道 SWE-bench Verified 任务，双方都在 480 秒上限内得到完整配对结果的有 169 道。这里的“通过”指一次尝试把整道任务解决，修好一部分测试仍算未通过。下面只读 Qwen3.6-35B-A3B 的这一组。</p>
+  <figure class="paired-study">
+    <figcaption>同一批 169 道题，三个窗口下的成绩有什么不同？</figcaption>
+    <div class="pair-tabs" role="group" aria-label="切换上下文窗口大小">
+      ${regimes.map((r,i)=>`<button disabled type="button" data-regime="${i}" aria-pressed="${i===0}">${r.window}</button>`).join("")}
+    </div>
+    <div data-grid>${compareWindow(regimes[0])}</div>
+    <small>窗口大小以 token 计。一个格子代表一道题，按结果分组重排，切换后相同位置不代表同一题。数据取自表 6、7。</small>
+  </figure>
+  <p>看 20,480 和 43,008 两行。原版的成绩从 43 题增到 76 题，改版从 72 题增到 87 题。<strong>两版的总分都高了，它们之间的差距却从 29 题缩到 11 题。</strong>比较改版带来的额外收益，先在同一窗口内做减法。</p>
+  <p>这里有一个很容易误读的地方。虽然每行用的是同一组题，三个窗口的实验却是先后跑的。论文在图 6 和表 5 特意提醒，批次之间的其他变化也可能影响结果。仅凭这三行，还无法把差距缩小的原因归结为窗口变长。</p>
+  <p>再看最宽的窗口。差距只有一道题的情况下，假如抽到的任务换了，领先的一方也可能换。图中的区间来自论文的重复抽样计算。作者每次抽取的是任务，把它在两套系统里的结果一起带走，避免把一道难题拆成两次互不相关的观测。</p>
+  <p>这还不能证明“压缩旧输出就够了”。改版同时干预了停滞行为。假如要知道哪一步值得保留，下一轮应固定模型、任务和时间预算，把压缩和停滞干预分别打开、同时打开，再加上都关闭的基线。对每种设置保留逐题记录，才分得清两种做法有没有互相依赖。</p>`;
+}
+
 export function researchPage() {
   const overview = readings.map(item => `<li><span>${escape(item.topic)}</span>${readingLink(item)}</li>`).join("");
   const essays = readings.map(item => {
@@ -216,6 +234,7 @@ export function researchPage() {
     });
     return `<article class="research-essay article-prose" id="${item.id}">
       <h2>${escape(item.title)}</h2><p>${escape(item.observation)}</p><p>${escape(item.finding)}</p>
+      ${item.study ? pairedStudy() : ""}
       <p class="research-refs">${sources.join(" · ")}</p>
       <details><summary>${escape(item.question)} ${icon("chevron-down", 16)}</summary><p>${escape(item.answer)}</p></details>
       <div class="research-courses">${practice}相关课程 ${courses.join("")}</div>
@@ -363,17 +382,12 @@ export function lessonPage(lesson, rendered) {
     ${related.length ? `<h2 class="outline-lab-title">前沿研读</h2><ol>${related.map(item => `<li>${readingLink(item)}</li>`).join("")}</ol>` : ""}</nav>`;
   const sections = rendered.parts.map(part => {
     const heading = escape(part.title);
-    if (part.groups) {
-      const applications = part.groups.find(group => group.label.includes("与工程"));
-      const references = part.groups.filter(group => group !== applications).map(group =>
-        `<details class="practice-note" data-note="${group.id}"><summary id="${group.id}">${escape(group.label)}${icon("chevron-down", 14)}</summary><div class="article-prose">${group.html}</div></details>`).join("");
-      return `<section class="lesson-section" data-part="${part.id}"><h2 id="${part.id}">${heading}</h2>
-        <div id="${applications.id}" class="article-prose">${applications.html}</div>${references}</section>`;
-    }
-    const body = `<div class="article-prose">${part.html}</div>`;
-    const symbol = { proof: "sigma", code: "code-2", practice: "notebook-tabs" }[part.kind];
-    if (symbol) return `<details class="lesson-supplement" data-part="${part.id}">
-      <summary id="${part.id}">${icon(symbol, 18)}<h2>${heading}</h2>${icon("chevron-down", 16)}</summary>${body}
+    // Keep the author's order. Proofs and applications belong in the argument.
+    const html = part.groups ? part.groups.map(group =>
+      `<h3 id="${group.id}">${escape(group.label)}</h3>${group.html}`).join("") : part.html;
+    const body = `<div class="article-prose">${html}</div>`;
+    if (part.kind === "code") return `<details open class="lesson-supplement lesson-code" data-part="${part.id}">
+      <summary id="${part.id}"><h2>${heading}</h2>${icon("chevron-down", 16)}</summary>${body}
     </details>`;
     return `<section class="lesson-section" data-part="${part.id}"><h2 id="${part.id}">${heading}</h2>${body}</section>`;
   }).join("");
@@ -393,9 +407,10 @@ export function lessonPage(lesson, rendered) {
       </header>
       <div class="reading-switch" data-reading-switch hidden>
         <span data-reading-place></span>
-        <div role="group" aria-label="阅读方式"><button type="button" data-mode="step">分节读</button><button type="button" data-mode="all">读全文</button></div>
+        <div role="group" aria-label="阅读方式"><button type="button" data-mode="all">连贯读</button><button type="button" data-mode="step">分节读</button></div>
       </div>
       ${sections}
+      ${rendered.notes ?? ""}
       ${atlasSection(lesson.id)}
       ${sourceSection(lesson.id)}
       <nav class="reading-turn" data-reading-turn aria-label="本课翻节" hidden><a data-before></a><a data-after></a></nav>

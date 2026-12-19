@@ -183,3 +183,17 @@ figure.sketch figcaption .label-mono { margin-inline-end: 0.6em; color: var(--ac
   .mini-table td:not(.num) { min-inline-size: 7em; }
   .code-sketch { font-size: 0.74rem; padding: 12px 14px; }
 }
+
+/* Conditional and unconditional means on one fixed time scale. */
+.wait-row { display:grid; grid-template-columns:1fr 1fr 1fr .86fr; align-items:baseline;
+  column-gap:.35em; row-gap:5px; font:500 clamp(.78rem,3.3cqw,.94rem)/1.65 var(--ff-body);
+  font-variant-numeric:tabular-nums; padding-block:5px; text-align:right; color:var(--text-on-console); }
+.wait-row > span:first-child {text-align:left}
+.wait-row > b {color:var(--accent-glow)}
+.wait-row:first-child,.wait-shares p {color:var(--text-on-console-mute);font-size:.83rem}
+.wait-row svg {grid-column:1 / -1;block-size:6px;border-radius:2px;overflow:hidden}
+.wait-shares p {margin:8px auto;line-height:1.75}
+@container (max-width:320px) {
+  .wait-row {font-size:.75rem;column-gap:.17em}
+  .wait-row:first-child {font-size:.74rem}
+}

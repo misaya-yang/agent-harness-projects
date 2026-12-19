@@ -25,8 +25,8 @@
         <div data-reveal>
           <p class="eyebrow label-mono">TOPIC / DELEGATION · SPLIT → BRIEF → RUN → MERGE</p>
           <h1>多 Agent：什么时候拆、<span class="alt">怎样拆、结果怎样回来。</span></h1>
-          <p class="sub">查云量和查末班车，一位助手就能同时做。换成两万字的天气报告，多请一位能给主窗口腾出地方。代价是再交接一次，交回来的摘要可能恰好漏了你在意的时段。沿着这个问题，看看怎样拆任务、交证据、算成本。</p>
-          <ul class="hero-outcomes" aria-label="学完本专题你将能够"><li>用 token 倍数、任务价值和并行加速比，算出拆分的盈亏平衡点</li><li>为任务选择提示链、路由、并行、编排者-工作者、评估-优化或交接</li><li>写出包含目标、输出格式、工具范围、边界与预算的委派简报</li><li>设计从 accepted 到 consumed 的子任务状态机，避免“受理即完成”</li><li>估算并发写冲突的概率，在锁、工作树隔离和所有权划分之间做选择</li><li>算出投票聚合在相关错误下的真实收益，并为递归委派设置预算上限</li></ul>
+          <p class="sub">天文社拍了一夜星空，想租四张显卡处理照片。三家云厂商的报价，一家写着 16 美元，另一家要 55 美元。谁家更便宜？助手查了三个小时还是说不清。我们就从这份比价报告出发，试着把查资料的工作分出去，再看怎样把答案拼回来。</p>
+          <ul class="hero-outcomes" aria-label="学完本专题你将能够"><li>用 token 倍数、任务价值和并行加速比，算出拆分的盈亏平衡点</li><li>为任务选择提示链、路由、并行、编排者-工作者、评估-优化或交接</li><li>写出包含目标、输出格式、工具范围、边界与预算的委派简报</li><li>设计从 accepted 到 consumed 的子任务状态机，避免“受理即完成”</li><li>估算并发写冲突的概率，在锁、工作树隔离和所有权划分之间做选择</li><li>估算错误相关时投票还能带来多少收益，并为递归委派设置预算上限</li></ul>
           <div class="hero-cta"><a class="btn-primary" href="#when">从研究助手开始 <span class="arrow" aria-hidden="true">→</span></a><a class="btn-secondary" href="#practice">直接看架构评审</a><a class="btn-secondary" href="/night#timing">把两个查询排到一起</a></div>
         </div>
         <figure class="hero-loop" data-hero-loop data-reveal data-reveal-delay="120">
@@ -47,7 +47,7 @@
       <div class="hero-meta label-mono" aria-label="课程范围"><span>技术专题 · TOPIC / DELEGATION</span><span>9 章 · 09 个交互实验</span><span>场景 → 机制 → 推算 → 判断</span></div>
       <div class="fact-boundary" data-reveal><span class="label-mono">教学边界</span><strong>这里归纳通用做法，不描述某个产品的内部实现。</strong><span class="prose">标明出处的数字来自论文或官方工程博客；成功率、价格、风险权重和相关性模型都是页面内计算的教学示例，用来比较数量级。具体运行时怎样实现委派与回流，见各项目课程的对应章节。</span></div>
     <div class="maxim-board" data-reveal>
-        <div class="maxim-board-head"><span class="label-mono">九条心法</span><p>每章一句，先通读一遍。读到那一章时，它会在标题上方再出现一次，正文负责证明它。面试被问到这一块，可以先说这一句，再讲那一章的例子。</p></div>
+        <div class="maxim-board-head"><span class="label-mono">九条心法</span><p>这份报告要经得起三次追问。为什么要分工？收到的数字凭什么能用？多花的费用换回了什么？</p></div>
         <ol class="maxim-list">
           <li><a href="#when"><span class="maxim-no">01</span><span class="maxim-text">把并发查询和独立研读分开算</span></a></li>
           <li><a href="#patterns"><span class="maxim-no">02</span><span class="maxim-text">代码能决定的，别交给模型编排</span></a></li>
@@ -63,27 +63,35 @@
     </section>
 
     <section class="chapter shell" id="when" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 01 · WHEN TO SPLIT</span><p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">把并发查询和独立研读分开算</span></p><h2>研究助手翻过 170 个网页，怎么又搜起了第一篇？</h2><p class="lede">它花了三个小时搜资料，已经答过的问题还在重查。试着先让同一个助手并发查询，把长原文挪到可回查的地方。如果仍有六个地区需要各自追踪证据，再算一算请六位助手的代价。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 01 · WHEN TO SPLIT</span><p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">把并发查询和独立研读分开算</span></p><h2>翻过 170 个网页，助手怎么又搜起了第一篇？</h2><p class="lede">天文社要在东区租四张 GPU，也就是用来加速图像处理的计算卡，四张一起用四小时。能租到、总价低，两件事都得满足。你让一位助手去查，三小时后，它正在第三次打开甲公司的价目表。</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
-            <h3>先把两次调用排到一起</h3>
-            <p><a href="/night#timing">先选“依次查”，再把查末班车的起点拉回第 0 秒</a>。读数从 8 秒变成 5 秒，助手数量没变。研究任务也要给单个助手并发查资料的机会，才看得出分工本身贡献了什么。</p>
-            <h3>一套研究系统怎样受益</h3>
-            <p>Anthropic 在 <em>How we built our multi-agent research system</em> 中报告：以 Claude Opus 4 为主 Agent、Sonnet 4 为子 Agent 的系统，在其内部研究评测上，相对单个 Opus 4 的表现高 90.2%。这是该任务集上两套完整配置的比较，既不是提高 90.2 个百分点，也没有把预算和分工各自的贡献拆开。</p>
-            <p>他们在 BrowseComp 上的分析是：token 用量单独解释了 80% 的表现差异，加上工具调用次数和模型选择，共解释 95%。多 Agent 的一个作用，正是让系统能花更多 token：每个子 Agent 有自己的窗口，可以并行压缩大量材料。</p>
-            <p>代价也写在文中：Agent 交互的 token 约是普通对话的 4 倍，多 Agent 系统约是 15 倍，所以任务价值要高到值得这些成本。并行让复杂查询的研究时间最多缩短 90%。</p>
-            <h3>写同一件作品时就不同了</h3>
-            <p>Cognition 的 <em>Don't Build Multi-Agents</em> 提出两条原则：共享上下文，而且共享完整的 Agent 轨迹，不只是单条消息；行动隐含着决策，相互冲突的决策会带来坏结果。</p>
-            <p>它的例子是做一个 Flappy Bird：一个子 Agent 画出了超级马里奥风格的背景，另一个做出的小鸟既不像也不会那样飞，最后的 Agent 只能硬拼两份不一致的成果。它推荐单线程的线性 Agent，长任务再加一个专门压缩历史的模型。</p>
-            <h3>哪里能独立探索，哪里要共同决定？</h3>
-            <p>Anthropic 自己也写道：需要所有 Agent 共享同一上下文、或者 Agent 之间依赖很多的领域，目前不适合多 Agent；大多数编程任务真正可并行的部分比研究少。Cognition 也提到，当时 Claude Code 的子 Agent 通常只回答一个界定清楚的问题，不并行写代码。</p>
-            <p>共同的结论是：读多写少、宽度优先、子任务之间几乎不共享可变状态的工作，适合拆；写密集、紧耦合、需要处处一致的工作，不适合拆。</p>
-            <p><strong>先排除一个更便宜的解释</strong>　把所有网页先留在可回查的存储里，主线只收标题、出处和关键句。若这样就不再反复搜索，主要故障可能是原文挤占上下文。再给分工版同样的搜索预算，比较新增的独立来源和仍然漏掉的地区。</p>
+            <h3>它在等网页，还是忘了自己查过什么？</h3>
+            <p>先看记录。第一次点开价目表后，网页过了 4 秒才回来。这时，乙公司的网址已经知道，可以直接去查。<strong>让两次等待重叠</strong>叫并发。就像<a href="/night#timing">查云量和查车次</a>，4 秒和 3 秒的查询同时发出，等 4 秒就能拿齐。一位助手就能办到。</p>
+            <p>第三次打开同一页，问题可能出在别处。每次请模型决定下一步，程序要把问题、已有发现和新网页一起交给它。这些可供它阅读的内容叫<strong>上下文</strong>。如果 170 份摘录把早先的发现挤出了本轮输入，助手连“查过甲公司”都看不到了。</p>
+            <p>先留一张能查回原文的表。每看完一页，写下厂商、地区、日期、结论和出处。下次只把表和仍然缺的几项交给模型。如果重复搜索已经消失，给它再配五位助手就缺了一条理由。</p>
+            <h3>什么时候值得把一整件事交出去？</h3>
+            <p>甲公司把计价单位藏在附表里，乙公司又在公告里改过配额。每查到一条线索，都要决定下一步翻哪里。可以请一位助手独立查甲，另一位独立查乙，各自在自己的上下文里找证据。接下独立任务、自己决定查找步骤的叫<strong>子 Agent</strong>，负责派活和验收的叫父 Agent。普通查询工具按给定参数取回结果，下一步仍由调用它的助手决定。</p>
+            <p>分工也会把本该统一的决定拆散。甲组查一台四卡机器每小时的价格，乙组查一张卡每小时的价格，数字都抄对了，直接排名照样会错。对天文社而言，先统一“东区、四张卡、四小时、按需租用、税前美元”，再让各组独立调查，才有可比的结果。以下报价和配额都是课堂设定。</p>
+            <h3>怎样读懂“多了 90.2%”</h3>
+            <p>Anthropic 的<a href="https://www.anthropic.com/engineering/multi-agent-research-system">研究系统报告</a>中，主助手 Opus 4 配合 Sonnet 4 子助手，在内部研究评测上的表现相对单个 Opus 4 高 90.2%。这是两套完整配置的相对差异。若一项得分原来是 10，相对高 90.2% 就是 19.02。单凭这组对照，还分不出提高来自分工还是投入更多。</p>
+            <p>文本送进模型前会切成小片段，叫 <strong>token</strong>，这里用它估算处理量。团队在 BrowseComp 搜索题上的分析中，token 用量能解释约 80% 的表现差异，加上工具调用次数和模型选择，约为 95%。这个统计关系值得用来设计对照。给单助手同样的查询预算、并发机会和资料存储，看看多助手还能多找出几条独立证据。</p>
+            <p><a href="https://cognition.com/blog/dont-build-multi-agents">Cognition 的文章</a>讨论了另一个难点。两位助手分别做同一款游戏的背景和角色，各自做了风格决定，最后两份作品搭不到一起。类似地，查三家价目表很适合分工，决定报告里“一小时”到底按什么单位计价，则需要有一个共同的约定。</p>
           </article>
           <div class="table-wrap" data-reveal><table class="num-table"><caption>适合拆与不适合拆</caption><thead><tr><th>特征</th><th>适合拆</th><th>不适合拆</th></tr></thead><tbody><tr><td>工作性质</td><td>读、搜索、比较、摘要</td><td>写同一份代码、同一份设计</td></tr><tr><td>子任务关系</td><td>互相独立，可以并行</td><td>前后依赖，需要共同决定</td></tr><tr><td>上下文</td><td>单个窗口装不下全部材料</td><td>一个窗口就能装下</td></tr><tr><td>一致性</td><td>各自结论可以分别核对</td><td>风格、接口、命名必须统一</td></tr><tr><td>价值</td><td>一次成功值得多花数倍 token</td><td>低价值、高频的小任务</td></tr></tbody></table></div>
         </div>
+        <article class="prose" data-reveal>
+          <h3>如果每次多花 1.65 美元，多少次成功才值得？</h3>
+          <p>用 100 份同类报告来算。假设每份合格报告价值 V，不合格的价值为零，每次尝试都要付 C。成功率是 p，长期平均每份带来的价值就是 V × p，减掉每次都要付的成本，就得到<strong>期望净值</strong>。它描述一批任务的平均数，无法保证某一次一定赚钱。</p>
+          <p>多助手每次多付一笔钱，换来成功率的一点提高。让“多付的成本”刚好等于“多出来的成功率 × 每份合格报告的价值”，就能反推出打平所需的价值 V*。下面的公式只在成功率确有提高时用这个除法。</p>
+        </article>
         <p class="formula" data-reveal>期望净值 = V × p − C　·　盈亏平衡价值 V* = (C<sub>multi</sub> − C<sub>single</sub>) / (p<sub>multi</sub> − p<sub>single</sub>)<br>墙钟时间 ≈ T × ((1 − f) + f / n)，f 为可并行部分的比例，n 为子 Agent 数</p>
-        <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>单 Agent 一次任务 200k token，按教学价格每百万 $3，成本 $0.60，成功率 40%（教学假设）。</li><li>多 Agent 的 token 倍数取 Anthropic 两个数字的比值：15 ÷ 4 ≈ 3.75 倍，成本 $2.25；假设成功率升到 60%。</li><li>任务价值 V = $10：单 Agent 净值 4.0 − 0.6 = $3.40，多 Agent 6.0 − 2.25 = $3.75，略优。</li><li>盈亏平衡 V* = (2.25 − 0.60) / (0.60 − 0.40) = $8.25。价值低于它就亏：V = $2 时，多 Agent 净值为 1.2 − 2.25 = −$1.05。</li><li>时间：可并行部分占 80%、4 个子 Agent，60 分钟的任务约需 60 × (0.2 + 0.2) = 24 分钟。时间本身值钱时，这是另一笔收益。</li></ol></div>
+        <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol>
+            <li>假定每百万 token 统一收费 3 美元，单助手一次用 200k，也就是 20 万个，花 0.60 美元。Anthropic 报告里，单助手和多助手的用量分别约为普通聊天的 4 倍和 15 倍。这里只借用 15 ÷ 4 = 3.75 作试算，多助手花 2.25 美元。</li>
+            <li>若合格率从 40% 升到 60%，每做 100 份，平均多交出 20 份合格报告，多花 165 美元。每份新增的合格报告得值 165 ÷ 20 = 8.25 美元，才能打平。</li>
+            <li>若每份值 10 美元，单助手每次的期望净值为 10 × 0.4 − 0.60 = 3.40 美元，多助手为 10 × 0.6 − 2.25 = 3.75 美元。还没算报告出错造成的损失。</li>
+            <li>从开始到交卷的实际等待时间叫墙钟时间。原来用 60 分钟，其中 48 分钟能均分给 4 人，另有 12 分钟必须前后接着做。忽略通信、排队和负载不均，理想用时为 12 + 48 ÷ 4 = 24 分钟。即使再加人，那 12 分钟也还在。</li>
+          </ol></div>
         <p class="topic-note predict" data-reveal>任务价值降到 $2，多 Agent 还划算吗？要让它划算，成功率至少要比单 Agent 高出多少？</p>
         <div class="machine" id="ma-roi" data-verdict="ok" data-reveal>
           <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>拆分盈亏计算器</strong></span><span class="label-mono" data-status>3.75× token · 4 个子 Agent</span></div>
@@ -107,6 +115,7 @@
             </div>
           </div>
         </div>
+        <article class="prose" data-reveal><p>把每份价值降到 2 美元。为补回多花的 1.65 美元，成功率得提高 1.65 ÷ 2 = 82.5 个百分点。可单助手已有 40%，就算新方案次次成功，最多也只多 60 个百分点。若交卷早能赶上天文社的展映，还得单独算算提前交付值多少钱。</p></article>
         <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“一篇说多 Agent 好 90%，一篇说别做多 Agent。你怎么看？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">两篇讲的是不同形状的任务。研究是宽度优先、以读为主的工作，子 Agent 可以各查一块、各自压缩，主 Agent 只看结论；写代码、做设计是以写为主的工作，每一步都隐含决策，分散到多个 Agent 后很难保持一致。两篇都承认对方的适用面：Anthropic 说共享上下文、依赖多的领域不适合，Cognition 允许子 Agent 回答界定清楚的问题。面试里先问“这个任务能不能拆成互不写同一份状态的子任务”，再谈架构。</div></details></div></div>
         <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>30 个文件，正好分给 5 位助手，每人改 6 个？</strong></p><p>假如大家都要替换同一个接口，先让五人并行找调用点。把新签名、参数次序和错误处理约定好，再按文件分配修改权。核验时把五份调用清单合起来，逐个比对还有哪些地方用了旧签名。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/context#isolation">上下文工程 · 上下文隔离</a><a href="/codex#environments">Codex · 并行委派值不值</a><a href="/hermes#surfaces">Hermes Agent · 只带回值得保留的内容</a></div>
@@ -114,22 +123,29 @@
     </section>
 
     <section class="chapter band-deep" id="patterns" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 02 · TOPOLOGY</span><p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">代码能决定的，别交给模型编排</span></p><h2>竞品报告已经列好了六栏，还需要一位助手分派工作吗？</h2><p class="lede">价格、配额和生效日期都能按表格逐项查。真正需要临场决定的是某个地区突然改了计价单位，该去哪里找换算依据。画流程图时，先圈出这种下一步还不确定的地方。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 02 · TOPOLOGY</span><p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">代码能决定的，别交给模型编排</span></p><h2>三家厂商、六项调查，哪些步骤可以提前写好？</h2><p class="lede">天文社的条件已经定了。要算价格，得知道四张卡用四小时花多少钱。要判断能否使用，还得查新账号在东区最多能同时开几张卡，这个上限叫配额。两项都过关，才值得推荐。</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
-            <h3>工作流与 Agent</h3>
-            <p>Anthropic 的 <em>Building effective agents</em> 区分两类系统：<strong>工作流</strong> (workflow) 由预先写好的代码路径编排模型和工具；<strong>Agent</strong> 由模型自己决定流程和工具的使用。</p>
-            <p>它的建议是先找最简单可行的方案，只有能证明效果更好时才加复杂度。很多应用把单次模型调用配上检索和示例就够了。</p>
-            <h3>其他常见拓扑</h3>
-            <p><strong>交接</strong> (handoff)：控制权连同对话交给另一个 Agent，接手者直接面对用户。OpenAI Agents SDK 把交接表示成一个工具，默认把之前的历史一并交出。</p>
-            <p><strong>辩论</strong> (debate)：Du 等人让多个模型实例各自作答，再阅读彼此的答案、多轮修正，在推理和事实性任务上有提升。</p>
-            <p><strong>层级</strong> (hierarchical)：编排者下面还有编排者。每多一层，就多一次交接和漏掉细节的机会（第 4、8 章）。</p>
-            <p><strong>黑板</strong> (blackboard)：所有 Agent 读写一块共享工作区，没有固定的调用关系。它解耦了 Agent，但需要所有权、版本和冲突规则（第 4、6 章）。</p>
-            <p><strong>同一份报告，划两种边</strong>　价格表已有固定六列，就让程序按地区并发查、按币种分组、统一核对缺项。如果某个地区临时更换了计价方式，才让模型在该分支决定追加哪些证据。确定步骤保留在外层，未知步骤单独计费。</p>
+            <h3>在纸上把不能提前的那几步连起来</h3>
+            <p>写下甲、乙、丙三家厂商，每家画两格，分别填单价和配额。各家名称和地区都已知，查甲的单价用不着等乙的配额，六个格子可以一起查。算甲的总价只用等甲的价格和计价单位。要说“甲能不能用”，还要等甲的配额。要说“三家里哪家最便宜”，还得知道其他候选的情况。</p>
+            <p>画一根从“查单价”指向“算总价”的箭头，意思是后一步要用前一步的结果。这些先后关系合起来就是任务的<strong>依赖关系</strong>。把谁做什么、下一步由谁决定也画进去，就得到了下面所说的编排方式或拓扑。</p>
+            <p>假设每家查价花 4 分钟、查配额花 3 分钟，汇总花 1 分钟。逐项做需 3 × (4 + 3) + 1 = 22 分钟。若六项能同时启动，4 分钟后材料齐全，再花 1 分钟就能交稿。若工具一次只接两个请求，前 4 分钟最多完成两项，5 分钟就不可能交稿。<strong>互相不依赖</strong>和<strong>有资源同时跑</strong>是两个条件。</p>
+            <h3>甲公司把计价方式改了</h3>
+            <p>第一次查价只看到“每台每小时 55 美元”。表头没有写一台有几张卡。这时先查机型说明，找到“四卡”就能算 55 × 4 小时。若发现报价只对包月用户有效，就得另找按需报价。该往哪里查，要看刚才读到了什么。</p>
+            <p>在<a href="https://www.anthropic.com/engineering/building-effective-agents">这组工程案例</a>里，预先写好的程序负责安排步骤，叫<strong>工作流</strong>（workflow）。由模型根据新证据临时决定要跑哪些子任务，属于<strong>编排者与工作者</strong>的分工。两者可以同时出现。外层固定查六格，只有缺少计价单位的那一格，才交给助手继续追查，并限定最多再查两次。</p>
+            <h3>把报告交给谁，谁就要回答用户吗？</h3>
+            <p>让另一位助手查甲的附表，结果交回来，用户仍由原助手接待，这叫委派。若接下来的对话都由计费专员继续，连向用户澄清单位也由它负责，才是<strong>交接</strong>（handoff）。交接前要核对新助手能看到哪些历史，尤其别漏掉“只查公开资料”。</p>
+            <p>还有几种组织方式可以叠加。让几人各自判断后交换理由再互相修正，叫辩论。子助手继续派活，就形成层级。大家共用一张能读写的价目表，叫共享黑板。后两种会引出新的问题，谁能改同一格、谁来付下一层的费用？</p>
           </article>
-          <ol class="kp-list" data-reveal><li data-no="01"><span><strong>提示链</strong> (prompt chaining)：任务能干净地拆成固定步骤；用延迟换准确率。</span></li><li data-no="02"><span><strong>路由</strong> (routing)：输入类型差别大、分开处理更好，而且分类可靠。</span></li><li data-no="03"><span><strong>并行</strong> (parallelization)：分段 (sectioning) 跑独立子任务；投票 (voting) 把同一任务跑多次。</span></li><li data-no="04"><span><strong>编排者-工作者</strong> (orchestrator-workers)：子任务事先无法预测，比如要改哪些文件取决于问题本身。</span></li><li data-no="05"><span><strong>评估-优化</strong> (evaluator-optimizer)：评价标准清楚，迭代能带来可测的改进。</span></li></ol>
+          <ol class="kp-list" data-reveal>
+            <li data-no="01"><span>先提取报价，再根据单位换算，最后写成文字。上一步的结果就是下一步的材料，这叫<strong>提示链</strong>（prompt chaining）。</span></li>
+            <li data-no="02"><span>收到“开不了四张卡”，先判断是库存问题还是账号配额问题，再交给相应的处理程序。这叫<strong>路由</strong>（routing）。</span></li>
+            <li data-no="03"><span>六人分查六项叫<strong>并行分段</strong>。若六人都核对同一个数，再按多数意见选答案，叫<strong>投票</strong>。前者分摊工作，后者重复做同一份工作以便比对。</span></li>
+            <li data-no="04"><span>查到附表才决定追加哪些材料，让主助手根据它读到的内容临时分派任务，叫<strong>编排者与工作者</strong>（orchestrator-workers）。</span></li>
+            <li data-no="05"><span>核验者逐行检查单位和出处，缺项就退回补证，达到要求或用尽次数即停。这叫<strong>评估与改进</strong>（evaluator-optimizer）。</span></li>
+          </ol>
         </div>
-        <div class="table-wrap" data-reveal><table class="num-table"><caption>拓扑对比（前五种来自 Building effective agents，失败方式为本页归纳）</caption><thead><tr><th>拓扑</th><th>谁决定下一步</th><th>可并行</th><th>共享可变状态</th><th>典型失败</th><th>相对成本</th></tr></thead><tbody><tr><td>提示链</td><td>代码</td><td>否</td><td>无</td><td>前一步错，后面全错</td><td>低</td></tr><tr><td>路由</td><td>分类器</td><td>否</td><td>无</td><td>分错类</td><td>低</td></tr><tr><td>并行·分段</td><td>代码</td><td>是</td><td>无</td><td>子任务重叠或遗漏</td><td>中</td></tr><tr><td>并行·投票</td><td>代码</td><td>是</td><td>无</td><td>错误相关，投票无效</td><td>中 × 次数</td></tr><tr><td>编排者-工作者</td><td>模型</td><td>是</td><td>视任务而定</td><td>拆错、重复劳动、写冲突</td><td>高</td></tr><tr><td>评估-优化</td><td>模型 + 标准</td><td>否</td><td>草稿</td><td>无限打磨</td><td>中 × 轮数</td></tr><tr><td>交接</td><td>模型</td><td>否</td><td>对话</td><td>交错人、丢上下文</td><td>低</td></tr><tr><td>辩论</td><td>模型</td><td>是</td><td>彼此的答案</td><td>趋同于一个自信的错误</td><td>高</td></tr></tbody></table></div>
+        <div class="table-wrap" data-reveal><table class="num-table"><caption>几种常见安排在简单任务里的表现。并发和成本取决于具体实现。</caption><thead><tr><th>拓扑</th><th>谁决定下一步</th><th>可并行</th><th>共享可变状态</th><th>典型失败</th><th>相对成本</th></tr></thead><tbody><tr><td>提示链</td><td>代码</td><td>否</td><td>无</td><td>前一步错，后面全错</td><td>低</td></tr><tr><td>路由</td><td>分类器</td><td>否</td><td>无</td><td>分错类</td><td>低</td></tr><tr><td>并行·分段</td><td>代码</td><td>是</td><td>无</td><td>子任务重叠或遗漏</td><td>中</td></tr><tr><td>并行·投票</td><td>代码</td><td>是</td><td>无</td><td>错误相关，投票无效</td><td>中 × 次数</td></tr><tr><td>编排者-工作者</td><td>模型</td><td>是</td><td>视任务而定</td><td>拆错、重复劳动、写冲突</td><td>高</td></tr><tr><td>评估-优化</td><td>模型 + 标准</td><td>否</td><td>草稿</td><td>无限打磨</td><td>中 × 轮数</td></tr><tr><td>交接</td><td>模型</td><td>否</td><td>对话</td><td>交错人、丢上下文</td><td>低</td></tr><tr><td>辩论</td><td>模型</td><td>是</td><td>彼此的答案</td><td>趋同于一个自信的错误</td><td>高</td></tr></tbody></table></div>
         <p class="topic-note predict" data-reveal>下面八个需求，各自最简单可行的拓扑是什么？其中哪几个根本不需要让模型来编排？</p>
         <div class="machine" id="ma-pattern" data-reveal>
           <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>编排模式选择</strong></span><span class="label-mono" data-status>选择一个需求</span></div>
@@ -138,33 +154,35 @@
             <div class="atlas-detail" data-detail><span class="label-mono">TOPOLOGY</span><h3>点击一个需求</h3><p>每个需求给出最简单可行的拓扑、一张小图，以及它适用的前提。</p></div>
           </div>
         </div>
+        <article class="prose" data-reveal>
+          <p>对照八个需求，写完再翻译有明确先后，分查合同的三类风险和请三人独立复核都能事先列完任务。碰到跨文件的故障，得先读错误信息才知道该查哪些文件。即便如此，也能把“修复后必须跑哪些测试”提前写死。天文社的六项调查同理。下一步，试着只把甲公司的价格这一格交给一位没听过前文的人。</p>
+        </article>
         <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>200 份客户访谈，漏了一份怎么重来？</strong></p><p>给每份访谈一个编号，逐份摘要，按编号检查覆盖情况。只重跑缺失的第 73 份，汇总时等齐这 200 个编号，或明确报告缺项。若读到第 73 份才发现还要找另一位客户核对，这个分支才需要临时规划。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/harness#minimal-loop">Agent Harness · 最小循环</a><a href="/opencode#subagent">OpenCode · 子任务的结果在哪</a><a href="/deepseek#extensions">DeepSeek Harness · Workflow 与 Team</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 编排模式</summary><ul><li><a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic 2024 · Building effective agents（五种工作流模式与适用条件）</a></li><li><a href="https://openai.github.io/openai-agents-python/handoffs/">OpenAI Agents SDK · Handoffs</a></li><li><a href="https://arxiv.org/abs/2305.14325">Du et al. 2023 · Improving Factuality and Reasoning in Language Models through Multiagent Debate</a></li><li><a href="https://arxiv.org/abs/2308.08155">Wu et al. 2023 · AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation</a></li></ul></details>
     </div></section>
 
     <section class="chapter shell" id="delegation" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · THE BRIEF</span><p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">交接前核对实际继承了哪些信息</span></p><h2>“找三个好案例。”接手的人怎么知道哪些已经查过？</h2><p class="lede">子 Agent 又读了一遍父 Agent 刚查完的三个来源，还交回了一份过期报告。把派单时它实际能看到的材料摊开，找出哪一句话应该写进委派简报。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · THE BRIEF</span><p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">交接前核对实际继承了哪些信息</span></p><h2>“帮我查一下甲的价格。”接手的人还缺什么？</h2><p class="lede">你和主助手已经聊了十几轮。刚加入的助手只收到这一句话，查出甲公司最便宜的包月套餐，还打算联系销售。明明说过“只查公开的按需单价”，它为什么没听见？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
-            <h3>只看简报，能马上开工吗？</h3>
-            <p>让人“看看天气”，收到“适合出发”很自然。把目标改成“查今晚 20 时到 22 时月湖的云量，交回预报时段和原文页码”，验收时就知道该核对什么。<a href="/night#delegate">试着把两份答复分别交给行程助手</a>。</p>
-            <p>试着把工作缩到一个可以验收的问题。“核查 A 国 2024 年以后的公开价格。报告 X 已核过，不重复阅读。只用官方价目表，返回币种、税口径、生效日和原文链接。没有官方价格就说明查过哪些来源。”这样父 Agent 可以核对边界和缺失项，子 Agent 也知道何时停止。</p>
-            <p>Anthropic 的研究系统要求每个子 Agent 的任务描述包含四项：目标 (objective)、输出格式、关于工具和来源的指引、清晰的任务边界。</p>
-            <p>他们早期的失败正出在简报太短：一句“研究半导体短缺”，结果一个子 Agent 去查 2021 年的汽车芯片危机，另外两个重复调查 2025 年的供应链。</p>
-            <p>本页把它扩成六项：目标与完成标准、输出格式、工具与来源、边界（做过什么、不做什么）、努力预算、来自对话的用户约束。后两项对应两类常见失败：子 Agent 在简单问题上用掉几十次工具调用；子 Agent 违反了它根本没见过的用户约束。</p>
-            <p>努力预算可以按任务类型给。Anthropic 的经验规则：简单事实查找用 1 个 Agent、3–10 次工具调用；直接比较用 2–4 个子 Agent，每个 10–15 次调用；复杂研究可以用 10 个以上分工明确的子 Agent。</p>
-            <h3>新上下文还是派生</h3>
-            <p><strong>新上下文</strong> (fresh context)：子 Agent 只拿到简报。便宜、干净，也把父 Agent 的试错噪声挡在外面；风险是漏掉简报没写的隐含约束，正是 Cognition 第一条原则担心的事。</p>
-            <p><strong>派生</strong> (fork)：复制父 Agent 的整段对话再继续。信息完整，但继承了全部噪声，每个子 Agent 都要为父上下文付费，前缀缓存只能降低一部分。</p>
-            <p><strong>折中</strong>：简报加上选定的工件句柄。子 Agent 需要原始材料时按句柄去读，而不是把材料塞进简报。</p>
-            <h3>权限只能收窄</h3>
-            <p>本例把子 Agent 的工具和权限限定在父 Agent 获准范围内，再按角色裁剪：调研子 Agent 只读网页、不能发邮件；写作子 Agent 只能写草稿目录。需要审批的操作经父 Agent 回到用户，子 Agent 不能自己放行。“不要联系供应商”这类约束，最好靠移除发信工具来强制，而不只是写在简报里。</p>
-            <p><strong>反向检查简报</strong>　先让接手者只看交接材料，列出不能做的事、无需再查的来源和停止条件。若“2024 年以后”可能被理解成含 2024 年，就写清起始日并注明时区。任务结束时抽查最早一条来源的日期。</p>
+            <h3>只把新助手能看到的字抄在纸上</h3>
+            <p>假设开了一个空白对话，把自己放到接手人的位置。城市、日期、卡数、时长、能不能联系销售，原来都留在另一段对话里。用<strong>新上下文</strong>（fresh context）时，主助手必须把新任务需要的信息写进交接材料，称为<strong>简报</strong>。下面这一份可以直接交出去。</p>
+            <p>“任务 <code>T-17</code>。核对 3 月 1 日起甲公司东区四卡机的按需税前美元价，算出连续用四小时的总价。只查官方价目表和机型说明，不联系销售，不开机器。包月方案已排除，配额由另一人查。交回单价、单位、起算日、总价和原文位置。最多查 20 次，到了 12 分钟就交回已核实的部分，列出还缺什么。”</p>
+            <p>接手人现在可以判断什么时候停。即使查到“55 美元”，只要不知道是按卡还是按台，就还缺单位。若到了截止时间也找不到，交回“已知 55 美元，单位待查”就尽到了报告责任。父助手仍不能把这一格当作核实完毕。</p>
+            <h3>每个任务都复制整段对话呢？</h3>
+            <p>把父助手已有的对话复制一份，让子助手从那里继续，叫<strong>派生</strong>（fork）。好处是能看见之前的决定。代价是早已否决的包月方案、别家厂商的长页面也会跟过来。父助手后来才收到的改动，先前那份副本里也没有。可以只把必要条件写进简报，再附上需要时能打开的原文编号。</p>
+            <p>Anthropic 在研究系统里强调目标、输出格式、工具与来源、任务边界。早期一句“研究半导体短缺”，有人去查汽车芯片旧闻，有人重复调查同一年的供应链。本例再写上预算和用户的限制。<a href="/night#delegate">观星课里只有“适合出发”的交接记录</a>，同样缺了能让人验收的地点和时段。</p>
+            <h3>写清限制，还要让程序照着执行</h3>
+            <p>调研只需要读公开页面，因此程序只给 T-17 只读工具。就算父助手可以发邮件，子助手也拿不到发信或提交联系表单的能力。下面的代码先检查工具是否超出父助手的权限，再由程序收窄到本任务。<strong>有权读价目表、能给出报价、获准下单</strong>，需要三份不同的依据。</p>
           </article>
-          <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>父 Agent 当前上下文 80,000 token，要派 4 个子 Agent。</li><li>派生：每个子 Agent 先背上 80k，合计 320k 前缀 token。即使按缓存读取价 10% 计（教学假设），也相当于 32k 全价 token。</li><li>简报：六项写全约 400 token，4 个子 Agent 合计 1,600 token，约为派生的二百分之一。</li><li>差别不只是钱。派生的子 Agent 会看到父 Agent 的全部试错过程，注意力被分散；写简报则迫使父 Agent 把“已知什么、要什么”想清楚。</li></ol></div>
+          <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol>
+            <li>假设父助手已有 80,000 个 token。派出 4 位，每位都复制这段材料，合计要读 320,000 个前缀 token。“前缀”就是新任务前面已存在的那段输入。</li>
+            <li>下方实验给空白简报预留 80 个 token，六类内容再加 60、80、60、120、30、50，共 480 个。4 份共 1,920 个，约为 320,000 的 0.6%。</li>
+            <li>若复制的前缀都能复用之前的计算，按原价一成收费，320,000 个前缀的费用相当于 32,000 个全价 token。费用打折，窗口里占的位置仍有 80,000 个。以上都还未计入后续查阅、输出与返工。</li>
+          </ol></div>
         </div>
-        <figure class="sketch" data-reveal><figcaption><span class="label-mono">SKETCH</span>带校验的 delegate()：必填字段、权限只收窄、预算从父预算里切</figcaption><pre class="code-sketch"><code><span class="k">type</span> Brief = {
+        <figure class="sketch" data-reveal><figcaption><span class="label-mono">SKETCH</span>派出 T-17 之前，先核对简报，收窄工具范围，预留预算。</figcaption><pre class="code-sketch"><code><span class="k">type</span> Brief = {
   objective: string;                 <span class="c">// 要回答的问题</span>
   doneWhen: string;                  <span class="c">// 做到什么程度算完</span>
   output: { schema: object; maxTokens: number };     <span class="c">// 结构化返回，而不是散文</span>
@@ -176,18 +194,17 @@
 };
 
 <span class="k">function</span> delegate(parent: AgentContext, brief: Brief) {
-  <span class="k">const</span> required = [<span class="s">"objective"</span>, <span class="s">"doneWhen"</span>, <span class="s">"output"</span>, <span class="s">"boundaries"</span>, <span class="s">"budget"</span>] <span class="k">as const</span>;
-  <span class="k">const</span> missing = required.filter((k) =&gt; !brief[k]);
-  <span class="k">if</span> (missing.length) <span class="k">throw new</span> Error(<span class="s">`brief missing: ${missing.join(", ")}`</span>);
-  <span class="k">const</span> extra = brief.tools.filter((t) =&gt; !parent.tools.includes(t));
-  <span class="k">if</span> (extra.length) <span class="k">throw new</span> Error(<span class="s">`cannot grant tools the parent lacks: ${extra.join(", ")}`</span>);
-  <span class="k">const</span> budget = {                                       <span class="c">// 从父预算里切，不凭空新增</span>
-    tokens: Math.min(brief.budget.tokens, parent.budget.remainingTokens / Math.max(<span class="n">1</span>, parent.openSlots)),
-    toolCalls: brief.budget.toolCalls,
-    deadline: Date.now() + brief.budget.deadlineMs,
-  };
-  <span class="k">const</span> task = parent.tasks.create({ brief, budget, depth: parent.depth + <span class="n">1</span>, owner: parent.id });
-  runtime.spawn(task);
+  validateBriefOrThrow(brief);          <span class="c">// 检查字段类型、必填项和正数预算</span>
+  <span class="k">const</span> allowed = parent.tools.filter(t =&gt; readOnlyResearchTools.includes(t));
+  <span class="k">if</span> (brief.tools.some(t =&gt; !allowed.includes(t))) {
+    <span class="k">throw new</span> Error(<span class="s">"任务超出获准的只读范围"</span>);
+  }
+  <span class="c">// 此处假设任务系统能把预留额度和登记待派任务一起提交。</span>
+  <span class="k">const</span> task = parent.tasks.reserveAndQueue({
+    brief, tools: brief.tools, owner: parent.id,
+    tokens: brief.budget.tokens, toolCalls: brief.budget.toolCalls,
+    deadline: Math.min(parent.deadline, Date.now() + brief.budget.deadlineMs),
+  });
   <span class="k">return</span> task.handle;                                   <span class="c">// 只是“已受理”，结果另走回流（第 5 章）</span>
 }</code></pre></figure>
         <p class="topic-note predict" data-reveal>只写了“目标”的简报（就像“研究半导体短缺”），最容易出什么问题？补哪一项收益最大？</p>
@@ -210,31 +227,39 @@
             </div>
           </div>
         </div>
-        <p class="topic-note" data-reveal>每项的风险权重和 token 数是教学假设：缺失各项的风险按相互独立合成，返工概率 = 1 − Π(1 − rᵢ)。它用来比较“缺哪一项更伤”，不是测量值。</p>
+        <article class="prose" data-reveal>
+          <h3>少写一行，为什么会多做一遍？</h3>
+          <p>假设只漏了任务边界和用户约束。实验给这两项设的返工风险分别是 30% 和 25%。若两种风险相互独立，要平安交卷，两处都得没出问题，概率为 0.70 × 0.75 = 52.5%。所以至少一处引发返工的概率为 47.5%。直接相加会把两处同时出问题的情况算两次。</p>
+          <p>只填目标时，还缺五项。同样把五个“没出问题”的概率相乘，再用 1 减掉，得到约 68%。这些数字用来练习比较，不能替你测出真实风险。实际调研要回看失败记录。如果“漏写地区”和“漏查对应币种”总是一起发生，就得重新估计它们共同出现的频率。</p>
+        </article>
         <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>用户在第 2 轮说过“不要联系供应商”。第 15 轮新开的子任务还能看到吗？</strong></p><p>看启动时实际继承的内容。只拿简报的子任务需要明写这条限制，复制了完整历史的也要在工具层落实。给它公开资料的只读入口，移除能发信、打电话或提交联系表单的路径。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/context#isolation">上下文工程 · 上下文隔离</a><a href="/opencode#subagent">OpenCode · 子 Session 与回流</a><a href="/hermes#surfaces">Hermes Agent · 委派策略裁剪工具面</a><a href="/codex#environments">Codex · 给子任务多少上下文</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 任务委派</summary><ul><li><a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic 2025 · How we built our multi-agent research system（简报四项、芯片危机的重复劳动、努力规模规则）</a></li><li><a href="https://cognition.com/blog/dont-build-multi-agents">Cognition 2025 · Don't Build Multi-Agents（共享完整上下文）</a></li></ul></details>
     </section>
 
     <section class="chapter band-edge" id="communication" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · COMMUNICATION</span><p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">把结论、原始出处和交付人一起传递</span></p><h2>两位助手都交了稿，为什么用户等了 40 分钟还没收到？</h2><p class="lede">研究者把数据存进目录，写作者把初稿放进收件箱。每个人都在等对方按下发送键。给这份工作补上两个字段，分别写清最终交付人和他要核对的原始材料。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · COMMUNICATION</span><p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">把结论、原始出处和交付人一起传递</span></p><h2>55 美元传了三遍，怎么从每台变成了每张卡？</h2><p class="lede">T-17 在甲公司的附表上找到一行“四卡实例，55 美元／台时”。研究助手整理笔记时删了“四卡”，主助手转发时又省了“台”。写作者只剩一个数字，按四张卡算出 880 美元。</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
-            <h3>消息传递与共享黑板</h3>
-            <p><strong>消息传递</strong> (message passing)：Agent 之间点对点发消息。显式、易追踪；但 若每对都直连，双向通道就有 n(n−1)/2 条，谁知道什么越来越难推断。</p>
-            <p><strong>共享黑板</strong> (shared blackboard)：所有 Agent 读写同一块工作区，比如一张任务板或一个文件目录。它解耦了 Agent，但需要约定：每条记录归谁、版本号是多少、谁能改、改了通知谁（第 6 章）。</p>
-            <h3>传句柄，而不是再转述一遍</h3>
-            <p>转述就像传话游戏：子 Agent 把 30 页材料压成一段摘要，父 Agent 再把几段摘要压成一段，写作 Agent 基于这段写报告。每一步都在丢细节，最先丢的往往是限定条件和数字。</p>
-            <p>Anthropic 在研究系统一文的附录里建议：子 Agent 把产出存到外部，只把轻量的引用交回协调者，以避免传话游戏。下游需要原文时按句柄去读，读到的是一手内容。</p>
-            <h3>结构化结果与交付责任</h3>
-            <p>返回值用固定结构，不用散文：状态、摘要、发现（每条带证据引用和置信度）、未解决的问题、工件句柄。结构让父 Agent 可以逐条合并和核对（第 7 章）。</p>
-            <p>交付责任写进任务定义：谁负责产出最终结果，谁负责回复用户。默认只有一个 Agent 面对用户。</p>
-            <p><strong>55 元还是 55 美元</strong>　让研究者交回数值 55、币种 USD、是否含税、生效日期和原文位置。汇总者只交换引用和结论，写作者从同一条记录取数。若币种为空，阻止横向相加。这个小约束比转发全部聊天更容易测试。</p>
+            <h3>多出来的 660 美元从哪儿来？</h3>
+            <p>这里的“实例”是一台按需租用的机器。甲按整台计费，一台有四张卡，四小时只需 55 × 4 = 220 美元。若误读成每张卡每小时 55 美元，就会再乘一次 4，多算 660 美元。写作者拿到的每个数字都能在原文里找到，丢掉的是数字和单位之间的关系。</p>
+            <p>让研究助手保存当时看到的价目表副本，编为 <code>A-03</code>，把第 4 行的位置连同结论交回。留存的原件叫<strong>工件</strong>（artifact），能找到它的引用叫<strong>句柄</strong>（handle）。写作者读到“55 美元／台时，见 A-03 第 4 行”，有疑问就能回到同一版原文，还能看到旁边的“四卡”。只给会随时更新的网址，明天可能已经找不到今天的报价。</p>
+            <h3>原文放在哪里，交给谁？</h3>
+            <p>两人协作用一条消息就能把编号交给对方。若六位调查者两两直连，每人能找五人，双方连一次就够，共有 6 × 5 ÷ 2 = 15 条双向通道。对这份表，更省事的做法是把资料放进同一个有访问限制的工作区，让六人各写自己的一格，再发一条短消息提醒汇总者来取。这种协作方式叫<strong>共享黑板</strong>。</p>
+            <p>给 T-17 的交付记录再加两项。写清“甲价格已核实，配额未查”，以免后面的人把没查过当成没有限制。再写清“写作者交初稿，主助手核对后回复天文社”。即使六份原件都上传了，没人负责最后答复，用户仍然收不到报告。</p>
           </article>
-          <article class="lesson-brief" data-reveal><span class="label-mono">PROTOCOL</span><h3>A2A：跨系统的 Agent 通信</h3><p>Google 在 2025 年 4 月发布了 Agent2Agent (A2A) 协议，定位是补充 MCP：MCP 让 Agent 接入工具和上下文，A2A 让不同厂商、不同框架的 Agent 互相协作。</p><p>核心对象有四个：描述身份、技能和认证方式的 <strong>Agent Card</strong>；作为工作单位、带状态的 <strong>Task</strong>；由若干 Part 组成的 <strong>Message</strong>；任务产出的 <strong>Artifact</strong>。</p><p>1.0.0 规范定义了 JSON-RPC、gRPC 和 HTTP+JSON 三种绑定，支持 SSE 流式更新和 webhook 推送。任务状态包括 SUBMITTED、WORKING、INPUT_REQUIRED、COMPLETED、FAILED、CANCELED、REJECTED、AUTH_REQUIRED，可以和下一章的状态机对照。</p></article>
+          <article class="lesson-brief" data-reveal>
+            <h3>跨系统传递时，怎么知道对方还缺什么？</h3>
+            <p><a href="https://a2a-protocol.org/latest/specification/">A2A 协议</a>为不同系统约定了一组名字。Agent Card 说明这位助手能做什么，Task 表示委托的那件事，Message 传话，Artifact 交成果。若返回 <code>INPUT_REQUIRED</code>，对方可能在等你补地区。<code>COMPLETED</code> 表明这件委托已经完成。两者都能结束本次等待，只有后者能说明对方交完了活。</p>
+          </article>
         </div>
         <p class="formula" data-reveal>逐跳转述后的保留率 = r<sup>h</sup>（r 为每次转述的保留率，h 为转述次数）　·　工件交接 ≈ a（只读一次原件，与跳数无关）</p>
-        <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>子 Agent 读完材料，整理出 40 条事实。每次转述平均保留 85%（教学假设）。</li><li>子 → 父 → 写作，共 3 次转述：40 × 0.85³ ≈ 40 × 0.614 ≈ 24.6 条。</li><li>写作 Agent 直接读子 Agent 存下的工件，读取保真度 0.95：40 × 0.95 = 38 条。</li><li>一条关键限定（“只适用于 2024 年以后的数据”）活到最终报告的概率：转述 61%，工件 95%。</li><li>层级每加一层，r<sup>h</sup> 就再乘一次 r。这就是第 2 章“层级每多一层，失真多一层”的数量含义。</li></ol></div>
+        <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol>
+            <li>从原始材料里的 40 条事实开始。研究者写笔记是第一次转述，按每次保留 85% 估计，平均剩 40 × 0.85 = 34 条。</li>
+            <li>主助手整理简报是第二次，平均剩 28.9 条。写作者据此写报告是第三次，平均剩 24.565 条。小数表示多次试验的平均结果。</li>
+            <li>如果每个细节在每一步被保留下来的条件概率都为 85%，那么“按台计费”一路留下来的概率就是 0.85³ ≈ 61.4%，转五次只剩 44.4%。</li>
+            <li>若写作者一次读原件能准确提取 95%，平均保住 38 条。这个数同样是假设。即使有原件，没权限打开、定位到错行、漏看表头，都会让结果变差。</li>
+          </ol></div>
         <figure class="sketch" data-reveal><figcaption><span class="label-mono">SKETCH</span>子 Agent 的结构化返回：原始材料留在工件里，交回的是句柄和带证据的发现</figcaption><pre class="code-sketch"><code><span class="k">type</span> Finding = { claim: string; evidence: string[]; confidence: <span class="s">"high"</span> | <span class="s">"medium"</span> | <span class="s">"low"</span> };
 <span class="k">type</span> SubResult = {
   task: string;                                 <span class="c">// 任务编号，例如 T-17</span>
@@ -246,14 +271,14 @@
 };
 
 <span class="k">async function</span> finish(task: Task, notes: string, findings: Finding[]): Promise&lt;SubResult&gt; {
-  <span class="k">const</span> artifact = <span class="k">await</span> store.put(<span class="s">`task/${task.id}/notes`</span>, notes);  <span class="c">// 原始材料留在外面</span>
+  <span class="k">const</span> artifact = <span class="k">await</span> store.put(<span class="s">`task/${task.id}/notes`</span>, notes);  <span class="c">// 假定存储返回的是这份内容独有的版本号</span>
   <span class="k">return</span> {
     task: task.id,
     status: task.unresolved().length ? <span class="s">"partial"</span> : <span class="s">"completed"</span>,
     summary: summarize(findings, <span class="n">5</span>),
     findings: findings.map((f) =&gt; ({ ...f, evidence: f.evidence.map((e) =&gt; <span class="s">`${artifact.id}#${e}`</span>) })),
     openQuestions: task.unresolved(),
-    artifacts: [{ id: artifact.id, kind: <span class="s">"notes"</span>, bytes: notes.length }],
+    artifacts: [{ id: artifact.id, kind: <span class="s">"notes"</span>, bytes: new TextEncoder().encode(notes).length }],
   };                                            <span class="c">// 父 Agent 拿到句柄和结构，而不是 30 页的转述</span>
 }</code></pre></figure>
         <p class="topic-note predict" data-reveal>每次转述保留 85%，转三次之后还剩多少？转五次呢？</p>
@@ -274,29 +299,29 @@
             </div>
           </div>
         </div>
+        <article class="prose" data-reveal>
+          <p>草图里把每条发现和原件中的位置配在一起。把 A-03 的第 4 行遮住，若别处再也找不到计价单位，正确的反应是把 220 美元标为待核对。若只检查“有没有附链接”，这份缺了关键一行的报价照样能通过。接下来还有一个问题，报告上传成功，主助手就一定读过了吗？</p>
+        </article>
         <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>“本月价格 55。”收到这六个字就能填表吗？</strong></p><p>写作者还缺币种、税费和计价周期。可以只回一行“55 美元／月，税前，见价目表 3 月版第 4 行”，生成报告时沿引用核对。短摘要适合交接结论，版本明确的原文才方便追问和纠错。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/tools#results">工具管理 · 结果回注</a><a href="/context#isolation">上下文工程 · 上下文隔离</a><a href="/hermes#surfaces">Hermes Agent · 任务句柄与结果摘要</a><a href="/deepseek#extensions">DeepSeek Harness · Team 共享任务板</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 通信与共享</summary><ul><li><a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic 2025 · How we built our multi-agent research system（附录：工件与轻量引用，避免传话游戏）</a></li><li><a href="https://a2a-protocol.org/latest/specification/">A2A Protocol Specification（Agent Card、Task、Message、Artifact 与任务状态）</a></li><li><a href="https://developers.googleblog.com/en/a2a-a-new-era-of-agent-interoperability/">Google Developers Blog 2025 · Announcing the Agent2Agent Protocol (A2A)</a></li></ul></details>
     </div></section>
 
     <section class="chapter shell" id="lifecycle" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 05 · LIFECYCLE</span><p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">收到结果之后，还要核对它用在了哪里</span></p><h2>刚收到 accepted，能告诉用户“调查完成”吗？</h2><p class="lede">十分钟后，子任务失败了。父 Agent 却已经发完报告。顺着任务号走一遍，看运行时受理、子任务结束、结果送达、父任务采用分别留下什么证据。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 05 · LIFECYCLE</span><p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">收到结果之后，还要核对它用在了哪里</span></p><h2>刚收到 accepted，能告诉用户“调查完成”吗？</h2><p class="lede">14:00，主助手派出 T-17。屏幕立刻返回一个编号，十分钟后价目表网站却报错了。要弄清这十分钟里哪些进展可以告诉天文社，得把两个问题分开。调查走到哪了？负责交稿的人又知道多少？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
-            <h3>把“子任务结束”和“结果被用上”分开</h3>
-            <p>给每次分派一个尝试编号。A 超时后调度器发起 B，随后 A 又回传成功。两条结果都能留在审计记录里，只有仍对当前任务有效的尝试可以推进父任务状态。父 Agent 若要复用 A 的工件，应重新验证版本和授权，再显式采用。</p>
-            <p>子任务到达终态（完成、失败、取消、超时），只是子任务的终点。结果送到父 Agent 的收件箱，是 delivered；父 Agent 读取并在推理或回复里用上了它，才是 consumed，委派到这一步才闭环。</p>
-            <p>失败也要送达、也要消费。父 Agent 必须知道子任务失败了，才能决定重试、换路，还是如实告诉用户。</p>
-            <h3>异步回流</h3>
-            <p>子任务完成时，父 Agent 可能正在生成一条回复，结果不能硬插进正在进行的消息序列。常见做法是先进父 Agent 的收件箱，等父 Agent 这一轮结束、空闲时，再由这条通知触发新的一轮。</p>
-            <p>本站几门项目课程都有这条路径的真实实现：OpenCode 用带稳定通知 ID 的合成输入写入父 Inbox；OpenClaw 靠异步 announce 把结果送回；Grok Build 把后台完成当作带“已消费”状态的事件；Hermes 让完成通知排队，等父会话空闲时再触发新回合。</p>
-            <p>同步等待也是一种选择。Anthropic 的研究系统里，主 Agent 等一批子 Agent 全部结束才继续：实现简单，但最慢的子 Agent 决定整体延迟，主 Agent 也没法中途调整方向。文中把它列为当时的瓶颈。</p>
-            <h3>超时、心跳与幂等投递</h3>
-            <p><strong>心跳</strong> (heartbeat)：子 Agent 每隔 T 秒写一次“我还活着”，连续 k 次没收到就判定失联。另设一个绝对超时，兜住“活着但不干活”的情况。</p>
-            <p><strong>至少一次投递 + 幂等消费</strong>：网络和进程都会出错，“恰好一次”很难保证。投递方没收到确认就重投，接收方按通知 ID 去重。重试子任务本身之前，要先确认上一次有没有产生副作用。</p>
-            <p><strong>断线时查两个编号</strong>　任务 T9 的第 1 次尝试超时，第 2 次正在执行。若收到第 1 次的成功通知，先核对它读的输入版本，另存证据。当前尝试号和已消费状态一起做条件更新，避免旧通知改写报告或重复唤醒父任务。</p>
+            <h3>从任务编号追到报告中的一句话</h3>
+            <p>主助手先记下简报、预算和截止时间，任务处于 <code>created</code>。运行程序接过任务，允许用编号追踪，这才是 <code>accepted</code>。排队时还没人读价目表。直到子助手开始工作，才进入 <code>running</code>。此刻对用户最准确的一句话是“甲公司的报价正在核查”。</p>
+            <p>先走一遍成功的分支。子助手找到原文，保存 A-03，交回 55 美元／台时，自己的任务已完成。通知抵达主助手的收件箱，标记为 <code>delivered</code>。主助手若忙着给用户写另一段答复，通知可以先排队，等这一轮结束后再唤醒它。这就是<strong>异步</strong>回报，调查结束和主助手处理结果可以发生在不同时间。</p>
+            <p>直到汇总记录里出现“T-17，依据 A-03 第 4 行，四小时税前 220 美元”，我们才有证据说明主助手用了这份结果，叫 <code>consumed</code>。若价目表打不开，传回失败原因和已查范围同样重要。主助手据此选择重查或标明“甲价格未知”。失败已处理，价格依然未知，这两件事可以同时成立。</p>
+            <h3>同一条通知到了两次，要重做调查吗？</h3>
+            <p>假设收件箱已经存下通知 N8，发回去的签收消息却丢了。投递方会再送一次 N8。程序可以让同一个通知编号在收件箱只占一行，再按处理状态决定要不要继续。这样既能重试投递，也不会因为同一条通知来两遍就把 220 美元加两次。这是<strong>至少一次投递和幂等消费</strong>的一种做法。若程序存下通知后立刻断电，重启时还得把未处理的那一行找出来。</p>
+            <p>另一种重复更难看出来。第一次调查超时，第二次已经开始，第一次却又回报成功。这是同一个任务的两次<strong>尝试</strong>，可能读了不同版本的网页。除了任务号和通知号，还要检查尝试号。只允许当前尝试推进报告，把迟到的那份留作比对。若它涉及下单等外部变化，还要先核对旧操作到底有没有生效。</p>
+            <h3>没有消息，等多久再去查？</h3>
+            <p>让子助手定期发一个“我还在运行”的信号，叫<strong>心跳</strong>。它能帮我们发现失联，无法证明工作有进展。若子助手一直重复打开同一页，心跳完全正常，仍需根据截止时间或长期没有新证据的记录停下来。</p>
           </article>
-          <div class="table-wrap" data-reveal><table class="num-table"><caption>子任务状态</caption><thead><tr><th>状态</th><th>含义</th><th>可核对的证据</th></tr></thead><tbody><tr><td>created</td><td>父 Agent 写下任务记录</td><td>任务编号、简报、预算</td></tr><tr><td>accepted</td><td>运行时受理，返回句柄</td><td>句柄；不代表做成了什么</td></tr><tr><td>running</td><td>子 Agent 在工作</td><td>最近一次心跳时间</td></tr><tr><td>completed / failed / cancelled / timed_out</td><td>子任务的终态</td><td>结构化结果或失败原因</td></tr><tr><td>delivered</td><td>结果送到父 Agent 的收件箱</td><td>通知 ID 与投递时间</td></tr><tr class="is-hit"><td>consumed</td><td>父 Agent 用上了结果</td><td>推理或回复里引用了任务编号</td></tr></tbody></table></div>
+          <div class="table-wrap" data-reveal><table class="num-table"><caption>子任务状态</caption><thead><tr><th>状态</th><th>含义</th><th>可核对的证据</th></tr></thead><tbody><tr><td>created</td><td>父 Agent 写下任务记录</td><td>任务编号、简报、预算</td></tr><tr><td>accepted</td><td>运行时受理，返回句柄</td><td>句柄；不代表做成了什么</td></tr><tr><td>running</td><td>子 Agent 在工作</td><td>最近一次心跳时间</td></tr><tr><td>completed / failed / cancelled / timed_out</td><td>子任务的终态</td><td>结构化结果或失败原因</td></tr><tr><td>delivered</td><td>结果送到父 Agent 的收件箱</td><td>通知 ID 与投递时间</td></tr><tr class="is-hit"><td>consumed</td><td>父 Agent 处理了结果</td><td>报告引用、驳回理由或缺项记录</td></tr></tbody></table></div>
         </div>
         <p class="formula" data-reveal>每到心跳时刻就检查一次，连续漏 k 次即告警。若失联前心跳正常，发现延迟约为 (k − 1)·T 到 k·T。<br>健康时，一个指定的 k 次窗口全部丢包的概率为 q<sup>k</sup>，其中 q 是单次丢包率，假定各次独立。</p>
         <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol>
@@ -314,6 +339,9 @@
             <div class="loop-logwrap stream-log elog" data-log aria-live="polite"></div>
           </div>
         </div>
+        <article class="prose" data-reveal>
+          <p>在上面这次成功回放里，第 4 步只有子任务交完了，第 5 步通知还在等人读，第 7 步收到重复通知也没有新发现。第 8 步主助手核实并采用 T-17，才能在第 9 步有根据地报告甲的报价。整份比价单仍得等其他项目有了着落。对照 <a href="/opencode#subagent">OpenCode 的父会话收件箱</a>，也可以沿着同一个问题找回报落在了哪里。</p>
+        </article>
         <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“子任务失败了，也要‘送达’吗？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">要。失败是父 Agent 做决策需要的信息：重试，换一个来源，缩小范围，或者如实告诉用户这部分没查到。失败被静默丢弃，父 Agent 会把“没有消息”当成“没有发现”，在报告里漏掉一整块。失败的返回同样要结构化：失败原因、已完成的部分、产生过的副作用。</div></details></div></div>
         <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>通知进了收件箱，下一轮压缩却把它挤掉了。怎样查出这次遗漏？</strong></p><p>投递记录只能证明 delivered。让汇总步骤按任务号和尝试号登记已采用、已驳回或仍待核对，并保留原文引用。报告声称采用 T-17 时，抽掉 T-17 的唯一证据再跑一次，看看相关结论是否会撤回。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/openclaw#soul">OpenClaw · accepted 不等于完成</a><a href="/opencode#subagent">OpenCode · 结果写入父 Inbox</a><a href="/grok#agents">Grok Build · 完成是带“已消费”的事件</a><a href="/hermes#cron">Hermes Agent · 父会话空闲时再投递</a><a href="/harness#state">Agent Harness · 状态与恢复</a></div>
@@ -321,21 +349,28 @@
     </section>
 
     <section class="chapter band-deep" id="concurrency" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 06 · CONCURRENCY</span><p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">独立读写可并行，共享写入须处理冲突</span></p><h2>两次写入都成功了，为什么只剩一个新依赖？</h2><p class="lede">甲乙同时读到同一版依赖清单，各自加了一行。乙保存得晚，整份文件盖住了甲的改动。先算两人碰到同一文件的机会，再看怎样让旧版本的写入明确失败。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 06 · CONCURRENCY</span><p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">独立读写可并行，共享写入须处理冲突</span></p><h2>两次保存都成功了，价目表里怎么少了一行？</h2><p class="lede">负责价格的助手填了 55 美元，负责配额的助手填了 2 张卡。两人明明改的是不同格子，重新打开表，却只剩配额。要找出谁抹掉了价格，得先看他们每次保存了多大的东西。</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
-            <h3>丢失更新</h3>
-            <p>读-改-写 (read-modify-write) 的竞争：A 读到 v1，B 也读到 v1；A 写回 v2a，B 写回 v2b，A 的改动被覆盖。工具层面每次写都“成功”了，所以谁也没有察觉。</p>
-            <h3>冲突为什么比直觉多</h3>
-            <p>这和生日问题一样：任意两个 Agent 撞上的概率不大，但两两配对的数量随 n² 增长。现实里还有热点文件，比如 package.json、锁文件、路由表、总的类型定义，几乎每个任务都要改。</p>
-            <h3>工作树隔离</h3>
-            <p>git worktree 让同一个仓库同时检出多个工作目录，每个目录有自己的分支，互不干扰。它解决的是“改的时候互相覆盖”，冲突被推迟到合并时才出现；不在同一行的语义冲突，git 根本发现不了。Codex 课程讲过怎样判断子任务能否避开写冲突、要不要给它独立的工作目录。</p>
-            <p><strong>用一个文件复现丢失更新</strong>　两人都从版本 7 开始。甲加依赖 A，乙加 B，两份 JSON 都合法。让写入携带期望版本 7，甲提交后变成 8，乙写入影响零行。乙要在 8 上重算补丁和锁文件，验证两个依赖都可用。只给最后一次保存加锁仍可能写回旧副本。</p>
+            <h3>把先后次序慢放一次</h3>
+            <p>两人先后打开第 7 版，此时价格、配额都空着。甲在自己的副本填入价格，上传整张表，服务器保存为第 8 版。乙的副本还停在第 7 版，填好配额后也上传整张表。服务器照单全收，于是第 9 版里配额是 2，价格又变空了。</p>
+            <p>两次操作都完成了“把这份内容存起来”，合起来却没完成“把两条发现都留下来”。这种现象叫<strong>丢失更新</strong>。即使让两份旧副本排队保存，乙仍会用空价格盖掉甲。要排的是“填这一个格子”的操作，由一个写入者在最新表上逐条执行。或者让每位助手只拥有自己那一格的写入权。</p>
+            <h3>如果确实只能整张覆盖呢？</h3>
+            <p>乙存表时附一句“只有当前仍是第 7 版才写”。服务器把核对版本和写入合成不可分割的一步。发现已经是第 8 版，就拒绝覆盖。乙重新打开第 8 版，保留 55 美元，补上配额 2，再按第 8 版提交。这叫<strong>乐观并发控制</strong>，先各自工作，撞上变化时才重算。HTTP 里的 <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.1">If-Match 条件请求</a>也能用资源的版本标记防止旧内容直接覆盖新内容。</p>
+            <p>如果两人改的是同一格，甲写“55 美元／台时”，乙写“55 美元／卡时”，重读还解决不了事实分歧。程序应该保留两份依据，交回去核查。下方代码里的 <code>change</code> 可能执行多次，只适合能在新内容上安全重算的修改，不能在里面顺带下单。</p>
+            <h3>项目里有两百个文件，还容易碰到一起吗？</h3>
+            <p>换成四位助手改代码。用 Git 的 <strong>worktree</strong> 给每位助手一份单独的工作目录，他们保存时互不覆盖，最后合并时仍可能要协调。下面把“碰到一起”定义为两人至少选中一个相同文件。它衡量需要检查的机会。两人改同一文件的不同段落，最后也可能顺利合并。</p>
+            <p>先看很小的例子。四个文件 A、B、C、D，每人随机挑两个。第一人若拿了 A、B，第二人有 AB、AC、AD、BC、BD、CD 六种选择，只有 CD 能避开。因此完全避开的概率是 1/6。写成组合数就是 C(2,2) ÷ C(4,2)，其中 C(m,k) 表示从 m 个里不计顺序选 k 个有多少种选法。</p>
           </article>
-          <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>m = 200 个文件，每个 Agent 随机改 k = 5 个。第 2 个 Agent 避开第 1 个的概率 = C(195,5)/C(200,5) ≈ 0.880。</li><li>第 3 个要避开前两个的 10 个文件：C(190,5)/C(200,5) ≈ 0.772；第 4 个避开 15 个：C(185,5)/C(200,5) ≈ 0.674。</li><li>4 个两两不冲突：0.880 × 0.772 × 0.674 ≈ 0.458，冲突概率约 54%。只有两个 Agent 时也有约 12%。</li><li>再加一个热点文件，每个任务有一半概率要改它（h = 0.5）：4 个 Agent 里至多一个改它的概率 = 0.5⁴ + 4 × 0.5 × 0.5³ = 0.3125。总冲突概率 ≈ 1 − 0.458 × 0.3125 ≈ 86%。</li><li>要让 4 个 Agent 的冲突概率低于 10%，项目得有约 1,450 个文件、而且改动均匀分散。真实项目的改动往往更集中。</li></ol></div>
+          <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol>
+            <li>每个人独立地从 200 个文件中等概率选 5 个。第 2 人避开第 1 人，只能从剩下的 195 个里选，概率为 C(195,5) ÷ C(200,5) ≈ 0.880。</li>
+            <li>假定前两人没有碰到一起，已经用了 10 个不同文件。第 3 人要从 190 个里选，成功避开的概率约 0.772。若前三人全都分开，第 4 人还剩 185 个可选，概率约 0.674。</li>
+            <li>三次都避开才算完全分开，所以把这些有前提的概率相乘，得到约 0.458。公式里的 Π 就是把各步连乘。用 1 减掉这个结果，至少有一对重合的概率约 54.2%。</li>
+            <li>再加一个大家常改的热点文件，各自独立地有一半机会要改它。四人有 16 种同样可能的改或不改组合，只有全不改的 1 种和仅一人改的 4 种不会撞上。两类文件都避开，概率约 0.458 × 5/16。总重合概率升到了约 85.7%。</li>
+          </ol></div>
         </div>
         <p class="formula" data-reveal>两个 Agent 不冲突 = C(m − k, k) / C(m, k)　·　n 个两两不冲突 = Π<sub>i=1..n−1</sub> C(m − i·k, k) / C(m, k)<br>热点文件不冲突 = (1 − h)<sup>n</sup> + n·h·(1 − h)<sup>n−1</sup>，h 为单个任务要改热点文件的概率</p>
-        <div class="table-wrap" data-reveal><table class="num-table"><caption>五种对策</caption><thead><tr><th>对策</th><th>做法</th><th>优点</th><th>代价</th></tr></thead><tbody><tr><td>读并行、写串行</td><td>读可以同时做，所有写进一个队列，由单一写者执行</td><td>简单可靠</td><td>写多时排队变慢</td></tr><tr><td>悲观锁</td><td>写之前拿锁（文件锁、带过期时间的租约）</td><td>不会丢更新</td><td>死锁；持锁的 Agent 崩溃后要等锁过期</td></tr><tr><td>工作树隔离 + 合并</td><td>每个 Agent 在自己的 worktree 里改，最后合并</td><td>改的时候互不干扰</td><td>冲突推迟到合并；语义冲突发现不了</td></tr><tr><td>乐观并发</td><td>写时带上读到的版本号，版本变了就拒绝、重来</td><td>无锁，冲突时才付代价</td><td>冲突多时反复重试</td></tr><tr class="is-hit"><td>所有权划分</td><td>事先把文件或模块分给不同 Agent，共享文件只归协调者</td><td>冲突根本不发生</td><td>需要事先知道谁改什么</td></tr></tbody></table></div>
+        <div class="table-wrap" data-reveal><table class="num-table"><caption>五种对策</caption><thead><tr><th>对策</th><th>做法</th><th>优点</th><th>代价</th></tr></thead><tbody><tr><td>读并行、写串行</td><td>读可以同时做，所有写进一个队列，由单一写者执行</td><td>简单可靠</td><td>写多时排队变慢</td></tr><tr><td>悲观锁</td><td>从读取到写回全程持锁，失去锁的旧持有者不得写回</td><td>不会丢更新</td><td>死锁；持锁的 Agent 崩溃后要等锁过期</td></tr><tr><td>工作树隔离 + 合并</td><td>每个 Agent 在自己的 worktree 里改，最后合并</td><td>改的时候互不干扰</td><td>冲突推迟到合并；语义冲突发现不了</td></tr><tr><td>乐观并发</td><td>写时带上读到的版本号，版本变了就拒绝、重来</td><td>平时独立计算，冲突时才重算</td><td>冲突多时反复重试</td></tr><tr class="is-hit"><td>所有权划分</td><td>事先把文件或模块分给不同 Agent，共享文件只归协调者</td><td>减少同一位置的写入冲突</td><td>需要事先知道谁改什么</td></tr></tbody></table></div>
         <figure class="sketch" data-reveal><figcaption><span class="label-mono">SKETCH</span>乐观并发：带版本写入，版本变了就在新内容上重算</figcaption><pre class="code-sketch"><code><span class="k">type</span> Versioned&lt;T&gt; = { value: T; version: string };     <span class="c">// version 可以是内容哈希或递增号</span>
 
 <span class="k">async function</span> updateWithRetry&lt;T&gt;(key: string, change: (current: T) =&gt; T, attempts = <span class="n">3</span>) {
@@ -354,7 +389,7 @@
   ...pkg,
   dependencies: { ...pkg.dependencies, zod: <span class="s">"^3.23.0"</span> },
 }));</code></pre></figure>
-        <p class="topic-note predict" data-reveal>每个 Agent 仍改 5 个文件，项目要有多少个文件，4 个 Agent 并行的冲突概率才能降到 10% 以下？再加上热点文件试试。</p>
+        <p class="topic-note predict" data-reveal>四人各改五个文件，若把普通文件池扩大十倍，能把重合概率压到 10% 以下吗？若每人仍有一半机会改同一个热点文件呢？</p>
         <div class="machine" id="ma-conflict" data-verdict="deny" data-reveal>
           <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>并发写冲突概率</strong></span><span class="label-mono" data-status>n = 4 · k = 5 · m = 200</span></div>
           <div class="machine-body calc-layout">
@@ -373,30 +408,38 @@
           </div>
         </div>
         <p class="topic-note" data-reveal>每个 Agent 从 m 个普通文件里均匀选 k 个，再独立地以概率 h 多改同一个热点文件。试试把 h 调到 100%。这时 4 个 Agent 的 6 对组合都会冲突，扩大普通文件池也无济于事。</p>
+        <article class="prose" data-reveal>
+          <p>只算普通文件时，按滑杆的十个一档去试，1,430 个仍略高于 10%，1,440 个就略低于 10%。若热点文件仍有一半机会被每人选中，光是它就有 11/16 的机会重合。继续扩充普通文件池也没用。天文社的总表正是这样的热点，给它安排一个写入者更直接。</p>
+        </article>
         <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>四份改动都合并干净了，测试怎么还会失败？</strong></p><p>甲把 parse 改名为 parseConfig，乙刚在另一个模块加了一处 parse 调用。改动没有重叠行，却违反同一接口约定。先合并接口变更，其他分支据此更新调用，再对合并后的整棵树做类型检查和集成测试。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/codex#environments">Codex · 避开文件写入冲突</a><a href="/hermes#tools">Hermes Agent · 按路径判断能否并行</a><a href="/grok#workspace">Grok Build · 文件到底改没改</a><a href="/tools#execution">工具管理 · 执行编排</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 并发与冲突</summary><ul><li><a href="https://git-scm.com/docs/git-worktree">Git documentation · git-worktree</a></li><li><a href="https://cognition.com/blog/dont-build-multi-agents">Cognition 2025 · Don't Build Multi-Agents（行动隐含决策，冲突的决策带来坏结果）</a></li><li><a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic 2025 · How we built our multi-agent research system（编程任务可并行的部分较少）</a></li></ul></details>
     </div></section>
 
     <section class="chapter shell" id="aggregation" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 07 · AGGREGATION</span><p class="chapter-maxim"><span class="maxim-no">心法 07</span><span class="maxim-text">投票的收益取决于准确率和错误相关性</span></p><h2>三个人都在查上市日期，为什么带回了三个答案？</h2><p class="lede">一份写 2023 年，一份写 2024 年，第三份说当地还未公布。先把发布、预订和交付分开，再对齐地区。若三份材料都转载同一份新闻稿，它们还能算三条独立证据吗？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 07 · AGGREGATION</span><p class="chapter-maxim"><span class="maxim-no">心法 07</span><span class="maxim-text">投票的收益取决于准确率和错误相关性</span></p><h2>三份报价都写 55 美元，三次核实就够了吗？</h2><p class="lede">甲公司的网页写“每台”，另两份转载都写“每张卡”。按出现次数表决，天文社会把 220 美元的费用算成 880 美元。两份转载如果抄的是同一个地方，它们能互相作证吗？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
-            <h3>先对齐，再合并</h3>
-            <p>矛盾常常不是真矛盾。“2023 年上市”可能指发布会，“2024 年”指正式发货，“未公开”可能说的是某个国家的情况。</p>
-            <p>合并的第一步，是把每条论断规范成同一形状：实体、属性、取值、时间与范围、证据。规范之后，很多“矛盾”就变成了范围不同的两个事实。</p>
-            <h3>投票什么时候有效</h3>
-            <p>先按证据来源归并，再比较能否得到同一个结论。五个 Agent 各有 70% 的正确率时，如果独立性成立，多数正确的概率约为 84%。如果五个都完全沿用同一个只有 70% 正确率的搜索结果，再加四票也仍是 70%。下方教学模型在这两个极端之间插值。真实错误还可能因任务难度或共同偏差而形成别的相关结构。</p>
-            <p>孔多塞陪审团定理 (Condorcet jury theorem)：n 个彼此独立、各自正确概率 p &gt; 0.5 的投票者，多数正确的概率随 n 增大趋向 1；p &lt; 0.5 时则趋向 0。</p>
-            <p>关键前提是独立。同一个模型、同一套提示、同一批搜索结果，错误往往一起出现：搜索结果里只有一篇错误的报道，五个子 Agent 都会引用它。</p>
-            <p>本页用一个简单的混合模型说明相关性的影响（教学模型）：以概率 ρ，所有投票者共享同一个结果，也就是同一个盲点；否则各自独立。每个投票者单独的准确率仍然是 p。</p>
-            <p><strong>三票时手算一遍</strong>　二选一、各自独立且正确率 0.7。三票全对概率 0.343，恰好两票对有三种排列，概率 3 × 0.49 × 0.3 = 0.441。多数正确合计 0.784。若有一半场合三人完全同源，另一半独立，本页模型给 0.5 × 0.7 + 0.5 × 0.784 = 0.742。</p>
+            <h3>先判断大家在回答哪一个问题</h3>
+            <p>给每个说法补齐对象、属性和适用范围。比如“甲公司东区，3 月 1 日生效，四卡机，按需税前美元价”。如果两份报价一个适用于包月，另一个适用于按需，它们可以都对。查上市日期也一样，发布会、开始预订、首次交货可能在三个不同的日子。</p>
+            <p>指向同一件事，再把引用一路追到最初出处。两篇转载都来自同一篇解说，只能说明这条说法被复制了两次。打开那篇解说引用的 A-03，核对表头和第 4 行，才能纠正单位。若两个同样有效的原始版本仍矛盾，就把分歧连同版本交给人核查。</p>
+            <h3>什么样的投票能让人更有把握？</h3>
+            <p>把下一步缩成一个二选一问题，“这行报价适用于东区吗？”先假设每位助手答对的概率都是 70%，且一个人答错不影响另一个人。三人表决，至少两人答对，多数才正确。恰好两人答对有三种排法，分别是甲错、乙错、丙错。每种概率都是 0.7 × 0.7 × 0.3。再加上三人全对的情况，就是 78.4%。</p>
+            <p>用五人表决，就把“恰好三人对、恰好四人对、五人全对”的概率相加。下式的 Σ 表示逐项相加，C(n,i) 数的是哪 i 个人答对。对于这种独立、同样可靠的二选一投票，若每人正确率高于一半，人数越多，多数判对的概率趋近 1。低于一半则趋近 0。这是这里用到的孔多塞陪审团定理。</p>
+            <h3>让一部分题目只能找到同一份材料</h3>
+            <p>给实验加一枚开关，每道题先决定用哪种情形。占比 ρ 的题目，全体照抄同一份答案，那份答案的正确率也是 70%。其余题目大家独立作答。这样单个人的正确率保持不变，变的只有他们是不是一起犯错。这个假设让我们能把两种情形按出现比例加权。</p>
           </article>
-          <ol class="kp-list" data-reveal><li data-no="01"><span><strong>去重</strong> (dedupe)：同一事实只留一条，保留全部证据来源。</span></li><li data-no="02"><span><strong>投票</strong> (voting)：多个独立结果取多数。自洽性 (self-consistency) 对同一问题采样多条推理、取多数答案；<em>More Agents Is All You Need</em> 报告，简单的采样加投票，效果随实例数增长，提升幅度与任务难度有关。</span></li><li data-no="03"><span><strong>验证者</strong> (verifier)：另起一个上下文干净的 Agent，逐条拿论断对照它引用的原始来源。Anthropic 的研究系统最后有一个 CitationAgent，负责为报告里的论断找到出处。</span></li><li data-no="04"><span><strong>证据加权</strong>：官方文件高于主流媒体，主流媒体高于论坛；新的高于旧的；数独立来源，而不是数引用同一篇通稿的次数。</span></li></ol>
+          <ol class="kp-list" data-reveal><li data-no="01"><span><strong>去重</strong> (dedupe)：同一事实只留一条，保留全部证据来源。</span></li><li data-no="02"><span><strong>投票</strong> (voting)：多个独立结果取多数。自洽性 (self-consistency) 对同一问题采样多条推理、取多数答案；<em>More Agents Is All You Need</em> 报告，简单的采样加投票，效果随实例数增长，提升幅度与任务难度有关。</span></li><li data-no="03"><span><strong>验证者</strong> (verifier)：另起一个上下文干净的 Agent，逐条拿论断对照它引用的原始来源。Anthropic 的研究系统最后有一个 CitationAgent，负责为报告里的论断找到出处。</span></li><li data-no="04"><span><strong>证据加权</strong>：先匹配日期和适用范围，再比较独立出处的可信程度。新公告未必适用于旧订单。</span></li></ol>
         </div>
         <p class="formula" data-reveal>独立多数正确 P<sub>ind</sub> = Σ<sub>i &gt; n/2</sub> C(n, i)·p<sup>i</sup>·(1 − p)<sup>n−i</sup>　·　教学相关模型 P = ρ·p + (1 − ρ)·P<sub>ind</sub></p>
-        <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>p = 0.7、n = 3：P = 0.7³ + 3 × 0.7² × 0.3 = 0.343 + 0.441 = 0.784。</li><li>n = 5：P = C(5,3)·0.7³·0.3² + C(5,4)·0.7⁴·0.3 + 0.7⁵ ≈ 0.309 + 0.360 + 0.168 ≈ 0.837，比单个 Agent 高 13.7 个点。</li><li>ρ = 0.5：P = 0.5 × 0.7 + 0.5 × 0.837 ≈ 0.768，增益只剩 6.8 个点，大约相当于 3 个独立投票者。</li><li>ρ = 1：P = 0.7。五个 Agent 和一个没有区别，却花了五倍的钱。</li><li>p = 0.4，子 Agent 比瞎猜还差：n = 5 时 P ≈ 0.317，投票让结果更差。</li></ol></div>
-        <figure class="sketch" data-reveal><figcaption><span class="label-mono">SKETCH</span>合并论断：先按实体、属性、范围对齐，再按独立出处加权；有争议的交给验证者</figcaption><pre class="code-sketch"><code><span class="k">type</span> Source = { url: string; kind: <span class="s">"official"</span> | <span class="s">"press"</span> | <span class="s">"forum"</span>; origin: string };  <span class="c">// origin：最初出处</span>
+        <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol>
+            <li>三票时，多数判对的概率为 3 × 0.7² × 0.3 + 0.7³ = 0.441 + 0.343 = 0.784。</li>
+            <li>五票时，恰好三人对有 10 种排法，恰好四人对有 5 种。三项相加得到 10 × 0.7³ × 0.3² + 5 × 0.7⁴ × 0.3 + 0.7⁵ = 0.83692。</li>
+            <li>若一半题目同源，五人表决的正确率只有 0.5 × 0.7 + 0.5 × 0.83692 = 0.76846。读数接近三个独立判断的 78.4%。这就是“等效独立票数”想比较的量。</li>
+            <li>若全部题目同源，多数正确率回到 70%。反过来，单票只有 40% 且独立时，五票的多数正确率约 31.7%。此时优先修正每个人读错表头的问题。</li>
+          </ol></div>
+        <article class="prose" data-reveal><p>实际的多份报告里，我们通常不知道每个来源的正确率。下面的代码给官方、媒体、论坛各设一个教学权重，先按最初出处去重。第二种说法的权重达到第一种的一半时，标记争议。这个门槛只用来安排复核次序。遇到价格单位这种会让金额翻四倍的字段，即使少数意见权重很低，也值得打开原表。</p></article>
+        <figure class="sketch" data-reveal><figcaption><span class="label-mono">SKETCH</span>把同一范围的报价放在一起，找出需要复核的分歧。</figcaption><pre class="code-sketch"><code><span class="k">type</span> Source = { url: string; kind: <span class="s">"official"</span> | <span class="s">"press"</span> | <span class="s">"forum"</span>; origin: string };  <span class="c">// origin：最初出处</span>
 <span class="k">type</span> Claim = { entity: string; attribute: string; scope: string; value: string; sources: Source[] };
 <span class="k">const</span> weight = { official: <span class="n">3</span>, press: <span class="n">2</span>, forum: <span class="n">1</span> } <span class="k">as const</span>;
 
@@ -417,7 +460,7 @@
       .map(([value, o]) =&gt; [value, [...o.values()].reduce((a, b) =&gt; a + b, <span class="n">0</span>)] <span class="k">as const</span>)
       .sort((a, b) =&gt; b[<span class="n">1</span>] - a[<span class="n">1</span>]);
     <span class="k">const</span> contested = ranked.length &gt; <span class="n">1</span> &amp;&amp; ranked[<span class="n">1</span>][<span class="n">1</span>] &gt;= ranked[<span class="n">0</span>][<span class="n">1</span>] * <span class="n">0.5</span>;
-    <span class="k">return</span> { key, value: ranked[<span class="n">0</span>][<span class="n">0</span>], contested, alternatives: ranked.slice(<span class="n">1</span>) };
+    <span class="k">return</span> { key, draftValue: ranked[<span class="n">0</span>][<span class="n">0</span>], contested, alternatives: ranked.slice(<span class="n">1</span>) };
   });
 }</code></pre></figure>
         <p class="topic-note predict" data-reveal>5 个准确率 70% 的子 Agent，完全独立时多数正确率是多少？相关度调到 0.5，又剩多少？</p>
@@ -438,32 +481,39 @@
           </div>
         </div>
         <p class="topic-note" data-reveal>本例中，共同照抄的份额越高，结果越接近单票。若单票正确率低于一半，独立多数投票反而比单票更差。真实系统还可能只有两三位助手共享来源。</p>
+        <article class="prose" data-reveal>
+          <p>把甲和乙放回同一张表。甲每台四卡机每小时 55 美元，租四小时是 220 美元。乙每卡每小时 16 美元，四卡四小时是 16 × 4 × 4 = 256 美元。比较到这里，能说甲的挂牌总价低 36 美元。还不能说该选甲，负责查配额的人正好带回一条限制。</p>
+        </article>
         <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>五人投票只提高了 1 个百分点，能断定他们都在抄同一份答案吗？</strong></p><p>先查每人的准确率和逐题错在哪里。单票本来就接近满分，提升空间也会很小。把引用按原始出处去重，再看错误是否集中在同一批题上。仅凭这 1 个百分点，推不出换成 15 票会怎样。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/eval#judge">Agent 评测 · 验证者也要校准</a><a href="/eval#stats">Agent 评测 · 统计与方差</a><a href="/rag#assembly">RAG · 引用校验</a><a href="https://misaya-academy.netlify.app/lessons/9-3.html">算法站 9-3 · 幻觉与校准</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 聚合与验证</summary><ul><li><a href="https://arxiv.org/abs/2203.11171">Wang et al. 2022 · Self-Consistency Improves Chain of Thought Reasoning in Language Models</a></li><li><a href="https://arxiv.org/abs/2402.05120">Li et al. 2024 · More Agents Is All You Need</a></li><li><a href="https://arxiv.org/abs/2305.14325">Du et al. 2023 · Multiagent Debate</a></li><li><a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic 2025 · How we built our multi-agent research system（CitationAgent）</a></li></ul></details>
     </section>
 
     <section class="chapter band-edge" id="failure" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 08 · FAILURE &amp; COST</span><p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">预算从根往下切</span></p><h2>每个子任务都没超支，为什么总账翻了六倍？</h2><p class="lede">主任务派出三位助手，每位又各派三位。若每个人都能花完整的一份预算，局部记账看不出钱已经分了好几遍。试着在派单前就从同一份余额里预留额度。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 08 · FAILURE &amp; COST</span><p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">预算从根往下切</span></p><h2>想补一条配额证据，为什么总账翻了六倍？</h2><p class="lede">甲的说明页写“新账号默认两张卡”。天文社需要四张，于是助手去查能否临时提额。三位助手都查不到答案，又各派三位继续查。每个人只用了规定的额度，整批任务却远远超支。</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
-            <h3>先给失败分类：MAST</h3>
-            <p>“多 Agent 不好用”是一句没法改进的话。Cemri 等人做的 MAST（多 Agent 系统失败分类，Multi-Agent System Failure Taxonomy）把它拆开：先由 6 位专家细读 5 个框架的 150 条执行轨迹，标注一致性 κ = 0.88；归纳出 14 种失败模式，分成 3 大类；再用 LLM 评审把标注扩展到 7 个框架、1,642 条轨迹。</p>
-            <p>三大类按出错的环节划分：系统设计 (system design issues)，比如角色和终止条件没写清；Agent 之间失配 (inter-agent misalignment)，比如该传的信息没传、偏离了任务；任务验证 (task verification)，比如过早结束、验证只做了表面。</p>
-            <p>论文的结论值得记住：很多失败来自组织方式，而不是单个 Agent 不够聪明。同一个底层模型，只改工作流和提示，最大提升 15.6%：做法是给 ChatDev 加一个检查高层任务目标的验证步骤。</p>
-            <h3>错误怎样放大</h3>
-            <p>纵向看，一条子结论要经过 d 次交接才能进入最终报告。每次交接独立出错的概率是 e 时，它完好到达的概率是 (1 − e)<sup>d</sup>。这就是第 4 章转述损耗的另一面。</p>
-            <p>横向看，若 N 个叶子独立出错，每个出错概率均为 q，全部正确的概率是 (1 − q)<sup>N</sup>。N 一大，“至少错一处”几乎是必然的。所以验证不能只放在最后一步：每一层合并时都要查。</p>
-            <h3>预算要写进派生规则</h3>
-            <p>Anthropic 讲过他们研究系统早期的问题：为一个简单查询派出 50 个子 Agent，为不存在的来源没完没了地搜索。他们的对策是把投入规模写进提示词：简单的事实查询 1 个 Agent、3–10 次工具调用；直接比较 2–4 个子 Agent、各 10–15 次；复杂研究才用 10 个以上，而且分工要清楚。</p>
-            <p>提示词管的是“倾向”，代码要管“上限”。只给每个 Agent 设 token 上限挡不住失控：单个 Agent 再省，总数也由树的形状决定。可靠的做法是让子 Agent 的预算从父 Agent 剩余的预算里切出来。这样无论树长成什么样，总花费都不会超过根预算。</p>
-            <p><strong>一笔预留怎样结算</strong>　父任务总额 100k，自己已用 20k，给两个子任务各预留 30k，只剩 20k 可花。甲用 18k 后结束，把它的 30k 预留转为 18k 已用，余量回到 32k。乙只收到取消信号还没结算，其 30k 不能提前退。下方草图省略分布式锁和按调用 ID 去重。</p>
+            <h3>先找出为什么停不下来</h3>
+            <p>让助手交回查到的规则和未确认事项，就可以写“默认配额不足，能否临时增加尚未证实”。如果简报只写了“务必找到能用的四卡方案”，这条诚实的回答可能永远达不到完成条件。程序会把“证据暂缺”一次次解释为“再多派几位”。</p>
+            <p>同样一份缺配额的报告，可能有三条不同的来路。派单时根本没要求查，属于<strong>系统设计</strong>问题。调查者查到了两张的限制，却没写进交接，属于<strong>协作</strong>问题。报告收到这条限制还推荐甲，属于<strong>验证</strong>问题。要修哪一步，得回看简报、工具结果、交接记录和最后一版报告。</p>
+            <p>这三个方向来自 <a href="https://arxiv.org/html/2503.13657v3">MAST 论文</a>。研究者通过五个框架的 150 多条运行记录归纳失败类型。三位标注者反复校对 15 条记录，衡量扣除偶然一致之后相符程度的 κ 达到 0.88。随后借助模型标注，把分析扩展到七个框架的 1,642 条记录。论文也在 ChatDev 的 ProgramDev 实验中报告，增加核对整体任务目标的步骤带来了 15.6% 的提升。这给天文社的启发是，交稿前再问一遍“新账号的配额够同时使用四张卡吗？”</p>
+            <h3>自己只请三个人，不代表总共只有三个人</h3>
+            <p>把主助手放在第 0 层。每人最多派几位叫<strong>扇出</strong> f，从主助手到最下面走了几条委派关系叫<strong>深度</strong> d。最底层不再派人，叫叶子。若每人都派满三位，四层的人数依次是 1、3、9、27，已经一共 40 位。若只是限制“同时跑三位”，让新任务不断补位，总共仍然可以派出很多人。</p>
+            <p>下面把每层人数加起来得到 A。把整个和乘 f，就变成 f + f² + … + f<sup>d+1</sup>。从中减去原来的和，中间项一一抵消，只剩 f<sup>d+1</sup> − 1。左边等于 (f − 1) × A，因此能算出总人数。若每人只往下派一位，直接数出 d + 1 位，不用做除法。</p>
+            <h3>一份额度什么时候还能再花？</h3>
+            <p>总额度 100k，主助手已用 20k，给两个子任务各预留 30k，可用余额就剩 20k。第一个实际用 18k 后结算，退回差额 12k，可用余额升到 32k。第二个只收到了取消信号，仍可能有调用正在运行。若现在就退回它的 30k，又派给第三人，这 30k 就可能花两遍。</p>
+            <p>因此，<strong>可用余额 = 总额度 − 已结算用量 − 仍在途的预留</strong>。核对余额和占用额度要在同一笔操作里完成。每次调用开始前按可能的最大用量预留，结束时按唯一编号结算一次。代码里的剩余深度每往下一层就减一，到零就不能再派。</p>
           </article>
           <ol class="kp-list" data-reveal><li data-no="01"><span><strong>深度上限</strong> (max depth)：叶子 Agent 的工具集里没有“派生”。不许再派要靠权限做到，不能只写在提示词里。</span></li><li data-no="02"><span><strong>扇出上限</strong> (max fan-out)：单个父 Agent 同时派出的子 Agent 数有上限，提示词里同时写明投入规模的规则。</span></li><li data-no="03"><span><strong>总预算</strong>：token、工具调用次数、金额。子预算从父剩余预算里切，结束时把没用完的退回。</span></li><li data-no="04"><span><strong>墙钟时间</strong> (wall clock)：子任务的截止时间不晚于父任务的截止时间，超时按第 5 章的规则回收。</span></li><li data-no="05"><span><strong>成本归因</strong>：每次模型调用都记下 Agent id、父 id、深度、角色和 token 数，沿父链汇总到根，才能回答“钱花在哪一层、哪类任务上”。</span></li></ol>
         </div>
-        <p class="formula" data-reveal>Agent 总数 A(f, d) = 1 + f + f² + … + f<sup>d</sup> = (f<sup>d+1</sup> − 1) / (f − 1)　·　叶子 f<sup>d</sup>，占比约 (f − 1) / f<br>总 token ≈ A × t（t 为每个 Agent 的平均用量）　·　叶子全部正确 = (1 − q)<sup>f<sup>d</sup></sup></p>
-        <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>扇出 f = 3、深度 d = 6：A = (3⁷ − 1) / 2 = (2,187 − 1) / 2 = 1,093 个 Agent。叶子 3⁶ = 729 个，占 67%。</li><li>每个 Agent 平均 30k token：1,093 × 30k ≈ 32.8M token，按教学价格每百万 $3 约 $98，是 5M 预算的 6.6 倍。</li><li>5M 预算能撑几层：深度 4 是 121 个 Agent、3.63M token；深度 5 是 364 个、10.92M，超了。因此根节点深度为 0 时，最多再派 4 层。</li><li>每加一层，总数约乘以 f。所以“每个 Agent 最多 50k”这种单体上限无效：1,093 × 50k 照样是 54.65M。</li><li>正确率：f = 3、d = 3 时有 27 个叶子，各自出错概率 2%，全部正确的概率 0.98²⁷ ≈ 58%。没有中间层的验证，最终报告里大概率至少有一处错。</li></ol></div>
-        <figure class="sketch" data-reveal><figcaption><span class="label-mono">SKETCH</span>按剩余预算派生：子预算从父预算里切，叶子没有派生权限</figcaption><pre class="code-sketch"><code><span class="k">type</span> Budget = { tokens: number; depth: number; fanout: number; deadline: number };
+        <p class="formula" data-reveal>每层派满时，A = 1 + f + f² + … + f<sup>d</sup>。当 f &gt; 1 时，A = (f<sup>d+1</sup> − 1) / (f − 1)。<br>总用量 = A × 每位平均用量。叶子有 f<sup>d</sup> 个，占比为 f<sup>d</sup> / A。</p>
+        <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol>
+            <li>每位派 3 人，共派到深度 6。总人数 = (3⁷ − 1) ÷ 2 = 1,093 位，最底层有 729 位，占约 67%。</li>
+            <li>每位平均 30k token，也就是 3 万个。共 32.79M，约 3,279 万个，是 5M 预算的 6.56 倍。按每百万 3 美元试算，总计 98.37 美元。</li>
+            <li>把深度限到 4，人数为 121 位，用量 3.63M。再下一层多 243 位，用量升到 10.92M。若扇出改成 2，同样 5M 能到深度 6，共 127 位。再下一层要 255 位，预算又不够。</li>
+            <li>分工也增加了核对量。若 27 份独立调查每份都只有 2% 的出错机会，全部正确的概率是 0.98²⁷ ≈ 58%。也就是说，约 42% 的情况下会有至少一份出错。只有当每一份都必需而且没有后续纠错时，这个数才直接对应整份报告的失败概率。</li>
+          </ol></div>
+        <figure class="sketch" data-reveal><figcaption><span class="label-mono">SKETCH</span>分配、预留、结算。这里假定同一账本的修改依次执行，且每笔只结算一次。</figcaption><pre class="code-sketch"><code><span class="k">type</span> Budget = { tokens: number; depth: number; fanout: number; deadline: number };
 
 <span class="k">class</span> AgentNode {
   spent = <span class="n">0</span>;       <span class="c">// 自己已经花掉的</span>
@@ -520,7 +570,7 @@
             </div>
           </div>
         </div>
-        <p class="topic-note" data-reveal>模型假设每个 Agent 都派满 f 个下级、用量相同，是最坏情况的上界。真实的树参差不齐，但“每多一层，总数约乘以 f”的结论不变。红色的层是超出预算的部分。</p>
+        <p class="topic-note" data-reveal>图按每人派满 f 位、每人用量固定来算。红色表示加上这一整层后会超预算。若某些分支提前停下，实际人数会更少。</p>
         <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“上线一周后，多 Agent 功能的账单突然翻了 5 倍。怎样在一小时内找到原因？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">靠成本归因记录，而不是猜。第一步按任务看 Agent 数和 token 的分布：是所有任务都变贵了，还是少数任务出现了长尾（某些任务派出几十个子 Agent）。第二步按深度和角色汇总：钱集中在哪一层，是不是出现了以前没有的深度。第三步看重复：同一个工具、同样参数的调用是否大量重复，对应 MAST 的步骤重复。最后对照变更记录：提示词、模型、工具描述哪一项在账单变化前后改过。没有每次调用的 Agent id、父 id 和深度，这些问题一个也答不了。</div></details></div></div>
         <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>总计 2M token，每层留两成给汇总。分两层，每次都分给 5 位助手，够吗？</strong></p><p>第一层每人分到 2M × 0.8 ÷ 5 = 320k，下一层每人只剩 51.2k。若一份核查至少要 100k，就把第二层改为两人，各有 128k。若取消其中一份，等它的实际用量结算后再重新分配。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/harness#stop">Agent Harness · 停止条件</a><a href="/harness#observability">Agent Harness · 可观测性</a><a href="/eval#trajectory">Agent 评测 · 轨迹分析</a><a href="/openclaw#budget">OpenClaw 课程 · 预算</a></div>
@@ -528,18 +578,55 @@
     </div></section>
 
     <section class="chapter shell" id="practice" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 09 · ARCHITECTURE REVIEW</span><p class="chapter-maxim"><span class="maxim-no">心法 09</span><span class="maxim-text">用同一批问题核对分工带来的得失</span></p><h2>九位助手交一份研究报告，值得替换原来的单人方案吗？</h2><p class="lede">主助手把搜索分成六份，另请两位写作和核对引用。对同一批问题，先按实际开销比较，再给单助手相近的查询预算。逐题看哪份报告多了独立证据，哪份反而漏掉了限制。</p></header>
-        <div class="environment-matrix" data-reveal><div class="matrix-head"><strong>组件</strong><span>职责与评审要问的问题</span><code>要看的证据</code></div><div><strong>主 Agent</strong><span>规划、派生、综合。计划是否写进持久存储？投入规模的规则写了吗？</span><code>计划记录；派生次数分布</code></div><div><strong>搜索子 Agent × 6</strong><span>各查一个子问题，只读。简报六项齐不齐？返回是不是结构化的？</span><code>深度 0；只读工具；返回模式</code></div><div><strong>写作 Agent</strong><span>根据发现写报告。读的是工件还是转述？会不会在结果没到齐时就开写？</span><code>工件句柄；送达屏障</code></div><div><strong>引用 Agent</strong><span>为每条论断找出处，上下文干净。在人工标注上校准过吗？</span><code>κ / TPR / TNR</code></div><div><strong>编排层</strong><span>心跳、超时、预算账本、成本归因。子 Agent 失败了，父 Agent 能看到什么？</span><code>账本；失败也送达</code></div></div>
-        <div class="spread">
-          <article class="lesson-brief" data-reveal><span class="label-mono">FULL SCENARIO · 教学示例</span><h3>任务、拆分与交接</h3><p><strong>任务形状</strong>：用户的典型问题是“比较三家云厂商的 GPU 实例价格和配额政策”。这是宽度优先、以读为主的工作，子任务之间不写同一份状态，符合第 1 章的适用条件。</p><p><strong>拆分</strong>：3 家厂商 × {价格, 配额}，共 6 个子问题，事先可知，用并行分段即可；主 Agent 只在结果不够时追加一轮。每份简报写明目标、输出格式、可用工具、边界（只查官方页面和公告，不查论坛）、预算（150k token、20 次工具调用、12 分钟）和约束（标注地区和日期）。</p><p><strong>返回</strong>：每个子 Agent 把原始页面存成工件，交回句柄和带证据的发现，若共交回 40 条记录，每条约 300 token，主窗口就会增加约 12k token。约 900k 的原始材料留在外部，按需取回。</p><p><strong>写作与引用</strong>：写作 Agent 等 6 个结果全部“送达”（成功或失败）后才开始，直接读工件；引用 Agent 逐条对照原文，把对不上的论断退回。</p></article>
-          <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>多 Agent 版本的用量（教学假设）：主 Agent 120k + 6 × 150k + 写作 80k + 引用 60k = 1.16M token，按教学价格每百万 $3 约 $3.48。</li><li>单 Agent 版本约 300k token，$0.90。多 Agent 是它的 3.9 倍，和第 1 章用 Anthropic 两个倍数算出的 3.75 倍接近。</li><li>时间：单 Agent 顺序阅读约 58 分钟。多 Agent 是规划 4 分钟 + 最慢的子 Agent 12 分钟 + 写作 4 分钟 + 引用 2 分钟，约 22 分钟。</li><li>值不值：在评测集上，合格报告的比例从 55% 升到 70%（假设）。按第 1 章的盈亏平衡公式，V* = (3.48 − 0.90) / (0.70 − 0.55) = $17.2。一份合格报告对用户的价值高于约 $17，或者省下的 36 分钟本身值钱，才划算。</li><li>上限：根预算设 1.5M token，深度上限 1（子 Agent 不能再派），扇出上限 8。即使主 Agent 判断失误，按同一教学单价，单个任务的 token 费用最多 $4.50。</li></ol></div>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 09 · ARCHITECTURE REVIEW</span><p class="chapter-maxim"><span class="maxim-no">心法 09</span><span class="maxim-text">用同一批问题核对分工带来的得失</span></p><h2>九位助手交一份报告，天文社最后选哪一家？</h2><p class="lede">六份调查已经交回。社团今晚就要处理照片，只有一个东区新账号，来不及等配额审批。先用已经核实的条件做决定，再比较这套分工值不值得保留。</p></header>
+        <article class="prose" data-reveal>
+          <h3>把三行报价换成同一个问题</h3>
+          <p>这次三条记录都只看东区、按需、税前美元价，机型按相同的计算能力处理。假设只租用四小时，忽略存储等其他费用。每行都要回答“四张卡能不能一起开，四小时一共多少钱”。下面是这次调查的模拟结果。</p>
+        </article>
+        <div class="table-wrap" data-reveal>
+          <table class="num-table">
+            <caption>同一晚，同一个新账号的使用条件</caption>
+            <thead><tr><th>厂商</th><th>原始计价单位</th><th>四小时费用</th><th>新账号配额</th></tr></thead>
+            <tbody>
+              <tr><td>甲</td><td>每台四卡机每小时 55 美元</td><td>55 × 4 = 220 美元</td><td>2 张，开不了这台机器</td></tr>
+              <tr class="is-hit"><td>乙</td><td>每卡每小时 16 美元</td><td>16 × 4 × 4 = 256 美元</td><td>4 张，刚好够</td></tr>
+              <tr><td>丙</td><td>每台四卡机每小时 68 美元</td><td>68 × 4 = 272 美元</td><td>8 张，够用</td></tr>
+            </tbody>
+          </table>
         </div>
-        <div class="table-wrap" data-reveal><table class="num-table"><caption>故障演练：三个事件</caption><thead><tr><th>事件</th><th>第一个信号</th><th>处置</th><th>对应章节</th></tr></thead><tbody><tr><td>子 Agent 4 卡在一个很慢的官网上：心跳正常，但 15 分钟没有新发现</td><td>超过 12 分钟的绝对超时；发现数不再增长</td><td>终止并回收；返回 status: timeout 和已完成的部分；主 Agent 决定缩小范围重派一次，或者在报告里写明这部分缺失</td><td>第 5 章 生命周期</td></tr><tr><td>子 Agent 2 和 5 给出的配额数字互相矛盾</td><td>合并时同一实体、同一属性出现两个取值</td><td>先对齐范围（地区、日期、实例类型）；对齐后仍矛盾，交给引用 Agent 核对原始页面；报告里标注争议，不取多数</td><td>第 7 章 聚合</td></tr><tr><td>写作 Agent 在 5 个结果到达时就开始写，第 6 个结果后来被丢掉了</td><td>报告里的厂商少一个；账本显示第 6 个结果送达在写作开始之后</td><td>加送达屏障：6 个全部送达（含失败）才开始写；缺失的部分用显式占位，由主 Agent 决定是否等待</td><td>第 4、5 章 通信与送达</td></tr></tbody></table></div>
-        <ol class="kp-list" data-reveal><li data-no="01"><span><strong>拆分依据</strong>：任务以读为主，子任务不写同一份状态；有单 Agent 基线和盈亏平衡计算。</span></li><li data-no="02"><span><strong>模式</strong>：子任务事先可知就用并行分段；只有事先不可知时才用编排者-工作者。</span></li><li data-no="03"><span><strong>简报</strong>：六项齐全；权限只收窄；预算从父预算里切。</span></li><li data-no="04"><span><strong>通信</strong>：原始材料存成工件，返回句柄和带证据的发现；写作 Agent 读工件，不读转述。</span></li><li data-no="05"><span><strong>生命周期</strong>：心跳加绝对超时；失败也送达；出错后能从检查点恢复。</span></li><li data-no="06"><span><strong>并发</strong>：写操作有所有权划分或版本检查。本例全部只读，所以可以放心并行。</span></li><li data-no="07"><span><strong>聚合</strong>：论断先对齐再合并，按独立出处加权；引用 Agent 在人工标注上校准过。</span></li><li data-no="08"><span><strong>失败与成本</strong>：深度、扇出、总预算都有硬上限；每次调用可归因；失败按 MAST 归类后再修。</span></li></ol>
+        <article class="prose" data-reveal>
+          <p>甲的报价最低，默认配额却只够两张。把两张卡连用八小时，累计用量相同，但天文社只有四小时，照片赶不上展映。乙和丙都符合已知条件，乙便宜 16 美元。因此<strong>先向乙核实今晚的实际库存</strong>。配额说明账号获准使用的上限，不能证明机房此刻就有机器。用户只让查价，报告到此为止。</p>
+          <p>改动一个事实就能验收这套推理。若甲已批准四张配额，其他条件不变，推荐应改为先核实甲。若把乙的计价单位擦掉，报告应该暂停总价排名。若重复送达一次甲的价格记录，费用不应翻倍。这三次重跑分别检查筛选、证据和重复处理。</p>
+          <h3>这份结论是怎样交到社团手里的？</h3>
+        </article>
+        <div class="environment-matrix" data-reveal><div class="matrix-head"><strong>组件</strong><span>职责与评审要问的问题</span><code>要看的证据</code></div><div><strong>主 Agent</strong><span>规划、派生、综合。计划是否写进持久存储？投入规模的规则写了吗？</span><code>计划记录；派生次数分布</code></div><div><strong>搜索子 Agent × 6</strong><span>各查一个子问题，只读。简报六项齐不齐？返回是不是结构化的？</span><code>深度 0；只读工具；返回模式</code></div><div><strong>写作 Agent</strong><span>根据发现写报告。读的是工件还是转述？会不会在结果没到齐时就开写？</span><code>原件编号和六项接收记录</code></div><div><strong>引用 Agent</strong><span>为每条论断找出处，上下文干净。在人工标注上校准过吗？</span><code>能找出多少错引，会误拦多少正确引用</code></div><div><strong>编排层</strong><span>心跳、超时、预算账本、成本归因。子 Agent 失败了，父 Agent 能看到什么？</span><code>账本；失败也送达</code></div></div>
+        <div class="spread">
+          <article class="lesson-brief" data-reveal>
+            <h3>让六个调查者同时动笔，保留一个交稿人</h3>
+            <p>父助手把三个厂商各拆成价格、配额两项。每项只读官方资料，写入自己的证据记录，限定 150k token、20 次调用、12 分钟。收齐六项的成功或失败通知后，写作者按原件编号复算，引用助手逐条检查地区、时间、单位和原文，最后由主助手交稿。</p>
+            <p>若每位调查者读 150k token，六位一共读 900k。假设交回 40 条发现，每条带引用约 300 个 token，主助手大约只需读 12k。子助手已经花掉的 900k 仍要付费。若每人都交回全文，主助手还得重新读一遍。</p>
+            <p>把这套九人方案同一位能并发查资料、保存原文的助手比较，才知道独立阅读值多少钱。下面用一批模拟报告算费用，所有角色的单价统一按每百万 token 3 美元计算。</p>
+          </article>
+          <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol>
+            <li>主助手 120k，六位调查者共 900k，写作 80k，核对引用 60k。合计 1.16M token，花 3.48 美元。单助手假设用 300k，花 0.90 美元。每份多花 2.58 美元。</li>
+            <li>如果规划用 4 分钟，六位调查者一起开工，最慢的用 12 分钟，写作 4 分钟，核对 2 分钟，那么 4 + 12 + 4 + 2 = 22 分钟。比原来顺序阅读的 58 分钟少 36 分钟。这项比较还没扣除单助手也能并发查询的收益。</li>
+            <li>20 个问题中，原来 11 份合格，现在 14 份合格。多花 20 × 2.58 = 51.60 美元，净增 3 份，折合每份 17.20 美元。这与第一章用合格率差算出的 2.58 ÷ (0.70 − 0.55) 一致。</li>
+            <li>给主任务 1.5M token，最多直接派 8 位，不许再派。所有模型调用都计入同一预算且调用前做预留，按这个单价，最多花 4.50 美元的模型费用。如果工具还按次收费，就得另外计入。</li>
+          </ol></div>
+        </div>
+        <article class="prose" data-reveal>
+          <h3>再验一遍负责核验的人</h3>
+          <p>给引用助手准备 20 条人工核实过的说法。一半正确，另一半有意换错计价单位或生效日。若它拦下 8 条错引，也拦下 2 条正确引用，找错率是 8 ÷ 10 = 80%，误报率是 2 ÷ 10 = 20%。只公布“拦下十条”看不出它还放过了两条错误。拿这两条漏网的单位错误去改报告，才知道复核是否真能保护最终决定。</p>
+        </article>
+        <div class="table-wrap" data-reveal><table class="num-table"><caption>如果工作没有按计划完成</caption><thead><tr><th>事件</th><th>第一个信号</th><th>处置</th><th>对应章节</th></tr></thead><tbody><tr><td>子 Agent 4 卡在一个很慢的官网上：心跳正常，但 15 分钟没有新发现</td><td>超过 12 分钟的绝对超时；发现数不再增长</td><td>终止并回收；返回 status: timeout 和已完成的部分；主 Agent 决定缩小范围重派一次，或者在报告里写明这部分缺失</td><td>第 5 章 生命周期</td></tr><tr><td>子 Agent 2 和 5 给出的配额数字互相矛盾</td><td>合并时同一实体、同一属性出现两个取值</td><td>先对齐范围（地区、日期、实例类型）；对齐后仍矛盾，交给引用 Agent 核对原始页面；报告里标注争议，不取多数</td><td>第 7 章 聚合</td></tr><tr><td>写作 Agent 在 5 个结果到达时就开始写，第 6 个结果后来被丢掉了</td><td>报告里的厂商少一个；账本显示第 6 个结果送达在写作开始之后</td><td>加送达屏障：6 个全部送达（含失败）才开始写；缺失的部分用显式占位，由主 Agent 决定是否等待</td><td>第 4、5 章 通信与送达</td></tr></tbody></table></div>
+        <ol class="kp-list" data-reveal><li data-no="01"><span><strong>拆分依据</strong>：任务以读为主，子任务不写同一份状态；有单 Agent 基线和盈亏平衡计算。</span></li><li data-no="02"><span><strong>模式</strong>：子任务事先可知就用并行分段；只有事先不可知时才用编排者-工作者。</span></li><li data-no="03"><span><strong>简报</strong>：六项齐全；权限只收窄；预算从父预算里切。</span></li><li data-no="04"><span><strong>通信</strong>：原始材料存成工件，返回句柄和带证据的发现；写作 Agent 读工件，不读转述。</span></li><li data-no="05"><span><strong>生命周期</strong>：心跳加绝对超时；失败也送达；出错后能从检查点恢复。</span></li><li data-no="06"><span><strong>并发</strong>：写操作有所有权划分或版本检查。调查者只读外部资料，各写自己的证据记录，总表由写作者统一更新。</span></li><li data-no="07"><span><strong>聚合</strong>：论断先对齐再合并，按独立出处加权；引用 Agent 在人工标注上校准过。</span></li><li data-no="08"><span><strong>失败与成本</strong>：深度、扇出、总预算都有硬上限；每次调用可归因；失败按 MAST 归类后再修。</span></li></ol>
         <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“为什么不让搜索子 Agent 直接回复用户，省掉写作这一步？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">每个子 Agent 只看到局部。六段各自正确的回答拼在一起，范围可能不一致（一个按美国区，一个按欧洲区），结论可能互相矛盾，也没人做取舍。对齐、合并、标注争议，需要一个看得到全部结果的 Agent 来做。还有权限问题：回复用户是对外的动作，应该只交给一个上下文完整的 Agent。这和 Cognition 的原则一致：动作里藏着决策，做决策的 Agent 应该看到全部相关上下文。</div></details></div></div>
         <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“现在上下文窗口那么长，把所有搜索结果都塞给一个 Agent 不就行了？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">用数据回答，不争论观点。本例的原始材料约 900k token，超过很多模型的上下文窗口；Anthropic 的研究系统也提到，上下文超过 200k 会被截断，所以主 Agent 要把计划写进外部存储。即使窗口放得下，信息越多，模型越难找到关键的那几条（见<a href="/context#budget">上下文工程 · 预算</a>）。时间上，顺序读 58 分钟，并行约 22 分钟。但也要承认反例：如果任务以写为主、步骤之间强依赖，单个长上下文 Agent 往往更好。最终用同一组评测题，对比两种架构的质量、成本和时间来决定。</div></details></div></div>
         <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“怎样评测这个系统？只给最终报告打分够吗？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">不够。最终报告要打分：Anthropic 用一个 LLM 评审，按事实准确、引用准确、完整性、来源质量、工具效率五项打 0.0–1.0 分并给出通过与否，发现一次调用、一个提示词最稳定，和人工判断最一致。轨迹层面还要看：每个任务派了几个子 Agent，子 Agent 之间有没有重复劳动，预算用了多少，失败落在 MAST 的哪一类。一开始约 20 个真实查询就够发现大问题，之后再扩大。还要有人读：Anthropic 的测试人员发现早期 Agent 总是选 SEO 内容农场，而不是更权威的学术 PDF，这是自动评测没抓到的。</div></details></div></div>
-        <p class="topic-note" data-reveal><strong>给主张附一张覆盖表</strong>　六个地区里五份有原始来源，一份只引用了转载。若结论是“所有地区费率相同”，要等第六份补证。若其中两份已核实的费率不同，已经足以否定该结论。比较架构时同时量证据完整度和作出可靠判断需要的时间。</p>
+        <article class="prose" data-reveal>
+          <h3>交得更多，原来能办好的事还办得好吗？</h3>
+          <p>假设天文社后面还有许多类似的委托。只有新方案保住原来的 11 份，又多做对 3 份，才能说这批问题里没人吃亏。若新旧都做对的只有 5 份，新方案其实救回了 14 − 5 = 9 份，也弄错了原本合格的 11 − 5 = 6 份。两种情形都净增 3 份，受到影响的人却不同。</p>
+        </article>
         <div class="machine" id="ma-paired" data-reveal>
           <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>净增三份，退步了几份？</strong></span><span class="label-mono" data-status>55% → 70%</span></div>
           <div class="machine-body calc-layout">
@@ -558,6 +645,9 @@
             </div>
           </div>
         </div>
+        <article class="prose" data-reveal>
+          <p>评审时把这 6 份逐条摊开。如果全都因为新助手把配额当成库存，应该先修判断规则。然后让两套系统面对相同的问题、来源和预算重跑，再拿没参与修订的新问题检验。像天文社这种有明确截止时间的任务，还要单列“赶上展映且结论正确”的比例。这样才能判断省下的 36 分钟值多少。</p>
+        </article>
         <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>20 份报告的平均评分从 0.62 升到 0.74，却有 3 份没标出相互矛盾的数字。可以全面替换吗？</strong></p><p>先查这 3 份。把核对地区、日期、原始来源和标注分歧写进验收条件，修完后重跑同一批题。平均评分与上面的合格率是两种读数。还要看逐题差值、样本不确定性，以及 3.9 倍开销换来的 36 分钟是否值得。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/eval#stats">检查逐题差异有多可靠</a><a href="/eval#practice">Agent 评测 · 评测体系评审</a><a href="/rag#practice">RAG · 评测与排障</a><a href="/harness#practice">Agent Harness · 设计评审</a><a href="/openclaw#practice">OpenClaw 课程 · 实践</a><a href="/codex#practice">Codex 课程 · 实践</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 架构评审</summary><ul><li><a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic 2025 · How we built our multi-agent research system（评分标准、约 20 个查询起步、人工测试）</a></li><li><a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic 2024 · Building effective agents</a></li><li><a href="https://cognition.com/blog/dont-build-multi-agents">Cognition 2025 · Don’t Build Multi-Agents</a></li><li><a href="https://arxiv.org/abs/2503.13657">Cemri et al. 2025 · Why Do Multi-Agent LLM Systems Fail?（MAST）</a></li></ul></details>

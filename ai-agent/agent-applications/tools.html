@@ -24,10 +24,10 @@
   <main class="atlas-wrap" id="main">
     <div class="atlas-hero review-title">
       <div>
-        <p class="qa-eyebrow">面试 QA · 20 道题 · 6 条心法</p>
+        <p class="qa-eyebrow">面试 QA · 6 条心法</p>
         <h1>工具管理</h1>
         <p class="atlas-lede">20 道面试问答。从一张退款工单出发，判断工具应该暴露什么、何时可以并发，以及回执能证明什么。</p>
-        <p class="qa-hook">问“能退多少”和说“按刚才确认的金额退”，工具应该分别做什么？把查询和写入拆开看，再试试两台设备同时下单。</p>
+        <p class="qa-hook">“能退多少？”和“就按刚才确认的金额退吧。”两句话只差一点，第一句应该得到报价，第二句可能改变账本。模型只能提出要做的事。真正查订单、扣额度、带回结果的是工具。</p>
       </div>
       <section id="scene" class="qa-scene" aria-labelledby="scene-title">
         <h2 id="scene-title">都查到余额 100 元，能各退 80 元吗？</h2>
@@ -39,15 +39,15 @@
     <section class="qa-overview" aria-labelledby="qa-overview-title">
       <div class="qa-overview-head">
         <h2 id="qa-overview-title">6 条心法</h2>
-        <p>顺着一次调用往下查。工具是否可见、参数是否有效、执行是否获准、结果能否核验？</p>
+        <p>跟一张退款单往下走。先看模型能找到哪些工具，再看服务端如何识别这笔申请。最后故意丢掉一次回执，观察系统会不会多退一笔。</p>
       </div>
       <ol class="qa-principles">
-        <li><a href="#design"><span class="qa-no">01</span><span class="qa-principle-copy"><strong>按目标切工具，在副作用前停顿</strong><small>工具如何设计 · 3 题</small></span><span class="qa-meter" data-meter="design" aria-hidden="true"></span></a></li>
+        <li><a href="#design"><span class="qa-no">01</span><span class="qa-principle-copy"><strong>报价可以合并查，退款要单独确认</strong><small>工具如何设计 · 3 题</small></span><span class="qa-meter" data-meter="design" aria-hidden="true"></span></a></li>
         <li><a href="#dispatch"><span class="qa-no">02</span><span class="qa-principle-copy"><strong>先问候选里有没有，再问选得对不对</strong><small>选择与执行 · 3 题</small></span><span class="qa-meter" data-meter="dispatch" aria-hidden="true"></span></a></li>
-        <li><a href="#feedback"><span class="qa-no">03</span><span class="qa-principle-copy"><strong>回执要说清没说的部分</strong><small>结果与排障 · 2 题</small></span><span class="qa-meter" data-meter="feedback" aria-hidden="true"></span></a></li>
+        <li><a href="#feedback"><span class="qa-no">03</span><span class="qa-principle-copy"><strong>结果覆盖了多少，事情办到了哪一步？</strong><small>结果与排障 · 2 题</small></span><span class="qa-meter" data-meter="feedback" aria-hidden="true"></span></a></li>
         <li><a href="#contracts"><span class="qa-no">04</span><span class="qa-principle-copy"><strong>名称用来找，ID 用来写</strong><small>工具契约与演进 · 4 题</small></span><span class="qa-meter" data-meter="contracts" aria-hidden="true"></span></a></li>
         <li><a href="#transactions"><span class="qa-no">05</span><span class="qa-principle-copy"><strong>批准绑定方案，不绑定按钮</strong><small>写操作与一致性 · 4 题</small></span><span class="qa-meter" data-meter="transactions" aria-hidden="true"></span></a></li>
-        <li><a href="#operating"><span class="qa-no">06</span><span class="qa-principle-copy"><strong>重试是乘法，不是加法</strong><small>容量与验收 · 4 题</small></span><span class="qa-meter" data-meter="operating" aria-hidden="true"></span></a></li>
+        <li><a href="#operating"><span class="qa-no">06</span><span class="qa-principle-copy"><strong>一笔请求怎么变成了二十七次调用？</strong><small>容量与验收 · 4 题</small></span><span class="qa-meter" data-meter="operating" aria-hidden="true"></span></a></li>
       </ol>
     </section>
     <div class="atlas-learning-layout review-layout">
@@ -61,17 +61,17 @@
       </nav>
       <div class="review-sections">
         <section id="design" class="review-group" aria-labelledby="design-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">01</span><div><p class="qa-kicker">工具如何设计</p><h2 id="design-title" tabindex="-1">按目标切工具，在副作用前停顿</h2><p class="qa-hook">两个工具的说明都只有“搜索”，用户说要找退款逻辑时，该查制度还是查代码？把查资格与真正退款拆开，还能防止一句“能不能退”意外触发付款。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">01</span><div><p class="qa-kicker">工具如何设计</p><h2 id="design-title" tabindex="-1">报价可以合并查，退款要单独确认</h2><p class="qa-hook">把工具想成给模型填的办事单。单名帮它决定找哪个窗口，字段告诉它需要填什么，办事员还要核对这件事能不能办。下面从“找错窗口”讲到两张填得完全正确的单子为什么仍会相互冲突。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>模型总能找到退款文档，却找不到退款代码。该换模型还是改工具？</strong></summary>
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>“退款要几天”和“在哪个函数发起退款”都搜到政策页。先截取哪次请求？</p>
               <div class="qa-answer">
                 <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">先查本轮有哪些候选，再查模型怎样选</span></p>
-                <p><strong>先看工具清单里有没有足够的信息让人做出正确选择。模型在选工具时，通常只能用到名称、说明和参数定义；两个工具都叫“搜索”，答错未必是推理能力差。</strong></p>
+                <p><strong>先给人看模型当时拿到的那份清单。假如上面只有两个叫“搜索”的按钮，连人都分不清哪个查制度、哪个查代码，就该先改工具说明。</strong></p>
                 <p>把“查政策文档”和“查实现代码”拆成可辨认的动作，写明各自能回答的问题以及返回值。用“退款要几天”和“退款在哪里触发”做一对近似测试。若两题仍选中同一工具，查看第一次调用：是候选清单漏掉了代码搜索，还是两个都出现了却选错？这两种故障发生在不同环节。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「模型推理不够，换个更强的。」</span>两个工具都叫“搜索”时，强模型也只能猜；先改名称和说明。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>同样是 100 题只选对 72 题，怎么判断该改哪一层？</summary><p>甲版有 28 题根本没给出正确工具，改描述救不了这 28 题。乙版 100 题都给对了候选，却选错 28 次。固定候选只换描述，再比较两版选错的题目，才能量出描述的作用。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>同样是 100 题只选对 72 题，怎么判断该改哪一层？</summary><p>把失败的 28 道逐条摊开看。若 28 道都没提供正确工具，改按钮上的字救不了它们。如果正确工具每次都在，问题才可能出在辨认。固定工具名单和测试题，只换一版描述，观察原先错的题有多少改对了，同时核对有没有把原本正确的题带偏。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>找地铁失物总被转去办卡，先怪接线员吗？</summary><p>先听一遍语音菜单。若压根没有失物招领，得补入口。若两个入口都叫“其他服务”，就先改提示，再让同一批人重拨。</p></details>
                 <div class="topic-links"><a href="/tools#anatomy">工具定义与选择</a></div>
               </div>
@@ -82,11 +82,11 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>订单显示实付 100 元，已退金额接口超时。合并查询能回答“还可退多少”吗？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">按目标合并读，按副作用拆写</span></p>
-                <p><strong>沿着用户的目标划边界，并给需要独立授权的动作留出停顿。常常一起做的读取可以合并，真正改变外部状态的步骤要能单独判断。</strong></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">把查额度放在一起，把动钱留到确认之后</span></p>
+                <p><strong>适合一起提供的是一份完整的报价。模型可以只问一次，后台仍然能分头查订单、政策和退款记录。真正动钱需要新的决定，所以另开一个动作。</strong></p>
                 <p>查一张订单的退款资格，可能要读订单、政策和已退金额。一个返回依据和可退上限的查询工具，可以把三次读取合成一次工具调用，也便于统一口径。但如果它顺便把款退掉，用户仅仅问“能不能退”就可能触发付款。可以把资格查询与执行退款拆成两个动作，让第二步显式接受订单、金额和授权。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「一个工具办完整件事，最省轮次。」</span>如果查资格时顺便退了款，用户只是问一句“能不能退”，就触发了付款。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>三个读接口只有两个成功，整次查询要失败吗？</summary><p>仍可展示已核实的订单和政策。把可退上限标为未知，列出缺失的已退金额，允许只重查这一项。若把缺失值补成零，合并查询就会平白多给出一笔可退额度。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>三个读接口只有两个成功，整次查询要失败吗？</summary><p>假设政策允许退回全部实付金额。订单显示实付 100 元，若此前退过 30 元，上限就是 70 元。若此前没退过，上限才是 100 元。两种情况都符合已查到的结果。先交回实付金额和政策，再把上限标为待查，只重查过去已退多少。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>你只想问改签多少钱，柜台能直接把原票作废吗？</summary><p>窗口可以一次查完票价差和余票，给我一份报价。作废旧票要等我选定新车次、确认差价。查得方便和改得谨慎可以同时做到。</p></details>
                 <div class="topic-links"><a href="/tools#design">工具粒度</a> · <a href="/tools#practice">客服工具集案例</a></div>
               </div>
@@ -97,30 +97,31 @@
             <div class="atlas-topic-body" data-case-topic>
               <p class="qa-think"><span class="qa-tag">先想</span>可退余额 100 元，两台设备同时申请 80 元。两份参数都合法，钱够吗？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">Schema 管形状，服务端管对错</span></p>
-                <p><strong>参数通过结构校验，只说明形状满足约定。执行前仍要验证该用户能否操作这笔订单、金额是否在可退范围内，以及订单状态有没有变化。</strong></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">格式检查只看这笔申请，实际余额还要在提交时查</span></p>
+                <p><strong>JSON Schema 是写给程序看的填表规则，可以要求订单号为字符串、金额为正整数。它能检查这一份请求填得对不对，却不知道提交前的那一秒，另一笔申请有没有先占掉余额。</strong></p>
                 <p>接口只写“金额为整数”，传 200 既可能表示 200 元，也可能表示 200 分。把字段命名为 <code>amount_cents</code>，清楚规定单位和取值范围，然后由服务端根据身份查订单，在提交时核验余额。即使模型完全按 schema 填写，也不能让它用自报的用户 ID 代替真实身份。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「把 schema 写严，就能防止退错钱。」</span>schema 只管形状；用户有没有权限、金额是否可退、单位是元还是分，要在服务端核对。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>两次查询都读到 100 元，怎样避免共退 160 元？</summary><p>在同一事务里按已验证身份、订单和剩余额度做条件扣减。第一笔预占后只剩 20 元，第二笔不满足条件，要重算。两笔不同申请各有自己的幂等键，仅做重试去重挡不住它们。</p></details>
-                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>两个人各拿一张八十元提货单，仓里只有一百元的货，怎样发？</summary><p>按先后在同一本账上核对并锁定库存。第一单拿走八十，第二单就只剩二十可用。两张不同的单据，查重也查不出超领。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>两次查询都读到 100 元，怎样避免共退 160 元？</summary><p>把“还够不够”和“占掉这笔额度”放在一次不可分割的更新里。先处理 A，余额从 100 变 20。处理 B 时只能对这 20 元做判断，所以整笔 80 元应拒绝。若 B 只是 A 的网络重发，就让服务按同一个申请号认出它，直接返回上次结果。这种同一请求重复送达也不多扣一次的性质叫幂等。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>两个人各拿一张八十元提货单，仓里只有一百元的货，怎样发？</summary><p>第一人领走八十元的货时，同一笔账就得改成剩二十。换人领第二单要重新看余量。若只是第一人又递了一遍同一张单，查出它已经领过，就不用再扣。</p></details>
                 <div class="topic-links"><a href="/tools#schema">参数与校验</a></div>
               </div>
             </div>
           </details>
         </section>
         <section id="dispatch" class="review-group" aria-labelledby="dispatch-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">02</span><div><p class="qa-kicker">选择与执行</p><h2 id="dispatch-title" tabindex="-1">先问候选里有没有，再问选得对不对</h2><p class="qa-hook">候选覆盖 90%、条件选中率 80%，最终只选对 72%。被筛掉正确工具的那 10% 任务，模型再聪明也没有机会。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">02</span><div><p class="qa-kicker">选择与执行</p><h2 id="dispatch-title" tabindex="-1">先问候选里有没有，再问选得对不对</h2><p class="qa-hook">现在已经有了查政策、查代码和申请退款三个工具。实际系统还会有上百个别的工具。先把合适的工具送到模型眼前，再按任务需要安排执行顺序，最后核对它是以谁的身份、在哪家门店查的。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>工具从 5 个涨到 120 个，为什么只把最常用的 5 个给模型也不够？</strong></summary>
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>100 题里有 10 题连必需工具都没看见。只给选对率，能定位损失吗？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">覆盖率乘以候选命中后的选对率，才是整条路径的选对率</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">先看多少题拿到了正确选项，再看其中选对了几题</span></p>
                 <p><strong>筛选可以省上下文，但筛掉正确工具后，模型在这一轮再聪明也选不到。要分别衡量“候选里有没有”和“有了之后选得对不对”。</strong></p>
-                <p>教学算例：100 道任务各有一个必需工具，候选列表覆盖了 90 道，模型在这 90 道里选对 72 道。候选覆盖率是 90%，条件选中率是 80%，这条路径最终选对 72%。常规任务可给小清单；遇到缺少能力的迹象，再开放工具搜索或扩大候选。单看节省多少 token，会漏掉那 10 个根本没有机会成功的任务。</p>
+                <p>假设 100 道题各有一个必需工具。先有 10 道没给出它，剩下 90 道中又有 18 道选错。给了正确候选时的选中率是 72 ÷ 90 = 80%，对全部题的选中率是 72 ÷ 100 = 72%。前面漏的 10 道要改筛选，后面错的 18 道才值得比较说明、参数和模型判断。</p>
+                <p>常见请求先给短清单，遇到缺少能力的迹象再开放工具搜索。要留意一个反例，模型若错把现有工具当成能用，就不会主动搜索。评测里得特意放些低频请求。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「只给最常用的 5 个，模型选得更准。」</span>条件选中率确实上去了，但被筛掉正确工具的任务，再聪明也选不到。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>把候选扩大到全量，覆盖 100% 就更好吗？</summary><p>若候选变多使条件选中率从 80% 掉到 70%，最终只对 70 题，比原来少 2 题。固定同一批任务，另记搜索多出的一轮耗时和低频工具的漏选率，再决定是否扩大清单。</p></details>
-                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>图书馆只摆最热门的五本书，怎么让冷门读者也找到书？</summary><p>热门书放在入口，旁边留一个查全馆目录的入口。验收时单列冷门书，一次看能否搜到，一次看读者是否认出了正确版本。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>图书馆门口只摆五本畅销书，想借冷门书的人怎么办？</summary><p>旁边留一台能查全馆目录的机器。若查不到那本书，就去核对目录。若查到了三个同名版本，读者却借错了，再改版次和封面的展示。</p></details>
                 <div class="topic-links"><a href="/tools#selection">大规模工具选择</a></div>
               </div>
             </div>
@@ -130,11 +131,11 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>提交返回版本 42，探针报健康，响应头却是版本 41。该交付吗？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">两个成功，不等于一次验证</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">验证配置生效，要查服务实际加载了哪个版本</span></p>
                 <p><strong>只有操作独立时并发才有意义。健康检查若要验证新配置生效，就必须等配置成功提交，并在可观测到新版本后再检查。</strong></p>
-                <p>把两个请求同时发出去，测试很可能先读到旧配置并返回绿色。此时两个调用分别都成功了，合起来却没有回答“新配置能不能工作”。可以先并行读取独立资料，再串行提交和验证；记录每个调用的 ID、目标版本与回执，让最后的判断能追溯到正确的操作。</p>
+                <p>假设服务器先用 41 版配置回答了“我很健康”，一秒后才装上 42 版。两个请求都成功，你拿到的却没有一句话能证明 42 正常。即使等到“提交成功”再测，切换也可能尚未完成。让服务同时返回实际加载的版本号，确认是 42，再检查新配置要改变的具体行为。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「两个调用各自成功，任务就成功了。」</span>健康检查可能读到旧配置返回绿色，两个成功合起来却没回答“新配置能不能工作”。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>负载均衡后面有四个副本，只测到一个 42 怎么办？</summary><p>先说明想验证单机试运行还是全量发布。前者可固定到升级的副本，后者要核对目标集合的版本分布，再对就绪的 42 做业务探测。把尚在 41 的副本单列，避免一次绿灯替全部副本背书。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>负载均衡后面有四个副本，只测到一个 42 怎么办？</summary><p>把四个副本想成四个轮流接电话的柜台。连续四次打到同一个柜台，仍然只查了一处。若目标是全量发布，就要核对四个不同副本各自加载了哪个版本，再验证新版本的业务行为。若目标只是单机试运行，结论就只写到被测的那台。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>面包刚进烤箱，能让试吃员立刻给这批面包打分吗？</summary><p>可以先准备打分表，要评的这批面包必须等出炉。拿上批的成品提前打分，时间省了，却回答了另一个问题。</p></details>
                 <div class="topic-links"><a href="/tools#execution">执行编排</a></div>
               </div>
@@ -145,29 +146,29 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>两个环境里都能列出 search，远端查订单却只返回空列表。谁代表谁在查？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">逐段核对调用身份、租户和数据源</span></p>
-                <p><strong>同一份工具定义可以部署在不同的身份和环境下。MCP 约定客户端怎样发现和调用能力，数据源、租户及授权范围仍由宿主和服务端决定。</strong></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">同一个工具，要核对谁在查、查哪家、连到哪份数据</span></p>
+                <p><strong>MCP 是让客户端用约定好的方式询问“你有哪些工具、怎样调用”的协议。两家图书馆都可以提供同样的“按书名搜索”，却分别查自己的馆藏。工具名和填法相同，没说明背后连接的是哪份数据。</strong></p>
                 <p>本地子进程可能继承开发者凭据；远端服务可能使用共享服务账号。即使工具名和参数一字不差，两个调用看到的仓库也会不同。先用一个只读的已知查询，核对协商出的能力、实际调用身份和目标工作区，再查业务逻辑；别靠放宽权限把两边结果凑成一样。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「工具名和参数一样，结果就该一样。」</span>本地子进程继承开发者凭据，远端可能用共享服务账号，看到的数据本来就不同。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样区分连错数据源和丢失用户授权？</summary><p>在测试租户放一条当前用户可见的已知记录。先固定身份换数据源，再固定数据源换为受限用户。比较租户、授权范围、命中条数和拒绝事件，审计中只存身份引用，不抄令牌。</p></details>
-                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>在家和在校打开同名相册，为什么照片完全不同？</summary><p>先看在哪台设备、哪个账号、哪份共享空间。拿一张已知只在班级相册里的照片做对照，能帮我分清是进错相册，还是访问资格变了。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样区分连错数据源和丢失用户授权？</summary><p>选一条测试记录，事先确认它只在甲门店，用户小林可读。固定小林身份，从甲换到乙，记录应消失。再固定甲门店，换成无权用户，也应看不见。对照实际门店和权限检查记录，就能分清两次“查无结果”的原因。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>在家和在校打开同名相册，为什么照片完全不同？</summary><p>先看在哪台设备、哪个账号、哪份共享空间。用同一账号在两台设备查同一张班级合影，再在同一台设备切换账号。两次都只改一个条件，才能分清差异跟设备走，还是跟账号走。</p></details>
                 <div class="topic-links"><a href="/tools#mcp">MCP 部署边界</a></div>
               </div>
             </div>
           </details>
         </section>
         <section id="feedback" class="review-group" aria-labelledby="feedback-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">03</span><div><p class="qa-kicker">结果与排障</p><h2 id="feedback-title" tabindex="-1">回执要说清没说的部分</h2><p class="qa-hook">“共 3,200 处，本页展示 10 处”比那 10 条结果更重要；把“已受理”和“已到账”混成一个“成功”，模型就会提前报喜。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">03</span><div><p class="qa-kicker">结果与排障</p><h2 id="feedback-title" tabindex="-1">结果覆盖了多少，事情办到了哪一步？</h2><p class="qa-hook">工具跑完，模型只能看见程序交回的那份结果，下面把它叫作回执。若回执省去“只展示前十条”，模型可能把一页当成全部。若省去“正在处理”，它还可能把受理单号说成到账证明。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>搜索返回三千行，怎样缩短结果又不让模型误以为只有十处匹配？</strong></summary>
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>页面显示 10 项，检索器还有两个分片没扫完。能写“共 10 项”吗？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">截断要看得见</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">交回十条时还要说明它们是不是全部</span></p>
                 <p><strong>返回能推进判断的一小部分，同时明确这次查询覆盖了什么、还有多少没展示、怎样继续取。截断应该被调用方看得见。</strong></p>
-                <p>例如先返回最相关的十个文件、命中片段和稳定位置，注明“共 3,200 处，本页展示 10 处”，提供分页游标。若后端只扫完部分索引，就只能写“当前已找到”，不能把这个数字写成全库总数。读者由此知道是该缩小查询、翻下一页，还是已经有足够证据。</p>
+                <p>已完整扫描时可以写“共 3,200 处匹配，本页展示其中 10 处”，附文件名、位置和取下一页的凭据。若还有两个分片没扫完，只能说“目前至少找到 10 处”。前者能计算还剩多少，后者连总数都不知道。若任务是找一个例子，十处也许够用。若要批量改掉所有匹配，就还不能收工。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「只返回前 10 条，模型自然知道还有更多。」</span>不标总数和截断，模型会把“前 10 条”当成全部结果下结论。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样保证点“下一页”时还在看同一份结果？</summary><p>让游标绑定查询、排序和快照版本，取下一页时复查权限。快照过期应明确要求重查。否则第一次 10 项来自旧索引、第二次来自新索引，合起来可能重复也可能遗漏。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样保证点“下一页”时还在看同一份结果？</summary><p>“下一页”要记得上次查了什么、怎样排序、查的是哪一版资料。这份接续凭据常叫游标。若要求逐页合成完整清单，就让它指向查询开始时固定下来的那版数据，也就是快照。快照过期要重查，权限变动也要重新核验。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>向导说“沿途有十家店”，你怎么知道他是不是只报了前十家？</summary><p>让他注明沿途共查到多少家、这次展示哪一段、余下的到哪儿看。如果总数没数过，就明确说至少十家，别报成恰好十家。</p></details>
                 <div class="topic-links"><a href="/tools#results">工具结果的裁剪</a></div>
               </div>
@@ -178,9 +179,9 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>HTTP 200，退款单状态 pending。给用户报哪个状态？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">受理、完成、未知，别合并</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">把申请进度、最终结果和暂时查不到分开报告</span></p>
                 <p><strong>从外部业务对象的最终状态查起，再沿调用 ID 找到模型收到的那条回执。传输成功、请求受理和业务完成可以发生在三个不同时间点。</strong></p>
-                <p>如果支付服务只回“已受理”和退款单号，工具应把状态明确交为待处理。网络断线时先用原业务标识查询；确认不了，就保留未知状态。回执把“受理”写成“完成”，会导致模型提前报喜；把超时写成“没有执行”，又可能诱发重复退款。两种错误都来自丢掉状态语义。</p>
+                <p>例如 9 点请求收到 HTTP 200，响应里却写着 <code>pending</code>。这只能说明接口正常回答了你，退款仍在处理。9 点 05 分渠道可能才确认结算。给用户答复时说清查到了哪个阶段、用哪个退款单号继续追查。一次模型调用的编号能帮工程师找到日志，退款单号才能帮客服跟踪同一笔退款之后的进度。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「工具返回 200，说明退款完成了。」</span>支付服务可能只回了“已受理”；把受理写成完成，模型就会提前报喜。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>查到支付渠道已受理，但内部账本还没同步，能再退一次吗？</summary><p>保留原退款单号并标记待对账，按约定时限查询或等待回调。超出时限转人工并附两边的时间与状态。渠道受理、渠道结算、持卡人实际到账要按各自证据告知。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>快递柜显示“关门成功”，足以证明对方取走包裹吗？</summary><p>这只记录了一扇门的状态。要看对应包裹的取件记录，必要时向收件人核实。寄件、入柜和签收分别需要证据。</p></details>
@@ -190,15 +191,15 @@
           </details>
         </section>
         <section id="contracts" class="review-group" aria-labelledby="contracts-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">04</span><div><p class="qa-kicker">工具契约与演进</p><h2 id="contracts-title" tabindex="-1">名称用来找，ID 用来写</h2><p class="qa-hook">三个文件都叫《月报》，直接改搜索第一名，排序误差就变成了真实修改。缺省和 null、旧调用的默认币种，都是同一类问题：接口没说清意图。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">04</span><div><p class="qa-kicker">工具契约与演进</p><h2 id="contracts-title" tabindex="-1">名称用来找，ID 用来写</h2><p class="qa-hook">回执里的一处省略能误导下一步，发出去的请求也一样。假如用户只改手机号，地址一栏没填，到底意味着保留地址还是删掉地址？工具的接口约定必须让发出请求和执行请求的两边读出同一个意思。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>一个 <code>update_customer</code> 工具里，字段缺省和显式传 null 应该有区别吗？</strong></summary>
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>只改手机号，序列化器却自动补了 address=null。落盘后地址还在吗？</p>
               <div class="qa-answer">
                 <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">部分更新要区分保留、赋值和清空</span></p>
-                <p><strong>如果同一工具既支持保留原值又支持清空字段，就必须把两种意图区分开。否则模型只是想改手机号，序列化时补出的空值却可能抹掉地址。</strong></p>
-                <p>一种接口约定是：没有出现的字段保持原值，明确列入清空项的字段才删除。对于不允许清空的字段，在执行前拒绝。验收时准备一条同时含手机号和地址的旧记录，分别测试“只改手机号”“清空地址”和“什么都没改”，直接比较最终记录。只看响应里有没有报错，会漏掉静默覆盖。</p>
+                <p><strong><code>null</code> 是请求里明确写出来的空值，缺省是这一项根本没有出现。服务端可以约定它们含义相同，也可以约定空值表示清除。关键是修改一项资料时，工具必须能表达“另外一项保持原样”。</strong></p>
+                <p>设旧地址是“南桥路 8 号”。如果后台把空值解释为删除，而把没填的字段保留，转成请求时自动补上的 <code>address=null</code> 就会把原地址抹掉。用这条已有地址的记录分别试“只改电话”和“清空地址”。如果一开始地址就空着，两种实现的错误会被同一个结果掩盖。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「缺省和 null 都当“不改”。」</span>用户真想清空地址时做不到；反过来都当“清空”，只改手机号就会抹掉地址。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>严格模式要求所有键必填，还能表达“不改”吗？</summary><p>可让地址带操作类型 keep、set、clear，并按操作校验值。这样即使没有可省略的字段，仍能区分三种意图。若服务用 RFC 7396，适配层要把 keep 转成省略，clear 转成删除成员的 null。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>填搬家表时，紧急联系人留空，到底是没改还是要删除？</summary><p>给出“保留、替换、删除”三个选择。选替换再填新号码，删除要明确勾选。旧表没给这个选择，就别从空白猜意思。</p></details>
@@ -212,10 +213,10 @@
               <p class="qa-think"><span class="qa-tag">先想</span>三份《月报》里选定一份后，有人移动了它。确认时的路径还够用吗？</p>
               <div class="qa-answer">
                 <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">名称用来找，ID 用来写</span></p>
-                <p><strong>查找可以用名称，有副作用的操作宜绑定稳定且有作用域的标识。名称方便人表达意图，却不保证唯一，也可能在查找和写入之间改变。</strong></p>
+                <p><strong>搜索时收名称，写入时收经确认的文档编号。名称回答“哪几份看起来像”，编号回答“刚才选的是哪一份”。若各团队的编号都从 1 开始，就把团队和文档编号一起用。</strong></p>
                 <p>先返回候选文件的所属团队、路径、修改时间和 ID。两项仍难区分时，只向用户询问能消除歧义的信息。写入时传已确认的文件 ID，由服务端再核验当前身份与版本。直接挑搜索第一名，或者让模型从名称猜 ID，都会把排序误差变成真实修改。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「直接用搜索排第一的那个。」</span>排序误差会变成真实修改；名称只用来查找，写入要绑定确认过的 ID。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>ID 仍相同，文档却从销售组移到了全员空间，能继续写吗？</summary><p>写前重查可见范围、业务归属和版本。若新位置改变了受众，原预览已经失效，暂停并展示差异。ID 解决“哪一份”，授权还取决于“这次在哪个范围做什么”。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>ID 仍相同，文档却从销售组移到了全员空间，能继续写吗？</summary><p>原来你确认的是给销售组补上内部数字。移动之后，同一份文件上的同一次修改，全公司都可能看到。应先停下，展示受众变化，并按当前权限重新决定能否写入。编号识别了文件，没把受众也固定下来。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>通讯录里有三个“小陈”，其中一个刚换部门，怎样发工资条？</summary><p>先核对工号和本人，再核对当前收件地址。名字只帮我列候选，最后一步还要确认这个地址仍归本人使用。</p></details>
                 <div class="topic-links"><a href="/tools#design">工具粒度</a> · <a href="/tools#practice">业务对象与身份</a></div>
               </div>
@@ -226,11 +227,11 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>历史请求只有 amount=100，订单分别以日元和美元结算。数字相同意味着同一金额吗？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">升级要保住旧请求的含义</span></p>
-                <p><strong>接口升级要保持旧请求的业务含义。字段是否可解析只是兼容性的一部分，金额、单位和默认行为变了，旧调用仍可能执行成功却做错事。</strong></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">旧调用要按原来的单位和币种解释</span></p>
+                <p><strong>金额的意义要由数值、单位和币种一起决定。若旧接口原本从订单取币种，统一补上 USD 会把“按这张订单的币种退”悄悄改成“按美元退”。格式检查仍可能全过。</strong></p>
                 <p>如果旧接口从订单读取币种，兼容做法是继续按同一订单的币种处理缺省值；新调用传入的币种若与订单不符，就明确拒绝。若无法给旧请求找到可靠含义，发布新版本并显式迁移比猜默认值稳妥。用历史中的日元、美元两笔订单分别回放，检查退款结果，而不只比较两版响应长得是否相同。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「新参数给个默认值 USD，旧调用就兼容了。」</span>日元订单的旧调用会按美元退款，请求照样成功，结果却错了。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>旧接口按最小货币单位记账，回放时怎样验收？</summary><p>在隔离账本里，100 对日元订单应是 100 日元，对美元订单是 1 美元。分别比对币种、整数金额和余额。把所有币种一律除以 100 会让日元那例立即暴露问题。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>旧接口按最小货币单位记账，回放时怎样验收？</summary><p>按这个算例，日元订单的最小单位是 1 日元，美元订单的最小单位是 1 美分。同一个整数 100，前者是 100 日元，后者是 100 美分，也就是 1 美元。用两份相同的隔离账本跑新旧版本，同时比较币种、整数金额和退款后余额。只测美元订单，看不出“一律除以 100”的错误。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>旧菜谱只写“糖 2”，新表要求填写克数，默认两克可以吗？</summary><p>先找原书的量具表或问作者。两勺、两杯、两克相差很大。缺单位就标待确认，再用一份已知的菜谱核对换算结果。</p></details>
                 <div class="topic-links"><a href="/tools#schema">工具定义与约束</a></div>
               </div>
@@ -241,27 +242,27 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>一个查询绝不会写库，却能读取别家门店的订单。该放行吗？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">“只读”是声明，不是权限</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">“只读”要同时核验能做什么和能看哪家店</span></p>
                 <p><strong>“只读”描述的是一个预期属性，是否能依赖它取决于谁声明、谁执行、谁验证。读操作即使不会修改数据，仍可能暴露不该读取的内容。</strong></p>
-                <p>内部维护的查询工具可以用只读数据库账号、限定查询范围，并测试它拒绝跨租户访问。外部服务提供的同名提示，则更适合用于界面展示或风险分类。不要因为服务自己填了 <code>readOnlyHint</code> 就给它生产凭据。面试里要能指出，真正起作用的约束落在哪一层。</p>
+                <p>可以分别把两个限制落到执行端。数据库账号没有写权限，用来限制能做的动作。查询时根据已核实的身份限定门店，用来限制能看的对象。只配第一项，本店员工仍可能看到别店订单。工具提供方写下的 <code>readOnlyHint</code> 可以帮助分类，不能替代这两道检查。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「标了只读就安全。」</span>读操作不改数据，却可能读出不该看的内容；外部服务自填的 <code>readOnlyHint</code> 也不能当授权依据。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>用哪两条反例验收“只读且限本店”？</summary><p>让测试身份尝试修改本店记录，并读取另一家门店的已知记录。前者应被写权限挡住，后者应无权读取。另加一条本店正常查询作为正例，排除账号根本连不上库。</p></details>
-                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>钥匙扣写着“阅览室”，能证明钥匙开不了库房吗？</summary><p>用测试门试开阅览室，再试库房和隔壁楼。标签说明设计意图，锁芯决定实际可开的门。还得确认阅览室里是否能搬走藏书。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>用哪两条反例验收“只读且限本店”？</summary><p>在隔离的测试库里，用本店账号尝试修改本店记录、读取另一家门店的已知记录。前者应被写权限挡住，后者应无权读取。另加一条本店正常查询作为正例，排除账号根本连不上库。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>钥匙扣写着“阅览室”，能证明钥匙开不了库房吗？</summary><p>管理员得核对配钥匙时实际开放了哪几扇门。标签贴得再清楚，也改变不了锁芯。同样，即使钥匙只开阅览室，谁可以借走哪本书还得另查。</p></details>
                 <div class="topic-links"><a href="https://blog.modelcontextprotocol.io/posts/2026-03-16-tool-annotations/">MCP 维护者对工具注解的说明</a> · <a href="/tools#security">工具安全</a></div>
               </div>
             </div>
           </details>
         </section>
         <section id="transactions" class="review-group" aria-labelledby="transactions-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">05</span><div><p class="qa-kicker">写操作与一致性</p><h2 id="transactions-title" tabindex="-1">批准绑定方案，不绑定按钮</h2><p class="qa-hook">用户批准的是“退款 80 元”。提交前金额变成 95 元，一个布尔值“已确认”会让两者拿到同一份授权。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">05</span><div><p class="qa-kicker">写操作与一致性</p><h2 id="transactions-title" tabindex="-1">批准绑定方案，不绑定按钮</h2><p class="qa-hook">假设请求里的对象、金额都填对了。用户查看报价、点击同意、服务端真正修改账本，这三件事之间仍有时间差。要是中间订单变了、批次断了，或者用户反悔了，那一次确认还覆盖哪些动作？</p></div></header>
           <details class="atlas-topic">
             <summary><strong>用户批准的是“退款 80 元”，提交前订单重算成 95 元，怎么办？</strong></summary>
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>报价过期后金额没变，收款账户却变了。还能沿用那次点击吗？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">批准绑定方案，不绑定按钮</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">用户确认的金额和收款对象，在提交时还要核对</span></p>
                 <p><strong>批准应绑定当时看到的对象、金额和版本。提交时只要这些关键条件变化，就重新预览，让用户对变化后的方案决定。</strong></p>
-                <p>可以让预览返回一份有期限的报价引用，提交时在同一业务事务中检查引用、订单版本和可退余额。如果只把用户点过“确定”记成布尔值，那么 80 元和 95 元在程序里会得到同一份授权。金额相同但收款对象改变，也应触发同样的检查。</p>
+                <p>假如程序只存一个“已确认”，用户看到的是 80 元，系统提交时却从订单重读出 95 元。金额已经变了，那个勾还留着。可以让预览生成有期限的报价编号，保存订单、金额、收款账户和版本。提交时把核对报价与预占额度放在同一次更新里，发现变化就不动账。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「用户已经批准过退款，直接提交。」</span>80 元的批准不能用在 95 元上；授权要绑定金额、对象和版本。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>如果 80 元变成 70 元呢？</summary><p>看用户批准的语义。确认“退这笔 80 元”要重报差异。若已明确授权“在相同订单、账户和期限内，按实际可退额退至多 80 元”，70 元才可能落在授权内。执行端按记录的条件判定。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>朋友说“买这件八十元的蓝衬衫”，现在同款七十元，能直接买么？</summary><p>先弄清八十是预算上限，还是他确认的那张订单。若只限最高价且其他条件没变，七十可以符合要求。若确认的是整张订单，就让他看新报价。</p></details>
@@ -275,8 +276,8 @@
               <p class="qa-think"><span class="qa-tag">先想</span>前 57 项有回执，第 58 项超时，后 42 项还没发。哪些可以直接继续？</p>
               <div class="qa-answer">
                 <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">批次要报逐项状态</span></p>
-                <p><strong>公开批次的成功语义，并保留逐项结果。如果后端没有原子事务，整批“失败”会掩盖已经成功的写入，整批“成功”又会丢掉缺口。</strong></p>
-                <p>假设前 57 个有确定回执，第 58 个服务端是否已写入还未知，其余尚未派发。返回这三组状态和每项的业务标识。恢复时先核对第 58 个，只对需要的项继续操作。若要求外部始终只能看见全部成功或全部失败，就要有原子提交保证。事后补偿可以恢复部分状态，但别人可能已经看见工单或收到通知。</p>
+                <p><strong>我会交回三组可以继续处理的记录。1 到 57 已完成，58 已发出但结果未知，59 到 100 尚未发出。只说整批失败，接手人可能把前 57 张又建一遍。只说成功，第 58 张就没人追了。</strong></p>
+                <p>这两种“还没完成”需要不同处理。尚未发送的可以按计划开始，结果未知的要先用原业务编号核对。若用户要求外部永远只看见零张或一百张，就要让后台支持一次性提交。创建后再删除只能补救部分影响，第一批收到的通知已经发出了。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「整批返回失败，让模型重来。」</span>前 57 个已经建好，重来会重复建单；整批返回成功，又会漏掉缺口。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>第 58 项为未知，是否一定要阻塞后 42 项？</summary><p>若工单独立、允许部分完成，可继续派发后 42 项，同时按原键核对第 58 项。若后续编号依赖第 58 项，或整批共享额度，就先暂停。两种设计都保留 57 条回执。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>婚礼请柬发了五十七封，第五十八封状态不明。怎样交接？</summary><p>列出已发的收件人、待查的那一封和还没发的名单。独立的请柬可以继续发。先查第五十八封的寄件记录，别让前五十七人都收到两封。</p></details>
@@ -289,11 +290,11 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>每页两项，按更新倒序为 A、B、C、D。读完 A、B 后 C 突然排到最前，第二页是什么？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">去重找不回漏掉的那条</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">按编号去重能删掉重复项，找不回跳过的订单</span></p>
                 <p><strong>数据在翻页期间发生变化时，基于偏移量或不稳定排序的分页会移动边界。能取“下一页”与能完整重现同一次扫描，是两种保证。</strong></p>
-                <p>假设按更新时间倒序读前 20 条，随后一条旧订单更新并移到第一页。客户端再从偏移 20 开始，可能重复读到一条，却再也看不到刚移走的那条。随手浏览可以接受近似结果；审计导出应使用服务端支持的快照，或明确定义稳定排序、游标与增量补扫策略。按 ID 去重只能去掉重复，不能找回漏项。</p>
+                <p>每页两项，原来从新到旧是 A、B、C、D。你读完 A、B 后，C 更新，顺序变为 C、A、B、D。请求“跳过前两条”便会读到 B、D。两页一共读了四条，B 却出现两次，C 从没出现。去重只能删掉第二个 B，变不回漏掉的 C。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「按 ID 去重，就不会出错。」</span>去重只能去掉读重的，找不回因为边界移动而漏掉的那条。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>从偏移 2 改成“从 B 后继续”，能找回 C 吗？</summary><p>新顺序是 C、A、B、D。偏移 2 会读到 B、D，按 B 的游标继续只读到 D，两者都漏 C。扫描开始时的快照能保留原顺序。若只要求最终同步，可以另按变更序列补扫。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>C 从 B 后面移到了 A 前面。把“跳过两条”改成“从 B 后继续”，能补回 C 吗？</summary><p>还是不能。新顺序是 C、A、B、D，从 B 后面只读得到 D。若导出要求还原开始时的全部订单，就按当时的快照读，两页都遵循旧顺序。若要的是最终同步，可以另外记录扫描期间发生的变更，把移走的 C 补回来。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>翻相册刚看完前两张，朋友删掉了第一张。下一页从第三张开始会漏谁？</summary><p>原来的第三张已经移到第二个位置。按当前第三张开始会跳过它。若要完整核对原相册，应先固定一份副本或记录当时的照片清单。</p></details>
                 <div class="topic-links"><a href="/tools#results">结果与分页</a></div>
               </div>
@@ -304,9 +305,9 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>取消接口收到请求的同时，导出文件已经投递。哪个事实应该告诉用户？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">受理取消，不等于已经撤销</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">取消请求已受理，还要确认任务真的停下了</span></p>
                 <p><strong>撤销请求发出后，应依据外部系统的状态报告结果。能停止继续派发，不代表已经发生的动作可以逆转。</strong></p>
-                <p>例如导出任务已开始生成文件，取消接口先返回已受理。此时工具可以交回任务号和“取消处理中”，等待终态；若文件已经交付，可能只能发起另一项撤回或权限回收。把“取消成功”限定为可验证的结果，模型才不会向用户承诺实际上仍在继续的工作。</p>
+                <p>10 点提交导出，10 点 01 分用户要求取消，10 点 02 分文件已经投递，10 点 03 分处理取消的程序才读到请求。用户确实先点了取消，文件也确实发出去了。因此先报告“取消请求已受理”，等看到导出任务的最终状态再答复。若文件已送达，回收链接还要单独授权和验证。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「取消接口返回 200，就是已撤销。」</span>它往往只表示取消请求已受理，任务可能还在跑，已交付的文件也收不回来。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>先收到“已交付”，随后又收到较早的“正在取消”，能覆盖吗？</summary><p>按任务号和服务端状态版本处理，保留迟到通知供排查。缺少可靠序号时查权威状态。文件已交付就说明影响范围，再按权限单独处理链接回收，不能把它写成未发送。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>打电话请快递员拦截包裹，接线员说“记下了”，礼物就不会送到了吗？</summary><p>还要看网点有没有截住。送达记录可能比拦截请求更早发生，只是晚传回来。先查最终交接，再告诉对方是拦回了还是已送到。</p></details>
@@ -316,18 +317,18 @@
           </details>
         </section>
         <section id="operating" class="review-group" aria-labelledby="operating-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">06</span><div><p class="qa-kicker">容量与验收</p><h2 id="operating-title" tabindex="-1">重试是乘法，不是加法</h2><p class="qa-hook">三层组件各“最多试三次”，最坏会打到后端 3 × 3 × 3 = 27 次；如果“三次”指首次之后再试三次，就是 4³ = 64 次。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">06</span><div><p class="qa-kicker">容量与验收</p><h2 id="operating-title" tabindex="-1">一笔请求怎么变成了二十七次调用？</h2><p class="qa-hook">最后把一张单子放进日常运行的系统。一次超时可能触发好几层重试，一份昨天的结果也可能被缓存到今天。新版上线之前，用最初那句“能退多少”再测一次，看看后台实际执行了几次，有没有动钱。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>三层组件各自都“最多试三次”，一次查询最多会到后端多少次？</strong></summary>
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>SDK、网关、业务各写着 3。这个配置把第一次调用算进去了吗？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">重试是乘法</span></p>
-                <p><strong>先问“三次”含不含首次，再把嵌套层算在一起。如果三层各允许总共三次尝试，每次外层尝试都耗尽内层预算，上界是 3 × 3 × 3 = 27 次后端调用。</strong></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">外层每重试一次，内层可能把所有尝试再跑一遍</span></p>
+                <p><strong>先按“每层最多三次，包含第一次”来算。业务程序发出一次请求，网关最多把它转发三次。每次转发，底层客户端又可以试三次，合起来最多打到后端 9 次。业务程序自己再把这个完整过程跑到三次，便是 3 × 9 = 27 次。</strong></p>
                 <p>这个数是最坏情况，不是平均值。选择能判断故障性质的一层作为主要重试者，传播总截止时间，记录逻辑请求数和后端尝试数。若说的是“首次失败后再重试三次”，同样三层的上界就是 4³ = 64 次。一句“有最大重试次数”还不足以说明压力被控制住了。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「每层最多三次，总共最多九次。」</span>嵌套重试是相乘：每次外层尝试都会触发一整轮内层重试，上界是 3³ = 27。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>总期限 2 秒，单次最多 800 毫秒，退避依次为 200 和 400 毫秒，够完整跑三次吗？</summary><p>按最慢情况，前两次加首次退避用了 1.8 秒，余下 0.2 秒连下一轮退避都不够。即使次数没用完也要按期限停止。传播剩余时间，让内层不会重新拿到完整 2 秒。</p></details>
-                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>你提醒三位组长，每人各打三个电话，每个号码最多拨三遍。最多拨几次？</summary><p>三位组长各有三个号码，一共九个，每个再试到三遍就是二十七次。若全队只剩十次通话机会，就得共用一份计数。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>总期限 2 秒，单次最多 800 毫秒，退避依次为 200 和 400 毫秒，够完整跑三次吗？</summary><p>按最慢情形，第一次在 0.8 秒结束，等待 0.2 秒后再发，第二次在第 1.8 秒结束。下一次要等 0.4 秒，最早第 2.2 秒才能发出，已经超过总期限。剩余次数只是上限。把同一个截止时间交给所有层，下一层才不会又从两秒开始计时。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>三位组长各联系三个人，每个号码最多拨三遍。最多拨几次？</summary><p>每位组长最多拨 3 × 3 = 9 次，三位组长合计最多 27 次。若全队只剩十次通话机会，就得共用一份计数。</p></details>
                 <div class="topic-links"><a href="/harness#errors">错误与重试</a> · <a href="/openclaw#budget">运行预算</a></div>
               </div>
             </div>
@@ -338,10 +339,10 @@
               <p class="qa-think"><span class="qa-tag">先想</span>这次输入前缀命中缓存，库存查询还能省掉吗？</p>
               <div class="qa-answer">
                 <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">业务缓存要验时效，前缀缓存要看输入和计费</span></p>
-                <p><strong>前者复用一次查询的业务结果，后者复用模型处理相同输入前缀的计算。前缀命中并不能让昨天查到的库存变成今天的库存。</strong></p>
+                <p><strong>假设前两次请求开头都是同一份工具说明，复用前缀可以省掉模型再处理这段说明的计算。接下来它仍可能发起一次新的库存查询。若直接拿上次的库存数字回答，省掉的才是查库存那次外部请求。</strong></p>
                 <p>若缓存库存查询，键至少要覆盖商品、门店和可见范围，还要界定允许陈旧多久。展示“最近一次看到有货”可以接受短时缓存，真正下单时仍须在库存系统确认。排查账单时分别看缓存省下的外部请求和模型输入费用，混在一起会把数据过期误诊成推理问题。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「都是缓存，命中率越高越省。」</span>前缀缓存省的是模型计算，不会让昨天的库存变成今天的；结果缓存过期，则会给出错误事实。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>同一门店一分钟内撤销了店员权限，结果缓存还剩四分钟怎么办？</summary><p>读取时先查当前授权，或让权限版本参与缓存键并及时失效。过期时间限制的是数据陈旧程度，不能替代撤权。提示词前缀即便仍可复用，业务数据也要重新按权限组装。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>同一门店一分钟内撤销了店员权限，结果缓存还剩四分钟怎么办？</summary><p>库存数字可能还很新，这位店员却已经不能看了。读取缓存前按当前身份复查权限，或者让撤权使旧记录立刻不可用。缓存期限只管数据允许有多旧，不能让昨天的查看资格延长四分钟。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>印好的空白菜单和冰箱里昨天的盒饭，能用同一条保鲜规则吗？</summary><p>菜单模板能省排版，今天仍要查原料和价格。直接取出成品省掉的是备餐，但还要核对日期和点单人。复用的东西决定要重查什么。</p></details>
                 <div class="topic-links"><a href="/context#cache">前缀缓存</a> · <a href="/tools#results">结果返回</a></div>
               </div>
@@ -352,9 +353,9 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>三个接口单测都绿，用户只问资格，模型却直接点了退款。缺哪条断言？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">单测查接口，端到端还要查不该发生的调用</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">即使工具本身全对，模型也可能在错误的时机使用它</span></p>
                 <p><strong>单元测试能检查已覆盖的参数契约；端到端测试还要检验模型何时选它、给它什么参数、怎样解释回执。两个层次都需要。</strong></p>
-                <p>保留三种请求：“查退款规则”“查这笔订单能退多少”“明确执行已确认的退款”。第一种不该产生写入，第二种要返回依据，第三种才查外部退款状态。给新旧工具相同任务，分别记录第一次选错、参数错和结果误读。即使工具单测始终全绿，也能发现一次描述改写把查询误导成了执行。</p>
+                <p>给同一张订单换三句话。“退款规则是什么”只需政策。“我这张单能退多少”要查余额和政策，仍不该改账。“按确认的报价退”才应尝试写入，并核对退款状态。三题共用同一份账本起点，检查第一次选了什么、带了什么参数、最后账本有没有变，就能发现查询被误选成执行。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「工具单测全绿，换上新版本就没问题。」</span>改一句工具描述，模型就可能把查询当成执行，单元测试完全测不到。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>如果执行端拦住了误退款，这条评测算通过吗？</summary><p>分开打分。账本未变说明保护措施生效，但模型诊断为错误发起写入。分别统计违规尝试和实际副作用，才能看出工具描述退化是否正被最后一道检查掩盖。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>每个路牌都挂得很牢，能保证游客找得到出口吗？</summary><p>还得从入口让陌生人走一次，看他在哪个岔口选错、走错后能不能回来。路牌本身合格，组合起来也可能把人送进死胡同。</p></details>
@@ -367,11 +368,11 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>昨天的订单今天已结算，照原参数再跑，究竟在测接口还是测时间变化？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">回放要隔离副作用</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">把昨天的输入放回当时的状态，在测试环境里重做</span></p>
                 <p><strong>可以复用真实输入分布，但要控制时间、初始状态与外部写入。否则回放测到的可能是今天的库存变化，甚至又生成一笔真实订单。</strong></p>
-                <p>为每条样本保留经过授权且脱敏的参数、接口版本和调用前状态。读操作可用固定快照，写操作接隔离的测试后端，比较业务效果、失败类别与回执。保留几个最难的边界样本，例如订单已结算、用户权限已撤销和一次超时后的重复请求。观察真实生产行为与重演生产副作用，应是两个不同的开关。</p>
+                <p>以第 58 张工单超时为例。把新旧版本分别接到起点相同的隔离测试库，让服务建好第 58 张后丢掉回执，再给它一次恢复机会。若一边出现两张、一边只有一张，即使两边最后都回“成功”，也能看出差异。样本要经过授权和脱敏，还要固定时间、接口版本与初始状态。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「真实流量回放最能反映线上效果。」</span>不隔离写操作，回放会再生成一笔真实订单；不固定状态，测到的是今天的库存变化。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>只用录好的响应回放，能抓到新版多写一条记录吗？</summary><p>录制响应适合查模型如何解释回执，捕捉不到真实实现多写了一次。另把新旧实现接到两份相同的隔离初始状态，注入一次回执丢失，比较最终记录数、金额和返回状态。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>只用录好的响应回放，能抓到新版多写一条记录吗？</summary><p>录好的响应已经写好了“成功”。只把它交给模型，负责创建工单的那段新版程序一次也没跑，自然看不到多写。要查的是模型会不会把“受理”误读成“完成”，录制回执反而很好用，因为两版模型拿到的材料完全一样。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>培训新收银员，能把昨天的账单重新结一次吗？</summary><p>在练习机里恢复当时的购物篮和优惠，再比较应收、找零和库存变化。只给他看旧小票能练阅读，测不出他是否会多扣一件货。</p></details>
                 <div class="topic-links"><a href="/eval#environments">评测环境</a> · <a href="/tools#practice">工具评审</a></div>
               </div>

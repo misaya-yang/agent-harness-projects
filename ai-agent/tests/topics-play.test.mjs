@@ -148,3 +148,31 @@ it("the no-script bill and paired sheet are drawn from the same examples as the 
     assert.ok(html.includes(result.view), page + " initial chart");
   }
 });
+
+it("weights each retry delay by the probability of reaching it", () => {
+  const data = { base:1000, factor:2, cap:30, attempts:5, jitter:1, p:50, ra:0 };
+  const r = harness.backoffCalc(data);
+  assert.equal(r.outputs.mean, "1 s");
+  assert.equal(r.outputs.full, "7.5 s");
+  assert.equal(r.outputs.worst, "15 s");
+  assert.equal((r.view.match(/<b>0.25 s<\/b>/g) ?? []).length, 4);
+  assert.equal(harness.backoffCalc({...data, attempts:1}).outputs.mean, "0 s");
+  assert.equal(harness.backoffCalc({...data, jitter:0}).outputs.mean, "2 s");
+  assert.equal(harness.backoffCalc({...data, attempts:2, ra:5}).outputs.mean, "2.5 s");
+  assert.equal(harness.backoffCalc({...data, p:100}).outputs.mean, "0 s");
+  assert.equal(harness.backoffCalc({...data, p:0}).outputs.mean, "7.5 s");
+});
+
+it("distinguishes reversed verdicts, constant verdicts, and missing classes", () => {
+  assert.equal(scoring.agreement(0,100,100,0).corrected, .5);
+  assert.equal(scoring.agreement(0,75,25,0).j, -1);
+  assert.equal(scoring.agreement(65,65,35,35).corrected, null);
+  assert.equal(scoring.agreement(100,0,0,0).kappa, null);
+  assert.match(scoring.judgeLab({tp:0,fn:100,fp:100,tn:0}).note, /翻转标签/);
+  for (const args of [[0,0,0,0],[1,0,0,0],[0,0,1,1]]) {
+    const [tp,fn,fp,tn] = args;
+    const r = scoring.judgeLab({tp,fn,fp,tn});
+    assert.equal(r.outputs.j, "未定义");
+    assert.doesNotMatch(JSON.stringify(r), /NaN|Infinity/);
+  }
+});

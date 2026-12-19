@@ -191,6 +191,7 @@ function paintProgress(): void {
   });
 }
 
+const refreshGroups: Array<() => void> = [];
 function applyFilter(): void {
   for (const card of cards) card.el.hidden = hideMastered && ratings[card.key] === "got";
   document.querySelectorAll<HTMLElement>(".review-group").forEach((group) => {
@@ -204,6 +205,7 @@ function applyFilter(): void {
     }
     if (empty) empty.hidden = visible;
   });
+  for (const refresh of refreshGroups) refresh();
 }
 
 cards.forEach((card) => { applyRecall(card); paintCard(card); });
@@ -213,6 +215,31 @@ paintProgress();
 const menu = document.querySelector<HTMLElement>(".atlas-topic-index");
 const links = menu ? Array.from(menu.querySelectorAll<HTMLAnchorElement>("a")) : [];
 const groups = Array.from(document.querySelectorAll<HTMLElement>(".review-group"));
+// A set of related questions can be read as one essay. Keep the self-test
+// reveal state and each question's saved rating independent of this switch.
+for (const group of groups) {
+  const members = cards.filter(c => c.group === group);
+  const read = document.createElement("button");
+  read.type = "button";
+  read.className = "qa-read-group";
+  const sync = () => {
+    const included = members.filter(c => !c.el.hidden);
+    read.hidden = !included.length;
+    const expanded = included.every(c => c.el.open);
+    read.setAttribute("aria-expanded", String(expanded));
+    read.textContent = expanded ? "收起本组" : "连读本组 " + included.length + " 题";
+    group.classList.toggle("reading-group", expanded);
+  };
+  read.addEventListener("click", () => {
+    const open = read.getAttribute("aria-expanded") !== "true";
+    for (const c of members) if (!c.el.hidden) c.el.open = open;
+    sync();
+  });
+  for (const c of members) c.el.addEventListener("toggle", sync);
+  refreshGroups.push(sync);
+  group.querySelector(".qa-principle-head > div")?.append(read);
+  sync();
+}
 function setCurrent(id: string): void {
   for (const link of links) {
     const on = link.hash === `#${id}`;

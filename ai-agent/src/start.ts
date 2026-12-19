@@ -10,21 +10,33 @@ const root = document.querySelector<HTMLElement>(".case-study")!;
 const sections = [...root.querySelectorAll<HTMLElement>("section")];
 const steps = [...root.querySelectorAll<HTMLAnchorElement>("nav a")];
 
-function showSection(): void {
-  const selected = sections.find(section => "#" + section.id === location.hash) ?? sections[0];
-  sections.forEach(section => { section.hidden = section !== selected; });
+let active = "";
+function indicate(selected: HTMLElement) {
+  if (active === selected.id) return;
+  active = selected.id;
   for (const link of steps) {
-    if (link.hash === "#" + selected.id) link.setAttribute("aria-current", "step");
+    if (link.hash === "#" + active) link.setAttribute("aria-current", "step");
     else link.removeAttribute("aria-current");
   }
-  try { localStorage.setItem("agent-ticket-step", selected.id); } catch { /* Navigation still works. */ }
-  window.scrollTo({ top: 0, behavior: "instant" });
+  try { localStorage.setItem("agent-ticket-step", active); } catch { /* Optional bookmark. */ }
 }
-
-showSection();
+const anchor = () => sections.find(s => "#" + s.id === location.hash);
+indicate(anchor() ?? sections[0]);
+let pending = false;
+window.addEventListener("scroll", () => {
+  if (pending) return;
+  pending = true;
+  requestAnimationFrame(() => {
+    pending = false;
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) indicate(sections.at(-1)!);
+    else indicate([...sections].reverse().find(s => s.getBoundingClientRect().top <= Math.min(210, innerHeight * .32)) ?? sections[0]);
+  });
+}, { passive: true });
 window.addEventListener("hashchange", () => {
-  showSection();
-  root.querySelector<HTMLElement>("section:not([hidden]) h2")?.focus({ preventScroll: true });
+  const target = anchor();
+  if (!target) return;
+  indicate(target);
+  target.querySelector("h2")?.focus({ preventScroll: true });
 });
 
 function show(selector: string, value: string): void {

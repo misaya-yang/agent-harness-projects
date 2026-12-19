@@ -25,7 +25,7 @@
         <div data-reveal>
           <p class="eyebrow label-mono">TOPIC / RUNTIME · LOOP · STATE · CONTROL</p>
           <h1>Agent Harness：<span class="alt">从一个 while 循环到可恢复的运行时</span></h1>
-          <p class="sub">朋友们改到月湖集合。助手刚发通知就断线了，日志只写着“开始发送”。<a href="#hn-crash">再发一遍，还是先查回执？</a>模型能提出下一步，真正发出请求、保存进度、决定何时停下的，是包在模型外面的运行时。这层程序叫 harness。</p>
+          <p class="sub">你给观星小站写了个修程序的助手。它说“修好了”，可代码一行没变。让模型开口很容易，谁来打开文件、保存改动、跑测试，又由谁确认结果？包在模型外面、负责这些事的程序叫 <strong>harness</strong>。我们跟着它值一晚班，从第一条空回复查到凌晨七次提交。遇到断线，还可以换成<a href="#hn-crash">月湖集合通知</a>试试自己的判断。</p>
           <ul class="hero-outcomes" aria-label="学完本专题你将能够">
             <li>写出最小 Agent 循环，并指出它缺的五样东西</li>
             <li>用 Σ(base + d·i) 估算一次运行的 token 与成本，并据此设定停止预算</li>
@@ -56,29 +56,31 @@
     <div class="maxim-board" data-reveal>
         <div class="maxim-board-head"><span class="label-mono">九条心法</span><p>每章一句，先通读一遍。读到那一章时，它会在标题上方再出现一次，正文负责证明它。面试被问到这一块，可以先说这一句，再讲那一章的例子。</p></div>
         <ol class="maxim-list">
-          <li><a href="#minimal-loop"><span class="maxim-no">01</span><span class="maxim-text">模型提议，harness 执行</span></a></li>
+          <li><a href="#minimal-loop"><span class="maxim-no">01</span><span class="maxim-text">查到文件和改好文件各要一份证据</span></a></li>
           <li><a href="#stop"><span class="maxim-no">02</span><span class="maxim-text">逐步累加输入量，再按缓存命中计费</span></a></li>
           <li><a href="#messages"><span class="maxim-no">03</span><span class="maxim-text">按调用 ID 配对，分清进度和终态</span></a></li>
           <li><a href="#state"><span class="maxim-no">04</span><span class="maxim-text">先查本地提交点，再核对外部效果</span></a></li>
-          <li><a href="#errors"><span class="maxim-no">05</span><span class="maxim-text">先分类，再重试</span></a></li>
-          <li><a href="#permissions"><span class="maxim-no">06</span><span class="maxim-text">审批管做不做，沙箱管能做到哪</span></a></li>
-          <li><a href="#steering"><span class="maxim-no">07</span><span class="maxim-text">中断改变未来，不改写过去</span></a></li>
-          <li><a href="#observability"><span class="maxim-no">08</span><span class="maxim-text">按 span 拆账，别只看答案</span></a></li>
-          <li><a href="#practice"><span class="maxim-no">09</span><span class="maxim-text">怎样停、谁执行、从哪续、花多少</span></a></li>
+          <li><a href="#errors"><span class="maxim-no">05</span><span class="maxim-text">等一等能恢复的请求才值得原样再试</span></a></li>
+          <li><a href="#permissions"><span class="maxim-no">06</span><span class="maxim-text">同意启动命令后，运行环境仍会限制它</span></a></li>
+          <li><a href="#steering"><span class="maxim-no">07</span><span class="maxim-text">请求取消之后，还要逐项核对结果</span></a></li>
+          <li><a href="#observability"><span class="maxim-no">08</span><span class="maxim-text">同时执行的两段时间只算一次重叠</span></a></li>
+          <li><a href="#practice"><span class="maxim-no">09</span><span class="maxim-text">同一处故障引发的运行共用一份预算</span></a></li>
         </ol>
       </div>
     </section>
 
     <section class="chapter shell" id="minimal-loop" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 01 · MINIMAL LOOP</span><p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">模型提议，harness 执行</span></p><h2>30 行的循环第一次运行，就不停地调用 ls，直到额度烧完。</h2><p class="lede">这段循环的逻辑看起来没问题：模型要工具就执行，执行完把结果交回模型。可是没人告诉它什么时候该停，调用失败怎么办，进程退出后又从哪里接着跑。一个能上线的 harness，比这 30 行至少多出哪几样东西？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 01 · MINIMAL LOOP</span><p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">查到文件和改好文件各要一份证据</span></p><h2>助手为什么反复执行同一条命令？</h2><p class="lede">观星小站启动时要读一份配置。文件里没填集合地点，负责解析配置的函数 <code>parseConfig</code> 就崩了。你请助手修好它。它先用 <code>ls</code> 列目录，屏幕空白。再等一分钟，还是同一条命令。</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
-            <h3>循环本身只有三步</h3>
-            <p>ReAct（Yao et al., 2022）把“推理、行动、观察”交替写进同一段上下文：模型先写下想法和要做的动作，环境执行动作并返回观察，模型读到观察后再决定下一步。今天的工具调用 API 把这个模式结构化了。模型的回复里可以带一个或多个<strong>调用请求</strong>（tool call；Anthropic 叫 <code>tool_use</code>），harness 执行后，用<strong>调用结果</strong>（tool result）把输出交回去。</p>
-            <p>Anthropic 在《Building effective agents》里给 Agent 的定义很朴素：模型在一个循环里使用工具，并根据环境反馈调整。循环只有三步：发请求，看回复里有没有调用，有就执行并回填，没有就结束。</p>
-            <h3>模型拥有什么，harness 拥有什么</h3>
-            <p>在这个自管循环里，模型输出文字或结构化的调用请求。说“已列出目录”和操作系统真的列过目录，是两件事。宿主检查权限、执行工具并保存结果，再把相关历史交给下一次请求。即使使用由服务端托管工具或代管历史的接口，也要弄清谁在执行、谁保存状态、应用从哪里读取回执。<em>模型提议，harness 执行。</em>后面八章讨论的，都是 harness 这一侧的设计。</p>
-            <p><strong>把空串拆成三种结果</strong>　目录确实为空，返回成功和零项。没权限，返回拒绝和允许访问的范围。服务暂不可用，返回故障类别与等待提示。三个分支分别对应换目录、请求授权和有界重试。把这三种情况都写成空串，下一轮连该改变什么都不知道。</p>
+            <h3>第一次请求里，还没有文件内容</h3>
+            <p>把自己放在模型的位置。你收到一条任务，还收到一张<strong>工具清单</strong>。上面写着 <code>read_file</code> 要给文件路径，<code>grep</code> 要给搜索词。它告诉你能怎样去找答案。此时你还没读过电脑上的任何文件。</p>
+            <p>第一步，你可以回一句“请搜索 parseConfig”。为了让程序能照做，实际回复把工具名和搜索词分开放，这叫<strong>调用请求</strong>。第二步，运行这个助手的程序，也叫<strong>宿主</strong>，核对权限后在项目里搜索，把命中的文件名和行号写回对话。第三步，模型拿到多了这些结果的新输入，才知道该打开哪个文件。</p>
+            <p>这里“一问一答”有两种尺度。用户从提出任务到等到答复，算一个<strong>回合</strong>。中间宿主每请求模型做一次选择，算一个<strong>步骤</strong>。一次选择可以同时提出两个工具调用。下方例子只有一个回合，却有两次模型请求。</p>
+            <h3>把“我改好了”拆开看</h3>
+            <p>下方步进机把一回合拆成十个事件，其中只有两次是在向模型提问。请特别留心第 9 个事件，模型说“已在 parseConfig 开头加空值判断”。沿着记录往前找，读文件和搜索都能看到，唯独没有写文件。<strong>停止回答和完成修复是两个判断。</strong>若要对用户说“修好了”，还得有实际改动，并让原来会崩溃的输入通过测试。</p>
+            <p>再看那个空白屏幕。目录里确实没有文件、账号没权查看、服务一时不可用，都可能被粗糙的程序写成空字符串。把结果分别写成“成功，0 项”“无权读取”“暂不可用，稍后可试”，下一步就有三个不同方向。</p>
+            <p>这种由观察结果决定下一步的往返，在 ReAct 的实验中就能看到。今天的模型服务把往返格式写成程序之间的约定，叫 <strong>API</strong>。例如 Claude 用 <code>tool_use</code> 表示调用请求，用 <code>tool_result</code> 表示工具结果。读下面的代码时，盯住 <code>messages</code> 这个数组，看每走完一圈多了哪两条记录。</p>
           </article>
           <article class="lesson-brief">
             <span class="label-mono">INCIDENT</span>
@@ -121,7 +123,7 @@
         </div>
         <p class="topic-note predict"><strong>先猜：</strong>下面这个回合有两次模型调用。第二次请求比第一次多出的 token，主要是什么？</p>
         <div class="machine" id="hn-turn" data-reveal><div class="machine-bar"><span class="title"><span class="led" data-led></span><strong>一次回合步进机</strong></span><span class="label-mono" data-phase>idle</span></div><div class="machine-body loop-layout"><ol class="m-steps" data-steps><li data-no="01">append user message</li><li data-no="02">build request #1</li><li data-no="03">model → tool_use × 2</li><li data-no="04">validate &amp; authorize</li><li data-no="05">execute c1 ‖ c2</li><li data-no="06">append results in call order</li><li data-no="07">check stop conditions</li><li data-no="08">build request #2</li><li data-no="09">model → final text</li><li data-no="10">persist &amp; return</li></ol><div><div class="m-controls"><button class="cbtn primary" type="button" data-run>▶ 连续</button><button class="cbtn" type="button" data-step>单步 →</button><button class="cbtn" type="button" data-reset>重置</button></div><p class="stage-note" data-note>单步执行一次带两个工具调用的回合，观察哪些事由模型决定、哪些由 harness 完成。</p></div><div class="loop-logwrap stream-log elog" data-log aria-live="polite"></div></div></div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>模型的一次回复里既有一段文字“我先看看配置文件”，又有一个 <code>read_file</code> 调用。循环应该把这段文字当作最终答案返回吗？</strong></p><p>不应该。只要回复里有调用请求（Anthropic 的 <code>stop_reason</code> 是 <code>tool_use</code>），文字就只是过程说明。harness 要执行调用、回填结果、再发一次请求。没有新调用时也得看结束原因。正常收尾、达到输出上限和流中断要分别处理，半句输出不能直接当成交付。</p><p>在<a href="#hn-turn">步进机</a>停到第 3 步。此刻如果关掉宿主，磁盘上会多出哪两个工具的结果？一个都没有。看清这个瞬间，才知道排查“没读到配置”该从哪一侧下手。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>模型的一次回复里既有一段文字“我先看看配置文件”，又有一个 <code>read_file</code> 调用。循环应该把这段文字当作最终答案返回吗？</strong></p><p>不应该。只要回复里有调用请求（Anthropic 的 <code>stop_reason</code> 是 <code>tool_use</code>），文字就只是过程说明。harness 要执行调用、回填结果、再发一次请求。没有新调用时也得看结束原因。正常收尾、达到输出上限和流中断要分别处理，半句输出不能直接当成交付。</p><p>在<a href="#hn-turn">步进机</a>的第 3 个事件，两个调用都还只是提议。第 9 个事件里，模型决定收尾，却没有证据证明文件变过。现在反过来想，若它一直决定继续搜索，谁来替你按停？</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/codex#loop">Codex · Agent Loop</a><a href="/pi#loop">Pi · 回合循环</a><a href="/hermes#loop">Hermes · 三段式回合</a><a href="https://misaya-academy.netlify.app/lessons/8-3.html">算法站 8-3 · 工具调用与 Agent 架构</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 循环的来源与协议</summary><ul>
           <li><a href="https://arxiv.org/abs/2210.03629">Yao et al., 2022 · ReAct: Synergizing Reasoning and Acting in Language Models</a></li>
@@ -131,22 +133,24 @@
     </section>
 
     <section class="chapter band-deep" id="stop" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 02 · STOP &amp; BUDGET</span><p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">逐步累加输入量，再按缓存命中计费</span></p><h2>模型把同一个文件读了 40 遍，每一遍都“看起来合理”。</h2><p class="lede">“有没有新信息”比“命令是不是重复”更能说明循环有没有进展。读同一个文件两次，可能是为了核对刚保存的修改。连续拿到相同版本、相同片段、相同报错时，再读一遍通常不会推进任务。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 02 · STOP &amp; BUDGET</span><p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">逐步累加输入量，再按缓存命中计费</span></p><h2>模型把同一个文件读了 40 遍，每一遍都“看起来合理”。</h2><p class="lede">假设第一次搜索找到了配置文件，结果却只显示前 100 行。助手再要一次，仍是前 100 行。若它改为读第 101 行起的内容，工具名没变，任务却往前走了。你会让程序比较什么？</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>谁能让循环停下来</h3>
-            <p>循环的出口不止“模型不再调用工具”一种。按由谁决定来分：<strong>模型</strong>给出最终答复；<strong>harness</strong> 的硬上限，包括最大回合数（max turns）、token 预算、成本预算和墙钟时间（wall clock）；<strong>harness 的启发式</strong>，即无进展检测；以及<strong>用户</strong>主动中止。Anthropic 建议给 Agent 加上迭代次数上限之类的停止条件，以保持可控。</p>
-            <p>无进展检测（no-progress detection）最容易被忽略。做法是给每个调用算一个键：工具名加规范化后的参数。同一个键反复出现，只能触发检查。把上次读到的文件版本、结果指纹与尚未解答的问题一起比较。第三次仍得到同一片段时，先提示已读范围。再次重复且没有新证据，才以无进展为由停下。</p>
-            <h3>为什么成本不是直线</h3>
-            <p>在这个算例里，每一步都把增长中的历史随请求交给模型，先不计压缩或缓存折扣。设第一次请求的输入为 <code>base</code>（系统提示、工具定义、任务描述），每步新增 <code>d</code>（一次调用加一份结果）。第 i 步从 0 计数，输入为 <code>base + d·i</code>，所以早加入的工具结果会在多步请求中重复出现。n 步合计如下。</p>
+            <p>给每次读取留一条简短记录。比如“文件 config，版本 7，第 1 到 100 行，末尾有省略”。第二次对照这四项。版本变了，可能是刚改完要复查。范围变了，可能在翻页。四项都相同，就去看上次那条没解决的问题有没有新线索。</p>
+            <p>把工具名和整理成统一格式的参数合在一起，能快速找出可能重复的调用。再比内容的简短标识，也叫<strong>指纹</strong>，才能发现同一个路径下内容已经变了。连续重复而没有新线索时，可以先把下一页的位置交给模型，再重复才停。这是一条根据经验作判断的规则，遇到要等外部结果的任务，可能误停正常轮询。</p>
+            <p>所以还需要硬上限。计时器从任务开始一直走，包括等工具和等网络的时间。模型处理文本时，把它拆成小单元叫 <strong>token</strong>，许多服务按输入和输出单元数分别收费。以下用 k 表示千。即使所有读取都在推进，也不能越过事先约定的时间和费用。</p>
+            <h3>为什么第 40 次读比第一次贵？</h3>
+            <p>只算模型收到的输入。第一步交给它 8k 的任务和说明。读文件得到 2.5k 新记录，第二步连旧的一起发，就是 10.5k。再添 2.5k，第三步发 13k。三步里，同一页内容已经送过两次。</p>
+            <p>把每步固定携带的部分叫 base，每步新增并留到下次的部分叫 d。下面那个像大写 E 的符号 Σ 表示把每步的数加起来。从 0 开始给步骤编号，最后一步编号就是 n−1。</p>
             <p class="formula">Σᵢ₌₀ⁿ⁻¹ (base + d·i) = n·base + d·n(n−1)/2</p>
-            <p>第一项随 n 线性增长，第二项随 n² 增长。步数一多，第二项就占了大头。提示缓存（prompt caching）可让复用的前缀享受较低单价。在本例固定命中比例、读价仍大于零的计费模型里，费用仍含平方项。</p>
-            <p><strong>先数三步</strong>　三次输入各是 8k、10.5k、13k，共 31.5k。第一次加入的 2.5k 会再读两次，第二次的只再读一次，第三次产生的结果还没送回。公式里的 n−1 就从这里来。若预算必须严格封顶，发请求前还要为输入与输出上限预留额度，事后检查只能阻止下一次。</p>
+            <p>新增部分有 0、1、2，直到 n−1 份。把这列数倒过来再写一行，上下相加，每一列都是 n−1。一共 n 列，算了两遍，所以要除以 2。这就是右边那项的来历。</p>
+            <p>把整段重复开头的计算结果留给下一次使用，叫<strong>前缀缓存</strong>。它能改变每份输入的价格。若一直保留历史，读取单价又大于零，按固定比例折扣后，累计费用仍有一项随步数的平方增长。若中途压缩，得从压缩后的实际长度重新分段算。</p>
           </article>
           <article class="lesson-brief">
             <span class="label-mono">WHY 40 READS</span>
-            <h3>每一步都在局部最优</h3>
-            <p>读取结果被截断后，模型的合理反应就是再读一次。harness 若在结果里写明“已截断，共 1,240 行，可用 offset 继续”，模型就能直接读后半段，不必从头再读（见<a href="/tools#results">工具专题 · 结果回注</a>）。停止条件是兜底，工具反馈才能从源头减少重复读取。</p>
+            <h3>那 100 行后面还有什么？</h3>
+            <p>这一次先只补一条回执。“共 1,240 行，已返回前 100 行。下次把 offset 设为 100。”这里约定 offset 是跳过的行数。若下一次读到第 101 行，你就找到了循环卡住的一个原因。见<a href="/tools#results">工具专题 · 结果回注</a>。</p>
             <p class="lesson-result"><strong>检查信号：</strong>本例在 8 次调用内见到同一键 3 次就发出提醒。纯调查本就不改文件，判断进展要看是否多拿到一份证据。</p>
           </article>
         </div>
@@ -198,7 +202,7 @@
           </div>
         </div>
         <p class="topic-note">计算假设：输入 3 美元 / 百万 token，缓存读取按 0.1 倍计（本例费率，实际依模型而定），忽略缓存写入的溢价；每步输出 300 token，15 美元 / 百万 token。价格是教学示例。</p>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>一个任务平均 40 步、花 7 美元。产品经理要求把 max_turns 放宽到 80，“最多也就贵一倍”。对吗？</strong></p><p>不对。按 base = 8k、d = 2.5k 计，80 步的总输入是 40 步的 3.76 倍。二次项 d·n(n−1)/2 主导了成本。更有效的做法是压低 d（截断和分页工具输出、清理旧结果），再配合成本上限和无进展检测，而不是只调回合数。</p><p>把历史增长单独拎出来算。跑满 40 步，新增内容被重复读了 0 + … + 39 = 780 份。跑满 80 步就是 3,160 份。仅这一项就涨到约 4.05 倍，实际账单还要加上固定输入和输出，再算缓存折扣。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>一个任务平均 40 步、花 7 美元。产品经理要求把 max_turns 放宽到 80，“最多也就贵一倍”。对吗？</strong></p><p>不对。按 base = 8k、d = 2.5k 计，80 步的总输入是 40 步的 3.76 倍。二次项 d·n(n−1)/2 主导了成本。更有效的做法是压低 d（截断和分页工具输出、清理旧结果），再配合成本上限和无进展检测，而不是只调回合数。</p><p>还有一个容易晚一步的检查。只剩 0.1 美元时，下一次请求最多可能花 0.3 美元。等账单回来再停已经晚了。先为这次输入和允许的最大输出预留费用。若一批调用刚好停在这里，下一次打开对话该怎样解释那几个还没执行的请求？</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/openclaw#budget">OpenClaw · 重试与预算分账</a><a href="/hermes#compaction">Hermes · 缓存与压缩</a><a href="/context#cache">上下文专题 · 顺序与缓存</a><a href="https://misaya-academy.netlify.app/lessons/7-4.html">算法站 7-4 · 推理服务与前缀缓存</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 停止条件与成本</summary><ul>
           <li><a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic · Building effective agents：用迭代上限等停止条件保持可控</a></li>
@@ -208,22 +212,24 @@
     </div></section>
 
     <section class="chapter shell" id="messages" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · MESSAGE PROTOCOL</span><p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">按调用 ID 配对，分清进度和终态</span></p><h2>换了一家模型服务，第一次请求就返回 400：tool_result 找不到对应的 tool_use。</h2><p class="lede">从报错里的 ID 倒着追。先找这条结果对应的调用，再检查调用和结果在发出的请求里是否仍然相邻。换服务和中途取消都容易打破这组关系。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · MESSAGE PROTOCOL</span><p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">按调用 ID 配对，分清进度和终态</span></p><h2>搜索先回来，怎么知道该把结果交给谁？</h2><p class="lede">读配置的调用先发出，搜索却先结束。如果把先回来的文字塞给第一个请求，文件内容就变成了搜索结果。更麻烦的是，换了模型服务后，对方直接退回了请求。这里的 400 是服务拒收这份输入的状态码。</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
-            <h3>先以同步客户端工具为例</h3>
+            <h3>把一次批量调用写成两行</h3>
+            <p>第一行是模型发来的两个要求，<code>c1 → 读配置</code>、<code>c2 → 搜函数</code>。第二行是宿主交回的两份结果，<code>c1 → 文件内容</code>、<code>c2 → 命中位置</code>。c1、c2 是用来配对的编号（ID）。即使 c2 先完成，在第二行里也能找到它该对上的位置。</p>
+            <p>这两行的格式和前后关系合起来就是<strong>消息协议</strong>。先看一种同步做法，也就是等一批调用都拿到结果，再让模型继续。结果送回时可能被装进叫作 user 的消息，这里的 user 是接口要求的角色名，内容仍然来自程序。</p>
             <p><strong>配对。</strong>每个调用请求都带一个 id，结果必须引用同一个 id。Anthropic 用 <code>tool_use.id</code> 与 <code>tool_use_id</code>；OpenAI Responses API 用 <code>call_id</code>。</p>
             <p><strong>完整。</strong>以 Claude Messages 同步调用为例，下一条用户消息要为每个调用交回对应结果。失败、被拒绝、被取消的调用也要有结果：harness 补一条<strong>合成结果</strong>（synthetic result），标成错误并写明原因。不能删掉调用本身，因为模型确实发出过它，副作用也可能已经发生。</p>
             <p><strong>相邻。</strong>Anthropic 文档要求结果紧跟在对应调用之后，中间不能插入其他消息；在承载结果的用户消息里，<code>tool_result</code> 块要排在任何文字之前。</p>
             <p><strong>有序。</strong>这套宿主把并行批次按原调用顺序写回，避免执行快慢改变历史顺序。配对仍靠 ID。换 API 时，先看下表的消息形状和该接口的顺序约束。</p>
-            <h3>规范化层</h3>
+            <h3>换一家模型服务，要重写整段历史吗？</h3>
             <p>把供应商无关的调用和结果存进日志，发送前再转换成目标 API 的格式并校验。比如批次里 A 已成功、B 未启动就被取消，下一次调用模型时需要同时交回 A 的结果和 B 的取消结果。把 B 的结果写成“从未开始”，也让后来读轨迹的人知道该查哪些实际副作用。</p>
             <p><strong>一个调用，两次报告</strong>　2026 年 12 月 9 日公布的 Claude 异步工具允许首个结果写 <code>status: "running"</code>，再在后续消息提交最终输出。A 仍在导出、B 已查到收件人时，可以起草正文，却不能声称已附上 A 的文件。下面的校验器针对普通同步批次，异步适配器要另存未结算 ID。</p>
           </article>
           <article class="lesson-brief">
             <span class="label-mono">INCIDENT</span>
             <h3>压缩把调用删了，结果还留着</h3>
-            <p>旧 provider 对孤立结果比较宽容。上下文压缩把较早的助手消息摘要掉了，它对应的结果却留在原处。换成严格校验的 API 后，第一次请求就因为“结果没有对应调用”被拒绝。压缩必须把调用和结果当作一个整体，要么一起保留，要么一起摘要（见<a href="/context#compaction">上下文专题 · 压缩</a>）。</p>
+            <p>假设整理历史时把“读配置”和“搜索”的调用一起删了，只留下文件内容和命中行号。人读到这两段可能猜得出来源。服务收到的却是两份编号找不到来处的结果。对已完成的同步批次，要么整体保留调用和结果，要么把双方一起改写成带来源的说明（见<a href="/context#compaction">上下文专题 · 压缩</a>）。</p>
           </article>
         </div>
         <div class="table-wrap" data-reveal>
@@ -286,7 +292,7 @@
             </div>
           </div>
         </div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>用户在 <code>c2</code> 执行前按了取消。为了让下一次请求能发出去，最省事的做法是把助手消息里的 <code>c2</code> 调用删掉。可以吗？</strong></p><p>不可以。删掉调用等于改写模型说过的话，模型下一轮会以为自己从没打算调用 <code>c2</code>。正确做法是保留调用，补一条合成结果，比如 <code>is_error: true</code>、“cancelled by user before start”。如果调用已经开始执行，还要附上已经产生的输出，并标明副作用可能已经发生。</p><p>把两条结果都改名为“查询成功”，只留下 ID。只要你还能说清哪次查到了天气、哪次查到了车票，这段记录就经得起乱序。再把 ID 抹掉，靠先后顺序猜一次试试。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>用户在 <code>c2</code> 执行前按了取消。为了让下一次请求能发出去，最省事的做法是把助手消息里的 <code>c2</code> 调用删掉。可以吗？</strong></p><p>不可以。删掉调用等于改写模型说过的话，模型下一轮会以为自己从没打算调用 <code>c2</code>。正确做法是保留调用，补一条合成结果，比如 <code>is_error: true</code>、“cancelled by user before start”。如果调用已经开始执行，还要附上已经产生的输出，并标明副作用可能已经发生。</p><p>如果取消发生在启动前，结论很清楚。把时间往后拨半秒，日志只来得及记下“调用开始”就断电了。c2 是没有执行，还是执行完来不及写结果？用统一格式补全消息，也补不出这个事实。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/pi#tools">Pi · 按调用顺序写回结果</a><a href="/openclaw#settle">OpenClaw · 中断时为跳过的调用补结果</a><a href="/codex#protocol">Codex · 协议与 Item 配对</a><a href="/grok#protocol">Grok · 协议层</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 调用与结果的格式要求</summary><ul>
           <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">Claude API 文档 · Handle tool calls：结果必须紧跟调用，tool_result 排在文字之前</a></li>
@@ -300,12 +306,15 @@
         <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · STATE &amp; RECOVERY</span><p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">先查本地提交点，再核对外部效果</span></p><h2>进程在 npm install 跑到一半时被杀掉。重启后，要不要再跑一遍？</h2><p class="lede">重启后先看最后一条已经持久写入的记录。如果只有“安装已开始”，真正的进程可能尚未启动，也可能已经完成并修改了工作区。这段不确定性决定了能否安全重做。换个更容易看清后果的例子，<a href="#hn-crash">你会给观星群再发一遍集合通知吗</a>？</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
-            <h3>状态是事件折叠出来的</h3>
-            <p>把运行过程写成<strong>追加式事件日志</strong>（append-only event log）：每个事实追加一行，例如用户消息、模型请求开始、助手回复、工具开始、工具结束、回合结束。已经写下的行不再修改。当前状态就是把这些事件从头到尾折叠一遍的结果，也就是事件溯源（event sourcing）的思路。</p>
-            <p>同一份日志要服务三种读者，各取一种<strong>投影</strong>（projection）。界面投影追求快，可以显示半截流式文本。持久记录说明宿主已经保存了什么，外部效果还要看实际目标。模型请求投影要经过压缩、修复和格式渲染。三者混在一起，就会出现“界面上有，模型却没看到”之类的问题。</p>
+            <h3>重启后，怎样从四行日志恢复进度？</h3>
+            <p>安装依赖就是把这个项目需要的其他程序和库准备好，<code>npm install</code> 是执行它的命令。程序正在运行的那一份叫<strong>进程</strong>。进程一停，保存在内存里的进度就可能丢失。提前把记录写到重启后还能读到的存储，叫<strong>持久化</strong>。</p>
+            <p>用纸盖住模拟器的后两行。从第一行顺着读，收到任务，发起模型请求，模型提出 c1，宿主记下准备执行 c1。现在试着填三格。已提出的调用有 c1，有启动记录的也有 c1，有结果的一格仍为空。每读一行就更新这几格，读到末尾得到可恢复的状态。这种根据事件重建状态的做法叫事件溯源。</p>
+            <p>同一份记录给三种读者看。用户要知道界面上走到哪一步，恢复程序要知道哪一步已经可靠地保存，模型要知道下一步还缺什么。按用途筛选并整理出不同视图，叫<strong>投影</strong>。比如“正在安装”早就显示在屏幕上，重启后却只看得到准备安装的记录，这两种观察可以同时成立。</p>
             <h3>提交点决定能推断出什么</h3>
-            <p>先持久保存调用和准备执行的记录，执行后再记结果。这里的<strong>提交点</strong>指本地记录何时变得可恢复。它和远端服务真正提交订单或工作区实际写入文件，是两个独立时刻。前者已经存在而结果尚未写入时，应检查工作区、业务回执或同一幂等键的状态，再决定重跑。</p>
+            <p>写文件、发送通知、推送代码都会改变对话以外的世界，工程上叫<strong>副作用</strong>。修改真正生效的时刻，可能早于本地保存结果的时刻。若在两者之间断电，重新发送集合通知就可能让每个人收到两遍。</p>
+            <p>反过来，要求“确保有一个名叫 logs 的目录”，同一路径已经是所需目录时，再确认一次也只会有一个。满足条件时重复执行不增加业务效果，叫<strong>幂等</strong>。两次返回值可以不同，比如第一次说“已创建”，第二次说“已存在”。</p>
             <p>恢复还要保证只有一个进程在写同一个会话。常见做法是带过期时间的<strong>单写者租约</strong>（single-writer lease），每次重新授予租约时发一个更大的序号（fencing token）。存储端记住已接受的最新序号，拒绝旧持有者迟到的写入。若下游服务不检查序号，租约仍挡不住发往下游的重复请求。</p>
+            <p>举个例子。旧进程拿到编号 7 后卡住，超过约定期限，新进程接手，拿到编号 8 并成功写了一次。旧进程突然又醒来，这时存储端看到 7 小于已经接受的 8，就可以拒绝那份迟到的更新。</p>
             <p><strong>回到安装现场</strong>　先确认旧进程已经退出，核对锁文件、依赖树和安装脚本产生的工件。假如脚本顺带上传了一份报告，本地依赖树完整也证明不了上传完成。在隔离目录按锁文件重建依赖，和向远端再发一次报告，需要两种不同的恢复判断。</p>
           </article>
           <article class="lesson-brief">
@@ -387,7 +396,7 @@
             </div>
           </div>
         </div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>日志停在 <code>tool_started c1</code>，c1 是 <code>git push</code>。为了保险起见再 push 一次，反正 git 会拒绝重复推送。这样处理对吗？</strong></p><p>不能直接重试。当前分支指向和远端状态都可能已改变。先核对原先要交付的提交与目标分支。换成发消息或创建工单，再执行一遍就是重复的副作用。正确流程是：写一条“状态未知”的合成结果，查询外部状态（比如远端分支是否已有该 SHA），再决定是否补做；能带幂等键的接口一律带上。</p><p>给恢复程序出道难题。远端已包含原提交，分支顶端却已经多了同事的一次提交。只比较顶端 ID 会误判失败，还要核对目标提交是否已进入这条分支的历史，以及本次操作的回执。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>日志停在 <code>tool_started c1</code>，c1 是 <code>git push</code>。为了保险起见再 push 一次，反正 git 会拒绝重复推送。这样处理对吗？</strong></p><p>不能直接重试。当前分支指向和远端状态都可能已改变。先核对原先要交付的提交与目标分支。换成发消息或创建工单，再执行一遍就是重复的副作用。正确流程是：写一条“状态未知”的合成结果，查询外部状态（比如远端分支是否已有该 SHA），再决定是否补做；能带幂等键的接口一律带上。</p><p>即便确认远端已经接收改动，本地日志也可能还写着“发送中”。把核对到的回执追加进去，恢复后就不用再猜。若连查回执的服务也超时，下一步该重试哪一件事？</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/hermes#state">Hermes · 转录与恢复</a><a href="/pi#sessions">Pi · 追加式会话树</a><a href="/codex#state">Codex · 持久化与恢复</a><a href="/openclaw#state">OpenClaw · 状态与接手</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 事件日志、租约与幂等</summary><ul>
           <li><a href="https://martinfowler.com/eaaDev/EventSourcing.html">Martin Fowler · Event Sourcing</a></li>
@@ -398,14 +407,15 @@
     </div></section>
 
     <section class="chapter shell" id="errors" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 05 · ERRORS &amp; RETRY</span><p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">先分类，再重试</span></p><h2>同一分钟里来了一个 429、一次断网和一个测试失败。三处都“重试一下”，账单翻了几倍。</h2><p class="lede">先问失败发生在哪条边界。模型 API 回了 429，先分清短期限流和额度耗尽。测试确实跑完但断言没过，应把失败交给模型分析。如果正在提交业务操作时连接断开，要先确认服务端有没有收到。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 05 · ERRORS &amp; RETRY</span><p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">等一等能恢复的请求才值得原样再试</span></p><h2>三个红色报错，哪一个值得原样再试？</h2><p class="lede">修复助手等模型回复时收到 429，上传补丁时断网，测试又报了一处失败。把三个按钮都写成“再来一次”，最轻的代价是浪费时间，最重的代价是再产生一次外部操作。</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
-            <h3>先分类，再决定由谁处理</h3>
-            <p><strong>传输与容量错误</strong>（transient）包括连接重置、超时、429 限流和部分服务端错误。纯模型请求可在预算内退避重试，同时检查新尝试是否会重复计费或重复展示流式输出。如果同一错误发生在有副作用的工具调用上，先看工具是否提供可查询的操作标识或幂等契约。</p>
-            <p><strong>模型可修复的错误</strong>：参数不合法、文件不存在、命令退出码非零、测试失败。harness 自己重试没有意义，应该把错误写成结果（<code>is_error: true</code>）交回模型，由模型改参数或换方法。本章场景里的测试失败就属于这一类。</p>
+            <h3>等一等，失败的原因会自己消失吗？</h3>
+            <p>模型服务忙不过来时，可能用状态码 <code>429</code> 请调用方放慢速度。若明确属于短期限流，等到指定时间再请求有用。网络暂时断开也可能自行恢复。可如果上一次正在上传补丁，先查上传状态。重试一次查询和重发一次补丁，后果不同。</p>
+            <p>若测试程序已经跑完，报的是“期望返回默认地点，实际抛出异常”，这条失败本身就是新的观察。把期望值、实际值、对应代码版本交给模型，才能让它修改方案。只有怀疑测试本身时好时坏时，才值得在同一版本上专门重跑一次，验证这个猜想。</p>
             <p><strong>致命错误</strong>：401 认证失败、400 请求格式错误，以及额度上限。Claude API 文档特别提醒，因为月度消费上限触发的 429 不带 <code>retry-after</code>，会一直失败到额度恢复。同样是 429，重试策略可能完全不同。</p>
             <h3>退避、抖动与重试预算</h3>
+            <p>现在假设有 100 个助手同时被限流。都等一秒再试，一秒后仍会同时到达。逐次延长等待叫<strong>退避</strong>。再让各自的闹钟在允许的时段里随机响起，叫<strong>抖动</strong>。公式中的 base 是首次等待上限，factor 决定下一次放大几倍，cap 封住最长等待。</p>
             <p>把首次失败后的等待编号为 k = 0。第 k 次退避的随机等待上限是 <code>min(cap, base·factor^k)</code>。全抖动（full jitter）在零到这个上限之间均匀取值，避免客户端同时重试。预算要用“总尝试次数”描述清楚。三层各允许 3 次总尝试，最坏会到后端 27 次。若三层各是“失败后再试 3 次”，就包含每层的首次尝试，最坏会到 64 次。</p>
             <p><strong>下一次等待到底多久</strong>　本例第一次随机抽到 0.6 秒，服务端要求至少等 4 秒，就取较大的 4 秒。若整次任务只剩 3 秒，应结束或交回可重试时间。下方的 15 秒上界只算本地退避，未计服务端要求和请求耗时。</p>
           </article>
@@ -429,7 +439,8 @@
         <p class="formula">P(n 次内至少成功一次) = 1 − (1 − p)ⁿ　　（假设每次独立；整体故障时各次失败相关，这个公式会高估）</p>
         <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol>
           <li>base = 1 s、factor = 2、cap = 30 s、最多 5 次尝试。4 次等待的上限依次是 1、2、4、8 s，最坏合计 15 s。</li>
-          <li>用全抖动时，每次等待在 <code>[0, 上限]</code> 均匀分布，期望合计 7.5 s。</li>
+          <li>如果一直失败到第五次请求才有结果，前面四段等待都发生。全抖动从 0 到本段上限均匀抽取，平均分别等 0.5、1、2、4 秒，合计 7.5 秒。</li>
+          <li>如果成功就停，第一次请求成功的人一秒也不用等。假设每次独立、成功概率都为一半，四段等待发生的概率是 1/2、1/4、1/8、1/16。把每段平均时长乘以发生概率，得到 0.5 × 1/2 + 1 × 1/4 + 2 × 1/8 + 4 × 1/16 = 1 秒。这里只算退避，不算请求本身耗时。</li>
           <li>单次成功率 p = 0.5 时，5 次内成功的概率是 1 − 0.5⁵ = 96.9%；只试 3 次是 87.5%。</li>
           <li>三层各允许 3 次总尝试，最坏发出 27 个请求。若每个都带 100k 输入，比单次多发送 260 万 token。被拒请求是否计费要查服务方用量。</li>
         </ol></div>
@@ -454,7 +465,7 @@
   <span class="k">return</span> <span class="s">"fatal"</span>;                     <span class="c">// 400 / 401 / 403：重试不会让请求变对</span>
 }</code></pre>
         </figure>
-        <p class="topic-note predict"><strong>先猜：</strong>默认参数下最坏要等 15 秒。把尝试次数从 5 加到 8，最坏等待会变成多少？成功率又能提高多少？</p>
+        <p class="topic-note predict"><strong>先猜：</strong>先别改重试次数。每一段允许的等待时间都翻倍，为什么下方四段亮条一样长？把单次成功率从 50% 调成 75%，看哪一段缩得最快。</p>
         <div class="machine" id="hn-backoff" data-verdict="ok" data-reveal>
           <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>退避时间表</strong></span><span class="label-mono" data-status>5 attempts · full jitter</span></div>
           <div class="machine-body calc-layout">
@@ -473,13 +484,39 @@
               <div class="calc-presets"><button class="cbtn" type="button" data-preset='{"attempts":8}'>尝试 8 次</button><button class="cbtn" type="button" data-preset='{"ra":20}'>retry-after 20 s</button><button class="cbtn" type="button" data-preset='{"p":20}'>大面积故障 p = 20%</button></div>
             </div>
             <div class="calc-view">
-              <dl class="calc-readouts"><div class="is-key"><dt>n 次内成功</dt><dd data-out="success">96.9%</dd></div><div><dt>最坏等待</dt><dd data-out="worst">15 s</dd></div><div><dt>期望等待</dt><dd data-out="mean">7.5 s</dd></div><div><dt>最多请求</dt><dd data-out="requests">5</dd></div></dl>
-              <div data-view><svg viewBox="0 0 520 120" role="img" aria-label="最坏情况下每次重试的发送时刻，灰条是抖动可能落入的区间"><line class="axis" x1="16" x2="504" y1="64" y2="64"/><circle class="mark-accent" cx="16" cy="64" r="6"/><text class="tick" x="16" y="88" text-anchor="middle">#1</text><rect class="mark-mute" x="16" y="56" width="32.5" height="16" rx="3"/><circle class="mark-accent" cx="48.5" cy="64" r="6"/><text class="tick" x="48.5" y="88" text-anchor="middle">#2</text><text class="tick" x="32.3" y="46" text-anchor="middle">1s</text><rect class="mark-mute" x="48.5" y="56" width="65.1" height="16" rx="3"/><circle class="mark-accent" cx="113.6" cy="64" r="6"/><text class="tick" x="113.6" y="88" text-anchor="middle">#3</text><text class="tick" x="81.1" y="46" text-anchor="middle">2s</text><rect class="mark-mute" x="113.6" y="56" width="130.1" height="16" rx="3"/><circle class="mark-accent" cx="243.7" cy="64" r="6"/><text class="tick" x="243.7" y="88" text-anchor="middle">#4</text><text class="tick" x="178.7" y="46" text-anchor="middle">4s</text><rect class="mark-mute" x="243.7" y="56" width="260.3" height="16" rx="3"/><circle class="mark-accent" cx="504" cy="64" r="6"/><text class="tick" x="504" y="88" text-anchor="middle">#5</text><text class="tick" x="373.9" y="46" text-anchor="middle">8s</text><text class="tick" x="16" y="112">0 s</text><text class="tick" x="504" y="112" text-anchor="end">最坏 15 s</text></svg></div><!--/view-->
-              <p class="stage-note" data-note>每次独立成功率 50% 时，5 次内至少成功一次的概率是 1 − (1 − 0.5)^5 = 96.9%。全抖动把等待均匀摊到 [0, d]，平均只等一半。</p>
+              <dl class="calc-readouts"><div class="is-key"><dt>n 次内成功</dt><dd data-out="success">96.9%</dd></div><div><dt>最坏等待</dt><dd data-out="worst">15 s</dd></div><div><dt>成功就停的平均等待</dt><dd data-out="mean">1 s</dd></div><div><dt>走满全程的平均等待</dt><dd data-out="full">7.5 s</dd></div><div><dt>最多请求</dt><dd data-out="requests">5</dd></div></dl>
+              <div data-view><div class="wait-shares"><div class="wait-row"><span>等在哪</span><span>走到这段</span><span>本段均值</span><span>贡献</span></div>
+    <div class="wait-row">
+      <span>第 2 次前</span><span data-reach>50%</span><span>0.5 s</span><b>0.25 s</b>
+      <svg aria-hidden="true" viewBox="0 0 100 2" preserveAspectRatio="none">
+        <rect class="mark-mute" width="6.666666666666667" height="2"/>
+        <rect class="mark-accent" width="3.3333333333333335" height="2"/>
+      </svg>
+    </div><div class="wait-row">
+      <span>第 3 次前</span><span data-reach>25%</span><span>1 s</span><b>0.25 s</b>
+      <svg aria-hidden="true" viewBox="0 0 100 2" preserveAspectRatio="none">
+        <rect class="mark-mute" width="13.333333333333334" height="2"/>
+        <rect class="mark-accent" width="3.3333333333333335" height="2"/>
+      </svg>
+    </div><div class="wait-row">
+      <span>第 4 次前</span><span data-reach>12.5%</span><span>2 s</span><b>0.25 s</b>
+      <svg aria-hidden="true" viewBox="0 0 100 2" preserveAspectRatio="none">
+        <rect class="mark-mute" width="26.666666666666668" height="2"/>
+        <rect class="mark-accent" width="3.3333333333333335" height="2"/>
+      </svg>
+    </div><div class="wait-row">
+      <span>第 5 次前</span><span data-reach>6.25%</span><span>4 s</span><b>0.25 s</b>
+      <svg aria-hidden="true" viewBox="0 0 100 2" preserveAspectRatio="none">
+        <rect class="mark-mute" width="53.333333333333336" height="2"/>
+        <rect class="mark-accent" width="3.3333333333333335" height="2"/>
+      </svg>
+    </div>
+    <p>灰条是走到这段才会等的平均时长，亮条乘上了发生概率。亮条相加就是每次任务的平均等待。</p></div></div><!--/view-->
+              <p class="stage-note" data-note>每次独立成功率 50% 时，5 次内至少成功一次的概率是 1 − (1 − 0.5)^5 ≈ 96.9%。只有前 4 次都失败，才会等最后一段。走完所有退避的平均等待是 7.5 s，成功就停时平均等 1 s。均不计请求本身耗时。</p>
             </div>
           </div>
         </div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>回到本章场景：429（带 retry-after）、断网、测试失败。哪个不该由 harness 自动重试？</strong></p><p>测试失败。它是模型可修复的错误，应该作为 <code>is_error</code> 结果交回模型，由模型读输出、改代码。短期限流与可安全重复的读取断网，可由一层负责退避。提交业务动作后断网则要先对账。至于“账单翻了几倍”，原因是三层各自重试：先确定每类错误由哪一层负责，再给整次运行设一个共享的重试预算。</p><p>“重试两次”和“最多尝试两次”差一次。若外层和内层都写了前一句，一次故障最坏会触发 3 × 3 = 9 次底层请求。在日志里给每次尝试编号，看看哪一层还在偷偷加次数。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>回到本章场景：429（带 retry-after）、断网、测试失败。哪个不该由 harness 自动重试？</strong></p><p>测试失败。它是模型可修复的错误，应该作为 <code>is_error</code> 结果交回模型，由模型读输出、改代码。短期限流与可安全重复的读取断网，可由一层负责退避。提交业务动作后断网则要先对账。至于“账单翻了几倍”，原因是三层各自重试：先确定每类错误由哪一层负责，再给整次运行设一个共享的重试预算。</p><p>重试前再换一个条件。工具连接的目标一直不变，只有执行环境换成了禁网的测试区。等多久才能连上？要回答它，得先弄清命令被允许启动之后，操作系统还允许它做什么。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/openclaw#budget">OpenClaw · 重试是安全决策</a><a href="/hermes#transports">Hermes · 错误分类与回退</a><a href="/codex#loop">Codex · 采样重试与工具结果</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 错误码、退避与幂等键</summary><ul>
           <li><a href="https://platform.claude.com/docs/en/api/errors">Claude API 文档 · Errors：SDK 重试哪些状态码、retry-after 与额度上限的 429</a></li>
@@ -490,12 +527,13 @@
     </section>
 
     <section class="chapter band-deep" id="permissions" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 06 · PERMISSIONS</span><p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">审批管做不做，沙箱管能做到哪</span></p><h2>用户点了“允许”，curl 还是连不上网。</h2><p class="lede">审批弹窗问的是“这一次你同意吗”。可命令最终是在一个进程里运行的，这个进程能做什么，由操作系统说了算。两件事归不同的层管，失败时的报错也不一样。这次拒绝来自哪一层？把审批模式改成“全部自动允许”，curl 能连上吗？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 06 · PERMISSIONS</span><p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">同意启动命令后，运行环境仍会限制它</span></p><h2>用户点了“允许”，curl 还是连不上网。</h2><p class="lede">自动修复程序想下载测试依赖。它用一个叫 <code>curl</code> 的命令向服务器要文件，你在弹窗里点了“允许”。程序确实启动了，服务器却没收到请求。沿着这条请求走一遍，看看你的点击改变了哪一步。</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
-            <h3>三层，各自回答一个问题</h3>
-            <p><strong>第一层：策略规则</strong>（policy rules）回答“这类操作原则上可以做吗”。规则按工具名和参数模式匹配，给出 allow、ask 或 deny。deny 优先，命中后不再往下走。危险命令应该在这一层拦住，而不是指望用户每次都看清弹窗。</p>
-            <p><strong>第二层：人工审批</strong>（human approval）只处理规则判为 ask 的操作，回答“这一次要不要做”。常见模式有每次询问、对工作区内的编辑自动允许、全部自动允许，以及无人值守时使用的“从不询问”。注意，“从不询问”是把需要询问的操作直接拒绝，而不是全部放行。</p>
+            <h3>从点击“允许”到真正连上网</h3>
+            <p>先由宿主检查工具名和参数。若规则明确拒绝，这个命令连启动的机会都没有。若规则允许，就继续准备执行。只有结果是 ask，才需要再作一次审批决定。这三种结果在程序里常写成 <code>deny</code>、<code>allow</code>、<code>ask</code>。</p>
+            <p>审批决定的是这一次请求可不可以往下走。本例中，“自动允许”替你同意需要询问的操作，“从不询问”遇到同样的操作直接拒绝。要判断一个产品里的类似选项，得看它遇到 ask 时往哪条路走。</p>
+            <p>最后，宿主把命令放进一个受限制的运行环境，这叫<strong>沙箱</strong>。例如只许改项目目录，禁止联网。程序可以读到本地已有的依赖，却拿不到远端的新版本。哪怕是同一个安装命令，两次结果也可能不同。</p>
             <p><strong>第三层：OS 沙箱</strong>（sandbox）回答“这个进程最多能碰到什么”。harness 在启动子进程时设好可写目录和网络策略，再由内核强制执行；Linux 上常用 bubblewrap，macOS 上用 Seatbelt。Anthropic 在介绍 Claude Code 沙箱的文章里强调，文件系统隔离和网络隔离必须同时具备，并报告内部使用中权限弹窗减少了 84%。</p>
             <p><strong>验收时只换一个条件</strong>　在相同用户、相同目标下，用允许访问的测试服务确认网络本身正常。再比较两份已知执行策略下的请求，分开记录规则判定、用户决定、进程启动和实际连接。仅有“允许”截图，无法排除根本没启动进程的情况。</p>
           </article>
@@ -553,7 +591,7 @@
           </div>
         </div>
         <p class="topic-note">实验里的规则是教学设定：读文件 allow，<code>rm -rf</code> deny，其余 ask；默认用户在弹窗里总是点“允许”。真实产品的模式名称与默认规则各不相同，请对照项目课程。</p>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>沙箱设为“工作区可写 · 禁网”，审批改成“全部自动允许”，curl 能连上网吗？</strong></p><p>不能。审批模式只改变第二层，网络限制是内核在进程级别执行的。要联网，只能改沙箱策略（例如把目标域名加入网络白名单），或者走 harness 提供的“在沙箱外运行”申请。反过来，关掉沙箱、只靠审批也不安全：进程仍可能继承远超本次任务需要的宿主权限。</p><p>把验收条件写成能观察到的结果。一次已获允许的测试请求在禁网环境里应连接失败，另一次用户拒绝的请求连子进程都不该出现。两条都返回“失败”，依据却不同。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>沙箱设为“工作区可写 · 禁网”，审批改成“全部自动允许”，curl 能连上网吗？</strong></p><p>不能。审批模式只改变第二层，网络限制是内核在进程级别执行的。要联网，只能改沙箱策略（例如把目标域名加入网络白名单），或者走 harness 提供的“在沙箱外运行”申请。反过来，关掉沙箱、只靠审批也不安全：进程仍可能继承远超本次任务需要的宿主权限。</p><p>再让命令成功启动、开始下载。偏偏在这时你发现版本选错，按下“停”。审批已经结束，沙箱也允许联网。要让正在干活的程序停下来，需要一条新的消息。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/codex#safety">Codex · 沙箱 × 审批</a><a href="/grok#safety">Grok · 权限 × 沙箱</a><a href="/opencode#permission">OpenCode · 审批裁决</a><a href="/openclaw#approval">OpenClaw · 权限分层</a><a href="/tools#security">工具专题 · 工具安全</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 权限与沙箱</summary><ul>
           <li><a href="https://www.anthropic.com/engineering/claude-code-sandboxing">Anthropic · Beyond permission prompts：文件系统与网络隔离缺一不可</a></li>
@@ -563,21 +601,21 @@
     </div></section>
 
     <section class="chapter shell" id="steering" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 07 · STEER &amp; INTERRUPT</span><p class="chapter-maxim"><span class="maxim-no">心法 07</span><span class="maxim-text">中断改变未来，不改写过去</span></p><h2>模型正在改第三个文件，用户输入：“停，换个方案。”</h2><p class="lede">“再看一下测试”“先暂停”“马上停止”会改变不同的状态。接到明确的停止要求时，先阻止尚未开始的工作，再向正在执行的工具发取消信号，最后按实际结果结算。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 07 · STEER &amp; INTERRUPT</span><p class="chapter-maxim"><span class="maxim-no">心法 07</span><span class="maxim-text">请求取消之后，还要逐项核对结果</span></p><h2>“停”字发出去以后，哪份文件还会变？</h2><p class="lede">修复方案牵涉三份文件。第一份已经保存，第二份正在写，第三份还排着队。你突然发现配置格式不该改，对助手说“停，换方案”。这句话来得及挽回哪一部分？</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
-            <h3>三种动作</h3>
-            <p><strong>插话</strong>（steer）：消息不打断当前执行，排到下一个<strong>安全边界</strong>再注入。安全边界指当前工具批次的结果全部写回之后、下一次模型请求之前。适合“另外也检查一下测试”这类补充。</p>
+            <h3>先听清用户愿意等到什么时候</h3>
+            <p>“顺便跑一下配置测试。”你愿意等当前两项工具做完，却希望助手规划下一步时就看到补充。这叫<strong>插话</strong>（steer）。本例等当前批次写完结果，在发起下一次模型请求前装入补充消息。这段不会拆散一组调用和结果的间隙，就是一个安全边界。</p>
             <p><strong>排队</strong>（queue / follow-up）：等整个回合自然结束，再作为新回合处理。适合“做完之后再写个总结”。</p>
             <p><strong>中断</strong>（interrupt）：取消在途的模型请求，并通知正在执行的工具停下。适合“方向错了，立刻停”。中断能改变接下来发生什么，改变不了已经发生的事：已经写出的文件、已经发出的请求，都要在结果里如实记录。</p>
             <h3>取消要一路传下去</h3>
-            <p>回合可以用同一个 <code>AbortSignal</code> 通知模型流和工具。受控子进程可先尝试正常终止，再按逾时策略强制结束。MCP stdio 上的取消通知也是一种请求，远端是否停止仍需另行确认。结算时区分“未启动即取消”“执行中被中断”和“已经完成”，保留可核实的部分效果。</p>
-            <p><strong>三份文件分别结算</strong>　第一份已保存，第二份正在写，第三份只在队列里。先停止派发第三份，再通知第二份取消。核对第二份落盘内容之后，回报哪些文件已改、哪些尚未动。若回执丢失，明确列出待核对项，不把整个批次写成“未执行”。</p>
+            <p>宿主先把第三份文件从待执行队列移走，再给第二份的写入工具发送取消请求。<code>AbortSignal</code> 是程序间传递这类请求的一种方式。工具若又启动了另一个进程，还得把停止要求传下去。只把界面上的转圈动画关掉，后台可能仍在写。</p>
+            <p>收到取消信号和确认停止是两个时刻。逐个等候回执，给已经保存的第一份记完成，给第三份记未启动，第二份先看落盘内容。若过了等待期限仍不知道写了多少，保留未知状态，按前面的恢复流程核对。</p>
           </article>
           <article class="lesson-brief">
             <span class="label-mono">WHY NOT KILL</span>
             <h3>立刻杀掉，代价是半截状态</h3>
-            <p>一个正在重写文件的工具如果被 <code>SIGKILL</code>，文件可能只写了一半。好的文件工具先写临时文件，再原子重命名，被杀时要么是旧文件，要么是新文件。命令类工具做不到这一点，所以中断后要提醒模型先检查工作区，再规划新方案。</p>
+            <p><code>SIGKILL</code> 会强制终止进程，程序可能来不及把文件写完。有些编辑器先把完整新内容写到同一文件系统的临时文件，再用一次原子替换切换目标。支持这种操作时，其他读者要么看到旧版，要么看到完整新版。这个保证只管这一次替换，三份文件不会一起回到旧版。</p>
           </article>
         </div>
         <figure class="sketch" data-reveal>
@@ -621,7 +659,7 @@ onUserInterrupt(() =&gt; turn.abort(<span class="s">"user"</span>));
             </div>
           </div>
         </div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>工具正在跑一个 3 分钟的测试，用户说“停，换方案”。harness 应该立刻 SIGKILL 吗？</strong></p><p>不必。测试可能写快照、数据库或临时文件。对可管理的子进程先请求正常终止，给它短暂的清理时间，超时再按策略强制结束。为这个调用写一条 interrupted 结果，附上已有的输出。之后把用户的新指令作为下一次请求的输入。如果正在跑的是写文件或部署这类操作，还要在结果里写明“副作用可能已部分发生”，让模型先核对状态。</p><p>最难处理的是交叉到达的两条消息。屏幕先显示“正在取消”，一秒后测试进程报告正常退出。要同时留下取消请求和实际退出码，否则读日志的人会无端多跑一遍测试。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>工具正在跑一个 3 分钟的测试，用户说“停，换方案”。harness 应该立刻 SIGKILL 吗？</strong></p><p>不必。测试可能写快照、数据库或临时文件。对可管理的子进程先请求正常终止，给它短暂的清理时间，超时再按策略强制结束。为这个调用写一条 interrupted 结果，附上已有的输出。之后把用户的新指令作为下一次请求的输入。如果正在跑的是写文件或部署这类操作，还要在结果里写明“副作用可能已部分发生”，让模型先核对状态。</p><p>发出取消后又收到“正常退出”，并不矛盾。可能测试已经结束，回执还在路上。若要区分它和“工具根本没收到停止要求”，你会留下哪几个时间点？</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/pi#queues">Pi · Steer / Follow-up / Abort</a><a href="/openclaw#settle">OpenClaw · 中断不破坏历史</a><a href="/hermes#loop">Hermes · steer、redirect 与 interrupt</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 取消信号</summary><ul>
           <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/AbortController">MDN · AbortController</a></li>
@@ -631,17 +669,19 @@ onUserInterrupt(() =&gt; turn.abort(<span class="s">"user"</span>));
     </section>
 
     <section class="chapter band-edge" id="observability" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 08 · OBSERVABILITY</span><p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">按 span 拆账，别只看答案</span></p><h2>“昨天那次运行又慢又贵”，可你手里只有最后那段回答。</h2><p class="lede">先把一次慢请求拆成排队、首个 token、生成结束和工具执行几段。两次工具调用各花 40 秒，如果同时跑，它们在用户等待时间里可能只占 40 秒。优化要先找真正挡住下一步的那一段。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 08 · OBSERVABILITY</span><p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">同时执行的两段时间只算一次重叠</span></p><h2>“昨天那次运行又慢又贵”，可你手里只有最后那段回答。</h2><p class="lede">昨晚修复助手跑了好久。你只拿到一句“测试已通过”，想知道时间花在读代码、等模型，还是跑测试。先把每件事开始和结束的时刻画在同一条时间轴上。</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
-            <h3>trace 是一棵树</h3>
-            <p>一次运行（run）包含若干回合（turn），每个回合包含若干次模型调用和工具调用，每一层都记成一个 <strong>span</strong>：有开始时间、耗时、父节点和属性。OpenTelemetry 的 GenAI 语义约定（目前状态为 Development）给这些 span 起了统一的名字，例如 <code>gen_ai.operation.name</code> 的取值 <code>chat</code>、<code>execute_tool</code>、<code>invoke_agent</code>；指标里有 <code>gen_ai.client.operation.duration</code> 和 <code>gen_ai.server.time_to_first_token</code>。用统一的名字，不同 harness 的 trace 就能放进同一个后端比较。</p>
+            <h3>六秒加四秒，为什么只等了七秒？</h3>
+            <p>读配置从第 2 秒到第 8 秒，搜索从第 5 秒到第 9 秒。两件事重叠了 3 秒。算工具各自占用的时间是 6 + 4 = 10 秒。算用户从两件事开始到都拿到结果的等待时间，就要扣掉那 3 秒。把搜索缩短 2 秒，整个批次又只会早 1 秒结束，因为还得等到第 8 秒。</p>
+            <p>给时间轴上的每一段再加个名字和编号，记录谁发起了它。这一段叫 <strong>span</strong>。顺着编号从一次修复任务追到子步骤，得到整次运行的记录，叫 <strong>trace</strong>。</p>
+            <p>在本例的追踪图里，最上面记整次运行（run），下面按回合（turn）分组，回合里再记模型请求和工具调用。每段除了开始时间、耗时，还带上级编号，方便还原哪件事引出了哪几步。OpenTelemetry 的 GenAI 语义约定给这类记录提供了统一字段，例如 <code>gen_ai.operation.name</code> 可以区分对话、调用工具和运行助手。</p>
             <h3>一次模型调用的时间与钱</h3>
             <p>端到端最实用的两个时间点是首个输出 token（TTFT）和最后一个输出 token。TTFT 可能包含网络、服务端排队和输入处理，不能单凭它判断模型算得慢。费用另记未缓存输入、缓存写入、缓存读取和输出，字段以实际供应商为准。把几个慢样本的排队时间、工具完成时间和模型请求串起来，才能看出该改调度还是改提示。</p>
             <p class="formula">latency ≈ Σ(TTFT + out / rate) + Σ 工具段　　cost = (uncached + 1.25·write + 0.1·read)·P_in + out·P_out</p>
             <h3>重放</h3>
             <p>日志里有每次调用的输入和结果，就可以<strong>重放</strong>（replay）：把记录下的工具结果按原顺序喂回去，只重跑模型，用来复现“为什么第 7 步走偏了”。这要求日志存下的是发给模型的精确内容，而不是界面上显示的摘要。</p>
-            <p><strong>别把并行时间加两遍</strong>　调用 A 在第 2 秒开始、第 8 秒结束，B 在第 5 秒开始、第 9 秒结束。它们共占 10 秒执行时间，用户从第 2 秒等到第 9 秒却只等了 7 秒。下式按串行阶段近似，工具段只计阻塞后继的区间，费用中的三类输入互斥，倍率为本页算例。</p>
+            <p>重放到第 7 步时，假如模型改为打开另一个文件，就不能把原文件的内容当成新调用的结果。应在这里标记两次路径分开了。若想继续比较，得回到同一份项目快照，在隔离环境执行新调用。</p>
           </article>
           <article class="lesson-brief">
             <span class="label-mono">WHAT TO RECORD</span>
@@ -695,7 +735,7 @@ onUserInterrupt(() =&gt; turn.abort(<span class="s">"user"</span>));
             </div>
           </div>
         </div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>上线提示缓存后，成本降了 70%，延迟只降了 8%。是不是缓存没生效？</strong></p><p>未必。前缀命中可降低输入费用与部分预填充耗时。网络、排队也计入 TTFT，解码和工具用时不会因此按相同比例下降。如果 trace 显示这两块占了九成以上，延迟就只会小幅下降。要确认缓存是否生效，看 <code>cache_read_input_tokens</code> 在总输入里的占比，而不是看总延迟。</p><p>把<a href="#hn-waterfall">默认的 12 步</a>算一次。每步首个 token 早到 0.7 秒，总共只省 8.4 秒。两个独立的 4 秒工具改成并行，每步省 4 秒，全程省 48 秒。你会先改哪一段？</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>上线提示缓存后，成本降了 70%，延迟只降了 8%。是不是缓存没生效？</strong></p><p>未必。前缀命中可降低输入费用与部分预填充耗时。网络、排队也计入 TTFT，解码和工具用时不会因此按相同比例下降。如果 trace 显示这两块占了九成以上，延迟就只会小幅下降。要确认缓存是否生效，看 <code>cache_read_input_tokens</code> 在总输入里的占比，而不是看总延迟。</p><p>把<a href="#hn-waterfall">默认的 12 步</a>合在一起，每步少等 0.7 秒只省 8.4 秒。若日志显示整次修复被启动了七遍，就该把时间轴再往外拉，查清是谁一次次让它重新开始。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/hermes#state">Hermes · 规范转录与 API sidecar</a><a href="/pi#sessions">Pi · 从条目重建上下文</a><a href="/eval#trajectory">评测专题 · 轨迹分析</a><a href="https://misaya-academy.netlify.app/lessons/7-4.html">算法站 7-4 · 推理服务：TTFT 与解码</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · trace 约定与用量字段</summary><ul>
           <li><a href="https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-spans.md">OpenTelemetry · GenAI spans（semantic-conventions-genai 仓库）</a></li>
@@ -705,20 +745,22 @@ onUserInterrupt(() =&gt; turn.abort(<span class="s">"user"</span>));
     </div></section>
 
     <section class="chapter shell" id="practice" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 09 · DESIGN REVIEW</span><p class="chapter-maxim"><span class="maxim-no">心法 09</span><span class="maxim-text">怎样停、谁执行、从哪续、花多少</span></p><h2>评审一个修 CI 的机器人：它在凌晨自己推了 7 个提交。</h2><p class="lede">这个机器人在 PR 的 CI 失败时被触发，在容器里修代码、跑测试、向 PR 分支推送修复。昨晚它跑了 2 小时 14 分，推了 7 个提交，花了 32 美元，起因是一个时好时坏的测试。下面是它的设计稿。如果只能改一处，你先改哪一处？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 09 · DESIGN REVIEW</span><p class="chapter-maxim"><span class="maxim-no">心法 09</span><span class="maxim-text">同一处故障引发的运行共用一份预算</span></p><h2>每次都只提交一次，凌晨怎么多了七个版本？</h2><p class="lede">观星小站每收到一组待合并的代码改动（PR），都会自动跑一遍测试。这道检查叫持续集成（CI）。测试一报错，机器人就尝试修复，并把新版本推回这组改动。昨晚它跑了 2 小时 14 分，推了 7 个版本，花了约 32 美元。</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
-            <h3>设计稿</h3>
-            <p><strong>循环：</strong>max_turns = 100，没有成本上限和墙钟上限。<strong>工具：</strong>read_file、edit_file、run_tests（每次跑全量，约 6 分钟）、git_commit、git_push、comment，全部由模型直接调用。<strong>状态：</strong>历史只在内存里，崩溃后从头再跑。<strong>错误：</strong>SDK 默认重试，外层再对每一步重试 3 次。<strong>权限：</strong>容器可以出网，GitHub token 对整个组织有写权限。<strong>观测：</strong>结束时在 PR 下评论一段总结。</p>
+            <h3>先画出一次提交之后发生的事</h3>
+            <p>程序把一次执行限制为 100 步。可以读写文件、跑一次约 6 分钟的完整测试，还能把改动保存成一个版本（commit），上传到共享代码库（push），最后给大家留言。每次启动都从零开始计步，没有总费用和总耗时限制。</p>
+            <p>它在单独的运行环境中工作，却拿着能写入整个组织代码库的通行凭据。调用服务的程序库已经会重试，外层程序失败后还要再试三次。结束时只有一条总结，崩溃后内存里的历史就丢了。</p>
             <h3>事故复盘</h3>
-            <p>测试 <code>test_checkout_timeout</code> 大约每 3 次失败 1 次。机器人改了超时时间、跑全量测试、通过、push；下一次 CI 又失败，机器人又被触发……每次 push 都触发新的 CI，等于自己在给自己续命。每一轮单独看都合理，问题出在缺少跨轮次的停止条件，以及 push 可以由模型随意发起。</p>
+            <p>这回出问题的是结账超时测试 <code>test_checkout_timeout</code>。假设同一版代码原样运行约三次就失败一次。机器人把超时时间放宽，复测通过，推送改动。推送又触发新一轮测试。若再次失败，系统会把它当成一次全新的任务，连剩余预算也重新算。</p>
             <p><strong>把两次触发并排放</strong>　同一次 CI 失败的通知可能被投递两次，按运行标识和尝试号去重。机器人推送新提交又触发的 CI 则有新标识，去重挡不住。让修复链共享同一预算和停止条件，相同版本偶发失败先复测，缺乏可复现证据时只交诊断记录。</p>
+            <p>先别改超时时间。把原来出错的版本原样重跑。如果一红一绿，至少知道“第二次通过”也可能在不改代码的情况下出现。记录失败时的输入与环境，先调查这种不稳定性。若同一失败能稳定复现，再让机器人提出补丁。</p>
           </article>
           <article class="lesson-brief">
             <span class="label-mono">NUMBERS</span>
             <h3>32 美元是怎么来的</h3>
             <p>7 轮，每轮约 22 步。base ≈ 14k（系统提示、6 个工具定义和 CI 日志），d ≈ 5k（测试输出很长）。每轮输入 ≈ 22 × 14k + 5k × 22 × 21 / 2 ≈ 146 万 token，7 轮约 1,020 万，按每百万 3 美元计约 30.7 美元；154 步、每步约 600 输出 token，按每百万 15 美元计约 1.4 美元。合计约 32 美元（教学价格）。</p>
-            <p class="lesson-result"><strong>最大的一项：</strong>二次项里的 d。把测试输出截断到失败部分（约 1k token），每轮输入降到约 54 万，7 轮约 11 美元；再加上跨轮次的停止条件只跑 1 轮，约 1.6 美元。</p>
+            <p class="lesson-result"><strong>最大的一项：</strong>二次项里的 d。把测试输出截断到失败部分（约 1k token），每轮输入降到约 54 万，7 轮输入约 11.32 美元。若只跑一轮，输入约 1.62 美元，加上输出约 0.20 美元，合计约 1.82 美元。</p>
           </article>
         </div>
         <div class="table-wrap" data-reveal>
@@ -732,14 +774,14 @@ onUserInterrupt(() =&gt; turn.abort(<span class="s">"user"</span>));
               <tr><td>恢复</td><td>崩溃后从头再跑</td><td>追加日志 + 提交点；push 前写 intent 事件，恢复时对比远端分支是否已有该 SHA</td><td>崩溃注入测试不产生重复提交</td></tr>
               <tr><td>重试</td><td>SDK 与外层两层重试</td><td>只保留 SDK 一层，整次运行共享 10 次重试预算；测试失败交回模型</td><td>重试次数在 trace 里可见</td></tr>
               <tr><td>权限</td><td>出网不受限，token 范围过大</td><td>网络白名单只放 git 远端与包镜像；token 只对该仓库有 contents 写权限</td><td>沙箱外请求一律失败</td></tr>
-              <tr><td>成本 d</td><td>每次全量测试，日志全量回注</td><td>先跑失败的测试；结果只保留失败用例和末尾 50 行，全文写文件、返回路径</td><td>d 从约 4k 降到 1k 以内</td></tr>
+              <tr><td>成本 d</td><td>每次全量测试，日志全量回注</td><td>先跑失败的测试；结果只保留失败用例和末尾 50 行，全文写文件、返回路径</td><td>d 从约 5k 降到 1k 以内</td></tr>
               <tr><td>观测</td><td>只有一段总结</td><td>span 树 + 每步 token 与耗时；评论里附 trace 链接</td><td>5 分钟内定位最贵的一步</td></tr>
             </tbody>
           </table>
         </div>
-        <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>为什么不能让模型自己调用 git_push，而要交给 harness？</h4><div class="qa"><details><summary>展开参考答案</summary><div class="ans"><p>push 是不可撤回、而且会触发外部系统（CI）的副作用。交给模型，push 的时机就取决于模型当时的判断，没法统一加前置条件。由 harness 执行时，可以先检查“测试已通过、本次运行还没 push 过、补丁只改了允许的路径”，再执行，并写好 intent 事件以便恢复。模型负责生成补丁，harness 负责提交，职责边界和第 1 章一致。</p></div></details></div></div>
+        <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>为什么不能让模型自己调用 git_push，而要交给 harness？</h4><div class="qa"><details><summary>展开参考答案</summary><div class="ans"><p>上传一个版本可能立即触发测试和通知。事后再改回去，也消不掉这些已经发生的动作。可以让模型提出补丁，由宿主核对“测试通过、只改了允许的文件、本次还没上传过”，记录目标和版本号，再执行上传。回到第一章，谁能证明文件真的改过、上传过？要找的是这几份实际记录。</p></div></details></div></div>
         <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>进程在 git push 之后、写入结果之前崩溃。恢复时怎么知道 push 有没有成功？</h4><div class="qa"><details><summary>展开参考答案</summary><div class="ans"><p>日志停在 <code>tool_started push</code>，单靠日志判断不了。push 之前要先写 intent 事件，记下本地提交的 SHA 和目标分支。恢复时用 <code>git ls-remote</code> 查远端分支：已经是这个 SHA，就补写“已完成”的结果；若已前移，检查原提交是否已包含在远端历史里。即使仍指向旧值，也要排除先成功后被回退的可能，复核目标、当前授权和是否仍需提交。无法确认就保留未知状态。这就是“先核对外部状态，再决定是否补做”。</p></div></details></div></div>
-        <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>怎样证明这个机器人单次运行的成本有上限？</h4><div class="qa"><details><summary>展开参考答案</summary><div class="ans"><p>有三重保证。一是公式：给定 base、d 的上限和 max_turns，总输入不超过 n·base + d·n(n−1)/2，乘以单价就是理论上限。二是硬上限：运行中累计 usage，超过美元预算立即停止，并为被跳过的调用补结果。三是控制 d：工具输出有截断上限，d 才有界，公式才成立。再加上“同一 PR 每天最多 2 次运行”，就把跨轮次的放大也封住了。</p></div></details></div></div>
+        <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>怎样证明这个机器人单次运行的成本有上限？</h4><div class="qa"><details><summary>展开参考答案</summary><div class="ans"><p>先为每步新增记录 d 设上限，用前面的求和公式估算最多要发送多少输入。再计入每步允许生成的最大输出、重试和单独收费的工具。发请求前从同一份余额预留最坏费用，余额不足就停。请求结束后按真实用量结算。在本例还要让同一组改动触发的多次运行共用额度，否则七次分别合规，合计仍然可能超支。</p></div></details></div></div>
         <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>如果只能改一处，先改哪一处？</strong></p><p>先改停止条件，具体是“同一失败签名重复出现就停止”和“同一 PR 每天最多 2 次运行”。正是这两条的缺失，让一个不稳定的测试变成了 2 小时的循环。第二步把 push 收回 harness，第三步截断测试输出、压低 d。权限收紧同样必要，但它防的是另一类事故。</p><p>拿昨晚第一个失败的提交做回放。固定代码和环境，第一次红、第二次绿。此时最有用的交付物是两次运行的版本、失败断言和复现条件。若机器人仍提交了补丁，你已经抓到了一个很便宜的回归用例。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/codex#environments">Codex · 执行环境</a><a href="/openclaw#budget">OpenClaw · 预算分账</a><a href="/hermes#practice">Hermes · 综合判断</a><a href="/eval#environments">评测专题 · 评测环境</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 长时运行的 harness</summary><ul>

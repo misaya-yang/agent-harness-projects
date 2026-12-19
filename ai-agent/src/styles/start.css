@@ -16,7 +16,7 @@ html:has(.case-study) { scroll-behavior: auto; }
 .case-study nav a { text-decoration: none; padding: 10px 16px; font-size: .94rem; color: var(--text-3); border-bottom: 2px solid transparent; }
 .case-study nav a:hover { color: var(--text); }
 .case-study nav a[aria-current] { color: var(--accent); border-color: currentColor; }
-.case-study section { scroll-margin-top: 360px; padding-top: 28px; }
+.case-study section { scroll-margin-top: 112px; padding-top: 28px; }
 .case-study h2 { color: var(--text); font: 650 clamp(1.27rem, 3vw, 1.6rem)/1.45 var(--ff-display); outline: none; }
 .case-study p:not(.case-label) { margin-block: 12px; }
 .case-study strong, .case-study code { color: var(--text); font-weight: 550; }
@@ -83,3 +83,7 @@ html:has(.case-study) { scroll-behavior: auto; }
   .case-slider, .case-stat { grid-template-columns: 7em minmax(40px, 1fr) 3.8em; gap: 8px; font-size: .84rem; }
   .case-trials span { font-size: .78rem; }
 }
+
+.case-study nav {position:sticky; z-index:4; top:66px;background:var(--canvas);overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+@media(max-width:720px){.case-study nav{top:54px}}
+.case-study a.atlas-primary[href^="#"]{background:none;color:var(--accent);padding:2px 0;text-decoration:underline;text-underline-offset:4px}

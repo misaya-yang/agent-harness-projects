@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv } from "vite";
 import { sites } from "@openai/sites-vite-plugin";
 import { reviewCategories } from "./src/review-catalog.ts";
+import { addNotes } from "./scripts/reading-notes.ts";
 
 export default defineConfig(({ mode }) => {
   const netlify = mode === "netlify";
@@ -11,8 +12,9 @@ export default defineConfig(({ mode }) => {
       {
         name: "atlas-canonical-origin",
         transformIndexHtml(html: string) {
-          return html.replaceAll("https://harness.lvy-u.chatgpt.site", origin)
-            .replaceAll("https://misaya-academy.netlify.app", netlify ? "https://misaya-academy.netlify.app" : "https://ai-algorithm-academy.lvy-u.chatgpt.site");
+          const academy = netlify ? "https://misaya-academy.netlify.app" : "https://ai-algorithm-academy.lvy-u.chatgpt.site";
+          return addNotes(html, academy).replaceAll("/og.png", "/og.jpg").replaceAll("https://harness.lvy-u.chatgpt.site", origin)
+            .replaceAll("https://misaya-academy.netlify.app", academy);
         },
       },
       {

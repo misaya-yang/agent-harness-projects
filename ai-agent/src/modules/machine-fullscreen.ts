@@ -10,9 +10,12 @@ function stackOverview(svg: SVGSVGElement, frame: HTMLElement): void {
   layers.classList.add("ov-implementation");
   while (divider.nextElementSibling) layers.append(divider.nextElementSibling);
   svg.append(layers);
+  let lastStacked: boolean | undefined;
   const layout = (available: number) => {
     if (!available) return; // A chapter hidden behind the directory has no layout yet.
     const stacked = available < 610;
+    if (lastStacked === stacked) return;
+    lastStacked = stacked;
     svg.classList.toggle("is-stacked", stacked);
     if (stacked) {
       layers.setAttribute("transform", `translate(${-width / 2} ${height})`);
@@ -23,7 +26,17 @@ function stackOverview(svg: SVGSVGElement, frame: HTMLElement): void {
     }
     svg.setAttribute("viewBox", stacked ? `0 0 ${width / 2} ${height * 2}` : `0 0 ${width} ${height}`);
   };
-  new ResizeObserver(([entry]) => layout(entry.contentRect.width)).observe(frame);
+  // Resolve the initial aspect ratio before a deep link scrolls past the
+  // overview. A deferred first resize shifts the target on mobile WebKit.
+  layout(frame.clientWidth);
+  // Changing the viewBox also changes the height of the observed frame.
+  // Write only on a width breakpoint crossing and outside the resize callback.
+  let scheduled = 0;
+  new ResizeObserver(([entry]) => {
+    if (!entry.contentRect.width) return;
+    cancelAnimationFrame(scheduled);
+    scheduled = requestAnimationFrame(() => layout(entry.contentRect.width));
+  }).observe(frame);
 }
 
 // Keep the original SVG and its event listeners. A fullscreen phone is still

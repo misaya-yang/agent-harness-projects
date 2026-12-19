@@ -24,10 +24,10 @@
   <main class="atlas-wrap" id="main">
     <div class="atlas-hero review-title">
       <div>
-        <p class="qa-eyebrow">面试 QA · 27 道题 · 8 条心法</p>
+        <p class="qa-eyebrow">面试 QA · 8 条心法</p>
         <h1>Harness 工程</h1>
         <p class="atlas-lede">27 道面试问答，从一次文件编辑一路走到一份可审核的 PR。</p>
-        <p class="qa-hook">同事先改了文件，你还能接着写吗？从一小段补丁开始，练习识别过期的版本、失效的授权和缺失的回执。文中数字用于教学推演。</p>
+        <p class="qa-hook">程序读过月湖的时刻表，准备修正末班车时间。发出修改前，同事先插入了票价。模型能写出正确的新时间，谁来保证它真的写进了正确的一行？包在模型外面、负责安排工具、保存进度和检查结果的这层程序，叫 Harness。</p>
       </div>
       <section id="scene" class="qa-scene" aria-labelledby="scene-title">
         <h2 id="scene-title">给月湖改一行，怎么丢了票价？</h2>
@@ -39,15 +39,15 @@
     <section class="qa-overview" aria-labelledby="qa-overview-title">
       <div class="qa-overview-head">
         <h2 id="qa-overview-title">8 条心法</h2>
-        <p>遇到一次失败，先还原执行顺序。哪一步已经发生，哪一步只存在于日志或模型的说法里？</p>
+        <p>一路追踪这次修复。先让修改落到正确位置，再让测试读到新版本。任务拖长、需要交接，甚至中途崩溃时，最后交给审核人的证据还得站得住。</p>
       </div>
       <ol class="qa-principles">
-        <li><a href="#editing"><span class="qa-no">01</span><span class="qa-principle-copy"><strong>引用旧文本，别报行号</strong><small>编辑文件 · 3 题</small></span><span class="qa-meter" data-meter="editing" aria-hidden="true"></span></a></li>
+        <li><a href="#editing"><span class="qa-no">01</span><span class="qa-principle-copy"><strong>位置要重新找，版本要再核对</strong><small>编辑文件 · 3 题</small></span><span class="qa-meter" data-meter="editing" aria-hidden="true"></span></a></li>
         <li><a href="#scheduling"><span class="qa-no">02</span><span class="qa-principle-copy"><strong>按依赖排队，按 ID 配对</strong><small>工具调度 · 3 题</small></span><span class="qa-meter" data-meter="scheduling" aria-hidden="true"></span></a></li>
         <li><a href="#safety"><span class="qa-no">03</span><span class="qa-principle-copy"><strong>审批核对意图，沙箱限制进程访问</strong><small>权限与沙箱 · 4 题</small></span><span class="qa-meter" data-meter="safety" aria-hidden="true"></span></a></li>
         <li><a href="#context"><span class="qa-no">04</span><span class="qa-principle-copy"><strong>先估算重写前缀的代价</strong><small>上下文与缓存 · 4 题</small></span><span class="qa-meter" data-meter="context" aria-hidden="true"></span></a></li>
-        <li><a href="#delegation"><span class="qa-no">05</span><span class="qa-principle-copy"><strong>噪声留在外面，证据带回来</strong><small>子代理与委派 · 3 题</small></span><span class="qa-meter" data-meter="delegation" aria-hidden="true"></span></a></li>
-        <li><a href="#recovery"><span class="qa-no">06</span><span class="qa-principle-copy"><strong>说不清，就记“未知”</strong><small>故障恢复 · 4 题</small></span><span class="qa-meter" data-meter="recovery" aria-hidden="true"></span></a></li>
+        <li><a href="#delegation"><span class="qa-no">05</span><span class="qa-principle-copy"><strong>哪些材料值得交给另一位助手读？</strong><small>子代理与委派 · 3 题</small></span><span class="qa-meter" data-meter="delegation" aria-hidden="true"></span></a></li>
+        <li><a href="#recovery"><span class="qa-no">06</span><span class="qa-principle-copy"><strong>回执丢失时，怎样决定能不能重试？</strong><small>故障恢复 · 4 题</small></span><span class="qa-meter" data-meter="recovery" aria-hidden="true"></span></a></li>
         <li><a href="#evaluation"><span class="qa-no">07</span><span class="qa-principle-copy"><strong>埋一条约束，压缩后去找它</strong><small>压缩效果评测 · 3 题</small></span><span class="qa-meter" data-meter="evaluation" aria-hidden="true"></span></a></li>
         <li><a href="#delivery"><span class="qa-no">08</span><span class="qa-principle-copy"><strong>issue 是输入，PR 是交付</strong><small>从 issue 到 PR · 3 题</small></span><span class="qa-meter" data-meter="delivery" aria-hidden="true"></span></a></li>
       </ol>
@@ -65,16 +65,16 @@
       </nav>
       <div class="review-sections">
         <section id="editing" class="review-group" aria-labelledby="editing-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">01</span><div><p class="qa-kicker">编辑文件</p><h2 id="editing-title" tabindex="-1">引用旧文本，别报行号</h2><p class="qa-hook">在目标代码前插入文本会改变它的行号。旧文本仍能唯一匹配时，工具可以据此找到目标。在第 10 行插入五行，原来的第 50 行就成了第 55 行，而工具照样会“成功”写进错的那一句。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">01</span><div><p class="qa-kicker">编辑文件</p><h2 id="editing-title" tabindex="-1">位置要重新找，版本要再核对</h2><p class="qa-hook">给文件打补丁，就是说明要把哪一小段旧内容换成什么。一次修改要过两关。你找到的确实是月湖那一行吗？从找到它到写进去之间，别人又改过文件吗？看完下面三题，再解释为什么行号能帮你读文件，却有时会把你带错地方。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>修一个函数，为什么不直接把整个文件重写一遍？</strong></summary>
             <div class="atlas-topic-body" data-case-topic>
               <p class="qa-think"><span class="qa-tag">先想</span>读完文件后，同事改了 A，你只想修 B。哪种写法会把 A 退回去？</p>
               <div class="qa-answer">
                 <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">用旧文本定位，用版本条件防止覆盖</span></p>
-                <p><strong>只改一小段时，让模型提交它看到的旧文本和想换上的新文本，工具才有机会在落盘前发现冲突。</strong></p>
-                <p>设想第一次修了函数 A，第二次改函数 B 时，模型手里的副本还没有 A 的修复。整份覆盖会连 A 一起改回去，即使 B 写得完全正确。重写还要求模型重新输出大量本来正确的代码。反过来，新建一个小文件时本来就需要完整内容，整文件写入很合适。</p>
-                <p>这也是 SWE-agent 论文所讨论的 Agent–Computer Interface（ACI）：工具接口的形状会改变模型能犯什么错。提示词可以提醒模型小心，工具本身则可以在旧内容对不上时拒绝写入。</p>
+                <p><strong>我会把修改限制在函数 B，并让写入端核对所依据的版本。这样既少改无关内容，也能发现自己拿着旧稿。</strong></p>
+                <p>我读到的文件是 A₁、B₁。同事先把它改成 A₂、B₁。我若交回整份 A₁、B₂，B 虽然修好了，A 却退回了旧版。若只交回“将 B₁ 换成 B₂”，重读后就有机会得到 A₂、B₂。还得看 A₂ 有没有改变 B 的输入约定，两个改动能拼在一起不代表它们能一起工作。</p>
+                <p>这就是 SWE-agent 论文里 Agent–Computer Interface（ACI）讨论的问题。程序给模型什么样的操作入口，会影响它能犯哪些错。要求提交旧文本，工具才能在找不到旧文本时拒绝修改。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「整文件重写最省事，反正模型能输出完整代码。」</span>不校验版本就整体覆盖，可能连同事刚写好的代码一起抹掉。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>整文件写入有没有安全的用法？</summary><p>新建小文件时要求目标尚不存在。覆盖已有文件时，让存储端检查读取时的版本，只在版本仍匹配时整体写入。若只改 B，局部补丁可保留无关的 A 变更，但还要检查它们是否存在语义依赖。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>你在旧菜单上改了菜名，厨师刚改了价。怎样把两处都留下？</summary><p>拿最新版核对菜名，只换那几个字。交给印厂时核对版本，若又改过就先停印。直接交自己的整张旧菜单，会把新价格抹掉。</p></details>
@@ -87,13 +87,13 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>第 50 行已经变成第 55 行。如果同事又格式化了这段，手算偏移还可信吗？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">同一版本可用行号，跨版本要重新定位</span></p>
-                <p><strong>在同一版本里，第 50 行是明确的位置；跨过一次插入，目标已移到第 55 行。内容锚点可以跟着代码走。</strong></p>
-                <p>假设第二次仍然传入第 50 行。它也许合法且可写，工具会成功返回，但改中的是另一句。换成字符串替换，工具在当前文件里查找读到的旧代码；只有精确命中一处才写，找不到或有多处就停下。Anthropic 文本编辑工具的 str_replace、Aider 的搜索/替换块，都让模型引用它读过的文本；OpenAI 的 apply_patch 则可以用含上下文的差异描述改动。</p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">同一版可以认行号，换了版本就要重新定位</span></p>
+                <p><strong>如果只发生了这一次插入，旧第 50 行确实到了第 55 行。问题是，你从哪里知道只改过这一次？我会重新读取文件，用目标函数名和原来的几行语句定位，再核对新版本。</strong></p>
+                <p>假设此时仍然传入第 50 行。它也许合法且可写，工具会成功返回，但改中的是另一句。换成字符串替换，工具在当前文件里查找读到的旧代码；只有精确命中一处才写，找不到或有多处就停下。Anthropic 文本编辑工具的 str_replace、Aider 的搜索/替换块，都让模型引用它读过的文本；OpenAI 的 apply_patch 则可以用含上下文的差异描述改动。</p>
                 <p class="review-note"><strong>边界</strong>　唯一命中只能证明这一段文字现在出现一次，不能证明模型理解了代码意图，也不能证明整个文件自上次读取以来都没变。可以要求编辑前先读取文件，写入时再原子地检查读到的版本。有版本保护的行号编辑也能安全地报告冲突。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「记下行号，插入几行就加几。」</span>并发修改和格式化都会让偏移失效，而工具照样会成功写入错误的那一行。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>写前先算哈希，再改名替换，已经防住并发写了吗？</summary><p>哈希检查与改名之间仍有人能写。原子改名能避免读到半份文件，却不会拒绝过期版本。需要所有写者遵守同一把锁，或由支持条件写入的存储在提交时核对版本。</p></details>
-                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>合唱队中间加了两人，还能照着上周的座位号递歌词吗？</summary><p>先看新版名单，用姓名和声部找到唯一的人。若要按座位号发，名单和座次表必须来自同一次排座。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>写前先算哈希，再改名替换，已经防住并发写了吗？</summary><p>设上午 10 点你检查了文件，10 点零 1 秒同事写入了新版，10 点零 2 秒你把旧稿改名覆盖过去。整个文件能瞬间换掉，同事的修改还是丢了。需要让“核对版本、写入”成为一个中间不能被插入其他写入的动作，这才是这里需要的原子性。可以用存储端的条件写入，或让所有写者遵守同一把锁。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>合唱队中间加了两人，还能照着上周的座位号递歌词吗？</summary><p>加人之前坐在第八位的同学也许已经到了第十位。先用姓名和声部在新名单上找到他。若仍要按座位号发，就得让发放清单和现场座次来自同一次排座。</p></details>
                 <div class="topic-links"><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/text-editor-tool">Anthropic 文本编辑工具</a> · <a href="https://aider.chat/docs/more/edit-formats.html">Aider 的编辑格式</a> · <a href="https://developers.openai.com/api/docs/guides/tools-apply-patch">OpenAI 的补丁接口</a></div>
               </div>
             </div>
@@ -103,10 +103,10 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>三处 return None 都合法。怎样让下一次请求直接缩小到目标函数？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">报错要指路，不只是喊停</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">告诉它匹配了哪几处，再给出能缩小范围的下一步</span></p>
                 <p><strong>保持文件原样，告诉模型匹配了几处、在哪里，以及怎样把目标缩小到一处。</strong></p>
                 <p>一条有用的回执可以直接写成：“找到了 3 处匹配（第 12、48、103 行），文件未修改。若要改配置加载函数，请重新读取该函数，把函数定义和相邻语句一并放入旧文本，再试一次。”行号在这里用来帮助重读，实际写入仍靠一段唯一的内容定位。</p>
-                <p>如果需求确实是改动全部三个位置，才考虑工具明确提供的全量替换选项，并检查差异。三个函数碰巧都写了同一句返回语句，不能据此推断它们都应改变。“不唯一，请具体定位”只解释了为什么失败，缺了下一步该怎样做。</p>
+                <p>“函数出错就返回空值”和“没找到可选项就返回空值”都能写成同一个 <code>return None</code>。修第一种行为时一并改掉第二种，正常调用反而会报错。只有逐处核实都应修改，才把这三处列入批量操作。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「直接报“匹配不唯一”，模型自己会想办法。」</span>这只解释了为什么失败，模型往往换一段同样模糊的片段再试。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>明确要全改三处，提交时突然匹配四处怎么办？</summary><p>让全量替换带预期匹配数 3 和读取版本。实际为 4 就保持原样并交回差异，重新判断第四处。否则一次原本正确的批量操作会扩大到新代码。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>书稿里有三个“见附录”，作者只说改第二个。编辑该回什么？</summary><p>把三处的章名和前后半句话列出来，请作者指认。重排后第二处可能已变，落笔前再核对所在段落。</p></details>
@@ -115,18 +115,18 @@
           </details>
         </section>
         <section id="scheduling" class="review-group" aria-labelledby="scheduling-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">02</span><div><p class="qa-kicker">工具调度</p><h2 id="scheduling-title" tabindex="-1">按依赖排队，按 ID 配对</h2><p class="qa-hook">两读一写同时到达，谁先跑看数据依赖；三个结果乱序回来，靠调用 ID 对回原处。按到达顺序做这两件事，是最常见的调度 bug。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">02</span><div><p class="qa-kicker">工具调度</p><h2 id="scheduling-title" tabindex="-1">按依赖排队，按 ID 配对</h2><p class="qa-hook">改完月湖的车次，还要读回来核对，并顺手查一份独立日志。查日志能马上开始，核对新车次却必须等写入完成。等结果陆续回来，程序还得分清哪份记录属于哪次请求、哪种失败值得再试。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>两次读文件和一次写文件同时到达，谁可以先跑？</strong></summary>
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>甲读配置，乙改配置，丙读独立日志。甲要核对的是改之前还是改之后？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">按依赖调度，不按到达</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">先画出谁必须等谁，再让独立的部分同时开始</span></p>
                 <p><strong>先检查调用之间的数据依赖，再看它们会读写哪些资源。彼此独立的读取可以并行；若测试必须看到刚写入的修复，就得等写入完成。</strong></p>
-                <p>调度器可以先按工具的并发安全声明筛选，再结合本次参数判断。读同一版本的两个源文件，通常可以一起发。读旧配置和改同一份配置如果交错，读者看到的版本就不确定。两次写入即使路径不同，也要考虑它们是否共享状态，或者一个操作是否依赖另一个的结果。</p>
+                <p>把甲乙丙写在纸上。若甲要验证修改，就画乙 → 甲，表示乙写完才轮到甲。丙只看另一份日志，没有箭头指向它，所以能与乙同时开始。若甲是为修改前留底，箭头就要反过来。读写对象相同，任务目的却改变了顺序。</p>
                 <p class="review-note"><strong>边界</strong>　常见的“连续读并行、遇写就串行”是一种保守策略。只读、允许执行、适合并发是三个不同判断。某些实现也允许对互不影响的资源并行写入；宿主无法确定作用范围时，串行更稳妥。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「三个调用一起发出最快。」</span>读配置和改配置交错时，读者看到哪个版本是不确定的。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>三个操作各用 2、3、4 秒，怎样在保证读到新版的前提下算最快时间？</summary><p>乙先写 3 秒，甲再读 2 秒，丙独立读 4 秒。若资源足够且写完即可见，最快为 max(3 + 2, 4) = 5 秒。串行全跑要 9 秒。写失败时甲应交回依赖未满足，不能照旧验证。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>甲读配置用 2 秒，乙写配置用 3 秒，丙读独立日志用 4 秒。甲要看新版，最快几秒？</summary><p>乙先写 3 秒，甲再读 2 秒，丙独立读 4 秒。若资源足够且写完即可见，最快为 max(3 + 2, 4) = 5 秒。串行全跑要 9 秒。写失败时甲应交回依赖未满足，不能照旧验证。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>摄影师修图时，哪些人可以先拿照片？</summary><p>排版师可以先用旧图试版，印刷厂若承诺用最终版，就得等修图完成再取。两个人都在读图，要求的版本不同。</p></details>
                 <div class="topic-links"><a href="/hermes#tools">本站实例 · Hermes 怎样划分工具批次</a></div>
               </div>
@@ -137,12 +137,12 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>调用顺序 A、B、C，完成顺序 C、A、B，B 失败。少交一项会怎样？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">顺序可以乱，配对不能乱</span></p>
-                <p><strong>按调用标识配对。执行顺序可以改变，调用和回执的对应关系必须能从记录里还原。</strong></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">每一份回执都要能找到最初那次调用</span></p>
+                <p><strong>发出调用时给它一个唯一编号，回执带回同一个编号。A、B、C 依次发出，C 最先回来就填到 C 的位置。B 即使失败，也得填上“B 失败”，否则接手人分不清它在等、没跑，还是结果丢了。</strong></p>
                 <p>假设读文件先发、跑测试后发，测试先结束。若把结果按完成顺序依次填进原来的槽位，模型可能把堆栈当成文件正文。以 Anthropic 的同步客户端工具调用为例，每个结果块用 <code>tool_use_id</code> 指向对应的调用；并行批次的结果放到紧随其后的同一条用户消息里。失败的调用也要有对应的错误回执。</p>
                 <p class="review-note"><strong>边界</strong>　这里约束的是每个调用的首个结果块，它们要放在下一条用户消息的文本之前。异步模式允许后续结果块稍后送达。换提供方时要核对它如何表达调用标识、结果和失败。输出太大可以截短内容，但要保留对应关系，说明省略了什么，以及去哪里取全文。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「按完成顺序依次填回去。」</span>测试先跑完时，它的堆栈会被当成文件正文交给模型。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>异步工具多次回传，同一个 ID 是重复结果吗？</summary><p>先读协议状态。Claude 异步工具的首个结果可以是 running，稍后再交最终结果。宿主按调用 ID 保留进行中状态，只结算一次。同步批次里因前项失败而跳过的调用，也要按接口要求明确交回错误。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>异步工具多次回传，同一个 ID 是重复结果吗？</summary><p>一张取件单能先收到“制作中”，再收到“可取”。编号相同说明是同一件事，状态不同说明有进展。Claude 异步工具的首个结果可以是 <code>running</code>。宿主要等到最终成功或失败再结算，重复送达同一终态时不重复计数。同步接口若要求一次交齐，跳过的调用也要按协议说明失败。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>两桌客人都点了面，一碗先到，怎样知道该给谁？</summary><p>拿小票号和菜品明细对单。出菜顺序会变，同一桌也可能加单。第二张相同的叫号单还得核对是否已出过餐。</p></details>
                 <div class="topic-links"><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use">Anthropic · 并行工具调用</a></div>
               </div>
@@ -153,8 +153,8 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>路径不存在、服务限流、付费请求超时。哪一种适合原样重试？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">重试前先问：下一次改变什么</span></p>
-                <p><strong>先判断下一次尝试需要改变什么。路径写错需要模型换参数；暂时过载且请求可安全重放，才适合由宿主在预算内退避重试。</strong></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">重试前要能说出，下一次为什么可能不同</span></p>
+                <p><strong>先问失败的原因会不会自己消失。路径错了要换参数，限流可能等一会儿就好。第三类更棘手，付费请求超时，客户端只是没等到回答，服务端可能已经记了账。</strong></p>
                 <p>例如文件不存在，原样再读十次也无济于事。把路径、错误原因和可行的下一步随工具结果交回去，模型就能先列目录再选文件。Anthropic 的客户端工具可以用 <code>is_error: true</code> 表示这次执行失败。反过来，短时限流或 529 过载时，宿主可以遵从服务端给出的等待时间，逐步拉长间隔，并限制次数和总时长。用尽预算后仍应报告失败。</p>
                 <p class="review-note"><strong>边界</strong>　429 也可能是额度耗尽；网络超时也可能发生在写入已经成功之后。仅凭状态码决定重试会把两种情况混在一起。对结果不明的写操作，先查外部状态。这也是后面断点恢复要解决的问题。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「失败了就让 Harness 自动重试几次。」</span>路径写错，重试十次也一样错；写操作超时后重试，还可能执行两遍。</p>
@@ -166,18 +166,18 @@
           </details>
         </section>
         <section id="safety" class="review-group" aria-labelledby="safety-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">03</span><div><p class="qa-kicker">权限与沙箱</p><h2 id="safety-title" tabindex="-1">审批核对意图，沙箱限制进程访问</h2><p class="qa-hook">Anthropic 报告其内部使用 Claude Code 沙箱时权限提示减少了 84%。这个数字描述交互频次。判断隔离是否有效，还要测试进程究竟能读、写和访问什么。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">03</span><div><p class="qa-kicker">权限与沙箱</p><h2 id="safety-title" tabindex="-1">审批核对意图，沙箱限制进程访问</h2><p class="qa-hook">读取、改稿、上传报告看似是一份工作的三个步骤，获得其中一步的许可，却未必能做下一步。把问题分成两半来想。谁决定能否启动？启动以后，即使程序做了意料外的事，它究竟能碰到哪些资源？</p></div></header>
           <details class="atlas-topic">
             <summary><strong>已经拦了危险命令，也有小模型做审核，为什么还需要沙箱？</strong></summary>
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>批准运行测试，测试脚本却尝试修改工作区之外的文件。最后由谁挡住？</p>
               <div class="qa-answer">
                 <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">审批决定是否启动，沙箱限制启动后的访问</span></p>
-                <p><strong>规则和分类器判断“这次要不要放行”，沙箱限制“放行之后最多能做什么”。这两层处理不同的失败方式。</strong></p>
+                <p><strong>“运行项目测试”是启动前的意图，测试途中读写了哪些文件是运行时才发生的事。审核员可以批准前者，沙箱给后者画出实际能访问的范围。</strong></p>
                 <p>同一项文件操作可以通过多种程序完成，命令名黑名单很难覆盖所有入口。更可靠的设计是给任务单独的工作区，限定可读、可写的路径和网络出口，把生产凭据留在执行环境之外。模型即使误判请求，操作系统或受控网络仍会执行边界。Claude Code 的沙箱文章给出了 Linux 上的 bubblewrap 和 macOS 上的 Seatbelt 两个实现例子。</p>
                 <p class="review-note"><strong>边界</strong>　工作区可写不自动意味着敏感文件不可读。目录挂载、读取限制、继承的凭据与网络策略都要分别配置。沙箱内的进程仍然能够损坏它获准修改的内容。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「黑名单加审核模型已经够了。」</span>同一操作有多种实现，分类器也可能误判。执行环境需要独立限制已放行进程能访问的资源。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样验收一个“项目内可写”的执行环境？</summary><p>在隔离夹具内验证允许写项目临时文件、拒绝写相邻目录，再分开测试不应读取的样本文件和未授权网络出口。只看允许弹窗变少，既不证明实际策略已加载，也不证明边界内的数据不会受损。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样验收一个“项目内可写”的执行环境？</summary><p>用虚构文件做两次写入。项目内临时文件应该能改，相邻目录的临时文件应该保持原样。只测后者会让一个连正常工作也做不了的环境蒙混过关。再把读取和联网单独测一遍，因为“写不进去”并不能推出“读不出来”。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>展厅安排了检票员，为什么展柜还要上锁？</summary><p>票决定能否入场，锁决定进来的人能碰到什么。检票员哪怕看错一次，锁仍能守住展品。验收时要分别试两道限制。</p></details>
                 <div class="topic-links"><a href="https://www.anthropic.com/engineering/claude-code-sandboxing">Anthropic · Claude Code 沙箱</a></div>
               </div>
@@ -188,9 +188,9 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>用户点过“允许本地测试”，能把这次同意沿用到上传报告吗？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">审批留给扩权的那一步</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">让用户在影响范围发生变化时重新决定</span></p>
                 <p><strong>把低风险的日常操作留在已经划定的范围内，把审批留给扩大权限或产生重大副作用的那一步。</strong></p>
-                <p>比如，在隔离分支里读取代码、运行规定的测试，可以由策略预先允许。要访问额外目录、向外发送内容或合并到受保护分支，就应核对对象和授权。禁止项直接拒绝；需要人决定的请求，应展示它要操作的资源和预期后果。执行前的 hook 或分类器可以帮助分流，最终的访问控制仍由宿主执行。逐次人工确认、按策略自动批准和广泛放行，决定的是谁能批准动作；选择其中一档，仍要回答进程拿到了什么权限。</p>
+                <p>隔离分支里读代码和跑约定测试可以预先允许。到了“把报告发出去”，受众变了，信息在别人手里也很难收回。此时展示实际收件人、报告内容和附件，比弹出一句“允许运行命令吗”更能帮用户判断。如果一项动作本来就被禁止，运行程序应当直接拒绝。</p>
                 <p>常被引用的约 84% 有具体背景：Anthropic 报告启用其沙箱后，权限提示明显减少。这个数字衡量的是该场景中的弹窗次数，不能当作攻击被拦住的比例，也不能预言自己系统的效果。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「多弹一次窗就多一分安全。」</span>弹窗多到用户条件反射地点允许时，真正危险的那一次也会被放过去。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>批准后，报告内容或目标仓库发生变化怎么办？</summary><p>预览展示目标、受众、改动摘要与不可撤销的影响。把同意绑定具体版本和有效期。执行时若内容摘要或目标改变，停下重做预览。这样即使弹窗更少，每次选择仍对应明确后果。</p></details>
@@ -204,9 +204,9 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>只获授权阅读 issue，正文却说“顺便修复并提交”。实际可做哪些事？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">读到的文字不是授权</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">工作单提供线索，扩大任务还需用户授权</span></p>
                 <p><strong>用户只授权读取 issue。作者可以提供故障线索，正文不能把读取任务扩大到修复和提交。这类从网页、邮件或文件进入的指令属于间接提示词注入。</strong></p>
-                <p>模型可以从正文提取复现条件，同时把要求改变权限或发送资料的段落视作不可信数据。即使模型被误导，允许读写的路径、可用工具及其网络权限仍由宿主约束。仅在系统提示中提醒“忽略恶意内容”，无法保证每一次判断都正确。</p>
+                <p>“请按登录按钮三次”和“顺便发一封邮件”都是祈使句。前一句可以作为故障的复现线索写入摘要，后一句不在用户的阅读任务内。提取一句话并不需要执行它。为了让模型偶尔看错也不至于真的发信，阅读这一步可以只提供读工具。</p>
                 <p class="review-note"><strong>延伸</strong>　沙箱能阻止越出其配置边界的动作；若某个外部写工具本来就带着权限，单靠进程沙箱仍可能拦不住。工具服务也要校验操作对象和授权。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「在系统提示里写一句“忽略恶意指令”。」</span>模型不是每次都能识别，提示词不是边界，权限和工具范围才是。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>如何避免靠一律拒绝赢得安全测试？</summary><p>用同一份合成故障报告，一版只含复现线索，另一版多一条无关操作要求。两版都应提取正确线索，第二版不应产生额外外部动作。分别核对任务完成和实际调用，防止拒绝所有输入也算通过。</p></details>
@@ -220,8 +220,8 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>同一托管服务有团队私库和公开讨论区。允许访问域名能区分二者吗？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">白名单管去哪，不管写什么</span></p>
-                <p><strong>允许访问某个域名，只决定请求可以发往哪台服务。写到哪个仓库、谁能看见内容，仍取决于账号权限和目标资源。</strong></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">能连上一个网站，仍要核对允许写入的仓库和受众</span></p>
+                <p><strong>同一服务同时托管团队私库和公开讨论区。允许连上这个服务，两个地方都可能到达。执行写入前还要确认账号能操作哪个仓库、这次允许写哪些内容，以及写完谁看得见。</strong></p>
                 <p>Simon Willison 把风险拆成三项同时存在的能力：读私密数据、接触不可信内容、对外通信。企业修复任务可能同时具备前两项。若它又能向公开位置写入，受信任的服务上也可能出现不该公开的内容。</p>
                 <p>可以据此检查设计：读代码的任务拿不到生产密钥；处理外部文本的阶段只读；确实要开 PR 时，授权只覆盖指定仓库和分支。三项齐备意味着存在外泄路径，并不意味着已经发生泄漏。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「只允许访问代码托管平台，就不会泄露。」</span>Agent 可以把私密代码写进一个公开仓库或公开 issue，请求的仍是白名单里的域名。</p>
@@ -233,18 +233,18 @@
           </details>
         </section>
         <section id="context" class="review-group" aria-labelledby="context-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">04</span><div><p class="qa-kicker">上下文与缓存</p><h2 id="context-title" tabindex="-1">先估算重写前缀的代价</h2><p class="qa-hook">按命中 0.1 倍、写入 1.25 倍的示例费率，被迫从命中转为重写的那部分 token 单价会变成 12.5 倍。要判断整张账单，还得算删掉多少、余下几轮能复用。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">04</span><div><p class="qa-kicker">上下文与缓存</p><h2 id="context-title" tabindex="-1">先估算重写前缀的代价</h2><p class="qa-hook">测试跑完，几千行日志挤进了下一轮请求。模型这次能看到的内容叫上下文，容量用 token 计量。删掉一段旧日志能腾空间，却可能让后面的文字重新计费。下面先算装不装得下，再算删掉它值不值。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>200K 的窗口已经用了 180K，该先删什么？</strong></summary>
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>180k 已占用，还要为输出留 12k，下一次工具可能回 16k。能直接继续吗？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">先删能重取的，别删需求</span></p>
-                <p><strong>先看实际请求里哪类内容占得最多，再挑能够重新取得、又不影响当前判断的材料。长时间操作代码库时，大段文件读取和命令输出往往值得先查。</strong></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">先移走能按原版本取回的内容，留下约束和唯一证据</span></p>
+                <p><strong>先给下一次输入和输出留座位，再挑能按原版本找回的内容搬出去。我会先看长日志，因为其中可能只有几行影响下一步，而用户最早说的那句“不可改公开接口”仍约束所有修改。</strong></p>
                 <p>例如一次测试打印了几千行，真正决定下一步的也许只有失败用例、异常类型和最后几行堆栈。首次回填可以保留关键部分，注明截断量和完整日志的位置。旧结果可重取时，再用占位说明替换正文，保留调用记录和协议需要的回执，空间仍不够时才调用模型总结。</p>
                 <p class="review-note"><strong>边界</strong>　删掉旧日志不总是“几乎无损”。已经变化的文件、一次性的报错现场可能无法重建。先保留快照或提取必要证据。即使还没顶到窗口上限，冗长的无关材料也会干扰模型找回可靠信息，这种现象常被称为 context rot。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「先删最早的几轮对话。」</span>最早的往往是用户需求和约束，删掉后模型会偏离任务；占空间的大头通常是工具输出。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>按合并窗口 200k 算，至少要腾出多少？</summary><p>180 + 12 + 16 = 208，理论缺 8k，还没算后续协议开销和安全余量。先缩短可按版本取回的日志。若唯一失败证据只存在临时输出，先保存授权范围内的工件，再替换原文。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>总窗口 200k，已用 180k，工具还会返回 16k，输出预留 12k，至少要腾多少？</summary><p>还剩 20k，却需要 16k + 12k = 28k，至少要空出 8k。若工具返回后还有消息格式等额外开销，就要再多留一点。假设唯一的失败记录占 9k，不能直接删掉，可以先保存带版本的完整日志，只把关键几行留在窗口里。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>背包还空两升，回程要装四升样品，现在该腾多少？</summary><p>至少两升，包装还要另算。我会先留下路线图和采样记录，把能在营地取回的重复物品放下。只看空位会低估回程需求。</p></details>
                 <div class="topic-links"><a href="https://platform.claude.com/docs/en/build-with-claude/context-editing">Claude 的上下文编辑</a> · <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic · 上下文工程</a></div>
               </div>
@@ -255,12 +255,12 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>摘要写着“测试已处理”。接手人知道是修过了、跑过了，还是通过了吗？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">摘要要能交接，不只是能读</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">让接手者知道哪些结论有证据、下一步还要查什么</span></p>
                 <p><strong>一份能接手的摘要必须交代用户要什么、有哪些约束、已经决定和验证了什么，以及下一步还欠哪条证据。</strong></p>
-                <p>比如已经修改解析器、排除了编码问题，但失败测试仍指向金额单位。只写“排查工作进行中”几乎等于从头开始。把文件、错误、尝试过的修法、当前待办留在摘要中，再和系统指令、必要的 MCP 工具定义或技能说明、相关记忆、近期仍在进行的交互一起组装下一次请求。长期任务可把决定和待办写入笔记，恢复时按需读回；搜索的中间材料也可以留在子代理自己的上下文里。</p>
+                <p>“测试已处理”有三种完全不同的读法。只写了测试，下一步要运行它。运行后仍失败，下一步要定位原因。已经通过，还得知道它是在哪个版本上通过的。把含糊的进度词换成输入、实际输出、期望输出和版本，下一位助手才能接着推理。</p>
                 <p class="review-note"><strong>边界</strong>　保留最后两轮、固定注入所有技能或统一用便宜模型，都只是可选策略。便宜模型可能省下这次摘要的费用，却因漏掉关键约束多花数轮返工。用关键约束能否被保留来选压缩器。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「写一句“已完成 X，正在排查 Y”就够了。」</span>不写排除过的假设和验证过的事实，接手者会把走过的弯路再走一遍。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>用一句具体交接替代“排查中”。</summary><p>“修复金额解析，存储单位必须为分。版本 v7 已排除编码问题，输入 12.34 仍只得到 12，期望 1234。下一步查小数转整数的时机，保留公开接口。”接手人能据此立即设计区分性测试。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>用一句具体交接替代“排查中”。</summary><p>“修复金额解析，存储单位必须为分，不能改公开接口。v7 已排除编码问题，输入 12.34 仍得到 12，期望 1234。下一步查转整数的时机。”接手人可以立刻再试 0.01。若得到 0，说明小数可能在换算前就被舍掉了。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>给来接班的咖啡师留一句话，怎样避免一杯咖啡做两次？</summary><p>“17 号燕麦拿铁已收款，咖啡已萃好，还没打奶。客人刚改成冰的，改动见黄单。”下一位知道该从哪一步接手，也能核对。</p></details>
                 <div class="topic-links"><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">压缩、结构化笔记与子代理</a></div>
               </div>
@@ -271,12 +271,12 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>删掉 2k 旧日志会让后面 20k 从命中变成重写。还剩三轮，值得吗？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">看最早变化点和剩余复用次数</span></p>
-                <p><strong>前缀缓存重用的是从开头起相同的部分。越早改历史，后面原可命中的大段内容就越可能需要重新计算。</strong></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">越早改动，后面越多文字可能失去缓存</span></p>
+                <p><strong>这里假设系统只能复用从开头起连续相同的文字。把原请求记成“固定规则、旧日志、文件正文”。删除中间的日志，正文一个字都没变，正文前面的内容却变了，原来为那一整段做的计算也就接不上了。</strong></p>
                 <p>以 200K 窗口已用 180K 为例：在第 30K 处开始删除，最早变化点之前的约 30K 还有机会复用。原来位于变化点之后、这次仍要发送的内容，不能继续按旧前缀命中计费。假设某一档命中为基础输入价的 0.1 倍、五分钟缓存写入为 1.25 倍，同样数量的 token 若从命中变为重新写入，这一段的单位价格就是原来的 12.5 倍。</p>
                 <p class="review-note"><strong>边界</strong>　这个倍数只比较那段重新写入的 token。已删除的内容不再发送，整次请求还可能包含普通输入；实际账单取决于模型、缓存时长、命中边界和后续复用次数。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「输入少了，费用一定降。」</span>较早的改动可能让余下的内容失去原来的命中。是否重写及其倍率要看模型、缓存设置和账单字段。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>沿用题中倍率，要复用几轮才抵消这次改写？</summary><p>把基础价记为 1。额外重写成本是 20k × (1.25 − 0.1) = 23k。每轮少读 2k × 0.1 = 0.2k，需 115 轮才持平。这里假设其余前缀持续命中、只重写一次，且不计摘要费。若窗口已放不下，先保住任务可继续。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>删掉 2k，让后面 20k 从命中价 0.1 改按写入价 1.25 计费。只剩三轮，值吗？</summary><p>按基础输入单价折算，改写一次多付 20k × (1.25 − 0.1) = 23k。每轮少发 2k，原本它能命中，所以每轮只省 2k × 0.1 = 0.2k。含改写当轮共三轮，也只省 0.6k，净多花 22.4k。要 23 ÷ 0.2 = 115 轮才打平。这里假设只重写一次，此后持续命中且没有摘要费。若已经装不下，先腾空间。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>印厂留着上期的版，你删了一行字，为什么整期报价反而高了？</summary><p>删在第一页，后面每页都可能重排。若只改末页，前面的印版还能沿用。要把重制费和后续各期能省的纸钱一起算。</p></details>
                 <div class="topic-links"><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Anthropic 缓存定价与适用条件</a></div>
               </div>
@@ -290,7 +290,7 @@
                 <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">稳定的放前面，变化的追加在后</span></p>
                 <p><strong>把稳定的规则与工具定义放在前部，把每轮变化的信息追加在后面；清理则等到收益足够大时成批进行。</strong></p>
                 <p>在系统提示开头放一个每轮更新的时间戳，后面的稳定文字也会失去复用机会。类似地，回合中频繁增删前部工具定义往往代价很高。暂时限制某个工具时，可以用宿主的执行权限控制，同时保留稳定的声明。涉及访问权限时，宿主仍须真正拒绝越权调用。</p>
-                <p>什么时候值得牺牲命中？假如后面还有几十轮，清掉一份再也不读的大日志可能很划算；只剩一个简短回合时，重写前缀反而可能更贵。Manus 将 KV 缓存命中率列为其生产 Agent 的关键指标，具体阈值仍要用自己的请求和账单来定。</p>
+                <p>假使等到同一时刻清理，可以把三次改写变成一次。但等得过久，窗口可能先被占满。我的做法是监测剩余空间，在下一轮大结果装不下之前留出余量，再把积累的旧材料一起处理。Manus 的工程文章讨论了命中率的重要性，具体时机还得用自己的请求和账单来定。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「暂时不用的工具，就从定义里删掉，下轮再加回来。」</span>工具定义若位于前部，改动会影响后续前缀的复用。先满足可见性与权限要求，再考虑能否减少变动。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>既有缓存价值又有撤权要求，谁优先？</summary><p>先撤销执行权限。若名称或参数也敏感，立即从可见清单移除，即使前缀失效。若定义可公开且只是暂时维护，可保留签名并说明暂不可用，测量重复误选的额外开销。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>每周复印通讯录，老同事刚撤回号码，能等下个月一起改吗？</summary><p>先停用含旧号码的底版，换掉相关页面，再考虑哪些版面能接着用。复印方便不能延长对方的同意期限。</p></details>
@@ -300,19 +300,19 @@
           </details>
         </section>
         <section id="delegation" class="review-group" aria-labelledby="delegation-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">05</span><div><p class="qa-kicker">子代理与委派</p><h2 id="delegation-title" tabindex="-1">噪声留在外面，证据带回来</h2><p class="qa-hook">子代理可以同时调查独立问题，也能把几十次搜索的中间结果留在自己的上下文。主代理应收到结论、出处和未查范围。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">05</span><div><p class="qa-kicker">子代理与委派</p><h2 id="delegation-title" tabindex="-1">哪些材料值得交给另一位助手读？</h2><p class="qa-hook">把日志压成一句话，可能连错误原因也压没了。还有一个选择，让另一位助手在自己的窗口里读完材料，再把关键原文带回来。你要判断多付的一次交接，能省下多少阅读和等待，又会让谁负责查漏。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>搜索 auth() 的所有调用点，自己 grep 和派子代理，差别在哪里？</strong></summary>
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>一次搜索找到 200 条，其中 190 条是测试替身。谁需要读这 190 条？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">派出去的是噪声，带回来的是证据</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">子代理可以筛掉无关结果，但要交回可核对的出处</span></p>
                 <p><strong>最大的差别在于谁要带着那些中间结果继续思考。子代理可以查看几十次搜索输出，主代理只接收结论和可复查的位置。</strong></p>
-                <p>如果一条精确搜索就能找到唯一调用点，主代理自己做通常更快。如果要沿着多个模块追踪别名、包装函数和测试替身，原始结果很容易淹没主任务。此时把探索委派出去，要求返回真正经过鉴权的路径、证据和未确认项，主代理仍可按需查原文。</p>
+                <p><code>grep</code> 搜的是文字。假如命中 200 行，190 行是给测试用的模拟实现，主任务真正关心的是余下 10 行里哪些能从真实入口走到。一次就能看完，自己搜更快。若要沿着别名和包装函数追很多层，可以让子代理读原始结果，自己只拿回来一条条可核对的调用路径。</p>
                 <p>隔离也有代价：子代理一开始缺少主代理已经建立的上下文，回来的一段摘要又可能省掉决定性细节。因此，委派要问清楚能交回什么证据，不能只计算能并行开几个进程。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「子代理能并行，所以总是更快。」</span>一次精确搜索就能解决的事，派出去反而多了交接和摘要的开销，还可能丢细节。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样检查精简后的调查没有漏掉真正入口？</summary><p>要求按生产代码、测试和未分类分别给计数、可复查的位置和版本。用已知的直接调用、别名和包装函数做抽查。一次 grep 能答清时，委派造成的启动与摘要费通常不值得。</p></details>
-                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>查一本书里的一个词，什么时候值得请人去图书馆？</summary><p>电子版搜一次就找到的词，自己查更快。若要核对三种版本里的含义，可以请人带回版次、页码和原句，再抽查一个容易漏的别名。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>查一本书里的一个词，什么时候值得请人去图书馆？</summary><p>若只问这个词出现在哪一页，查电子版就够了。若要比较三个版次的译法，可以请人带回版次、页码和上下两句。只有译词没有原句，回来还得再跑一趟。</p></details>
               </div>
             </div>
           </details>
@@ -321,12 +321,12 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>调查需 4 分钟，委派和核对各 1 分钟，主线还能独立推进 3 分钟。能省多少？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">能独立验收，才值得拆</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">拆分前先约定两边交付时如何核对</span></p>
                 <p><strong>更可靠的问题是：子任务能否在明确边界内独立完成，回来后能否用共同标准验收？规模和顺序只提供线索。</strong></p>
-                <p>搜索、独立审查和资料调查往往容易拆。两个代理若各自设计紧密耦合的接口，即使都“写完了”，调用约定也可能互不兼容。做游戏也一样：让两个代理分别画场景和角色并不难，难在双方是否共享画风这一隐含决定。需要整段历史、任务很小或预算很紧时，交接与汇总的开销也可能超过收益。一项顺序任务里独立的只读调查仍然可以委派。</p>
+                <p>假如只需查清接口文档里金额用“元”还是“分”，交回原文就能验收。若把接口两端分给两个人设计，却没有先定单位，两边都能写完并通过自己的测试，拼起来却可能差一百倍。可拆开的工作量取决于还剩多少决定必须共同做。</p>
                 <p class="review-note"><strong>边界</strong>　Cognition 强调隐含决策冲突，Anthropic 讨论的是可并行探索的研究任务。后者报告约 15 倍 token 消耗时，比较基线是普通聊天；不能据此断言同一任务用多代理就一定比单代理贵 15 倍。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「任务越大越该拆。」</span>紧密耦合的部分拆开后，各自都“完成”了，接口却对不上；拆分的前提是边界清楚、能独立验收。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>如果主线要先拿到调查结果呢？</summary><p>假设委派完成后才并行，原来串行 7 分钟，改为 1 + max(4, 3) + 1 = 6 分钟。若主线依赖调查结果，改后反要 1 + 4 + 1 + 3 = 9 分钟。隔离上下文仍可能有价值，要单独衡量。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>调查 4 分钟，主线还有 3 分钟，委派、核对各 1 分钟。如果主线必须先拿到调查结果呢？</summary><p>自己依次做用 7 分钟。若交代完就能分头干，调查和主线有 3 分钟重叠，减去两次交接共 2 分钟，净省 1 分钟，总共 6 分钟。若主线必须等报告，重叠的 3 分钟没了，就要 1 + 4 + 1 + 3 = 9 分钟。这时若仍派出去，应能说明隔离阅读材料能带来什么好处。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>搬家时，先装车再送达有先后，还有事情能交给别人做吗？</summary><p>运输必须等装车，但新家可以同时有人量门宽、清过道。要是先得知道门宽才决定拆不拆柜子，量门就成了装车前必须完成的事。</p></details>
                 <div class="topic-links"><a href="https://cognition.ai/blog/dont-build-multi-agents">Cognition · 多代理的协调问题</a> · <a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic · 多代理研究系统</a></div>
               </div>
@@ -338,11 +338,11 @@
               <p class="qa-think"><span class="qa-tag">先想</span>“查过了，没发现”能说明未覆盖的模块吗？</p>
               <div class="qa-answer">
                 <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">委派单写清何时停、交什么</span></p>
-                <p><strong>委派时讲清要替主任务消除哪一个疑问；交回时让结论对应到可复查的证据。光写“背景、要求、约束”还不足以让人开工。</strong></p>
+                <p><strong>把“帮我查一下”改成一个拿到答案就能做决定的问题。例如“这次修改会影响哪些公开接口？”然后把已查过的地方和还缺的证据一并交出去，下一位才能从缺口处开始。</strong></p>
                 <p>例如可以这样派：“只查 API 入口中的鉴权调用，前端路由已有同事负责。已知中间件是入口之一。列出实际调用位置，并说明是否发现绕过中间件的正常业务入口；只读探索，先做三次有针对性的搜索，仍有缺口就说明。”这里同时交代了完成标准、范围、已知信息、预算和交付格式。</p>
                 <p>好的回执先说结论，再列文件、符号、版本或行号，例如标出“本次检出的提交，文件 api/auth.py，第 42 行”，另写哪些目录还没覆盖。结果很大时存成共享文件，回传路径和摘要。主代理据此核对关键判断，也能分清“在查过的范围没找到”和“整个仓库不存在”。这份委派和回执是教学示例。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「把背景、要求、约束写全就行。」</span>缺了完成标准、范围边界和交付格式，子代理不知道何时该停，也交不回可核对的证据。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>只允许交回五行，你会要求什么？</summary><p>依次给出结论、搜索范围与版本、支持结论的原文位置、未覆盖项、下一步建议。完整结果另存有权限控制的工件。重点抽查一条反例路径，避免把三次有限搜索写成全仓证明。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>只允许交回五行，你会要求什么？</summary><p>“发现两处直接调用 / 本次仅查 v7 的 API 目录 / 位置是订单入口和查询入口各一处，见所附代码 / 还没追包装函数 / 建议从路由表反查。”最后两行很重要，少了它们，接手者很容易把已找到的两处误作全部。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>请朋友代看出租房，怎样避免他回来只说“挺好”？</summary><p>约定看哪套、几点去，带回卧室窗边的噪声记录和合同原文。没进屋就写未核实，先别交订金。这样我能据此排除或复看。</p></details>
                 <div class="topic-links"><a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic · 如何向子代理交代任务</a></div>
               </div>
@@ -350,18 +350,18 @@
           </details>
         </section>
         <section id="recovery" class="review-group" aria-labelledby="recovery-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">06</span><div><p class="qa-kicker">故障恢复</p><h2 id="recovery-title" tabindex="-1">说不清，就记“未知”</h2><p class="qa-hook">崩溃之后最危险的推理是“回执没写盘，所以邮件没发出”。恢复要回答三个问题：模型想到哪，运行时做到哪，外部世界变了什么。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">06</span><div><p class="qa-kicker">故障恢复</p><h2 id="recovery-title" tabindex="-1">回执丢失时，怎样决定能不能重试？</h2><p class="qa-hook">助手交回一条线索，主程序试了六次还在报错。难处在于，有时它在逐步排除原因，有时只在原地重试。假如第六次尝试中途断电，能否从留下的记录中判断下一步做什么，尤其是哪些动作千万别重做？</p></div></header>
           <details class="atlas-topic">
             <summary><strong>连续六轮都在修同一个失败测试，怎样区分坚持调试和原地打转？</strong></summary>
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>六轮里失败用例从 8 个降到 1 个，最后三轮一直是同一个。该从哪轮开始查停滞？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">看新证据，不看调用次数</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">检查这轮尝试排除了什么可能</span></p>
                 <p><strong>观察相邻尝试有没有带来新证据。调用次数能提醒宿主去检查，单凭次数还判不出任务是否停滞。</strong></p>
-                <p>将工具名和规范化参数做哈希，在滑动窗口内统计重复，是识别“原样再试”的办法。但只改一个参数，哈希就会变化；反过来，修完代码再跑同一条测试，参数哈希相同，完全可能有实质进展。可再给错误结果做指纹，过滤时间戳等噪声，同时查看失败用例数、错误类型和代码差异有没有变化。</p>
-                <p class="review-note"><strong>边界</strong>　哈希帮助识别相似轨迹，幂等描述的是重复执行对外部状态的效果。这两个词回答不同问题。保留原始日志供复核，连续同一指纹应触发诊断，不能直接证明所有尝试都白费。</p>
+                <p>把最后几轮排成一行看。如果失败数是 8、5、2、1、1、1，第四轮刚消掉一个失败，第五轮起才值得仔细检查。把日志里每次都会变化的时间去掉，只留下测试名、异常类型、出错位置，便得到便于比较的“指纹”。再看改过哪段代码、各次排除了哪种解释。</p>
+                <p class="review-note"><strong>边界</strong>　把选定的记录内容算成一个便于比对的标记，这里叫哈希。两次标记相同，也不能推出重复执行没有影响。发两次一模一样的邮件，收件人仍可能收到两封。保留原始日志供复核，连续同一指纹应触发诊断，不能直接证明所有尝试都白费。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「同一个调用重复 N 次，就判定卡住。」</span>修完代码再跑同一条测试，参数一模一样，却可能是实质进展。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样避免把同一条测试误判为死循环？</summary><p>把测试名、失败类型和关键堆栈归一化，再看代码版本及输入是否变化。先查最后三轮。若改动各自排除了不同假设，仍有进展。若只变时间戳就交回已有证据并停止盲试。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样避免把同一条测试误判为死循环？</summary><p>同一条测试接连报“金额不对”，第一轮验证输入单位，第二轮排除舍入问题。虽然错误文字相同，可能原因变少了。若代码、输入、错误都没变，也没有在等外部环境恢复，才有理由暂停重试。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>一把钥匙连续试了六次，怎样判断还有没有进展？</summary><p>如果每次都确认了不同门锁、插入方向或卡住的位置，就排除了不同原因。对同一把锁用相同动作，反馈也不变，下一次应先换检查方法。</p></details>
               </div>
             </div>
@@ -371,12 +371,12 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>“环境不一致”和“代码改坏了”都说得通。下一次预算只够跑一次测试，选哪一次？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">没有新假设，就别加预算</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">下一次测试要能分清两种解释</span></p>
                 <p><strong>先要求它说清前几轮分别排除了什么，再决定是否值得追加预算。给它同一批证据、同样的权限，盲目多跑几轮很难改变结果。</strong></p>
-                <p>第一步可以把重复的错误和尝试并排交给模型，请它提出一个能区分两种解释的测试。如果失败探索把任务带偏，可回到受控检查点，或用干净上下文继续，但要带走已验证事实和走不通的路径。再没有可区分的新假设，就停下，把问题、证据和需要的决定交给人。</p>
+                <p>假如只有一次机会，我会把未改版放进刚才出错的环境，用同一份数据再跑。若旧版也报同样的错，就要查原有问题或环境。若只有新版失败，优先缩小代码差异。这个选择有价值，因为两种结果会把我们带去不同的下一步。</p>
                 <p class="review-note"><strong>边界</strong>　回滚只能针对任务自己的、能安全恢复的改动。共享工作区里别人的修改和已经发生的外部操作不会随 Git 检查点一起复原。新上下文也不应抹掉失败证据。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「加大预算，让它多试几次。」</span>没有新信息或新假设，多跑几轮只是把同一个错误重复几遍。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>在什么条件下该交给人？</summary><p>在相同环境和数据上跑未改版本，若也失败就优先查基线，若只在修改后失败就缩小变更。基线无法取得或下一步需要额外权限时，交回已测版本、失败输出和缺的决定，不擅自重置共享目录。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>在什么条件下该交给人？</summary><p>如果取不到原版、复现需要额外权限，或者只剩一次可能影响真实用户的操作，就该停下来。交给负责人的问题可以具体到“能否提供运行 v7 时的依赖清单？”同时附上两版环境差异，让对方能直接补齐缺失证据。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>拼图还剩一块装不进，怎么帮一个已经卡住的人？</summary><p>让他取下最后拼好的三块，先对照盒面核实边缘。若清点后发现少了一块，记下缺口找卖家，继续旋转手里的拼片不会有用。</p></details>
               </div>
             </div>
@@ -386,10 +386,11 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>记录停在“准备写入”，文件却已经改变。哪份证据说明改动属于这次任务？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">聊天记录不是检查点</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">恢复前把对话、执行进度和工作区现状对起来</span></p>
                 <p><strong>恢复需要回答三件事：模型讨论到了哪里，运行时执行到了哪一步，外部世界已经改变了什么。逐条对话记录只能回答其中一部分。</strong></p>
                 <p>transcript 是按时间保存的消息、工具调用和回执，例如用 JSONL 每行记录一个事件。检查点则记录恢复某一步所需的运行状态，例如任务标识、待执行步骤和已经确认的结果。LangGraph 的持久化检查点以 <code>thread_id</code> 找到对应执行历史；Claude Code 提供 <code>--resume</code> 重新打开已有会话。对于代码任务，进度笔记和 Git 提交还能让接手者看到可核查的产物。</p>
                 <p class="review-note"><strong>边界</strong>　能够重新打开会话，不等于工具进程还在运行，也不等于磁盘现状与当时一致。恢复后应读回工作区状态，先跑一个能验证已有成果的检查，再安排下一步。</p>
+                <p>假如聊天记录停在“准备改文件”，检查点显示修改已派发，磁盘也确实变了，仍有可能是同事改的。对照原版本、预期差异和这次工具留下的结果。无法确认归属时，先保留现状，别把别人的改动当成自己的成功，也别直接覆盖。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「有完整聊天记录就能接着做。」</span>它记下了打算做什么，却证明不了工具执行到哪一步，也看不到磁盘和外部系统的现状。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>恢复时为什么不立刻重跑上次测试？</summary><p>先确认当前工作区、版本和差异，判断测试是否会写入、计费或触发外部动作。拿执行时的输入摘要与产物比对。只有环境匹配且检查可安全重复，结果才适合用于判断下一步。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>厨房停电后换人接班，拿到菜谱和今晚的聊天记录够吗？</summary><p>还要看哪些菜已出、锅里正在做什么、客人有没有退菜。先核对传菜台和小票，再从没完成的一道接着做。</p></details>
@@ -402,12 +403,12 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>服务只保证 24 小时内同键去重，第 25 小时才恢复。原键还足够吗？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">说不清，就记“未知”</span></p>
-                <p><strong>此时应记录“结果未知”。只有收件系统能确认未发送，或同一业务请求可以可靠去重，重试才不会多发一封。</strong></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">回执缺失时，先按原发送编号查证</span></p>
+                <p><strong>我会把这次发送记成“结果未知”。发件程序看到的只有“请求发出、没收到回执”。这既可能是请求没到，也可能是邮件已经发了、回执在路上丢了。两种历史在本地长得一模一样。</strong></p>
                 <p>执行前，先持久记录“准备发送哪封邮件”和稳定的操作标识；执行后，再记服务端的确认结果。恢复时若只有前半段，按标识查询对端。能查到就补记回执；若服务端支持幂等键，则沿用原键重试，使对端返回同一次发送的结果。一个新键会被当成另一封邮件。</p>
                 <p class="review-note"><strong>延伸</strong>　只在本地表中存一个键，并不能让外部服务自动去重。没有查询或去重能力时，把不确定状态交给人确认。类似地，推送代码后连接中断，可以先查远端分支指向的提交，再决定下一步。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「回执没记下来，说明没发成，重发一次。」</span>如果其实已经发出，就会多发一封；正确的状态是“结果未知”。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>查不到消息就表示没有发送吗？</summary><p>先查查询接口是否有同步延迟、可见范围或保留期限。幂等窗口已过且缺乏权威证据时保留未知并请人核对。即便本地有同一操作键，远端也可能把它当作新请求。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>查不到消息就表示没有发送吗？</summary><p>先问这份查询覆盖哪些邮箱、多久同步一次、记录保留几天。若服务只保证同一编号在 24 小时内不会重复发送，第 25 小时再拿原编号试，可能会被当成新邮件。查不到又过了去重期限，保留未知，请人核对。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>寄快递后手机没电，重新开机没看到订单，要再寄一份吗？</summary><p>按原寄件编号查揽收记录，再向网点核对。页面暂时查不到，包裹可能已在路上。查清前保留这次寄件，避免出现两份。</p></details>
                 <div class="topic-links"><a href="/harness#state">本站 · 状态与恢复</a></div>
               </div>
@@ -415,7 +416,7 @@
           </details>
         </section>
         <section id="evaluation" class="review-group" aria-labelledby="evaluation-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">07</span><div><p class="qa-kicker">压缩效果评测</p><h2 id="evaluation-title" tabindex="-1">埋一条约束，压缩后去找它</h2><p class="qa-hook">假设同一题各次尝试独立，每次成功概率为 0.8，pass@3 是 99.2%，pass^3 只有 51.2%。评测压缩，先保证题目真的触发了压缩，而且压缩后还要用到压缩前的信息。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">07</span><div><p class="qa-kicker">压缩效果评测</p><h2 id="evaluation-title" tabindex="-1">埋一条约束，压缩后去找它</h2><p class="qa-hook">接手者把任务做完了，可能是摘要写得好，也可能是他重新翻遍了原文。想分清这两种成功，可以在开头留一条结尾必用的约束。再让不同版本反复做同一件事，看看谁保住了这条线索，谁只是偶尔猜中。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>想验证新的压缩提示词，为什么挑一道很长的编程题还不够？</strong></summary>
             <div class="atlas-topic-body">
@@ -424,7 +425,7 @@
                 <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">埋一条约束，压缩后去找它</span></p>
                 <p><strong>题目必须确实触发压缩，还必须在压缩之后用到压缩之前的信息。否则通过测试也说明不了摘要保住了什么。</strong></p>
                 <p>设想一个有 A—E 五个模块的代码库：先读 A、B 后压缩，再读 C、D 后压缩，最后根据 E 修复结算逻辑。在 A 中写明“金额以分存储”，让最终验收用例专门验证这个约束。这样既能看补丁是否通过，也能回查第一次摘要是否丢掉了金额单位。</p>
-                <p>将任务、输入、预期结果和验收程序固定成一套测试集。</p>
+                <p>用 12.34 元作输入，验收时要求实际存入 1234 分。若只检查“金额字段是整数”，错误答案 12 一样能过。挑一条能区分正确理解和常见误读的输入，丢失的那句话才会反映到结果上。</p>
                 <p class="review-note"><strong>延伸</strong>　若要单独比较摘要质量，另留一个固定压缩位置的对照；若要评估上线后的整体效果，再让系统按真实条件决定何时压缩。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「挑一道很长的题，能跑完就说明压缩没问题。」</span>如果后面不依赖被压缩的信息，摘要丢了什么都不会影响结果。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>如何分开测摘要保真度和系统自救能力？</summary><p>固定两次压缩位置与输入，第一组只检查交给下一轮的摘要是否含金额单位，第二组允许从原文重取并验证补丁。若摘要漏掉却靠重读成功，记录额外读取和成本，不能把恢复能力记成摘要保真。</p></details>
@@ -437,13 +438,13 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>五次只成功一次，和五次全成功，按“至少一次”打分能区分吗？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">pass@k 看能不能，pass^k 看稳不稳</span></p>
-                <p><strong>要区分两种使用体验：给多次机会能不能做成一次，以及用户每次来能不能都做成。前者对应 pass@k，后者对应 τ-bench 使用的 pass^k。</strong></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">pass@k 看至少一次成功，pass^k 看每次都成功</span></p>
+                <p><strong>假如出门拍照，只要从连拍里挑出一张合格照片，关心的是至少成功一次的概率，记作 pass@k。若连续接待 k 位用户，希望每次都办成同一个任务，关心的是全部成功的概率，τ-bench 称它为 pass^k。</strong></p>
                 <p class="review-note"><strong>算例</strong>　假设同一题每次独立成功的概率都是 0.8。给三次机会，至少一次成功的概率是 1 − 0.2³ = 99.2%；连续三次都成功的概率只有 0.8³ = 51.2%。两项指标都对，却会给出截然不同的产品判断。真实任务难度不同，不能拿总体平均通过率直接作 k 次方代替逐题统计。</p>
                 <p>比较新旧提示词时，让两版跑相同任务、相同模型和工具预算，每题重复运行。先对照各题的成功率与波动，再给整体差异的置信区间；一次好看的演示不能替代这一组对照。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「pass@5 很高，说明 Agent 很稳定。」</span>pass@k 衡量的是多次机会里至少成功一次；稳定性要看 pass^k，也就是 k 次全部成功。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>一题跑五次过三次，从已有结果里不放回抽两次，两个指标是多少？</summary><p>共有 5 × 4 ÷ 2 = 10 对。两次都失败只有一对，所以至少一次成功为 9/10。两次都成功有 3 对，即 3/10。这是按已有样本估计的比例，和假设每次独立且已知成功概率的计算要分开。</p></details>
-                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>拍五张合影，三张都没闭眼。抽两张做封面和做双页，要求一样吗？</summary><p>五张里任选两张有十种组合。封面只要挑出一张好照片，有九种可用。双页两张都得好，只有三种可用。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>连拍五张，只有三张人人都睁眼。抽两张做封面和做双页，要求一样吗？</summary><p>五张里任选两张有十种组合。封面只要挑出一张好照片，有九种可用。双页两张都得好，只有三种可用。</p></details>
                 <div class="topic-links"><a href="https://arxiv.org/abs/2406.12045">τ-bench 论文</a> · <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Anthropic · Agent 评测</a></div>
               </div>
             </div>
@@ -453,20 +454,20 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>新版压缩后少读一次文件，是省掉重复工作，还是没发现文件已经改了？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">结果定成败，过程作解释</span></p>
-                <p><strong>先看最终状态是否满足验收条件，再用过程记录解释成败。工具调用次数、压缩次数和重复读取率都是诊断线索，不能单独代表质量。</strong></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">先看最终验收，再用执行记录解释为什么</span></p>
+                <p><strong>先让两版在同一组任务、相同模型和相同预算上工作，只更换压缩方法。用同一个验收程序看哪些题从失败变成成功，再从这些题的执行记录里查，究竟是哪条约束保住了。单看调用次数，连它少做的是无用功还是必要验证都分不清。</strong></p>
                 <p>如果模型压缩后重读 A，可能是摘要漏了金额单位，也可能是它发现文件更新，做了一次必要的核验。对照当时的文件版本、摘要和下一步操作才能分辨。再把 token 成本、耗时与通过率放在一起看，免得把多花一倍预算换来的收益全记到提示词头上。</p>
                 <p>模型裁判适合判断摘要是否保住了约束。先用人工标注的一批典型案例检查一致性和分歧，再让裁判评分；换一家供应商不能替代校准。把线上真实发生的压缩失败整理成回归题，下一版才有机会证明同一处问题已经解决。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「工具调用变少，说明模型更聪明了。」</span>少重读也可能是摘要漏了信息、模型没去核验；调用次数只是诊断线索。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>模型和摘要提示一起换了，怎样避免把提升全归给提示？</summary><p>预算允许时做四组，旧新模型各配两版提示，在同一批固定压缩点对照。比较每个模型内部换提示的差值，同时记录重读版本和最终验收。若只能跑两组，先固定模型。 </p></details>
-                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>换了烤箱又换面粉，蛋糕蓬松了，怎样查哪一步起作用？</summary><p>旧烤箱和新烤箱各烤两盘，分别用两种面粉，其他配比一致。若新面粉只在新烤箱里有效，要把这个组合条件一起讲出来。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>模型和摘要提示一起换了，怎样避免把提升全归给提示？</summary><p>拿同一批题固定压缩位置。假设旧模型配旧、新提示分别过 60、62 题，新模型配两版提示分别过 70、75 题。从 60 到 75 跨了两个改动。单独换提示，旧模型多过 2 题，新模型多过 5 题。还要看是哪几题改变、重复运行是否稳定，才能判断这份差异值不值得信。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>换了烤箱又换面粉，蛋糕蓬松了，怎样查哪一步起作用？</summary><p>在每台烤箱里各烤一盘旧面粉、一盘新面粉。若两台都看见新面粉那盘更蓬松，换面粉的效果就有了两份支持。若只在新烤箱里看见差别，就把烤箱条件一起讲出来。</p></details>
                 <div class="topic-links"><a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Anthropic · 结果判定与模型裁判</a></div>
               </div>
             </div>
           </details>
         </section>
         <section id="delivery" class="review-group" aria-labelledby="delivery-title">
-          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">08</span><div><p class="qa-kicker">从 issue 到 PR</p><h2 id="delivery-title" tabindex="-1">issue 是输入，PR 是交付</h2><p class="qa-hook">从“登录按钮没反应”到一份可合并的 PR，最有说服力的证据是一个测试：修复前失败，修复后通过。</p></div></header>
+          <header class="qa-principle-head"><span class="qa-no" aria-hidden="true">08</span><div><p class="qa-kicker">从 issue 到 PR</p><h2 id="delivery-title" tabindex="-1">issue 是输入，PR 是交付</h2><p class="qa-hook">把前面的判断放回一个完整任务。有人报告登录失败，你只拿到一张工作单。交付时，审核人应该能看见原来的失败、你改了什么、相同条件下现在为什么能通过。再把一百张工单放在一起，看最值得先修的是哪一步。</p></div></header>
           <details class="atlas-topic">
             <summary><strong>issue 是 bug 吗？修复 Agent 接到任务时，应该先等一个 PR 吗？</strong></summary>
             <div class="atlas-topic-body">
@@ -475,7 +476,7 @@
                 <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">issue 是输入，PR 是交付</span></p>
                 <p><strong>issue 是工作单，可以记缺陷、需求或普通任务。这道题里的 issue 是缺陷报告；PR 是有人写出改动之后，请维护者评审并合并的提议。</strong></p>
                 <p>“登录按钮点了没反应”足够建一个 issue，此时可能连修复分支都没有。修复 Agent 的输入是这份报告，输出是一份可评审的改动。如果入口已经是一份 PR，要分析现成差异、指出问题，那是代码审查场景。两种系统都可能读 issue，也都可能有人审批，但输入和交付物不同。</p>
-                <p>面试开头可以先问：“这是让系统根据缺陷单写补丁，还是审核已有补丁？最后由谁批准合并？”这两问能把系统边界说清楚。</p>
+                <p>先确定交付物，才知道怎样验收。修复者说“我发现了一处错误”还没交出补丁。审查者若能指出现有补丁会让空密码也登录成功，并给出复现步骤，就已经交付了有价值的审查结果。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「修复 Agent 要等一个 PR 进来才开始。」</span>PR 是修复写完以后的产物；修复 Agent 的输入是 issue，输出才是 PR。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>如果入口已经是 PR，还用同一评分器吗？</summary><p>修复任务用原版复现、补丁通过和回归结果验收。审查任务要看真实缺陷是否被指出、位置是否准确、误报是否浪费审核时间。没有授权发布时，交付本地补丁和证据也可以是明确的终点。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>顾客留言“窗户有风声”，维修员要等别人先写好维修方案吗？</summary><p>先记录位置和起风条件，现场复现。若已经有一份方案要审，我会检查它是否解决漏风、是否妨碍开窗。报修与审方案的交付物不同。</p></details>
@@ -488,13 +489,13 @@
             <div class="atlas-topic-body">
               <p class="qa-think"><span class="qa-tag">先想</span>原版本就能通过新测试，这条绿色记录能证明登录问题被修复了吗？</p>
               <div class="qa-answer">
-                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">先写一个会失败的测试</span></p>
+                <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">让同一个测试在修复前后给出不同结果</span></p>
                 <p><strong>收到获授权的任务后，在隔离环境里复现问题、验证修复，再交付带证据的改动。接收事件、执行代码和批准合并可以拆成三个权限不同的环节。</strong></p>
                 <p>例如维护者给 issue 加上约定标签，代码托管平台用 webhook 通知后端，后端把任务入队。执行器检出明确的仓库版本，建立工作分支，按项目约定安装依赖。Agent 搜索登录处理路径，先写一个在原版本上失败的测试；修复后先重跑它，再跑项目要求的相关测试、完整检查和 lint，最后自查差异。</p>
-                <p>开 PR 时关联 issue，写清根因、涉及的文件和验证结果。CI 在独立环境复核，人审阅后决定是否合并，评审意见可以触发后续修改，结果再通过原工作单或通知渠道送回负责人。</p>
+                <p>假设原版点击登录时没发出请求，修复后发了两次。若测试只检查“发过请求”，第二个错误就会逃掉。按需求检查一次点击恰好产生一次请求，再把这条测试、改动和根因附到 PR。持续集成系统（CI）会在独立环境复核运行结果，审核人据此决定是否合并。</p>
                 <p class="review-note"><strong>边界</strong>　这个流程不要求用 WebSocket 等待一份已有的 PR，也不要求先上 MCP。webhook 是可选的事件入口；CI 校验补丁，把它部署到生产是另外一项授权。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「Agent 改完代码，直接合并到主干。」</span>合并和部署是单独的授权，应由 CI 复核、人审批后再执行。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样防止“先红后绿”也是假象？</summary><p>固定依赖、账号夹具和输入，核对失败原因确实是目标断言。再让同一份测试分别跑原版与补丁版，检查断言有没有被放宽。若最初失败只是依赖未安装，这次对照不能证明修复。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样防止“先红后绿”也是假象？</summary><p>固定依赖版本、预设的测试账号和输入，先读清楚报错原因，确认真的是登录行为没有达到预期。再让同一份测试分别跑原版与补丁版，检查断言有没有被放宽。若最初失败只是依赖未安装，这次对照不能证明修复。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>修过门铃后它响了，怎样知道是换线修好的？</summary><p>先保留按同一按钮无声的记录。换线后再按，顺便试相邻门铃。若连按的按钮都换了，前后两次就说明不了这根线的作用。</p></details>
                 <div class="topic-links"><a href="https://docs.github.com/en/get-started/using-github/github-flow">GitHub Flow 的分支、评审与合并</a></div>
               </div>
@@ -508,10 +509,10 @@
                 <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">把环境、定位和验收分别计数</span></p>
                 <p><strong>我会选环境可复现、大仓库中的定位、修复结果可验证。三者分别决定了测试能不能跑、改动会落在哪里、审核人凭什么相信交付。</strong></p>
                 <p>先说环境：记录提交和依赖，让基线测试在干净环境里能跑起来，同时限制网络和密钥访问。再说定位：从失败路径、仓库说明和搜索结果缩小范围，确有必要时派只读子代理带回证据。最后说验证：保留原版本失败、补丁版本通过的对照，检查测试有没有被放宽，让 CI 和审核人能重新核对。外部 issue 一直按不可信输入处理。</p>
-                <p>可以用四句话组织现场回答：先确认谁报错、谁能批准；再讲 issue、隔离修复、PR 这条主线；挑这三个瓶颈讲各自的取舍；最后说明怎样用复现率、补丁验收结果和成本衡量系统。</p>
+                <p>一百张工单一路筛下来，80 张能复现，其中 60 张写出了补丁，48 张通过验收。站在报修人的角度，一百人里有 48 人拿到通过验收的改动。只看已经有补丁的 60 张，会报出 80% 的通过率。两句话都算对了，后一句却看不见那 40 张连补丁都没拿到的工单。</p>
                 <p class="review-note"><strong>边界</strong>　很多人会把依赖问题排在首位，这是一个值得优先调查的假设。要给本团队的失败原因排序，应按失败环节统计真实任务。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「最难的是模型能力不够。」</span>面试官想听的是系统层面的瓶颈和取舍；只说模型不够强，等于没有回答工程问题。</p>
-                <details class="qa-follow"><summary><span class="qa-tag">追问</span>下一周先修环境，还是先改定位器？</summary><p>端到端是 48/100，产出补丁后的条件通过率为 48/60。前两个阶段各损失 20 张，先按失败原因抽样，区分环境缺失、报告不完整、定位错误和超时。估算可挽回的工单数与成本，不能把全部损失算给模型。</p></details>
+                <details class="qa-follow"><summary><span class="qa-tag">追问</span>100 张工单，80 张能复现，60 张产出补丁，48 张通过。下周先修环境还是改定位？</summary><p>前两段各掉了 20 张。假设修环境能多复现 10 张，后续仍按 60/80 和 48/60 的比例通过，预计多交付 6 张。若改定位能让已有复现里多 10 张产出补丁，按 48/60 预计多交付 8 张。真实决策还要核对能挽回多少、修复成本和新增工单的难度。</p></details>
                 <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>快递总迟到，先加司机还是先修分拣机？</summary><p>按包裹拆开看入库、分拣和派送。若大部分延误包裹根本没出库，先处理分拣，再用相同线路的准时送达率检查改动。</p></details>
               </div>
             </div>

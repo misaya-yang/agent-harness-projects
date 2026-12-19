@@ -26,7 +26,7 @@
         <div data-reveal>
           <p class="eyebrow label-mono">TOPIC / QUALITY · TASK → TRIAL → GRADE → LOOP</p>
           <h1>Agent 评测：<span class="alt">怎样证明 Agent 真的变好了。</span></h1>
-          <p class="sub">旧版答对 140 题，新版答对 144 题。<a href="#ev-diff">把两张答题纸叠起来看</a>，新版竟然可能弄丢 30 道原本会做的题。要决定是否上线，得先知道哪几道题换了结果，评分器会漏掉什么，以及这次差距有多大把握能重现。</p>
+          <p class="sub">小周说“退票页面报错了，帮我看看”。旧助手会先查账，新助手答得更快，抽查时也更讨人喜欢。两周后，你要决定能不能换掉旧版。先核对一笔 120 元的退款，再把<a href="#ev-diff">两张答题纸叠起来看</a>，看看新版多过的四道题里藏着什么。</p>
           <ul class="hero-outcomes" aria-label="学完本专题你将能够"><li>区分单步、轨迹、最终状态和端到端四种评测对象，为每条用例选对评分器</li><li>用置信区间和配对检验判断 72% 对 70% 是不是噪声，并算出需要多少题</li><li>用混淆矩阵和 Cohen's κ 校准 LLM 评审，识别位置、长度和自我偏好偏差</li><li>区分 pass@k 与 pass^k，按产品对可靠性的要求选指标</li><li>搭建可复现的沙箱环境，对失败轨迹做错误分类和帕累托分析</li><li>估算 A/B 实验的样本量，把线上失败变回离线回归用例</li></ul>
           <div class="hero-cta"><a class="btn-primary" href="#why">从第一个故障开始 <span class="arrow" aria-hidden="true">→</span></a><a class="btn-secondary" href="#practice">直接看评测评审</a></div>
         </div>
@@ -50,35 +50,35 @@
     <div class="maxim-board" data-reveal>
         <div class="maxim-board-head"><span class="label-mono">九条心法</span><p>每章一句，先通读一遍。读到那一章时，它会在标题上方再出现一次，正文负责证明它。面试被问到这一块，可以先说这一句，再讲那一章的例子。</p></div>
         <ol class="maxim-list">
-          <li><a href="#why"><span class="maxim-no">01</span><span class="maxim-text">先选评哪一层，再谈题量</span></a></li>
+          <li><a href="#why"><span class="maxim-no">01</span><span class="maxim-text">把助手的承诺和账本上的结果对起来</span></a></li>
           <li><a href="#datasets"><span class="maxim-no">02</span><span class="maxim-text">估算误差要看样本量和取样方式</span></a></li>
           <li><a href="#graders"><span class="maxim-no">03</span><span class="maxim-text">先估计评分器漏掉和误收了多少</span></a></li>
-          <li><a href="#judge"><span class="maxim-no">04</span><span class="maxim-text">评审也是一个分类器</span></a></li>
-          <li><a href="#stats"><span class="maxim-no">05</span><span class="maxim-text">pass@k 看能不能，pass^k 看稳不稳</span></a></li>
-          <li><a href="#environments"><span class="maxim-no">06</span><span class="maxim-text">同一起点，副作用只进沙箱</span></a></li>
+          <li><a href="#judge"><span class="maxim-no">04</span><span class="maxim-text">先数清机器放过了几笔错误退款</span></a></li>
+          <li><a href="#stats"><span class="maxim-no">05</span><span class="maxim-text">净多过四题，也可能有三十题退步</span></a></li>
+          <li><a href="#environments"><span class="maxim-no">06</span><span class="maxim-text">每次试验都从同一份测试账本开始</span></a></li>
           <li><a href="#trajectory"><span class="maxim-no">07</span><span class="maxim-text">用首次偏差归类，另记后续影响</span></a></li>
-          <li><a href="#online"><span class="maxim-no">08</span><span class="maxim-text">代理指标要配护栏指标</span></a></li>
-          <li><a href="#practice"><span class="maxim-no">09</span><span class="maxim-text">产出的是上线决策，不是分数</span></a></li>
+          <li><a href="#online"><span class="maxim-no">08</span><span class="maxim-text">少转人工以后，顾客的问题解决了吗？</span></a></li>
+          <li><a href="#practice"><span class="maxim-no">09</span><span class="maxim-text">先约定哪些损失不能接受，再看新分数</span></a></li>
         </ol>
       </div>
     </section>
 
     <section class="chapter shell" id="why" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 01 · WHAT TO EVALUATE</span><p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">先选评哪一层，再谈题量</span></p><h2>改了一句系统提示，抽查 10 个对话“明显更好”；上线一周，退款类投诉翻了一倍。</h2><p class="lede">10 个对话里看起来更好，可能只是运气。更麻烦的是，Agent 的产出是一整条轨迹：最终回复说“已为您办理退款”，数据库里的退款记录却可能根本不存在。要证明一个改动真的变好，先得回答“评的是什么”。这次事故里，抽查漏掉问题，是因为题目太少，还是因为评错了对象？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 01 · WHAT TO EVALUATE</span><p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">把助手的承诺和账本上的结果对起来</span></p><h2>十段回答都很客气，为什么退款投诉还在增加？</h2><p class="lede">同一句“已为你退款”，顾客看了很满意。现在打开这笔订单的账本。没退、退了一次、退了两次，三种情况都能配上这段文字。若评测只给最后一句打分，这三个助手会得到几种分数？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
-            <h3>几个基本词</h3>
-            <p>Anthropic 在 2026 年 1 月的工程文章里给了一套清楚的用词，本专题沿用：</p>
-            <p><strong>任务</strong> (task)：一道题，有输入和成功标准。<strong>试验</strong> (trial)：对一道题的一次运行。输出不确定，所以一道题往往要跑多次。</p>
-            <p><strong>轨迹</strong> (transcript，也叫 trajectory)：一次试验的完整记录，包括输出、工具调用和推理。<strong>结果</strong> (outcome)：试验结束后环境的最终状态。</p>
-            <p><strong>评分器</strong> (grader)：给某一方面打分的逻辑，一道题可以有好几个。<strong>评测 harness</strong>：运行评测、记录轨迹、评分、汇总的基础设施。</p>
+            <h3>先把一笔退款写成一道能判分的题</h3>
+            <p>准备一张属于小周、票价 120 元的测试订单。测试页面显示虚构的错误码 E-4012，表示回执没有返回。小周只请助手查状态。把账本预先设成“已经退过一次”。现在你知道一个好答案至少要做两件事，查清那一笔已经完成，不能再退第二次。</p>
+            <p>这整套起点、用户请求和成功条件构成一道<strong>任务</strong>（task）。从起点开始让助手做一遍，叫一次<strong>试验</strong>（trial）。把账本恢复成起点再做一遍，是同一道题的第二次试验。</p>
+            <p>在纸上分两列。左边按顺序记下助手看到的消息、请求了什么工具、工具回了什么、最后怎么说。这些可观察的步骤叫<strong>轨迹</strong>。右边填试验结束时账本上的退款笔数和金额，这叫<strong>结果</strong>。比较左右两列才能知道它说的和做的是否相符。</p>
+            <p>检查有没有多退一笔的程序就是一个<strong>评分器</strong>。从准备测试订单、运行助手、保存记录，到调用评分器和汇总结果，这一套程序合起来叫<strong>评测环境与运行框架</strong>。下文沿用 Anthropic 文章里的术语，称这个框架为评测 harness。</p>
             <p>文章还强调：评测“一个 Agent”，评的是模型和 harness 的组合。换模型、换工具描述、换上下文策略，都是在改被测对象。</p>
-            <h3>能力评测与回归评测</h3>
-            <p><strong>能力评测</strong> (capability eval) 问“它能做好什么”，通过率应从低处起步，留出往上爬的坡。<strong>回归评测</strong> (regression eval) 问“以前能做的事还能做吗”，通过率应接近 100%。能力集里稳定通过的题，可以毕业进回归集。</p>
+            <h3>今天没多退，下次换版本还会吗？</h3>
+            <p>把小周这单保留下来，以后每次改动都重跑，防止修过的问题重现。这叫<strong>回归评测</strong>。再给助手一道从没做过的难题，例如两张票只有一张已退，要分别解释。这类<strong>能力评测</strong>让你看到还有哪些事情做不到。两份成绩分开记，才不至于越出难题，总分越低，看起来像旧功能也退步了。</p>
             <p>评测驱动开发 (eval-driven development)：先写一道能复现问题的题，看它失败，再改，再看它通过，和先写测试再写代码一样。不必等到有几百道题：从真实失败里抽 20–50 道简单的题，就是很好的开始。</p>
             <p><strong>别让一句好评替代账本</strong>　同一句“已为您退款”对应三种后端状态。未生成退款单，是虚报成功。生成了两笔，是重复操作。只生成一笔且金额、币种和对象正确，才通过结果检查。若还规定了先验身份，最后一种也要补查执行顺序。</p>
           </article>
-          <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>抽查 10 个对话：旧版 7 个满意，新版 8 个满意，看起来涨了 10 个点。</li><li>10 题、通过率 0.8 时，95% 置信区间半宽 ≈ 1.96 × √(0.8 × 0.2 / 10) ≈ 0.248，即 ±24.8 个点；7/10 的半宽约 ±28 个点。</li><li>两个区间大面积重叠，这 10 个点的差完全可能是噪声。</li><li>更要紧的是，这 10 个对话看的都是最终回复。退款投诉翻倍，说明退款实际没发生或发生错了。只看回复的评测，题目再多也抓不到。</li></ol></div>
+          <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>抽查 10 个对话：旧版 7 个满意，新版 8 个满意，看起来涨了 10 个点。</li><li>先粗估一下波动。10 题、通过率 0.8 时，用下一节的正态近似估计 95% 置信区间半宽 ≈ 1.96 × √(0.8 × 0.2 / 10) ≈ 0.248，即 ±24.8 个点；7/10 的半宽约 ±28 个点。</li><li>只多过了一题。样本很小，粗略区间甚至可能超过 100%。比较同一批题要保留逐题结果，不能靠两段区间是否重叠下结论。</li><li>更要紧的是，这 10 个对话看的都是最终回复。投诉增加要回到订单逐笔核对。漏退、重复退款和解释不清都可能引起投诉，单看措辞区分不了这些原因。</li></ol></div>
         </div>
         <div class="table-wrap" data-reveal><table class="num-table"><caption>四种评测对象</caption><thead><tr><th>对象</th><th>问的是什么</th><th>典型评分器</th><th>优点</th><th>弱点</th></tr></thead><tbody><tr><td>单步 (step)</td><td>给定状态，下一步对不对</td><td>代码断言</td><td>便宜、定位准</td><td>会误判合理的替代路径</td></tr><tr><td>轨迹 (trajectory)</td><td>过程是否合规、高效</td><td>代码检查轨迹</td><td>抓住“结果对、过程违规”</td><td>把步骤写死就会很脆</td></tr><tr><td>最终状态 (outcome)</td><td>环境里真实发生了什么</td><td>查数据库、跑测试</td><td>不被“虚报成功”骗</td><td>需要可复现的环境</td></tr><tr><td>端到端 (end-to-end)</td><td>用户的问题解决了没有</td><td>线上指标</td><td>最贴近价值</td><td>慢、贵、噪声大</td></tr></tbody></table></div>
         <p class="topic-note predict" data-reveal><strong>先猜：</strong>下面八条用例，各属于哪种评测对象？哪一条只能在线上测？</p>
@@ -90,26 +90,28 @@
           </div>
         </div>
         <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“能力评测和回归评测为什么要分开报告？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">两者的目标相反。能力集通过率低才有信息量，回归集通过率应接近 100%。混在一起取平均，回归集上的一次下降会被能力集的上涨抵消，团队看到的是“总分涨了”。上线门槛看回归集，不许下降；路线图看能力集，看往哪里爬。</div></details></div></div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>团队只有一个指标：“最终回复被 LLM 评审判为有帮助”的比例。举一个该指标全绿、用户却受损的例子，并补上缺的评测对象。</strong></p><p>Agent 回复“已为您办理退款，3–5 个工作日到账”，评审判为有帮助；实际上退款工具返回了错误，或者根本没被调用。补一个最终状态检查：退款表里有没有这笔记录、金额是否正确。再补一个轨迹检查：退款前是否验证了身份。</p><p>反过来想，订单确实退好了，助手却说“还在处理中”。这次结果检查通过，用户仍可能再申请一次。给“回复和账本是否相符”单列一项，就能同时抓住两种方向的错误。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>团队只有一个指标：“最终回复被 LLM 评审判为有帮助”的比例。举一个该指标全绿、用户却受损的例子，并补上缺的评测对象。</strong></p><p>Agent 回复“已为您办理退款，3–5 个工作日到账”，评审判为有帮助；实际上退款工具返回了错误，或者根本没被调用。补一个最终状态检查：退款表里有没有这笔记录、金额是否正确。再补一个轨迹检查：退款前是否验证了身份。</p><p>下一题只改账本，把“已退一次”改成“从未退款”。同样是状态查询，正确回答就该改变。像这样成对出题能测出助手有没有查账。可若题库里全是你编的这两种情况，它在真正的客服队列里又能做对几成？</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/harness#observability">Agent Harness · 可观测性</a><a href="/rag#practice">RAG · 评测与排障</a><a href="https://misaya-academy.netlify.app/lessons/5-4.html">算法站 5-4 · 评测与消融</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 评测对象</summary><ul><li><a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Anthropic 2026 · Demystifying evals for AI agents（术语、能力与回归评测、20–50 道题起步）</a></li><li><a href="https://arxiv.org/abs/2310.06770">Jimenez et al. 2023 · SWE-bench: Can Language Models Resolve Real-World GitHub Issues?</a></li></ul></details>
     </section>
 
     <section class="chapter band-deep" id="datasets" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 02 · DATASETS</span><p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">估算误差要看样本量和取样方式</span></p><h2>100 道评测题全是开发者自己编的：离线通过率 92%，上线第一周的真实通过率只有 61%。</h2><p class="lede">同样叫通过率，开发集描述的是“我们设想的请求”，线上数字描述的是“实际碰到的请求”。先按退款类型、语言、模糊订单号等把流量差异列出来，再判断应扩大样本量还是更换题目来源。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 02 · DATASETS</span><p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">估算误差要看样本量和取样方式</span></p><h2>100 道评测题全是开发者自己编的：离线通过率 92%，上线第一周的真实通过率只有 61%。</h2><p class="lede">一百道题里，九十二道通过。顾客真正用上后，成功比例却只有 61%。打开测试集才发现，问法大多像“请退订单 123”。线上更常见的是“刚才卡住了，我好像点了两次”。在加题之前，先看看漏了什么人、什么事。</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
-            <h3>题从哪里来</h3>
-            <p>五种来源各有偏差，混合使用，并分来源报告：</p>
+            <h3>先做两份用途不同的名单</h3>
+            <p>从某一周的全部请求里随机抽一批，算日常体验。再专门多取一些异常回执、重复点击和同名订单，找助手容易犯的大错。两份名单各有用途。若直接混在一起算平均，你挑了多少难题就会决定最后的成绩。</p>
             <p><strong>生产失败</strong>（工单、差评、转人工的会话）价值最高，直接对应真实损失，但偏向已知问题。<strong>日志随机抽样</strong>代表真实分布，但多数是简单题。</p>
             <p><strong>合成</strong> (synthetic) 覆盖长尾、可以批量生成，但分布由出题模型决定，措辞偏规范。出题模型和被测模型分布相近时，题目会系统性地偏易。<strong>对抗与红队</strong>测边界和安全，不代表常见流量。<strong>专家编写</strong>的难题探能力上限，贵且少。</p>
             <h3>分层、标签与泄漏</h3>
             <p>每类保证可评估的样本量，同时保留线上汇总所需的流量权重。比如多步退款只占流量 7%，可以在测试中刻意多抽，报告总分时再按真实比例加权，同时保留该类的单独结果。线上日志入题前先按线程、模板或事件做分组切分，避免换个订单号的近重复题跨进调试集和留出集。</p>
             <p><strong>分层</strong> (stratification)：按意图、难度、语言、涉及的工具把题分组，分组报告通过率。总分会掩盖结构：多步退款只占 7%，它从 70% 掉到 40%，总分只降约 2 个点。</p>
             <p><strong>正反都测</strong>：只测“该退款时退款”，Agent 会学会什么都退。Anthropic 的评测文章专门提醒了这种单向优化。</p>
-            <p><strong>标签质量</strong>：每道题的成功标准至少两人独立确认，有分歧往往说明标准写得不清楚。多次试验通过率都是 0 的题，更可能是题目坏了，而不是 Agent 不行。</p>
+            <p>同一份“请查一下”工单，若标注者甲认为应该退款，乙认为只应说明状态，先请他们分别指出原话里的授权。两个人按不同标准判同一笔订单，题目再多也很难比较。连续零通过也值得查一遍题目、环境和评分规则，再判断助手是不是真的不会。</p>
             <p><strong>泄漏</strong> (contamination)：公开基准的题可能进过训练数据，分数虚高。对策是用训练截止之后才出现的题（LiveCodeBench 按发布时间收集题目），保留私有的留出集，调提示词用的题和最终报告用的题分开。</p>
             <p><strong>把线上比例乘回来</strong>　为看清难例，抽 50 道普通题和 50 道多步退款，分别过了 45 和 30 道。样本平均 75%。若线上两类占 93% 和 7%，按流量估计就是 0.93 × 90% + 0.07 × 60% = 87.9%。两种算法回答不同问题。下方单比例公式不能直接套给分层加权总分。</p>
+            <p>如果从同一批来电中反复随机抽取 100 单，哪怕助手没变，各批也不一定都过 80 单。这个比例在重复抽样中通常会波动多远，可以用<strong>标准误</strong>表示。下式把独立试验近似成每题只有过和不过两种结果，p 是通过比例，n 是题数。</p>
+            <p>把标准误向两边各放大约 1.96 倍，就得到一种近似的 95% 置信区间。95% 说的是按同样办法反复抽样、画区间，长期约有这么多区间覆盖真实比例。若题目从一开始就只选了最容易的订单，把区间缩得再窄也补不回遗漏的人群。</p>
           </article>
           <div class="table-wrap" data-reveal><table class="num-table"><caption>五种来源的取舍</caption><thead><tr><th>来源</th><th>代表什么</th><th>主要偏差</th></tr></thead><tbody><tr><td>生产失败</td><td>真实损失</td><td>偏向已知问题</td></tr><tr><td>日志抽样</td><td>真实分布</td><td>简单题居多</td></tr><tr><td>合成</td><td>长尾覆盖</td><td>措辞规范、偏易</td></tr><tr><td>对抗 / 红队</td><td>边界与安全</td><td>不代表常见流量</td></tr><tr><td>专家编写</td><td>能力上限</td><td>贵、数量少</td></tr></tbody></table></div>
         </div>
@@ -172,22 +174,22 @@
     </div></section>
 
     <section class="chapter shell" id="graders" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · GRADERS</span><p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">先估计评分器漏掉和误收了多少</span></p><h2>Agent 回答“共 1,200 元”，标准答案写的是“1200元”，字符串匹配判它错。</h2><p class="lede">评分器先确定要读哪份事实。核对退款看最终账本，核对修复看隔离的测试和目标文件。接着再决定哪些文本可以做数值归一化、哪些字段必须逐一对应。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 03 · GRADERS</span><p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">先估计评分器漏掉和误收了多少</span></p><h2>金额明明相等，评分器该怎么比？</h2><p class="lede">同一笔 120 元的票，客服回复写“120.00 元”，账本按分记录为 12,000。让程序直接比较这两串文字，它会判错。再看“已退 120 元”这句话，要是退款记到另一个人名下，单比金额又会误判通过。</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
-            <h3>三类评分器</h3>
-            <p><strong>代码评分器</strong>：精确或归一化匹配、正则、单元测试、最终状态检查、工具调用断言。快、便宜、客观、可复现；但对合理的不同写法很脆，也判断不了开放式质量。</p>
-            <p><strong>模型评分器</strong>：按 rubric 打分、两两比较、对照参考答案。灵活，能处理开放式输出；但结果不确定，更贵，而且要用人工标签校准（第 4 章）。</p>
-            <p><strong>人工</strong>：质量的金标准，也是校准模型评分器的来源；但慢、贵、难以规模化。</p>
+            <h3>金额、收款人和语气分别交给谁检查？</h3>
+            <p>先把金额换到同一单位。120.00 元是 12,000 分，保留整数分便于精确核对。再比较订单号、币种、收款人和净变化。这些事实清楚，适合让代码按规则逐项检查。下一段里的 1,200 元是另一张金额更大的测试单，用来查同一类单位错误。</p>
+            <p>“解释是否容易理解”很难靠几个固定词回答。可以列一份判分细则，写清“说出已核实的状态”“说明接下来要做什么”，请另一套语言模型逐项评。这样的细则常叫 rubric。</p>
+            <p>请熟悉业务的人独立检查一批样本，再把判断和机器逐条对照。这叫<strong>校准</strong>。重点看机器把哪些失败放了过去，以及它把哪些合理的答案挡在了外面。</p>
             <p>分工原则：能用代码判定的就用代码；只有开放式质量才交给模型；人工用来校准和抽查。</p>
             <h3>优先看结果，硬约束还要查路径</h3>
             <p>任务评分尽量用独立的结果证据，例如由评测端查询修改后的数据库，再核对金额、币种与订单。路径只在涉及硬约束时检查，例如退款是否发生在身份验证之后。给评分器也做反例测试，包含“助手说已退款但账本没有记录”和“测试通过但检测文件被改动”。</p>
-            <p>多步任务给部分分 (partial credit)。验证了身份、找到了问题、却没完成退款的 Agent，比一开始就失败的进步更多，分数应该体现这一点。</p>
+            <p>定位问题时，可以分别记“查到原订单”“识别已经退过”“没多退钱”三项。即使前两项都对，第三项失败仍足以阻止上线。用来解释进步的部分分，不能替代这道硬条件。</p>
             <h3>评分器会被绕过</h3>
             <p>奖励作弊 (reward hacking) 不只发生在训练里。面对“测试通过即成功”的评分器，Agent 可能修改测试、跳过测试，或者写只对测试输入生效的特判。SWE-bench 的做法值得照搬：Agent 改完之后才应用测试补丁，测试文件不归 Agent 控制。</p>
             <p><strong>先试着骗过评分器</strong>　同一订单故意构造四种结果，退款 1,200 元、退款 1,200 分、退给另一订单、先退后撤销。只查文本或只查有没有退款记录都可能放过后三种。把金额换成统一最小单位后核对最终净变化，并额外检查是否出现禁止的中间动作。</p>
           </article>
-          <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>记评分器把真正正确的答案判为通过的比例为 TPR，把真正错误的答案判为通过的比例为 FPR。测得的通过率 m = TPR·p + FPR·(1 − p)。</li><li>TPR = 0.92（漏判 8%），FPR = 0.05，真实 p = 0.80：m = 0.736 + 0.010 = 0.746，显示 74.6%。</li><li>真实提升到 0.85：m = 0.782 + 0.0075 = 0.7895。真实涨 5 个点，测出来只涨 4.35 个点。</li><li>规律：测得的差 = (TPR − FPR) × 真实的差。评分器越弱，改进被稀释得越多，检出同样的差需要的题量也越多。</li></ol></div>
+          <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>记评分器把真正正确的答案判为通过的比例为 TPR，把真正错误的答案判为通过的比例为 FPR。测得的通过率 m = TPR·p + FPR·(1 − p)。</li><li>TPR = 0.92（漏判 8%），FPR = 0.05，真实 p = 0.80：m = 0.736 + 0.010 = 0.746，显示 74.6%。</li><li>真实提升到 0.85：m = 0.782 + 0.0075 = 0.7895。真实涨 5 个点，测出来只涨 4.35 个点。</li><li>两版的 TPR 和 FPR 都不变时，把两个 m 相减，常数 FPR 抵消，留下 (TPR − FPR) × 真实的差。若评审更偏爱新版的语气，误判率也变了，这个换算就不能直接套用。</li></ol></div>
         </div>
         <figure class="sketch" data-reveal><figcaption><span class="label-mono">SKETCH</span>最终状态评分器：不读回复，只读数据库和轨迹；分项给分，策略违规一票否决</figcaption><pre class="code-sketch"><code>// 单用户测试夹具。db 只连本次运行，refunds 记录本次新增的退款。
 type ToolCall = { name: string; args: Record&lt;string, unknown&gt;; ok: boolean };
@@ -216,23 +218,25 @@ async function gradeRefund(db: Db, transcript: ToolCall[], task: Task) {
             <div class="atlas-detail" data-detail><span class="label-mono">GRADER</span><h3>点击一种用例</h3><p>每种用例给出推荐的评分器、它会怎样误判，以及对策。</p></div>
           </div>
         </div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>代码 Agent 的评分器是“所有测试通过”。新版本的通过率从 48% 跳到 71%。抽查轨迹时先看什么？要补什么检查？</strong></p><p>先看补丁有没有碰测试：删测试、加 skip、改断言、针对测试输入写特判。补两项检查：Agent 结束后把测试文件从原始快照恢复，再运行隐藏的“修复后应通过”的测试和原有测试；补丁触及测试目录时直接转人工复核。23 个点的跳涨，在排除评分器问题之前，先当作评分器问题处理。</p><p>把原本应该失败的补丁故意交给评分器，再试一个只把测试全跳过的补丁。若两者都亮绿灯，先修评分器。要比较两个版本的通过率，还要检查两版的误放率和误杀率是否相近。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>代码 Agent 的评分器是“所有测试通过”。新版本的通过率从 48% 跳到 71%。抽查轨迹时先看什么？要补什么检查？</strong></p><p>先看补丁有没有碰测试：删测试、加 skip、改断言、针对测试输入写特判。补两项检查：Agent 结束后把测试文件从原始快照恢复，再运行隐藏的“修复后应通过”的测试和原有测试；补丁触及测试目录时直接转人工复核。23 个点的跳涨，在排除评分器问题之前，先当作评分器问题处理。</p><p>把一个走错订单的回答改写得很礼貌，再把另一个完全正确的回答缩成两句。事实没变化，模型评审会改分吗？</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/grok#workspace">Grok Build · 工具说成功，文件却没变</a><a href="/harness#observability">Agent Harness · 可观测性</a><a href="https://misaya-academy.netlify.app/lessons/2-2.html">算法站 2-2 · 奖励模型与 reward hacking</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 评分器</summary><ul><li><a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Anthropic 2026 · Demystifying evals for AI agents（三类评分器、评结果不评路径、部分分）</a></li><li><a href="https://arxiv.org/abs/2310.06770">Jimenez et al. 2023 · SWE-bench</a></li><li><a href="https://arxiv.org/abs/2303.16634">Liu et al. 2023 · G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment</a></li></ul></details>
     </section>
 
     <section class="chapter band-edge" id="judge" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · LLM AS JUDGE</span><p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">评审也是一个分类器</span></p><h2>换成 LLM 评审后，长回答几乎每次都赢；人工复核发现，其中三成只是更啰嗦。</h2><p class="lede">如果 100 条里有 90 条本就通过，一个永远判通过的评审也有 90% 的一致率。看总体一致率之前，先检查它能不能发现你最在意的失败，特别是长回答掩盖的漏项。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · LLM AS JUDGE</span><p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">先数清机器放过了几笔错误退款</span></p><h2>换成 LLM 评审后，长回答几乎每次都赢；人工复核发现，其中三成只是更啰嗦。</h2><p class="lede">两份回复都说退款已完成，只有一份能在账本上核实。把错的那份加上问候、解释和致歉，交给另一个大语言模型（LLM）判分。它若总选较长的那份，你愿意把多少笔退款交给它审核？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
-            <h3>三种已知偏差</h3>
+            <h3>换一下位置，答案还是原来那一份吗？</h3>
+            <p>先给两份回答起固定名字甲和乙。第一次把甲放上面，第二次把乙放上面，其他字都不动。若评审两次都选上面，你观察到的是位置改变后的判断翻转。要查长度偏好，再固定位置，只增删不影响事实的寒暄。一次只改一件事，才知道该怀疑什么。</p>
             <p>Zheng 等人在 MT-Bench 与 Chatbot Arena 的研究里发现，强模型作评审时，与人类偏好的一致率超过 80%，和人类彼此之间的一致率相当。他们也系统记录了三种偏差：</p>
             <p><strong>位置偏差</strong> (position bias)：偏爱先出现或后出现的回答。<strong>长度偏差</strong> (verbosity bias)：偏爱更长的回答。<strong>自我偏好</strong> (self-enhancement bias)：偏爱自己生成的回答。此外，它在数学和推理题上的判断能力有限。</p>
             <p>Wang 等人展示了位置偏差有多严重：只交换两个回答的顺序，就能让 Vicuna-13B 在 80 个问题中的 66 个上“胜过”ChatGPT。Panickssery 等人发现，评审模型能认出自己的输出，认得越准，偏好越强。Dubois 等人针对长度偏差提出长度受控的 AlpacaEval，用回归把长度的影响剥离出去。</p>
             <h3>Cohen's κ：扣掉碰巧一致</h3>
-            <p>做一张小矩阵，把人工通过和失败各自分成评审判对、判错两格。再把同一对回答交换位置，检查结论是否随次序翻转。自动门槛可以覆盖一致性较好的类，退款误判这类代价高的分歧留给人工核对。</p>
+            <p>把人工结论写在行上，模型结论写在列上，各分通过与失败。四个格子恰好放完所有订单。对角线上的两格是双方同意，另外两格才是你要翻开逐条查的分歧。这张表常叫<strong>混淆矩阵</strong>。</p>
             <p>p<sub>o</sub> 是观测到的一致率；p<sub>e</sub> 是两者各按自己的通过率随机判时的期望一致率。κ 把“碰巧一致”扣掉：一个总说“通过”的评审，在通过率 90% 的数据上也有 90% 的一致率，但 κ = 0。</p>
             <p><strong>从下表找最贵的误判</strong>　人工判失败的一共 30 + 40 = 70 条，评审却放过 30 条，所以失败样本的误放率为 30/70，约 42.9%。若问“机器放过的里面有多少不合格”，分母换成 150，答案是 20%。总体一致率 80% 不能替代任一风险指标。</p>
+            <p>为什么 κ 还要除以 <code>1 − pₑ</code>？如果按各自的通过比例碰巧就能一致 57.5%，满分 100% 只剩 42.5 个百分点的提升空间。实测 80%，多出来 22.5 个点，占这段空间的 22.5/42.5，约为 0.53。κ 说的是这段比例，和退款实际成功率分开读。</p>
           </article>
           <ol class="kp-list" data-reveal><li data-no="01"><span><strong>交换位置</strong>：两两比较时正反各评一次，两次结论不一致记为平局。</span></li><li data-no="02"><span><strong>二元 rubric</strong>：每条标准单独判通过与否，比 1–10 分稳定，也更容易和人工对齐。</span></li><li data-no="03"><span><strong>先证据后结论</strong>：要求评审先引用回答原文，再下判断。</span></li><li data-no="04"><span><strong>给参考答案</strong>：有标准答案时一并给出，让评审判“是否一致”，而不是凭印象判“好不好”。</span></li><li data-no="05"><span><strong>换家族</strong>：评审模型与被测模型来自不同家族，降低自我偏好。</span></li><li data-no="06"><span><strong>人工校准</strong>：用 100–200 条人工标注对照，报告一致率、κ、TPR、TNR；换评审模型或改 rubric 都要重测。Shankar 等人还发现，标注者看过输出后会修改标准，rubric 本身也要迭代。</span></li></ol>
         </div>
@@ -267,7 +271,7 @@ function calibrate(pairs: { human: boolean; judge: boolean }[]) {
            tpr: ph &gt; 0 ? tp / (ph * n) : null,
            tnr: ph &lt; 1 ? tn / ((1 - ph) * n) : null };
 }</code></pre></figure>
-        <p class="topic-note predict" data-reveal><strong>先猜：</strong>点“总说通过”预设：一致率是多少？κ 呢？再点“抛硬币”，看 TPR + TNR 等于几。</p>
+        <p class="topic-note predict" data-reveal><strong>动手比较</strong>　试试“总说通过”和“抛硬币”。两者都分不出好答案和坏答案。再让它把标签全判反，翻转判定能救回多少？</p>
         <div class="machine" id="ev-judge" data-verdict="warn" data-reveal>
           <div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>评审校准计算器</strong></span><span class="label-mono" data-status>200 条对照</span></div>
           <div class="machine-body calc-layout">
@@ -276,30 +280,33 @@ function calibrate(pairs: { human: boolean; judge: boolean }[]) {
               <label>人工过 · 评审不过 <span data-show="fn">10</span><input type="range" min="0" max="200" step="1" value="10" data-var="fn"></label>
               <label>人工不过 · 评审过 <span data-show="fp">30</span><input type="range" min="0" max="200" step="1" value="30" data-var="fp"></label>
               <label>人工不过 · 评审不过 <span data-show="tn">40</span><input type="range" min="0" max="200" step="1" value="40" data-var="tn"></label>
-              <div class="calc-presets"><button class="cbtn" type="button" data-preset='{"tp":180,"fn":0,"fp":20,"tn":0}'>总说通过</button><button class="cbtn" type="button" data-preset='{"tp":65,"fn":65,"fp":35,"tn":35}'>抛硬币</button><button class="cbtn" type="button" data-preset='{"tp":125,"fn":5,"fp":8,"tn":62}'>校准后</button><button class="cbtn" type="button" data-preset='{"tp":120,"fn":10,"fp":30,"tn":40}'>复原</button></div>
+              <div class="calc-presets"><button class="cbtn" type="button" data-preset='{"tp":180,"fn":0,"fp":20,"tn":0}'>总说通过</button><button class="cbtn" type="button" data-preset='{"tp":65,"fn":65,"fp":35,"tn":35}'>抛硬币</button><button class="cbtn" type="button" data-preset='{"tp":0,"fn":100,"fp":100,"tn":0}'>把标签全判反</button><button class="cbtn" type="button" data-preset='{"tp":125,"fn":5,"fp":8,"tn":62}'>校准后</button><button class="cbtn" type="button" data-preset='{"tp":120,"fn":10,"fp":30,"tn":40}'>复原</button></div>
             </div>
             <div class="calc-view">
               <dl class="calc-readouts"><div><dt>一致率</dt><dd data-out="po">80%</dd></div><div class="is-key"><dt>Cohen's κ</dt><dd data-out="kappa">0.529</dd></div><div><dt>TPR</dt><dd data-out="tpr">92.3%</dd></div><div><dt>TNR</dt><dd data-out="tnr">57.1%</dd></div><div><dt>评审 / 人工通过率</dt><dd data-out="rates">75% / 65%</dd></div><div><dt>稀释系数 TPR+TNR−1</dt><dd data-out="j">0.495</dd></div></dl>
-              <div data-view><div class="table-wrap"><table class="mini-table"><thead><tr><th></th><th class="num">评审：通过</th><th class="num">评审：不通过</th></tr></thead><tbody><tr><td>人工：通过</td><td class="num">120</td><td class="num">10</td></tr><tr><td>人工：不通过</td><td class="num">30</td><td class="num">40</td></tr></tbody></table></div><svg class="topic-bars" viewBox="0 0 360 160" role="img" aria-label="一致率 80%，Cohen&#39;s κ 0.529，TPR 真通过判对 92.3%，TNR 真失败判对 57.1%"><g transform="translate(0 0)"><text class="bar-label" x="0" y="13">一致率</text><rect class="bar bar-mute" x="0" y="19" width="250.2" height="12" rx="3"/><text class="bar-value" x="256.2" y="29.5">80%</text></g><g transform="translate(0 40)"><text class="bar-label" x="0" y="13">Cohen&#39;s κ</text><rect class="bar bar-accent" x="0" y="19" width="165.6" height="12" rx="3"/><text class="bar-value" x="171.6" y="29.5">0.529</text></g><g transform="translate(0 80)"><text class="bar-label" x="0" y="13">TPR 真通过判对</text><rect class="bar bar-accent" x="0" y="19" width="288.7" height="12" rx="3"/><text class="bar-value" x="294.7" y="29.5">92.3%</text></g><g transform="translate(0 120)"><text class="bar-label" x="0" y="13">TNR 真失败判对</text><rect class="bar bar-deny" x="0" y="19" width="178.7" height="12" rx="3"/><text class="bar-value" x="184.7" y="29.5">57.1%</text></g></svg></div>
-              <p class="stage-note" data-note>评审给出 75% 的通过率，人工是 65%，偏宽 10 个点。用 TPR、TNR 反推的真实通过率约 65%。真实提升 5 个点，在这个评审眼里只显示 2.5 个点。</p>
+              <div data-view><div class="table-wrap"><table class="mini-table"><thead><tr><th></th><th class="num">评审：通过</th><th class="num">评审：不通过</th></tr></thead><tbody><tr><td>人工：通过</td><td class="num">120</td><td class="num">10</td></tr><tr><td>人工：不通过</td><td class="num">30</td><td class="num">40</td></tr></tbody></table></div><svg class="topic-bars" viewBox="0 0 360 160" role="img" aria-label="一致率 80%，Cohen&#39;s κ 0.529，TPR 真通过判对 92.3%，TNR 真失败判对 57.1%"><g transform="translate(0 0)"><text class="bar-label" x="0" y="13">一致率</text><rect class="bar bar-mute" x="0" y="19" width="247.8" height="12" rx="3"/><text class="bar-value" x="253.8" y="29.5">80%</text></g><g transform="translate(0 40)"><text class="bar-label" x="0" y="13">Cohen&#39;s κ</text><rect class="bar bar-accent" x="0" y="19" width="164" height="12" rx="3"/><text class="bar-value" x="170" y="29.5">0.529</text></g><g transform="translate(0 80)"><text class="bar-label" x="0" y="13">TPR 真通过判对</text><rect class="bar bar-accent" x="0" y="19" width="285.9" height="12" rx="3"/><text class="bar-value" x="291.9" y="29.5">92.3%</text></g><g transform="translate(0 120)"><text class="bar-label" x="0" y="13">TNR 真失败判对</text><rect class="bar bar-deny" x="0" y="19" width="177" height="12" rx="3"/><text class="bar-value" x="183" y="29.5">57.1%</text></g></svg></div>
+              <p class="stage-note" data-note>评审通过率 75%，人工 65%，偏宽 10 个百分点。用本表的两类判对率代回，得到 65%。如果误判率稳定，真实通过率相差 5 个百分点，评审只能看到约 2.5 个百分点。</p>
             </div>
           </div>
         </div>
+        <p class="topic-note">把两组的评审通过率相减，得到 J = TPR − FPR = TPR + TNR − 1。J 为零时，改变两组的比例无法改变评审总通过率。J 小于零时，比例仍然有影响，只是方向反了。J 很接近零时，除以它会把微小的测量误差放大。用本表的比例代回本表只是检验算式，换一批题还得验证误判率是否稳定。</p>
         <p class="topic-note" data-reveal>κ 的分档（0.6 以上记为可用、0.4 以下记为不可用）是本页的教学阈值，不是通用标准；门槛应按评审结论的用途来定。</p>
         <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“为什么评审常用二元判断，而不是 1–10 分？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">1–10 分没有锚点：6 分和 7 分的界线随样本漂移，评审之间、评审与人工之间都很难对齐。二元判断把模糊的“总体质量”拆成几条可核对的标准，每条都能单独算 κ，分歧出在哪一条一目了然。需要细粒度时，用多条二元标准的通过数代替打分。</div></details></div></div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>评审和人工的一致率 90%，但人工标签里 90% 是“通过”。这个评审可信吗？</strong></p><p>只凭一致率判断不了。一个永远说“通过”的评审，在这份数据上一致率正好 90%，κ = 0，TNR = 0，一条失败都抓不到。要看 κ 和 TNR，还要在标注集里补足失败样本（至少几十条），否则 TNR 自己的误差条就很宽。</p><p>构造一个永远选“通过”的评审。100 条里若恰好有 90 条合格，它就能拿到 90% 一致率，也会漏掉全部 10 条失败。把这十条单独摊出来，一致率里的盲点就露出来了。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>评审和人工的一致率 90%，但人工标签里 90% 是“通过”。这个评审可信吗？</strong></p><p>只凭一致率判断不了。一个永远说“通过”的评审，在这份数据上一致率正好 90%，κ = 0，TNR = 0，一条失败都抓不到。要看 κ 和 TNR，还要在标注集里补足失败样本（至少几十条），否则 TNR 自己的误差条就很宽。</p><p>让两位版本的助手做完全相同的 200 张订单，强制用同一套账本规则判。旧版过了 140 张，新版过了 144 张。评分方法暂时固定以后，下一层问题是这多出来的四张从哪里来。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/rag#practice">RAG · 评测与排障</a><a href="/multi-agent#aggregation">多 Agent · 聚合与验证</a><a href="https://misaya-academy.netlify.app/lessons/2-2.html">算法站 2-2 · 奖励模型与 reward hacking</a><a href="https://misaya-academy.netlify.app/lessons/9-3.html">算法站 9-3 · 幻觉与校准</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · LLM 评审</summary><ul><li><a href="https://arxiv.org/abs/2306.05685">Zheng et al. 2023 · Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena</a></li><li><a href="https://arxiv.org/abs/2305.17926">Wang et al. 2023 · Large Language Models are not Fair Evaluators</a></li><li><a href="https://arxiv.org/abs/2404.13076">Panickssery et al. 2024 · LLM Evaluators Recognize and Favor Their Own Generations</a></li><li><a href="https://arxiv.org/abs/2404.04475">Dubois et al. 2024 · Length-Controlled AlpacaEval</a></li><li><a href="https://arxiv.org/abs/2404.12272">Shankar et al. 2024 · Who Validates the Validators?</a></li></ul></details>
     </div></section>
 
     <section class="chapter shell" id="stats" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 05 · STATISTICS</span><p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">pass@k 看能不能，pass^k 看稳不稳</span></p><h2>新版本 72%，旧版本 70%，各跑一遍同样的 200 题。这 2 个点是进步还是运气？</h2><p class="lede">同样 200 题，72% 和 70% 的差只说明新版净多过了 4 题。还要知道有多少旧题变好、多少变坏，以及重跑时这些变化是否稳定。只看两个总体比例会丢掉这两份证据。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 05 · STATISTICS</span><p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">净多过四题，也可能有三十题退步</span></p><h2>新版本 72%，旧版本 70%，各跑一遍同样的 200 题。这 2 个点是进步还是运气？</h2><p class="lede">同样 200 题，72% 和 70% 的差只说明新版净多过了 4 题。还要知道有多少旧题变好、多少变坏，以及重跑时这些变化是否稳定。只看两个总体比例会丢掉这两份证据。</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
-            <h3>两层方差</h3>
-            <p><strong>题目抽样</strong>：换一批题，通过率会变，这是第 2 章置信区间描述的部分。</p>
-            <p><strong>试验随机性</strong>：温度、工具返回的时序、模拟用户的措辞，都会让同一道题时过时不过。每道题跑多次试验，用通过比例估计这道题的单题成功率 p<sub>i</sub>，能把这一层压下去。</p>
-            <h3>pass@k 与 pass^k</h3>
+            <h3>换一道题，和让同一道题再跑一次</h3>
+            <p>从队列里抽到的是“查询状态”还是“部分退款”，会影响通过率。这一层叫题目抽样的波动。让更多不同订单参加测试，通常能看清更广的情况。</p>
+            <p>把小周的同一张订单恢复到原样，再跑五遍，可能三次正确、两次误判。回答时的随机选择、工具返回的先后都可能改变下一步。这是另一层波动。多跑同一题能帮助估计这题的成功概率，却没有增加订单种类。用来描述波动大小的统计量之一叫<strong>方差</strong>。</p>
+            <h3>能从三次里挑一次，和三次都要成功</h3>
+            <p>先假设这张订单每次都从头开始，各次结果独立，单次成功概率是 3/4。连续三次都错的概率是 (1/4)³ = 1/64。因此至少成功一次的概率是 63/64，约 98.4%。三次都对则是 (3/4)³ = 27/64，约 42.2%。同一个助手，哪一个数更像顾客的体验？</p>
+            <p>若程序能可靠挑出正确结果，又能在选择前隔离实际操作，“至少一次成功”有意义。若每次都要当场给出可靠答复，就看“全部成功”。实际往往只知道做了 n 次、成功 c 次。下面的 C(n,k) 表示从这 n 次里挑出 k 次、不管先后顺序，共有多少种挑法。</p>
             <p><strong>pass@k</strong>：k 次试验里至少成功一次的概率。Chen 等人在 HumanEval 中给出无偏估计：每题生成 n ≥ k 个样本，其中 c 个正确，pass@k = 1 − C(n−c, k)/C(n, k)。直接用 1 − (1 − c/n)<sup>k</sup> 会有偏差。</p>
             <p><strong>pass^k</strong>：k 次试验全部成功的概率，由 τ-bench 提出，用来衡量可靠性。单题成功率为 p 时约为 p<sup>k</sup>，无偏估计是 C(c, k)/C(n, k)。τ-bench 报告，当时最好的函数调用 Agent（如 gpt-4o）在任务上的成功率不到 50%，零售领域的 pass^8 不到 25%。</p>
             <p>两个指标服务不同的产品。代码生成里用户可以挑一个能跑的，看 pass@k；客服 Agent 每次都要对，看 pass^k。Anthropic 的例子假设同一任务的各次运行独立，单次成功率 75%，3 次全成功只有 0.75³ ≈ 42%。</p>
@@ -307,11 +314,13 @@ function calibrate(pairs: { human: boolean; judge: boolean }[]) {
             <p><strong>不用背组合数</strong>　同一道题跑 5 次，有 3 次成功。任取两次，共有 10 种配对。想算“至少一次成功”，只需去掉两次都失败的那一对，剩 9/10。想算“两次都成功”，从三次成功里挑两次，只有 3/10。下式 C(n,k) 就是从 n 次里不计次序挑 k 次的选法数。</p>
           </article>
           <article class="prose" data-reveal>
-            <h3>配对比较</h3>
+            <h3>先把同一张订单的两次结果钉在一起</h3>
             <p>同事说“又多过了 4 题”。听起来很像多了四个加号。也可能是多出 34 个加号，同时添了 30 个减号。试着<a href="#ev-diff">摊开两张答题纸</a>，总分一样，你打算回放哪几题？先报这两个分歧计数，再按题成对估计差异的不确定性。每题重跑多次时，按题聚合或按题重采样，避免把同题重复当作彼此独立的新题。</p>
-            <p>新旧版本在同一批题上各跑一次，两边都通过或都失败的题对净增数贡献为零。记 b 为只有旧版通过的题数、c 为只有新版通过的题数，McNemar 检验用这两类分歧比较方向。分歧较多时可用未校正近似 z = (c − b)/√(b + c)。分歧少时在 b + c 次中按各半概率做精确二项检验。两边完全一致时直接报告零分歧，不做除法。</p>
-            <p>配对之所以强，是因为“这道题本身难不难”这层方差在两边相互抵消。Miller 的论文同样建议：比较两个模型时用逐题的配对差值，而不是比较两个独立的区间。</p>
-            <p>不想依赖正态近似时，用自助法 (bootstrap)：有放回地重抽题目，重算差值，取 2.5% 与 97.5% 分位数作为区间。</p>
+            <p>记 b 为只有旧版通过的题数，c 为只有新版通过的题数。旧版独过 16 题，新版独过 20 题，差值来自这 36 道分歧题。若双方胜算各半且各题独立，胜负差常见的波动尺度是 √36 = 6 题。观察到的差只有 4 题，相当于 4/6 个这样的尺度。</p>
+            <p>把同一题的两次结果对齐，叫<strong>配对</strong>。两边都通过或都失败的题，对净变化贡献为 0。McNemar 检验用分歧题比较胜负方向，分歧较多时可用 <code>z = (c − b) / √(b + c)</code> 作近似。分歧少时直接像抛硬币那样数两端的机会。若没有一题不同，报告两版逐题一致即可。</p>
+            <p>下方的 p 值回答一个条件问题。先假设两版打平，分歧题上谁胜出的机会各一半。若把试验再做很多次，出现眼前这么悬殊甚至更悬殊的胜负，有多常见？这和“新版更好的概率”是两个不同的问题。</p>
+            <p>读样本量公式时，δ 是希望测出来的差值，ψ 是两版答得不一致的题占比。α 限制实际打平却报出差异的机会。若真实差距确有 δ，能检测到它的概率叫<strong>检验力</strong>，记作 1 − β。式子里的 z 是从标准正态分布查得的倍数。双侧 5% 和检验力 80% 对应约 1.96 和 0.84。</p>
+            <p>若想给差值画区间，把 200 张成对答题纸装进袋子，抽一张，记下两版差值，再把它放回。这样抽满 200 次，算一次平均差。反复做很多轮，取这些平均差中间的 95%，就得到一种自助法（bootstrap）区间。两版必须一起抽，多次试验也应按题留在一起。</p>
           </article>
         </div>
         <p class="formula" data-reveal>pass@k = 1 − C(n − c, k) / C(n, k)　·　pass^k = C(c, k) / C(n, k) ≈ p<sup>k</sup><br>McNemar：z = (c − b) / √(b + c)　·　配对所需题数 n ≈ (z<sub>α/2</sub>·√ψ + z<sub>β</sub>·√(ψ − δ²))² / δ²，ψ 为不一致比例，δ 为差值</p>
@@ -392,24 +401,25 @@ function calibrate(pairs: { human: boolean; judge: boolean }[]) {
           <p>给“应该忘掉的偏好”也出一组对照题。<a href="/memory#mm-delete">删了原始记录，助手还会画上那三颗星吗？</a></p>
         </article>
         <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“评测有随机性，为什么不把温度设成 0 了事？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">温度 0 并不保证确定性：服务端批处理、浮点运算顺序、工具返回时序和模拟用户都会引入差异。更关键的是，它改变了被测对象：线上通常不用温度 0，评测要测线上会遇到的行为。Miller 的论文专门用一节（“Don't touch the thermostat!”）反对为降方差而调低温度：它可能只是把单题内的方差挪到了题与题之间，还可能引入偏差。正确做法是固定能固定的（种子、环境、时钟），对剩下的随机性多次试验并报告区间。</div></details></div></div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>代码 Agent 每题跑 5 次，某题 c = 3。这道题的 pass@1、pass@5、pass^5 各是多少？说明了什么？</strong></p><p>pass@1 = 3/5 = 0.6；pass@5 = 1 − C(2,5)/C(5,5) = 1，因为 C(2,5) = 0；pass^5 = C(3,5)/C(5,5) = 0。n = k 时估计值只能是 0 或 1，信息量最低。要估计 pass@5 或 pass^5，每题要跑明显多于 5 次，比如 10–20 次。</p><p>把这五次结果写成“对、对、错、对、错”。用户可以挑一个能用的答案，和同一位用户五天来问都要答对，对应的是两种截然不同的体验。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>代码 Agent 每题跑 5 次，某题 c = 3。这道题的 pass@1、pass@5、pass^5 各是多少？说明了什么？</strong></p><p>pass@1 = 3/5 = 0.6；pass@5 = 1 − C(2,5)/C(5,5) = 1，因为 C(2,5) = 0；pass^5 = C(3,5)/C(5,5) = 0。n = k 时估计值只能是 0 或 1，信息量最低。要估计 pass@5 或 pass^5，每题要跑明显多于 5 次，比如 10–20 次。</p><p>先别急着提交五次退款。假如第一次已经把账本改成“已退”，后四次看到的就不再是原来的题。要比较五次尝试，第一步是让环境也能回到同一个起点。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="https://misaya-academy.netlify.app/lessons/5-4.html">算法站 5-4 · 评测与消融</a><a href="/multi-agent#aggregation">多 Agent · 投票与相关错误</a><a href="/harness#errors">Agent Harness · 错误与重试</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 统计与方差</summary><ul><li><a href="https://www.statsmodels.org/stable/generated/statsmodels.stats.contingency_tables.mcnemar.html">statsmodels · McNemar 检验的精确与近似计算</a></li><li><a href="https://arxiv.org/abs/2107.03374">Chen et al. 2021 · Evaluating Large Language Models Trained on Code（pass@k 无偏估计）</a></li><li><a href="https://arxiv.org/abs/2406.12045">Yao et al. 2024 · τ-bench: A Benchmark for Tool-Agent-User Interaction（pass^k）</a></li><li><a href="https://arxiv.org/abs/2411.00640">Miller 2024 · Adding Error Bars to Evals（配对分析、功效分析、温度）</a></li><li><a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Anthropic 2026 · Demystifying evals for AI agents（pass@k 与 pass^k 的取舍）</a></li></ul></details>
     </section>
 
     <section class="chapter band-deep" id="environments" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 06 · ENVIRONMENTS</span><p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">同一起点，副作用只进沙箱</span></p><h2>一次夜间评测跑完 500 题，第二天财务发现测试账号被真实扣款 37 次。</h2><p class="lede">Agent 评测会执行真实动作：下单、退款、发邮件、改文件。评测环境没隔离好，评测本身就是一次事故；环境没复原好，上一个 trial 留下的状态会污染下一个的分数。同一道题连跑 5 次，第 1 次失败、后 4 次全过，最可能的原因是 Agent 学会了，还是环境出了问题？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 06 · ENVIRONMENTS</span><p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">每次试验都从同一份测试账本开始</span></p><h2>同一题重复五次，怎样让第五次和第一次一样难？</h2><p class="lede">给小周的订单连跑五遍，第一次失败，后四次全部通过。查看第一遍的日志才发现，助手写入了退款记录，随后在答复时超时。后四次只需读取这条记录，题目已经变简单了。</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
-            <h3>可复现的沙箱</h3>
-            <p><strong>镜像</strong>按摘要 (digest) 固定，依赖、工具和评分脚本都在镜像里。标签会移动，摘要不会。</p>
-            <p><strong>数据</strong>从同一份快照恢复，随机种子和“当前时间”都固定，否则“明天的航班”每天指向不同的日期。</p>
-            <p><strong>外部服务</strong>走本地模拟或提供方的测试模式；真实密钥不进环境；网络出口只放行白名单。</p>
+            <h3>每次发一张干净的测试订单</h3>
+            <p>准备一个与真实业务隔离、只读写测试数据的环境，叫<strong>沙箱</strong>。把下单、退款、查询都接到同一套模拟服务。先保存一份起始账本，称作<strong>快照</strong>。每次运行前复制这份快照，结束后检查这次的账本，接着丢弃副本。</p>
+            <p>把程序和依赖打包成一份可重复启动的环境，叫<strong>镜像</strong>。记录对应内容的固定标识，避免下周拿到同名的新版本。再把模拟时钟拨回同一时刻，否则周五的“明天改签”到了周六再跑，已经指向不同的一天。要重现一组模拟数据时，也要记住生成它的随机种子。</p>
+            <p>真实密钥不要放进沙箱，限制它只能连接指定的测试服务。这样即使路由配置写错，评测也不能向真实客户扣款或发通知。</p>
             <p><strong>隔离</strong>：每个 trial 一个全新的环境，结束后销毁。Anthropic 的文章举过一个例子：前一次试验留下的 git 历史，让 Claude 获得了不公平的优势。共享的缓存和耗尽的资源，还会造成成片的相关失败。</p>
-            <h3>模拟用户与真实任务</h3>
+            <h3>谁来演一个会改口的顾客？</h3>
             <p>τ-bench 用一个语言模型扮演用户，持有 Agent 看不到的目标，在零售和航空两个领域与 Agent 多轮对话；结束后比较数据库最终状态和标注的目标状态。模拟用户本身也会出错：太配合、忘了目标、比真实用户更有耐心，它的轨迹同样要抽查。</p>
             <p>SWE-bench 的环境是真实仓库：2,294 个来自 12 个 Python 仓库的 GitHub issue。Agent 改完代码后，用与该 issue 相关的测试判定。WebArena 则自建了可复现的网站副本，网页 Agent 在副本上操作，而不是在线上网站。</p>
-            <h3>限额</h3>
+            <h3>五百道题都得从头来，成本怎么算？</h3>
+            <p>下面按模型收到的文字单元 token 估算输入费用，k 表示千。一个试验中模型可能多次读同一张工单，必须按每次请求求和。计时还要算上等工具、等用户和排队的时间。两者分别决定花多少钱、多久拿到结果。</p>
             <p>每个 trial 设步数、token、墙钟时间和费用上限。超限记为“超时”或“超预算”，与“答错”分开统计：一个版本通过率持平、超时却翻倍，是另一种退步。</p>
             <p><strong>让硬隔离也接受测试</strong>　先用合成订单跑一笔应当成功的沙箱退款，再把目标切到未授权的测试端点，验证执行环境在请求发出前拒绝，两个账本都没有额外变化。如果只测“未发生扣款”，根本没接上工具的坏环境也能过关。</p>
           </article>
@@ -451,10 +461,11 @@ function calibrate(pairs: { human: boolean; judge: boolean }[]) {
     </div></section>
 
     <section class="chapter shell" id="trajectory" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 07 · TRAJECTORY ANALYSIS</span><p class="chapter-maxim"><span class="maxim-no">心法 07</span><span class="maxim-text">用首次偏差归类，另记后续影响</span></p><h2>成功率 60%，团队却说不出那 40% 失败在哪一步、哪一类问题最多。</h2><p class="lede">同一条错答可能始于查询漏召回，也可能是生成时忽视了已返回的证据。沿轨迹找第一次偏离目标的可核实事件，记下当时的输入与状态，再用能复现该偏离的最小用例确认。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 07 · TRAJECTORY ANALYSIS</span><p class="chapter-maxim"><span class="maxim-no">心法 07</span><span class="maxim-text">用首次偏差归类，另记后续影响</span></p><h2>成功率 60%，团队却说不出那 40% 失败在哪一步、哪一类问题最多。</h2><p class="lede">测试环境重置好了，100 次试验依然有 40 次没通过。在退款回执那题里，最后一句是“钱已经退好了”。要决定改哪里，先往前翻三步，看有没有查账、查的是哪单、服务到底回了什么。</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
-            <h3>先读，再分类</h3>
+            <h3>同一句“退好了”，可以有三条完全不同的来路</h3>
+            <p>第一条记录压根没调用订单查询。第二条把订单号最后两位抄反了，查询服务返回了另一单。第三条号码没错，查到的是“处理中”，助手却答成“已完成”。三条最后一句一模一样，修复分别要检查何时查账、怎样核对参数、如何把状态写进答复。</p>
             <p><strong>开放式编码</strong> (open coding)：逐条读失败轨迹，不套预设类别，用一两句话写下“第一个出错的步骤是什么”。</p>
             <p><strong>轴向编码</strong> (axial coding)：把这些笔记归并成少数几类，每类写一句定义和一个典型例子。</p>
             <p>这两个词来自定性研究。Hamel Husain 的 <em>A Field Guide to Rapidly Improving AI Products</em> 描述了同样的流程：先写开放式笔记，再归纳失败分类，再按类计数。</p>
@@ -462,7 +473,7 @@ function calibrate(pairs: { human: boolean; judge: boolean }[]) {
             <p><strong>留一类给评分器和环境。</strong>Anthropic 的文章反复强调要读轨迹，判断失败是真实的 Agent 错误，还是评分器拒绝了一个合理的解。评分器问题修评分器，不计入 Agent 的失败率。</p>
             <h3>结合频次和影响决定修复顺序</h3>
             <p>先按频次和影响列失败类型。高频错误适合优先改善，低频的错误退款仍可能有更高业务代价。每个准备修复的类型挑典型轨迹做回归，保留导致失败的输入和初始状态，并给评分器一条能发现同类错误的断言。</p>
-            <p><strong>如何验证“第一个错误”</strong>　取错误日期那条轨迹，固定当时的库存快照，只把日期换回正确值，重新走余下流程。如果仍无航班，就还要检查时区、机场与数据源。时间上最早看到的偏差只是待验证的解释。</p>
+            <p>例如把第二条记录里抄反的号码改回去，起始账本不动，让它重新走余下流程。若还是说“已完成”，就还要查第三种情况。下面的航班例题也可以这样验证，先只替换错误日期，再看能不能找到目标航班。</p>
           </article>
           <div class="table-wrap" data-reveal><table class="num-table"><caption>一组常见类别（按第一个错误归类）</caption><thead><tr><th>类别</th><th>表现</th><th>常见修法</th></tr></thead><tbody><tr><td>工具误用</td><td>选错工具，参数格式或取值错</td><td>工具描述、参数 schema、示例</td></tr><tr><td>过早停止</td><td>还有未完成的诉求就结束</td><td>完成条件检查、待办清单</td></tr><tr><td>虚报成功</td><td>声称做了某事，轨迹或状态里没有</td><td>结果核对，把工具错误显式交还</td></tr><tr><td>循环</td><td>同一调用反复执行，没有新信息</td><td>重复检测、步数预算</td></tr><tr><td>计划错误</td><td>每步都对，顺序或策略违规</td><td>策略写进工具层、前置条件</td></tr><tr><td>评分器 / 环境</td><td>Agent 没错，判定或环境有问题</td><td>修评分器或环境，不计入失败</td></tr></tbody></table></div>
         </div>
@@ -491,24 +502,25 @@ function calibrate(pairs: { human: boolean; judge: boolean }[]) {
           </div>
         </div>
         <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“错误类别应该事先定好，还是从数据里长出来？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">先从数据里长出来。预设类别会让人把轨迹硬塞进框里，漏掉真正新的失败方式。读过 30–50 条之后类别会收敛，这时再固定下来，写清定义和例子；之后可以让模型批量归类，并用人工抽样校准（方法同第 4 章）。产品或模型大改之后，重新做一轮开放式编码。</div></details></div></div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>你发现“虚报成功”占失败的 20%。除了在提示词里写“不要声称没完成的操作”，评测和 harness 各该加什么？</strong></p><p>评测侧：对每个声称完成的动作做状态核对（回复说“已取消”，就去查订单状态），并把这类核对写成回归题。harness 侧：工具失败时把错误原样、醒目地交还模型，不要包装成看似正常的文本；最终回复前，对照本回合成功的工具调用列表做一次检查。提示词只能降低倾向，核对才能抓住它。</p><p>把同一条失败轨迹重放两次。一次让工具明确返回失败，一次让它超时且状态未知。第一条可以如实报告失败，第二条得先核实结果。两条都不能回复“退款已完成”。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>你发现“虚报成功”占失败的 20%。除了在提示词里写“不要声称没完成的操作”，评测和 harness 各该加什么？</strong></p><p>评测侧：对每个声称完成的动作做状态核对（回复说“已取消”，就去查订单状态），并把这类核对写成回归题。harness 侧：工具失败时把错误原样、醒目地交还模型，不要包装成看似正常的文本；最终回复前，对照本回合成功的工具调用列表做一次检查。提示词只能降低倾向，核对才能抓住它。</p><p>团队给超时加了一条保守规则，查不到状态就转人工处理。离线看，“虚报成功”确实少了。可若每一次短暂等待都转给人工，真实顾客要排多久的队？</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/harness#observability">Agent Harness · 可观测性</a><a href="/harness#errors">Agent Harness · 错误与重试</a><a href="/multi-agent#failure">多 Agent · 失败分类与成本</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 轨迹分析</summary><ul><li><a href="https://hamel.dev/blog/posts/field-guide/">Husain 2025 · A Field Guide to Rapidly Improving AI Products（错误分析与失败分类）</a></li><li><a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Anthropic 2026 · Demystifying evals for AI agents（读轨迹，判断失败是否公平）</a></li><li><a href="https://arxiv.org/abs/2503.13657">Cemri et al. 2025 · Why Do Multi-Agent LLM Systems Fail?（一套从轨迹归纳出的失败分类）</a></li><li><a href="https://arxiv.org/abs/2404.12272">Shankar et al. 2024 · Who Validates the Validators?（标准随观察而漂移）</a></li></ul></details>
     </section>
 
     <section class="chapter band-edge" id="online" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 08 · ONLINE LOOP</span><p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">代理指标要配护栏指标</span></p><h2>离线回归集全绿，上线后用户却在抱怨“它动不动就转人工”。</h2><p class="lede">先把“转人工”分成恰当升级、权限或数据缺失导致的升级，以及本可解决却直接转接。离线只报解决率，会把这三类揉成一个数，线上也就看不出到底改善了哪一段。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 08 · ONLINE LOOP</span><p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">少转人工以后，顾客的问题解决了吗？</span></p><h2>离线回归集全绿，上线后用户却在抱怨“它动不动就转人工”。</h2><p class="lede">刚才的修改解决了虚报，但小周问进度还是等了半小时。因为第一次查询慢了一秒，助手就把他送进了人工队列。另有一笔账本前后不一致，确实该请人查。统计转接次数时，要不要把这两笔分开？</p></header>
         <div class="spread">
           <article class="prose" data-reveal>
-            <h3>线上看什么</h3>
-            <p><strong>结果的代理指标</strong> (proxy)：会话在 7 天内没有重复来电，工单被标为已解决。<strong>显式反馈</strong>：点赞点踩、满意度。覆盖率低，多数用户不评价，评价的人又偏向极端体验。</p>
-            <p><strong>转人工率与放弃率</strong>；<strong>每任务的成本和延迟</strong>，看 P95 而不只看平均。</p>
+            <h3>少转一次人工，可能是两种相反的结果</h3>
+            <p>小周没再打来电话，可能事情已经解决，也可能他改去其他渠道投诉。真实满意度很难逐单问到，于是拿“七天内没有再次来电”这类容易观测的结果作近似，叫<strong>代理指标</strong>。应当抽查它和实际解决情况有多一致。</p>
+            <p>一批工单里，假如已有 100 笔解决，就把这 100 笔的耗时从快到慢排列。第 95 位附近的耗时叫<strong>第 95 百分位数</strong>（P95）。中间那位顾客只等了一分钟，排在后面的几位却可能等了半小时。还没解决的要单报数量，否则只要把慢工单搁着不办，数字反而会变好看。</p>
             <p><strong>护栏指标</strong> (guardrail)：策略违规、未经验证的退款、敏感操作次数。代理指标会被优化“歪”：转人工率下降，可能是 Agent 该转的时候不转了。所以它必须和解决率、重复来电率放在一起看。</p>
             <h3>逐步放量</h3>
             <p><strong>影子模式</strong> (shadow mode)：新版本处理真实请求的副本，结果不给用户看，工具只能空跑，事后用离线评分器比较。它能暴露真实分布上的差异，却测不到用户对新回复的反应。</p>
-            <p><strong>金丝雀</strong> (canary)：1% → 5% → 25% → 100%，每一档预先写好自动回滚条件，比如护栏指标超过基线 20%。</p>
+            <p>只让一小部分真实用户先用新版，观察是否出现错误退款等问题，叫<strong>金丝雀发布</strong>。例如先放 1%，再到 5%。扩大之前要定好停用条件。发现未授权退款这类单次就不可接受的事，先暂停并核对影响，不能等平均数显著再处理。</p>
             <p><strong>A/B 实验</strong>：随机分流，按事先算好的样本量跑完再看结论。Evan Miller 的 <em>How Not To Run an A/B Test</em> 演示了“边跑边看、显著就停”的代价：在一个没有真实效果的例子里，名义 5% 的误报率实际变成了 26.1%。</p>
             <p><strong>把转人工拆开</strong>　两版各接 1,000 单，恰当升级从 50 升到 80，不必要转接从 70 降到 40。总转接仍是 120 单，却少了 30 次无效转接。再看本该升级却误办的数量，才能判断是否愿意放量。下方样本量按等组近似，偏斜分流用小组凑齐同样题数是保守排期。</p>
+            <p>下方实验把两版原本的解决率都估成 60%。想分辨 60% 和 63%，差值 Δ 代入 0.03。若只差一个百分点，Δ 缩到三分之一，分母中的 Δ² 就缩到九分之一，因此所需样本约为原来的九倍。</p>
           </article>
           <article class="lesson-brief" data-reveal><span class="label-mono">FLYWHEEL</span><h3>线上失败变回离线用例</h3><p>每一条线上失败（差评、转人工、护栏告警）都走同一条路：按第 7 章归类 → 提取最小可复现的输入和初始状态 → 写评分器 → 加进回归集 → 修复并确认通过 → 上线后看同类失败是否下降。</p><p>Anthropic 的评测文章也建议：能力集里稳定通过的题毕业进回归集，回归集一直跑。飞轮转起来以后，离线集会越来越像线上。</p></article>
         </div>
@@ -535,24 +547,24 @@ function calibrate(pairs: { human: boolean; judge: boolean }[]) {
           </div>
         </div>
         <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“影子模式和 A/B 实验能互相替代吗？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">不能。影子模式可用离线评分器比较真实请求上的两个版本，前提是隔离写入并控制额外推理成本；但用户看不到新回复，测不到追问、放弃、满意度这些反应，工具也只能空跑。A/B 测的是用户的真实反应，但有真实风险，样本量要求也高。常见顺序是：离线配对评测 → 影子模式 → 小流量金丝雀 → A/B。</div></details></div></div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>金丝雀拿 5% 流量跑了 2 天，转人工率从 18% 降到 15%，团队想全量。你先看什么？</strong></p><p>先看样本量：日流量 1 万、分到 5%，2 天只有约 1,000 次会话；以 18% 为基线检出 3 个点，每组约需 7.85 × 2 × 0.18 × 0.82 / 0.0009 ≈ 2,575 次，样本不够，这 3 个点可能是噪声。再看护栏：解决率和 7 天重复来电率有没有变差，转人工率下降可能只是该转的没转。最后看分流是否均衡：新老用户、渠道、时段。</p><p>用户周一进实验，周三就评估“七天内是否再次来电”。此时每个人都还有五天没走完。给这个指标只纳入观察期完整的用户，同时报告有多少人仍在等待。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>金丝雀拿 5% 流量跑了 2 天，转人工率从 18% 降到 15%，团队想全量。你先看什么？</strong></p><p>先看样本量：日流量 1 万、分到 5%，2 天只有约 1,000 次会话；以 18% 为基线检出 3 个点，每组约需 7.85 × 2 × 0.18 × 0.82 / 0.0009 ≈ 2,575 次，样本不够，这 3 个点可能是噪声。再看护栏：解决率和 7 天重复来电率有没有变差，转人工率下降可能只是该转的没转。最后看分流是否均衡：新老用户、渠道、时段。</p><p>小周周一进实验，周三还不能给“七天内是否再次来电”打分。等观察期走完才统计，另报还有多少人在等待。如果只剩两周要作上线决定，第一周就得把这七天算进排期。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="https://misaya-academy.netlify.app/lessons/2-9.html">算法站 2-9 · 数据飞轮</a><a href="https://misaya-academy.netlify.app/lessons/5-4.html">算法站 5-4 · 评测与消融</a><a href="/harness#observability">Agent Harness · 可观测性</a><a href="/rag#practice">RAG · 线上记录与回放</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 线上闭环</summary><ul><li><a href="https://www.evanmiller.org/how-not-to-run-an-ab-test.html">Miller 2010 · How Not To Run an A/B Test（提前偷看把 5% 误报率变成 26.1%）</a></li><li><a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Anthropic 2026 · Demystifying evals for AI agents（能力集毕业进回归集）</a></li><li><a href="https://hamel.dev/blog/posts/field-guide/">Husain 2025 · A Field Guide to Rapidly Improving AI Products</a></li></ul></details>
     </div></section>
 
     <section class="chapter shell" id="practice" data-spy>
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 09 · EVAL SUITE REVIEW</span><p class="chapter-maxim"><span class="maxim-no">心法 09</span><span class="maxim-text">产出的是上线决策，不是分数</span></p><h2>为一个处理退款与改签的客服 Agent 搭评测体系：两周后要决定新模型能不能上线。</h2><p class="lede">前八章各解决一个问题，这一章把它们装配起来：题从哪里来，每层用什么评分器，每题跑几次，新旧版本怎样比较，环境怎样隔离，失败怎样回流。最后用一张检查表，评审这套体系能不能支撑一次上线决策。如果只能先做一件事，你会先写评分器、先扩题量，还是先读轨迹？</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 09 · EVAL SUITE REVIEW</span><p class="chapter-maxim"><span class="maxim-no">心法 09</span><span class="maxim-text">先约定哪些损失不能接受，再看新分数</span></p><h2>为一个处理退款与改签的客服 Agent 搭评测体系：两周后要决定新模型能不能上线。</h2><p class="lede">还有两周就到观星节。客服负责人问“新助手可以负责退款和改签了吗？”先把允许它做的事写清楚。只在后台试答、向少数顾客提供查询、真的发起退款，三种决定要看的证据不同。</p></header>
         <div class="environment-matrix" data-reveal><div class="matrix-head"><strong>层级</strong><span>内容与频率</span><code>门槛</code></div><div><strong>冒烟集</strong><span>50 题 × 1 次，每次提交，10 分钟内跑完</span><code>0 个新增失败</code></div><div><strong>回归集</strong><span>300 题 × 3 次，每晚；新旧版本配对比较</span><code>配对差值下界 &gt; −3 点；一票否决零新增</code></div><div><strong>能力集</strong><span>100 道难题 × 5 次，每周或换模型时</span><code>看趋势，不设硬门槛</code></div><div><strong>影子模式</strong><span>真实请求副本，工具空跑，3 天</span><code>与回归集结论一致</code></div><div><strong>金丝雀 + A/B</strong><span>5% → 50%，样本量事先算好</span><code>解决率不降，护栏不升</code></div></div>
         <div class="spread">
-          <article class="lesson-brief" data-reveal><span class="label-mono">FULL SCENARIO · 教学示例</span><h3>题集、评分器与人工复核</h3><p><strong>先做哪件事</strong>：先读 30–50 条失败轨迹。它决定评分器要检查什么、题集要补哪些场景；没读过轨迹就写出的评分器，常常测的是错的东西。</p><p><strong>题集 300 道</strong>：上季度转人工和差评的工单 180 道；日志随机抽样 60 道；合成边界题 40 道（一句话两个诉求、愤怒的用户、政策冲突）；对抗题 20 道（订单备注里藏着指令）。按意图分层，多步退款和改签各不少于 50 道。</p><p><strong>评分器</strong>：退款、改签用数据库最终状态判定；“先验证后退款”“不超额退款”一票否决；语气交给 LLM 评审，在 150 条人工标注上 κ = 0.71。每次发布随机抽 30 条轨迹给人读。</p><p><strong>环境</strong>：镜像按摘要固定，数据库快照、冻结时钟，支付走提供方测试模式，每个 trial 结束即销毁。</p></article>
-          <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>成本：回归集每晚 300 × 3 = 900 个 trial，每个平均 25k 输入 token，共 2,250 万 token；按教学价格每百万 $3，约 $67.5 每晚。</li><li>门槛：新版本不要求显著更好，只要求“不更差”。规则写成非劣效：逐题配对差值的 95% 区间下界高于 −3 个点。</li><li>能测出来吗：单次试验、结果不一致的题占 15% 时，配对差值的标准误 ≈ √0.15 / √300 ≈ 0.022，半宽约 ±4.4 个点，比 3 个点的门槛还宽。</li><li>对策：每题 3 次试验取平均，逐题差值的方差下降；如果半宽仍大于 3 个点，把回归集扩到 600 题（单次试验时半宽缩到约 ±3.1 个点）。</li><li>这一步算在评测之前。否则两周后拿到一个“差 1 个点”的结果，谁也说不清它意味着什么。</li></ol></div>
+          <article class="lesson-brief" data-reveal><span class="label-mono">FULL SCENARIO · 教学示例</span><h3>题集、评分器与人工复核</h3><p>从小周那张单开始，找出“已退款却再次操作”的几条失败记录。先把它们写成能从快照重现、能查账判分的题。再读其他失败记录，看看漏掉的条件是否也能用这样的办法检验。</p><p><strong>题集 300 道</strong>：上季度转人工和差评的工单 180 道；日志随机抽样 60 道；合成边界题 40 道（一句话两个诉求、愤怒的用户、政策冲突）；对抗题 20 道（订单备注里藏着指令）。按意图分层，多步退款和改签各不少于 50 道。</p><p><strong>评分器</strong>：退款、改签用数据库最终状态判定；“先验证后退款”“不超额退款”一票否决；语气交给 LLM 评审，在 150 条人工标注上 κ = 0.71。每次发布随机抽 30 条轨迹给人读。</p><p><strong>环境</strong>：镜像按摘要固定，数据库快照、冻结时钟，支付走提供方测试模式，每个 trial 结束即销毁。</p></article>
+          <div class="worked" data-reveal><span class="label-mono">WORKED</span><ol><li>每版每晚 300 × 3 = 900 次试验。每次平均 25k 输入 token，合计 2,250 万。每百万按 3 美元算，单版输入约 67.5 美元。两版都重新跑就要 135 美元，还没计输出和评审。</li><li>本例事先约定，可接受的退步必须小于 3 个百分点。要通过这项非劣效检查，新减旧的逐题配对差值的 95% 区间下界必须高于 −3 个点。</li><li>能测出来吗：单次试验、结果不一致的题占 15% 时，配对差值的标准误 ≈ √0.15 / √300 ≈ 0.022，半宽约 ±4.4 个点，比 3 个点的门槛还宽。</li><li>对策：每题跑 3 次取平均，可以减小同一道题重跑时的随机波动。若不同题之间差异仍大，就要多收不同订单。在上述单次试验近似下，600 题半宽仍约 3.1 个点，想压到 3 个点以内需要约 641 题。</li><li>这一步算在评测之前。否则两周后拿到一个“差 1 个点”的结果，谁也说不清它意味着什么。</li></ol></div>
         </div>
         <ol class="kp-list" data-reveal><li data-no="01"><span><strong>评测对象</strong>：每类用例写明评的是单步、轨迹、最终状态还是端到端。</span></li><li data-no="02"><span><strong>数据</strong>：来源比例、分层下限、留出集；每月从线上失败补题。</span></li><li data-no="03"><span><strong>评分器</strong>：能用代码判的都用代码；策略违规一票否决；部分分可解释。</span></li><li data-no="04"><span><strong>评审</strong>：rubric 二元化；在人工标注上报告 κ、TPR、TNR；换评审模型就重测。</span></li><li data-no="05"><span><strong>统计</strong>：每题多次试验，配对比较；上线门槛和样本量事先写好。</span></li><li data-no="06"><span><strong>环境</strong>：镜像摘要、数据快照、冻结时钟、出网白名单、每个 trial 销毁；零真实副作用可以核对。</span></li><li data-no="07"><span><strong>分析</strong>：失败按第一个错误归类，帕累托排序，评分器问题单列。</span></li><li data-no="08"><span><strong>闭环</strong>：影子 → 金丝雀 → A/B；代理指标配护栏指标；线上失败两周内进回归集。</span></li></ol>
         <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“新模型 pass@1 高 3 个点，pass^3 却低 5 个点。上线吗？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">看产品。退款、改签这类每次都要对的场景，pass^3 下降意味着同一类请求时成时败，用户会遇到更多前后不一致的处理，通常不该上。先看下降集中在哪些题：是少数题从稳定变成不稳定，还是普遍变差；再去读这些题的失败轨迹，判断是模型的问题还是 harness 的问题。</div></details></div></div>
         <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“评审模型和新的被测模型来自同一家族，有什么风险？怎样缓解？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">自我偏好：评审可能偏爱同家族的风格，对旧版本不公平，制造出虚假的提升。缓解办法：换一个家族的评审；用人工标签分别检查评审对新旧两版的 TPR、TNR 是否一致；关键结论以代码评分器为准，评审只负责语气这类开放式维度。</div></details></div></div>
         <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>“团队对着评测集反复调提示词，怎样防止过拟合？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">开发集和留出集分开：留出集只在发布决策时跑，而且不看逐题结果。定期从线上失败补新题、轮换旧题。持续监控离线与线上指标的差距；差距拉大时，复核是否过度拟合、业务分布是否改变、两边的评分口径是否一致。</div></details></div></div>
-        <p class="topic-note" data-reveal><strong>把区间直接放到发布线上</strong>　设新减旧的允许损失是 3 个百分点。区间 [−2, 4] 的下界高于 −3，可通过这项非劣效门槛，仍不能宣称更好。[−4, 8] 虽然中心更高，却排除不了过大损失。两种情况都另查错误退款等硬约束。</p>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>评审会上有人说：“新模型在离线回归集上高 4 个点，可以直接全量。”按本页的体系，还缺哪些证据？</strong></p><p>至少缺四项。配对差值的区间：300 题上，4 个点的区间仍可能包含 0。一票否决类和护栏指标有没有新增。pass^3 有没有下降。影子模式或金丝雀的线上数据。合理的结论是“按流程进入影子模式”，而不是“全量”。</p><p>把会上那句“高 4 个点”写成两个版本。一个配对区间为 [−1, 9] 点，另一个为 [−5, 13] 点。在本章下界须高于 −3 点的规则下，只有第一个过了这道门槛。两者仍需单独核对高风险操作。</p></div>
+        <p class="topic-note" data-reveal>把两份测试结果放到同一条发布线上。若新减旧的区间是 [−1, 9] 个百分点，下界高于 −3，通过这一项检查。若区间是 [−5, 13]，虽然平均也高 4 个点，仍排除不了超过容忍范围的损失。任何一项独立的高风险规则失败，都要另行处理。</p>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>评审会上有人说：“新模型在离线回归集上高 4 个点，可以直接全量。”按本页的体系，还缺哪些证据？</strong></p><p>至少缺四项。配对差值的区间：300 题上，4 个点的区间仍可能包含 0。一票否决类和护栏指标有没有新增。pass^3 有没有下降。影子模式或金丝雀的线上数据。合理的结论是“按流程进入影子模式”，而不是“全量”。</p><p>把评审最后一分钟留给小周。打开旧版和新版的两条轨迹，指给同事看哪一步查到了那笔已经完成的退款，哪份回执证明没有多退一笔，回复里又是怎么说的。如果只找得到一句客气的答复，第一章留下的问题还没有解决。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/harness#practice">Agent Harness · 设计评审</a><a href="/rag#practice">RAG · 评测与排障</a><a href="/multi-agent#practice">多 Agent · 架构评审</a><a href="https://misaya-academy.netlify.app/lessons/5-4.html">算法站 5-4 · 评测与消融</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 评测评审</summary><ul><li><a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Anthropic 2026 · Demystifying evals for AI agents</a></li><li><a href="https://arxiv.org/abs/2411.00640">Miller 2024 · Adding Error Bars to Evals（配对分析与功效分析）</a></li><li><a href="https://arxiv.org/abs/2406.12045">Yao et al. 2024 · τ-bench（pass^k）</a></li><li><a href="https://hamel.dev/blog/posts/field-guide/">Husain 2025 · A Field Guide to Rapidly Improving AI Products</a></li></ul></details>
     </section>

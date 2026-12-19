@@ -1,6 +1,5 @@
 import {
   initLearningProgress,
-  isChapterCompleted,
   toggleChapterCompletion,
   getCurrentCourseId,
 } from "./learning-progress";
@@ -48,7 +47,6 @@ function buildCourseMap(chapters: Chapter[], courseId: string): HTMLElement {
   const maximNote = board?.querySelector(".maxim-board-head p")?.textContent?.trim() ?? "";
   const map = document.createElement("section");
   map.className = "reader-map";
-  map.id = "reader-map";
   map.setAttribute("aria-labelledby", "reader-map-title");
   map.innerHTML = `
     <header class="reader-map-head">
@@ -91,8 +89,8 @@ export function initChapterReader(experiments: Record<string, () => void>): void
   function startExperiments(chapterId: string): void {
     const start = pending.get(chapterId);
     if (!start) return;
-    start();
     pending.delete(chapterId);
+    start();
   }
   window.addEventListener("beforeprint", () => {
     for (const id of pending.keys()) startExperiments(id);
@@ -118,26 +116,28 @@ export function initChapterReader(experiments: Record<string, () => void>): void
     })),
   ];
 
-  hero.append(buildCourseMap(chapters.slice(1), getCurrentCourseId()));
+  const map = document.createElement("details");
+  map.className = "course-outline";
+  map.id = "reader-map";
+  map.innerHTML = `<summary>全课脉络 <span>${sections.length} 章</span></summary>`;
+  const guidance = document.createElement("div");
+  guidance.className = "course-guide";
+  for (const piece of hero.querySelectorAll(".hero-outcomes, .hero-loop")) guidance.append(piece);
+  map.append(guidance);
+  map.append(buildCourseMap(chapters.slice(1), getCurrentCourseId()));
+  hero.append(map);
 
-  const toolbar = document.createElement("div");
-  toolbar.className = "reader-toolbar shell";
-  toolbar.innerHTML = `
-    <a class="reader-map-link" href="#reader-map"><span class="label-mono">课程</span><strong>模块目录</strong></a>
-    <div class="reader-current" aria-live="polite">
-      <span class="label-mono" data-reader-position>00 / ${sections.length}</span>
-      <strong data-reader-title>课程地图</strong>
-      <span data-reader-coverage>全景 · 学习路径</span>
-      <i aria-hidden="true"><b data-reader-progress></b></i>
-    </div>
-    <div class="reader-actions">
-      <button class="cbtn reader-complete-btn" type="button" data-reader-complete aria-label="标记当前章节完成">
-        <span class="chk-box" aria-hidden="true">✓</span>
-        <span class="btn-text">完成这一节</span>
-      </button>
-      <button type="button" data-reader-prev>← <span>上一章</span></button>
-      <button type="button" data-reader-next><span>下一章</span> →</button>
-    </div>`;
+  const switcher = () => {
+    const el = document.createElement("div");
+    el.className = "reader-choice";
+    el.setAttribute("role", "group");
+    el.setAttribute("aria-label", "阅读方式");
+    el.innerHTML = '<button type="button" data-read-as="all">连贯读</button><button type="button" data-read-as="chapter">分章读</button>';
+    return el;
+  };
+  const rail = document.querySelector(".rail");
+  if (rail) rail.insertBefore(switcher(), rail.querySelector(":scope > a[data-spy-link]"));
+  document.querySelector("[data-menu-panel]")?.prepend(switcher());
 
   const stage = document.createElement("div");
   stage.className = "reader-stage";
@@ -150,13 +150,6 @@ export function initChapterReader(experiments: Record<string, () => void>): void
   main.classList.add("reader-main");
   document.body.classList.add("reader-mode");
 
-  const position = toolbar.querySelector<HTMLElement>("[data-reader-position]");
-  const title = toolbar.querySelector<HTMLElement>("[data-reader-title]");
-  const coverage = toolbar.querySelector<HTMLElement>("[data-reader-coverage]");
-  const progress = toolbar.querySelector<HTMLElement>("[data-reader-progress]");
-  const completeBtn = toolbar.querySelector<HTMLButtonElement>("[data-reader-complete]");
-  const prev = toolbar.querySelector<HTMLButtonElement>("[data-reader-prev]");
-  const next = toolbar.querySelector<HTMLButtonElement>("[data-reader-next]");
   let current = -1;
 
   const currentCourseId = getCurrentCourseId();
@@ -197,131 +190,188 @@ export function initChapterReader(experiments: Record<string, () => void>): void
     (chapter.querySelector(":scope > .shell") ?? chapter).append(block);
   }
 
-  // 绑定工具栏打卡完成按钮
-  completeBtn?.addEventListener("click", () => {
-    if (current > 0 && current < chapters.length) {
-      const activeChapter = chapters[current];
-      toggleChapterCompletion(currentCourseId, activeChapter.id);
-    }
-  });
+  // Reading and jumping between chapters share the same DOM. A simulator can
+  // keep its inputs, focus, local history and event handlers as the reader moves.
+  const key = "agent-handbook:reading-mode";
+  let single = false;
+  try { single = localStorage.getItem(key) === "chapter"; } catch { /* optional */ }
+  const nav = [...document.querySelectorAll<HTMLAnchorElement>("a[data-spy-link]")];
+  const modes = [...document.querySelectorAll<HTMLButtonElement>("[data-read-as]")];
+  const memoryKey = "agent-handbook:bookmark:" + currentCourseId;
+  let lastVisited = "";
+  try { lastVisited = localStorage.getItem(memoryKey) || ""; } catch { /* optional */ }
+  const last = chapters.find(c => c.id === lastVisited && c.id !== "top");
+  if (last) {
+    const link = document.createElement("a");
+    link.href = "#" + last.id;
+    link.className = "reader-continue";
+    link.textContent = "接着读 · " + last.label;
+    hero.querySelector(".hero-cta")?.prepend(link);
+  }
 
-  const indexFromHash = (): { index: number; target?: HTMLElement } => {
-    let requestedId: string;
-    try {
-      requestedId = decodeURIComponent(location.hash.slice(1)) || "top";
-    } catch {
-      return { index: 0 };
+  const footer = (chapter: Chapter, i: number) => {
+    const row = document.createElement("nav");
+    row.className = "chapter-end";
+    row.setAttribute("aria-label", chapter.label + " · 章节导航");
+    const previous = chapters[i - 1];
+    const next = chapters[i + 1];
+    if (i) {
+      const done = document.createElement("button");
+      done.type = "button";
+      done.dataset.readerComplete = chapter.id;
+      done.setAttribute("aria-label", chapter.label + " · 标记学完");
+      done.innerHTML = '<span aria-hidden="true" class="done-check">✓</span><span class="btn-text">标记学完</span>';
+      done.addEventListener("click", () => toggleChapterCompletion(currentCourseId, chapter.id));
+      row.append(done);
     }
-    const id = requestedId === "kernel-atlas" ? "reader-map" : requestedId;
-    const direct = chapters.findIndex((chapter) => chapter.id === id);
-    if (direct >= 0) return { index: direct };
-    const target = document.getElementById(id);
-    const owner = target?.closest<HTMLElement>(".reader-view");
-    const nested = chapters.findIndex((chapter) => chapter.view === owner);
-    return nested >= 0 ? { index: nested, target: target ?? undefined } : { index: 0 };
+    if (previous) {
+      const back = document.createElement("a");
+      back.href = "#" + previous.id;
+      back.setAttribute("data-reader-prev", "");
+      back.textContent = i > 1 ? "← 上一章" : "← 开篇";
+      row.append(back);
+    }
+    const onwards = document.createElement("a");
+    onwards.href = next ? "#" + next.id : "#reader-map";
+    onwards.setAttribute("data-reader-next", "");
+    onwards.textContent = next ? (i ? "" : "开始读 · ") + next.label + " →" : "回顾全课 ↑";
+    row.append(onwards);
+    const route = chapter.view.querySelector<HTMLAnchorElement>(".reader-route a:last-child");
+    if (route) {
+      const link = route.cloneNode(true) as HTMLAnchorElement;
+      link.className = "reader-route-next";
+      row.append(link);
+    }
+    (chapter.view.querySelector(":scope > .shell") ?? chapter.view).append(row);
+  };
+  chapters.forEach(footer);
+
+  const mark = (index: number) => {
+    if (current === index) return;
+    chapters[current]?.view.classList.remove("is-active");
+    current = index;
+    const chapter = chapters[index];
+    chapter.view.classList.add("is-active");
+    for (const link of nav) {
+      if (link.hash === "#" + chapter.id) {
+        link.setAttribute("aria-current", "true");
+        const margin = link.closest<HTMLElement>(".rail");
+        if (margin && margin.clientHeight && !margin.matches(":hover, :focus-within")) {
+          const y = link.getBoundingClientRect().top - margin.getBoundingClientRect().top;
+          if (y < 0 || y + link.offsetHeight > margin.clientHeight) margin.scrollTop += y - 50;
+        }
+      } else link.removeAttribute("aria-current");
+    }
+    if (index > 0) {
+      try { localStorage.setItem(memoryKey, chapter.id); } catch { /* optional */ }
+    }
   };
 
-  const activate = (index: number, push = false, nestedTarget?: HTMLElement, focus = false): void => {
-    const nextIndex = Math.max(0, Math.min(chapters.length - 1, index));
-    const chapter = chapters[nextIndex];
-    if (push) history.pushState(null, "", `#${nestedTarget?.id || chapter.id}`);
-    startExperiments(chapter.id);
-    if (current !== nextIndex) {
-      chapters.forEach((item, itemIndex) => {
-        const active = itemIndex === nextIndex;
-        item.view.hidden = !active;
-        item.view.inert = !active;
-        item.view.classList.toggle("is-active", active);
-      });
-      current = nextIndex;
-    }
-    chapter.view.append(toolbar);
-    const forward = chapter.view.querySelector<HTMLAnchorElement>(".reader-route a:last-child");
-    toolbar.querySelector(".reader-route-next")?.remove();
-    if (forward) {
-      const bottomLink = forward.cloneNode(true) as HTMLAnchorElement;
-      bottomLink.className = "reader-route-next";
-      toolbar.append(bottomLink);
-    }
-    stage.scrollTop = 0;
-    if (!nestedTarget) chapter.view.scrollTop = 0;
-
-    document.querySelectorAll<HTMLAnchorElement>("a[data-spy-link]").forEach((link) => {
-      if (link.getAttribute("href") === `#${chapter.id}`) link.setAttribute("aria-current", "true");
-      else link.removeAttribute("aria-current");
-    });
-    if (position) position.textContent = `${chapter.no} / ${sections.length}`;
-    if (title) title.textContent = chapter.label;
-    if (coverage) coverage.textContent = chapter.coverage.join(" · ");
-    if (progress) progress.style.inlineSize = `${Math.max(2, (nextIndex / (chapters.length - 1)) * 100)}%`;
-
-    // 更新工具栏完成按钮状态
-    if (completeBtn) {
-      const isTop = nextIndex === 0;
-      completeBtn.disabled = isTop;
-      if (isTop) {
-        completeBtn.setAttribute("aria-pressed", "false");
-        completeBtn.classList.remove("primary");
-        const txt = completeBtn.querySelector(".btn-text");
-        if (txt) txt.textContent = "完成这一节";
-      } else {
-        const isDone = isChapterCompleted(currentCourseId, chapter.id);
-        completeBtn.setAttribute("aria-pressed", String(isDone));
-        completeBtn.classList.toggle("primary", isDone);
-        const txt = completeBtn.querySelector(".btn-text");
-        if (txt) txt.textContent = isDone ? "已学完" : "完成这一节";
-      }
-    }
-
-    if (prev) {
-      prev.disabled = nextIndex === 0;
-      prev.setAttribute("aria-label", nextIndex === 0 ? "已经在课程地图" : `上一章：${chapters[nextIndex - 1].label}`);
-    }
-    if (next) {
-      next.disabled = nextIndex === chapters.length - 1;
-      next.setAttribute("aria-label", nextIndex === chapters.length - 1 ? "已经是最后一章" : `下一章：${chapters[nextIndex + 1].label}`);
-    }
-
-    requestAnimationFrame(() => {
-      if (nestedTarget) {
-        const targetTop = nestedTarget.getBoundingClientRect().top;
-        const viewTop = chapter.view.getBoundingClientRect().top;
-        chapter.view.scrollTo({
-          top: Math.max(0, chapter.view.scrollTop + targetTop - viewTop - 16),
-          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-        });
-      }
-      if (!focus) return;
-      const heading = chapter.view.querySelector<HTMLElement>("h1, h2");
-      heading?.setAttribute("tabindex", "-1");
-      heading?.focus({ preventScroll: true });
-    });
+  const layout = (index: number) => {
+    main.classList.toggle("by-chapter", single);
+    for (const button of modes) button.setAttribute("aria-pressed", String((button.dataset.readAs === "chapter") === single));
+    chapters.forEach(({ view }, i) => { view.hidden = single && i !== index; });
+    mark(index);
   };
 
-  document.addEventListener("click", (event) => {
+  const destination = (fragment: string) => {
+    let id = "";
+    try { id = decodeURIComponent(fragment.slice(1)); } catch { return; }
+    const el = document.getElementById(id === "kernel-atlas" ? "reader-map" : id || "top");
+    if (!el) return;
+    const owner = el.closest(".reader-view");
+    const index = chapters.findIndex(ch => ch.view === owner);
+    if (index >= 0) return { el, index };
+  };
+
+  const visit = ({ el, index }: {el: HTMLElement; index: number}, focus = false) => {
+    layout(index);
+    // The viewport's look-ahead also reaches the preceding chapter. Its
+    // simulator can insert a readout above this target, so size it before
+    // scrolling on engines that do not automatically anchor the viewport.
+    if (!single && index > 1) startExperiments(chapters[index - 1].id);
+    startExperiments(chapters[index].id);
+    if (el === map || map.contains(el)) map.open = true;
+    for (let d = el.closest("details"); d; d = d.parentElement?.closest("details") ?? null) d.open = true;
+    const target = chapters[index].view === el ? el.querySelector<HTMLElement>("h1, h2") ?? el : el;
+    if (focus) {
+      if (target.tabIndex < 0) target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+    }
+    el.scrollIntoView({ block: "start", behavior: "instant" });
+  };
+
+  document.addEventListener("click", event => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href^="#"]');
     if (!link) return;
-    const requestedId = link.getAttribute("href")?.slice(1);
-    const id = requestedId === "kernel-atlas" ? "reader-map" : requestedId;
-    const target = id ? document.getElementById(id) : null;
-    const owner = target?.closest<HTMLElement>(".reader-view");
-    const index = chapters.findIndex((chapter) => chapter.view === target || chapter.view === owner);
-    if (index < 0) return;
+    const dest = destination(link.hash);
+    if (!dest) return;
     event.preventDefault();
-    activate(index, true, target && target !== chapters[index].view ? target : undefined, true);
-  });
-  prev?.addEventListener("click", () => activate(current - 1, true, undefined, true));
-  next?.addEventListener("click", () => activate(current + 1, true, undefined, true));
-  window.addEventListener("popstate", () => {
-    const state = indexFromHash();
-    activate(state.index, false, state.target);
+    if (link.hash !== location.hash) history.pushState(null, "", link.hash);
+    visit(dest, true);
   });
 
-  const initial = indexFromHash();
-  activate(initial.index, false, initial.target);
+  let frame = 0;
+  const track = () => {
+    frame = 0;
+    if (single) return;
+    const cursor = Math.min(220, Math.max(95, innerHeight * .24));
+    let index = 0;
+    while (index + 1 < chapters.length && chapters[index + 1].view.getBoundingClientRect().top <= cursor) index++;
+    mark(index);
+  };
+  const schedule = () => { if (!single && !frame) frame = requestAnimationFrame(track); };
+  addEventListener("scroll", schedule, { passive: true });
+  addEventListener("resize", schedule);
+  addEventListener("hashchange", () => {
+    const dest = destination(location.hash);
+    if (dest) visit(dest);
+  });
+  for (const mode of modes) mode.addEventListener("click", () => {
+    const step = mode.dataset.readAs === "chapter";
+    if (single === step) return;
+    track();
+    const view = chapters[current].view;
+    const top = view.getBoundingClientRect().top;
+    single = step;
+    layout(current);
+    try { localStorage.setItem(key, step ? "chapter" : "all"); } catch { /* optional */ }
+    const panel = mode.closest<HTMLElement>("[data-menu-panel]");
+    if (panel) {
+      panel.hidden = true;
+      const btn = document.querySelector<HTMLButtonElement>("[data-menu-btn]");
+      btn?.setAttribute("aria-expanded", "false");
+      btn?.focus({ preventScroll: true });
+    }
+    // Preserve the place on the page, including when the reader followed a
+    // deep link into a chapter without its predecessors mounted.
+    scrollBy({ top: view.getBoundingClientRect().top - top, behavior: "instant" });
+    if (destination(location.hash)?.index !== current) history.replaceState(null, "", "#" + chapters[current].id);
+    startExperiments(chapters[current].id);
+  });
 
-  // 初始化学习进度与全屏模块
+  const dest = destination(location.hash);
+  layout(dest?.index ?? 0);
   initLearningProgress();
   initMachineFullscreen();
+
+  // Eagerly start direct targets, then wake only chapters near the viewport.
+  // The source HTML already includes all explanations and initial results.
+  const near = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      near.unobserve(entry.target);
+      startExperiments(entry.target.id);
+    }
+  }, { rootMargin: "320px 0px" });
+  for (const { view } of chapters) if (pending.has(view.id)) near.observe(view);
+  const prepare = (event: Event) => {
+    const chapter = (event.target as Element | null)?.closest(".reader-view");
+    if (chapter) startExperiments(chapter.id);
+  };
+  stage.addEventListener("pointerdown", prepare, true);
+  stage.addEventListener("focusin", prepare, true);
+  if (dest && location.hash) visit(dest);
+  else schedule();
 }

@@ -21,8 +21,8 @@ export function setupLessonReader(record, save, get, set) {
   const turn = reader.querySelector("[data-reading-turn]");
   const modes = [...switcher.querySelectorAll("[data-mode]")];
   const chapterEnds = sections.findLastIndex(section => section.dataset.part.startsWith("section-"));
-  const savedMode = record.position?.mode ?? (record.position ? "all" : "step");
-  let single = get("reading-mode", savedMode) === "step";
+  // The old default was paginated, so a saved position alone is not a preference.
+  let single = get("reading-mode", "all") === "step";
   let current;
 
   function displaySection(part) {
@@ -75,6 +75,8 @@ export function setupLessonReader(record, save, get, set) {
     const line = scrollY + cursor;
     active = single ? current : parts.findLast(item => top(item) <= line) ?? parts[0];
     const lab = labs.find(figure => {
+      // A box read inside a skipped section would force all its KaTeX to lay out.
+      if (!active.contains(figure)) return false;
       const box = figure.getBoundingClientRect();
       return box.top <= cursor && box.bottom > cursor;
     });
@@ -82,8 +84,14 @@ export function setupLessonReader(record, save, get, set) {
     if (activeLinkId === linkId) return;
     activeLinkId = linkId;
     for (const link of links) {
-      if (link.hash.slice(1) === linkId) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
+      if (link.hash.slice(1) === linkId && link.pathname === location.pathname) {
+        link.setAttribute("aria-current", "location");
+        const margin = link.closest(".reader-margin");
+        if (margin && margin.clientHeight && !margin.matches(":hover, :focus-within")) {
+          const y = link.getBoundingClientRect().top - margin.getBoundingClientRect().top;
+          if (y < 0 || y + link.offsetHeight > margin.clientHeight) margin.scrollTop += y - 50;
+        }
+      } else link.removeAttribute("aria-current");
     }
   }
   function bounds(part) {
@@ -99,7 +107,7 @@ export function setupLessonReader(record, save, get, set) {
     const { start, length } = bounds(active);
     save({ scroll: Math.round(scrollY), position: {
       section: active.dataset.part, fraction: clamp((scrollY - start) / length),
-      mode: single ? "step" : "all",
+      mode: single ? "step" : "all", readerVersion: 2,
       open: folds.filter(fold => fold.open).map(foldId),
       notes: document.querySelector(".intro-notes")?.open ?? false,
     } });
@@ -153,9 +161,8 @@ export function setupLessonReader(record, save, get, set) {
     (reload && (!location.hash || fragment()?.closest("[data-part]")?.dataset.part === position?.section));
   const savedPart = parts.find(part => part.dataset.part === (position?.section || "lesson-intro"));
   displaySection(resume && savedPart ? savedPart : fragment()?.closest("[data-part]"));
-  reader.classList.add("reader-ready");
   if (resume && position) {
-    if (Array.isArray(position.open)) {
+    if (position.readerVersion === 2 && Array.isArray(position.open)) {
       for (const fold of folds) fold.open = position.open.includes(foldId(fold));
     } else reveal(savedPart);
     const notes = document.querySelector(".intro-notes");

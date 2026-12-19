@@ -18,7 +18,7 @@
     "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif;
   --font-serif: "Iowan Old Style", "Charter", "Source Han Serif SC", "Noto Serif SC", "Noto Serif CJK SC",
     "Songti SC", "STSong", Georgia, "Microsoft YaHei", serif;
-  --font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, "SF Mono", "PingFang SC", monospace;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", "PingFang SC", monospace;
   --font-reading: var(--font-sans);
   --font-display: var(--font-serif);
 
@@ -372,10 +372,9 @@ html[data-static-rose]:not(.dark) .rose-anchor--home { background-image: url("/a
 html[data-route-kind="reader"] { scroll-padding-top: 84px; }
 .paper-reader-container { width: min(740px, 100% - 44px); margin-inline: auto; padding-block: clamp(28px, 4vw, 56px) 32px; }
 .paper-reader-main { min-width: 0; }
-/* Until the reader knows which part to open, allow the browser to skip
-   laying out distant formulas. The unenhanced document remains readable. */
+/* Defer layout of offscreen math, leaving headings in the native document. */
 @media screen {
-  .paper-reader-main:not(.reader-ready) > [data-part^="section-"]:not([data-part="section-1"]) {
+  .paper-reader-main:not(.is-stepped) > :is(.lesson-section,.lesson-code[open]):not([data-part="section-1"]) {
     content-visibility: auto;
     contain-intrinsic-block-size: auto 820px;
   }
@@ -424,23 +423,13 @@ html[data-route-kind="reader"] { scroll-padding-top: 84px; }
 
 .lesson-section { margin-block: 44px; }
 .lesson-section > h2 { margin: 0 0 16px; font: 650 clamp(1.35rem, 2.2vw, 1.7rem)/1.45 var(--font-serif); color: var(--ink); }
-.lesson-supplement { margin-block: 10px; border-radius: var(--radius-card); background: var(--raised); border: 1px solid var(--line-soft); }
-.lesson-supplement > summary {
-  display: grid; grid-template-columns: 36px minmax(0, 1fr) 16px; align-items: center; gap: 14px;
-  min-height: 64px; padding: 12px 18px 12px 14px; border-radius: var(--radius-card); color: var(--muted);
-}
-.lesson-supplement > summary > svg:first-child { box-sizing: content-box; padding: 8px; border-radius: 10px; background: var(--sunk); color: var(--accent); }
-.lesson-supplement > summary h2 { font: 600 1.06rem/1.5 var(--font-serif); color: var(--ink); }
-.lesson-supplement > summary:hover { background: var(--hover); }
-.lesson-supplement[open] { background: transparent; border-color: var(--line); }
-.lesson-supplement > .article-prose { padding: 4px clamp(16px, 3vw, 24px) 20px; }
-.lesson-supplement + .lesson-section { margin-top: 36px; }
-.practice-note { margin-top: 8px; border-radius: 14px; background: var(--raised); }
-.practice-note summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 48px; padding: 8px 16px; color: var(--ink); font-size: .94rem; font-weight: 500; border-radius: 14px; }
-.practice-note summary:hover { background: var(--hover); }
-.practice-note summary svg { color: var(--muted); transition: transform .2s; }
-.practice-note[open] summary svg { transform: rotate(180deg); }
-.practice-note > .article-prose { padding: 0 18px 14px; }
+.lesson-code { margin-block: 44px; }
+.lesson-code > summary { display: flex; justify-content: space-between; gap: 12px; align-items: center; color: var(--ink); }
+.lesson-code > summary > svg { flex-shrink: 0; color: var(--muted); }
+.lesson-code h2 { font: 650 clamp(1.35rem, 2.2vw, 1.7rem)/1.45 var(--font-serif); }
+.lesson-code[open] > .article-prose { margin-top: 16px; }
+.lesson-code:not([open]) > summary { padding-block: 16px; border-block: 1px solid var(--line); }
+.is-stepped .lesson-code { margin-top: 0; }
 
 .lesson-support { margin-top: 14px; color: var(--muted); font-size: .87rem; }
 .lesson-support summary { width: fit-content; }
@@ -668,8 +657,6 @@ html.dark {
   .markdown-code-toolbar button { background: var(--control); }
   .markdown-code-toolbar button:hover { background: var(--control-hover); }
   /* Reading surface: blocks stay one quiet step above the page, figures share the page tone. */
-  .lesson-supplement { border-color: transparent; }
-  .lesson-supplement[open] { border-color: var(--line-soft); }
   .academy-figure { background: var(--ground); box-shadow: inset 0 0 0 1px var(--line-soft); }
   .lesson-sequence a { border-color: var(--line-soft); }
 
@@ -807,4 +794,41 @@ html.dark {
   .workshop-body a {grid-template-columns: 1fr; gap:3px}
   .catalog-heading, .catalog-heading nav {gap:12px; flex-wrap:wrap;}
   .workshop-pick { font-size: clamp(.9rem,3.95vw,1rem); }
+}
+
+/* KaTeX separates legal line-break points into unbreakable .base spans.
+   Permit a wrap between those spans, never inside a fraction or a matrix. */
+.math-block .katex-display > .katex {white-space:normal; line-height:1.85}
+.math-block .katex-display > .katex > .katex-html {min-width:min-content}
+.math-block .katex-display .base {vertical-align:baseline}
+@media(max-width:650px) {
+  .math-block .katex-display > .katex {font-size:1em; line-height:1.98}
+  .article-prose :is(td,th) {padding:9px 12px}
+}
+.concept-word { display:inline; font:inherit; color:inherit; padding:0; margin:0; border:0;
+  background:none; cursor:help; text-decoration:underline dotted var(--accent); text-underline-offset:.23em; }
+.concept-word:hover,.concept-word:focus-visible { color:var(--accent); }
+.concept-note { position:fixed; inset:0; margin:auto; width:min(380px,100vw - 32px); max-height:75dvh;
+  box-sizing:border-box; padding:20px 22px; border:1px solid var(--line-strong);
+  border-radius:16px; background:var(--raised); color:var(--body); box-shadow:0 9px 40px rgb(0 0 0 / 24%);
+  font:400 1rem/1.78 var(--font-sans); overflow-wrap:anywhere; }
+.concept-note strong {display:block; font:600 1.22rem/1.6 var(--font-serif);color:var(--ink);padding-right:30px}
+.concept-note p {margin:8px 0}
+.concept-note a {font-size:.94rem;text-decoration:underline; color:var(--accent); text-underline-offset:4px}
+.concept-note > button {position:absolute; top:8px;right:8px;width:40px;height:40px; color:var(--muted);
+  border:0; cursor:pointer; border-radius:10px; background:none; font:400 1.35rem/1 var(--font-sans)}
+.concept-note > button:hover {color:var(--ink);background:var(--hover)}
+@supports (position-area: bottom) {
+  @media (min-width: 860px) {
+    .concept-note {position-area:bottom; position-try-fallbacks:flip-block; margin:10px auto;
+      inset:auto; justify-self:anchor-center; align-self:start;}
+  }
+}
+@media (max-width:859px) {
+  .concept-note {inset:auto 0 16px; margin-inline:auto; padding-bottom:max(18px,env(safe-area-inset-bottom)) }
+  .concept-note::backdrop {background:rgb(0 0 0 / 15%)}
+}
+@supports not selector(:popover-open) {
+  .concept-word { text-decoration:none; cursor:text }
+  .concept-note {display:none}
 }

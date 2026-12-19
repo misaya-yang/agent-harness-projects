@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "task_id": "list-workspace-entries/v1",
+  "fixture": "sample-task",
+  "prompt": "Read the top-level filenames of the task workspace, sort them by filename, and respond with one filename per line and no other text.",
+  "replay_trace": "list-entries-replay.jsonl",
+  "grade": {
+    "type": "final-message-equals",
+    "expected": "README.md\nnotes.txt"
+  }
+}

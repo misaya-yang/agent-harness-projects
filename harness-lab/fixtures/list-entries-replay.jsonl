@@ -1,0 +1,2 @@
+{"type":"message","adapter":"mock","mode":"mock","isLive":false,"payload":{"role":"assistant","text":"README.md\nnotes.txt"}}
+{"type":"run.completed","adapter":"mock","mode":"mock","isLive":false,"payload":{"exitCode":0,"ok":true}}

@@ -1,6 +1,9 @@
 import { clearPresetOnEdit } from "./play-presets";
 import { bootTopic, initCalculator, initChoiceDetail, initStepper, barsSvg, fmt, pct, compact, esc } from "../modules/topic-kit";
 import type { CalcResult, CalcValues, Detail, StepEvent } from "../modules/topic-kit";
+import { phi, passAtK, passHatK, compare } from "../modules/eval-stats.mjs";
+
+export { phi, compare };
 
 // Agent 评测专题的实验。参数实验的 compute 都是纯函数，页面里的初始读数由同一组函数预先算出。
 type Lab = { id: string; compute: (v: CalcValues) => CalcResult; formats?: Record<string, (x: number) => string> };
@@ -9,14 +12,6 @@ const clamp = (x: number, lo: number, hi: number): number => Math.min(hi, Math.m
 const range = (from: number, to: number, steps: number): number[] => Array.from({ length: steps + 1 }, (_, i) => from + ((to - from) * i) / steps);
 const pts = (x: number): string => `±${fmt(x * 100, 1)} 点`;
 
-/** 标准正态分布函数，Abramowitz–Stegun 7.1.26 近似（误差约 1e-7）。 */
-export function phi(z: number): number {
-  const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2);
-  const poly = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))));
-  const erf = 1 - poly * Math.exp(-(z * z) / 2);
-  return z >= 0 ? (1 + erf) / 2 : (1 - erf) / 2;
-}
-const twoSided = (z: number): number => 2 * (1 - phi(Math.abs(z)));
 const pval = (p: number): string => (p < 0.001 ? "< 0.001" : fmt(p, 3));
 
 /** 简单折线图：x、y 都是线性轴。 */
@@ -105,8 +100,8 @@ function judgeLab(v: CalcValues): CalcResult {
 function passLab(v: CalcValues): CalcResult {
   const spread = Math.min(v.s, v.p, 1 - v.p);
   const ps = [v.p + spread, v.p - spread];
-  const at = (k: number) => 1 - ps.reduce((s, p) => s + (1 - p) ** k, 0) / ps.length;
-  const hat = (k: number) => ps.reduce((s, p) => s + p ** k, 0) / ps.length;
+  const at = (k: number) => passAtK(ps, k);
+  const hat = (k: number) => passHatK(ps, k);
   const k = Math.round(v.k);
   let k50 = 0; for (let i = 1; i <= 100; i++) if (hat(i) < 0.5) { k50 = i; break; }
   const xs = Array.from({ length: 20 }, (_, i) => i + 1);
@@ -131,32 +126,6 @@ function passLab(v: CalcValues): CalcResult {
 }
 
 /* ---------- 05 统计：配对与非配对比较 ---------- */
-const Z_A = 1.96, Z_B = 0.8416;
-// 分歧不多时直接累加两侧尾概率，避免把 4 比 0 近似成显著。
-function exactPairP(b: number, c: number): number {
-  const m = b + c;
-  let term = 2 ** -m, sum = term;
-  for (let i = 1; i <= Math.min(b, c); i++) {
-    term *= (m - i + 1) / i;
-    sum += term;
-  }
-  return Math.min(1, 2 * sum);
-}
-export function compare(n: number, pa: number, pb: number, d: number) {
-  const oldPass = Math.round(n * pa), newPass = Math.round(n * pb), net = newPass - oldPass;
-  const delta = net / n;
-  const pbar = (oldPass + newPass) / (2 * n);
-  const zU = delta / Math.sqrt((pbar * (1 - pbar) * 2) / n);
-  // b + c 接近 d·n，c − b 必须等于净增。四格表里不能有负数或半道题。
-  const b = clamp(Math.round((d * n - net) / 2), Math.max(0, -net), Math.min(oldPass, n - newPass));
-  const c = b + net, both = oldPass - b, neither = n - oldPass - c;
-  const m = b + c, psi = m / n;
-  const zP = m > 0 ? (c - b) / Math.sqrt(m) : 0;
-  const exact = m < 25;
-  const nU = delta ? Math.ceil(((Z_A + Z_B) ** 2 * 2 * pbar * (1 - pbar)) / delta ** 2) : Infinity;
-  const nP = delta ? Math.ceil((Z_A * Math.sqrt(psi) + Z_B * Math.sqrt(psi - delta ** 2)) ** 2 / delta ** 2) : Infinity;
-  return { delta, zU, pU: twoSided(zU), zP, pP: exact ? exactPairP(b, c) : twoSided(zP), exact, b, c, both, neither, nU, nP, psi };
-}
 
 function pairedGrid({ both, b, c, neither }: ReturnType<typeof compare>): string {
   const n = both + b + c + neither;

@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "preview": "node scripts/preview.mjs"
+    "preview": "node scripts/preview.mjs",
+    "harness:preflight": "node harness-lab/preflight.mjs",
+    "harness:run": "node harness-lab/cli.mjs",
+    "test:harness": "node --test harness-lab/tests/*.test.mjs"
   },
   "engines": {
     "node": ">=22"

@@ -1,0 +1,4 @@
+{"timestamp":"2026-12-19T00:00:01.000Z","type":"tool.call","adapter":"codex","mode":"live","isLive":true,"payload":{"callId":"call_1","name":"read_file","input":{"path":"notes.txt"}}}
+{"timestamp":"2026-12-19T00:00:01.250Z","type":"tool.result","adapter":"codex","mode":"live","isLive":true,"payload":{"callId":"call_1","name":"read_file","output":"1. Always run each harness in an isolated temporary workspace.\n2. Never mutate the source fixture directory.\n3. Always normalize stdout, stderr, tool events, and exit codes into one schema.","isError":false}}
+{"timestamp":"2026-12-19T00:00:01.600Z","type":"message","adapter":"codex","mode":"live","isLive":true,"payload":{"role":"assistant","text":"The three invariants are workspace isolation, fixture immutability, and normalized event output."}}
+{"timestamp":"2026-12-19T00:00:01.700Z","type":"run.completed","adapter":"codex","mode":"live","isLive":true,"payload":{"exitCode":0,"ok":true}}

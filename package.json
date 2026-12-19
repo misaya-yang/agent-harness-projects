@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "preview": "node scripts/preview.mjs"
+    "preview": "node scripts/preview.mjs",
+    "test:harness-lab": "node --test harness-lab/tests/*.test.mjs",
+    "report:harness": "node harness-lab/report.mjs"
   },
   "engines": {
     "node": ">=22"

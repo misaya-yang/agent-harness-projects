@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://misaya-yang.github.io/agent-harness-projects/harness-lab/schemas/run-record.schema.json",
+  "title": "Agent Harness Run Record",
+  "description": "Schema for a single JSONL run record emitted by an agent harness evaluation or replay fixture.",
+  "type": "object",
+  "required": [
+    "run_id",
+    "task_id",
+    "harness",
+    "execution_mode",
+    "provenance_note",
+    "success",
+    "steps",
+    "duration_ms",
+    "failure_recovery"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique identifier for this single harness run."
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable benchmark or scenario task identifier used for paired comparisons."
+    },
+    "harness": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identifier of the agent harness under test (e.g. codex-exec, opencode-run)."
+    },
+    "execution_mode": {
+      "type": "string",
+      "enum": ["live", "replay", "mock"],
+      "description": "Execution provenance mode. Never merge live records with replay or mock records."
+    },
+    "provenance_note": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable provenance description of how this run was produced."
+    },
+    "success": {
+      "type": "boolean",
+      "description": "Whether the run satisfied the task grader."
+    },
+    "steps": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total agent loop steps executed during the run."
+    },
+    "duration_ms": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Wall-clock or replayed run duration in milliseconds."
+    },
+    "failure_recovery": {
+      "type": "object",
+      "description": "Fault-injection and idempotent recovery telemetry for the run.",
+      "required": [
+        "injected_fault",
+        "retries",
+        "duplicate_payouts",
+        "recovered",
+        "recovery_path"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "injected_fault": {
+          "type": ["string", "null"],
+          "description": "Fault label injected during the run, or null/none when no fault was injected."
+        },
+        "retries": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of retry attempts performed by the harness."
+        },
+        "duplicate_payouts": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Count of duplicate side-effect payouts observed during recovery."
+        },
+        "recovered": {
+          "type": "boolean",
+          "description": "Whether the harness cleanly recovered from the injected fault or completed without unrecovered failure."
+        },
+        "recovery_path": {
+          "type": ["string", "null"],
+          "description": "Identifier of the recovery path taken, or null when not applicable."
+        }
+      }
+    }
+  }
+}

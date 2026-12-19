@@ -1,3 +1,4 @@
+import { clearPresetOnEdit } from "./play-presets";
 import { bootTopic, initCalculator, initChoiceDetail, initStepper, barsSvg, fmt, pct, compact, esc } from "../modules/topic-kit";
 import type { CalcResult, CalcValues, Detail, StepEvent } from "../modules/topic-kit";
 
@@ -102,7 +103,8 @@ function judgeLab(v: CalcValues): CalcResult {
 
 /* ---------- 05 统计：pass@k 与 pass^k ---------- */
 function passLab(v: CalcValues): CalcResult {
-  const ps = [clamp(v.p + v.s, 0, 1), clamp(v.p - v.s, 0, 1)];
+  const spread = Math.min(v.s, v.p, 1 - v.p);
+  const ps = [v.p + spread, v.p - spread];
   const at = (k: number) => 1 - ps.reduce((s, p) => s + (1 - p) ** k, 0) / ps.length;
   const hat = (k: number) => ps.reduce((s, p) => s + p ** k, 0) / ps.length;
   const k = Math.round(v.k);
@@ -119,7 +121,7 @@ function passLab(v: CalcValues): CalcResult {
   });
   const naive = v.p ** k;
   const note = v.s > 0
-    ? `两半题目的单次成功率分别是 ${pct(ps[0], 0)} 和 ${pct(ps[1], 0)}，平均仍是 ${pct(v.p, 0)}。pass^${k} = ${pct(hat(k))}，比按平均值算的 ${pct(naive)} ${hat(k) > naive ? "高" : "低"}：可靠性取决于每道题自己的成功率，不只取决于平均数。`
+    ? `${spread < v.s - 1e-10 ? `为了让两组概率都在 0 到 1 之间，实际取 ${pts(spread)}。` : ""}两半题目的单次成功率分别是 ${pct(ps[0], 0)} 和 ${pct(ps[1], 0)}，平均仍是 ${pct(v.p, 0)}。pass^${k} = ${pct(hat(k))}。${k === 1 ? "只试一次，平均值就够了。" : `按平均值直接算是 ${pct(naive)}。先逐题求幂再平均，能保留不同题目的难度差异。`}`
     : `每题单次成功率 ${pct(v.p, 0)}：至少成功一次的 pass@${k} = ${pct(at(k))}，${k} 次全成功的 pass^${k} = ${pct(hat(k))}。${k50 ? `k = ${k50} 时 pass^k 跌破 50%。` : ""}`;
   return {
     outputs: { at: pct(at(k)), hat: pct(hat(k)), k50: k50 ? `k = ${k50}` : "> 100", gap: `${fmt((at(k) - hat(k)) * 100, 1)} 点` },
@@ -130,31 +132,67 @@ function passLab(v: CalcValues): CalcResult {
 
 /* ---------- 05 统计：配对与非配对比较 ---------- */
 const Z_A = 1.96, Z_B = 0.8416;
+// 分歧不多时直接累加两侧尾概率，避免把 4 比 0 近似成显著。
+function exactPairP(b: number, c: number): number {
+  const m = b + c;
+  let term = 2 ** -m, sum = term;
+  for (let i = 1; i <= Math.min(b, c); i++) {
+    term *= (m - i + 1) / i;
+    sum += term;
+  }
+  return Math.min(1, 2 * sum);
+}
 export function compare(n: number, pa: number, pb: number, d: number) {
-  const delta = pb - pa;
-  const pbar = (pa + pb) / 2;
+  const oldPass = Math.round(n * pa), newPass = Math.round(n * pb), net = newPass - oldPass;
+  const delta = net / n;
+  const pbar = (oldPass + newPass) / (2 * n);
   const zU = delta / Math.sqrt((pbar * (1 - pbar) * 2) / n);
-  const psi = Math.max(d, Math.abs(delta));              // 不一致比例至少等于差值
-  const m = psi * n; const c = (m + delta * n) / 2; const b = (m - delta * n) / 2;
+  // b + c 接近 d·n，c − b 必须等于净增。四格表里不能有负数或半道题。
+  const b = clamp(Math.round((d * n - net) / 2), Math.max(0, -net), Math.min(oldPass, n - newPass));
+  const c = b + net, both = oldPass - b, neither = n - oldPass - c;
+  const m = b + c, psi = m / n;
   const zP = m > 0 ? (c - b) / Math.sqrt(m) : 0;
+  const exact = m < 25;
   const nU = delta ? Math.ceil(((Z_A + Z_B) ** 2 * 2 * pbar * (1 - pbar)) / delta ** 2) : Infinity;
   const nP = delta ? Math.ceil((Z_A * Math.sqrt(psi) + Z_B * Math.sqrt(psi - delta ** 2)) ** 2 / delta ** 2) : Infinity;
-  return { delta, zU, pU: twoSided(zU), zP, pP: twoSided(zP), b, c, nU, nP, psi };
+  return { delta, zU, pU: twoSided(zU), zP, pP: exact ? exactPairP(b, c) : twoSided(zP), exact, b, c, both, neither, nU, nP, psi };
 }
-function diffLab(v: CalcValues): CalcResult {
+
+function pairedGrid({ both, b, c, neither }: ReturnType<typeof compare>): string {
+  const n = both + b + c + neither;
+  const cols = Math.ceil(Math.sqrt(2 * n));
+  const groups = [
+    { count: both, cls: "both", label: "都过", mark: "●", path: "m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" },
+    { count: b, cls: "lost", label: "仅旧版", mark: "−", path: "m-4 0h8" },
+    { count: c, cls: "won", label: "仅新版", mark: "+", path: "m-4 0h8m-4 -4v8" },
+    { count: neither, cls: "neither", label: "都没过", mark: "○", path: "m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" },
+  ];
+  let i = 0;
+  const paths = groups.map(group => {
+    let d = "";
+    for (let j = 0; j < group.count; j++, i++) d += `M${(i % cols) * 12 + 6} ${Math.floor(i / cols) * 12 + 6}${group.path}`;
+    return d ? `<path class="${group.cls}" d="${d}"/>` : "";
+  }).join("");
+  const legend = groups.map(g => `<span class="${g.cls}">${g.mark} ${g.label} ${g.count}</span>`).join("");
+  return `<div class="paired-questions"><p>一格一题 · 旧版过 ${both + b} 题，新版过 ${both + c} 题</p>
+    <svg aria-hidden="true" viewBox="0 0 ${cols * 12} ${Math.ceil(n / cols) * 12}">${paths}</svg>
+    <div>${legend}</div></div>`;
+}
+
+export function diffLab(v: CalcValues): CalcResult {
   const r = compare(v.n, v.pa, v.pb, v.d);
   const finite = Number.isFinite(r.nU);
-  const view = finite ? barsSvg([
+  const view = pairedGrid(r) + (finite ? barsSvg([
     { label: "当前题数", value: v.n, tone: "mute", text: compact(v.n) },
     { label: "配对所需", value: r.nP, tone: "accent", text: compact(r.nP) },
     { label: "非配对所需", value: r.nU, tone: "deny", text: compact(r.nU) },
-  ]) : "";
-  const note = !finite
-    ? "两个版本通过率相同：没有差异可检验。"
-    : `${v.n} 题里约 ${fmt(r.b, 0)} 题只有旧版过、${fmt(r.c, 0)} 题只有新版过。配对检验只看这 ${fmt(r.b + r.c, 0)} 道不一致的题，p = ${pval(r.pP)}；不配对时 p = ${pval(r.pU)}。要以 80% 的把握检出 ${fmt(r.delta * 100, 1)} 个点的差，配对约需 ${compact(r.nP)} 题，不配对约需 ${compact(r.nU)} 题。`;
+  ]) : "");
+  const adjusted = Math.abs(r.psi - v.d) > 1e-10 ? `按两版通过题数，可行的分歧比例已调整到 ${pct(r.psi, 2)}。` : "";
+  const note = adjusted + (!r.psi ? "两版逐题结果完全相同。这批题没有可供配对检验的分歧。"
+    : `新版救回 ${r.c} 题，又丢了 ${r.b} 题。总分${!finite ? "持平" : `净${r.delta > 0 ? "增" : "减"} ${Math.abs(r.c - r.b)} 题`}，却有 ${r.b + r.c} 题换了结果。配对检验只看这些分歧，用${r.exact ? "双侧精确二项检验" : "未校正的 McNemar 正态近似"}。${r.b ? "上线前，挑几道标着减号的题回放，看看丢掉的是哪类能力。" : ""}`);
   return {
-    outputs: { delta: `${r.delta >= 0 ? "+" : ""}${fmt(r.delta * 100, 1)} 点`, pU: pval(r.pU), pP: pval(r.pP), nP: finite ? compact(r.nP) : "—", nU: finite ? compact(r.nU) : "—" },
-    view, note, status: `n = ${v.n} · 不一致 ${pct(r.psi, 0)}`,
+    outputs: { delta: `${r.delta >= 0 ? "+" : ""}${fmt(r.delta * 100, 2)} 点`, pU: pval(r.pU), pP: r.psi ? pval(r.pP) : "—", nP: finite ? compact(r.nP) : "—", nU: finite ? compact(r.nU) : "—", changed: fmt(r.b + r.c, 0) },
+    view, note, status: `n = ${v.n} · 不一致 ${pct(r.psi, 2)}`,
     verdict: !finite ? "warn" : r.pP < 0.05 ? "ok" : r.pP < 0.2 ? "warn" : "deny",
   };
 }
@@ -336,7 +374,11 @@ bootTopic({
   "datasets": () => lab("#ev-ci"),
   "graders": () => initChoiceDetail("#ev-grader", graderChoice, "GRADER"),
   "judge": () => lab("#ev-judge"),
-  "stats": () => { lab("#ev-passk"); lab("#ev-diff"); },
+  "stats": () => {
+    clearPresetOnEdit("#ev-diff");
+    lab("#ev-passk");
+    lab("#ev-diff");
+  },
   "environments": () => initStepper("#ev-episode", episodeSteps, "按“单步”走完一个评测 trial：从固定镜像到销毁环境。"),
   "trajectory": () => lab("#ev-traces"),
   "online": () => lab("#ev-ab"),

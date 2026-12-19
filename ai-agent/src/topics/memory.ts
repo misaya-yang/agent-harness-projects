@@ -6,12 +6,12 @@ import { bootTopic, initStepper, initCalculator, initChoiceDetail, barsSvg, fmt,
 /* ---------- 01 这条信息属于哪一类记忆 ---------- */
 function classifyLab(): void {
   initChoiceDetail("#mm-classify", {
-    allergy: { title: "“我对花生过敏。”", status: "语义记忆 · 长期", label: "WHERE IT GOES", body: "关于用户的稳定事实，属于<strong>语义记忆</strong>（semantic memory）。重要性高、很少变化，适合放进用户档案并在相关任务（订餐、买零食）时优先召回。写入前最好向用户确认一次，因为记错的代价很大。" },
-    trip: { title: "“上周二帮他订了 A 餐厅，他说菜太咸。”", status: "情景记忆", label: "WHERE IT GOES", body: "一次具体的经历，属于<strong>情景记忆</strong>（episodic memory）：发生了什么、什么时候、结果如何。它的价值在于以后类似场景可以参考，比如下次推荐时避开偏咸的店。单条情景记忆会随时间变得不重要，可以被总结成一条语义记忆（“口味偏淡”）。" },
+    allergy: { title: "“我对花生过敏。”", status: "语义记忆 · 长期", label: "WHERE IT GOES", body: "这条由本人报告的约束属于<strong>语义记忆</strong>（semantic memory）。当前订餐就要用到它。若用户同意长期保留，再单独记下适用人、原话和确认时间，以后在相关任务里主动核对。" },
+    trip: { title: "“上周二帮他订了 A 餐厅，他说菜太咸。”", status: "情景记忆", label: "WHERE IT GOES", body: "一次具体的经历，属于<strong>情景记忆</strong>（episodic memory）：发生了什么、什么时候、结果如何。它的价值在于以后类似场景可以参考，比如下次推荐时避开偏咸的店。这顿饭太咸，也许只是当天厨师失手。单靠一次评价，还不能替用户写下“口味偏淡”的长期偏好。" },
     commit: { title: "“以后提交信息都用英文写。”", status: "程序性记忆 · 指令", label: "WHERE IT GOES", body: "关于“怎么做事”的规则，属于<strong>程序性记忆</strong>（procedural memory）。LangChain 的分类里，系统提示本身就是程序性记忆的一种。这类内容最适合写进指令文件（CLAUDE.md、AGENTS.md）或用户级偏好，每次都加载，而不是等检索碰运气。" },
     step: { title: "“当前任务做到第 3 步，下一步跑测试。”", status: "工作记忆 · 不该长期保存", label: "WHERE IT GOES", body: "这是本次任务的进行状态，属于<strong>工作记忆</strong>（working memory），存在上下文、todo 文件或会话状态里。任务结束后它就过期了；如果写进长期记忆，下次会话会被一条过时的“下一步”误导。" },
     retry: { title: "“这个 API 返回 429 时要按 retry-after 等待，别马上重试。”", status: "程序性记忆 · 技能", label: "WHERE IT GOES", body: "从经验里总结出来的做法，也是程序性记忆，但它更像一条<strong>技能</strong>：适合写进一个按需加载的 Skill 或工具说明，用到这个 API 时才加载（第 7 章）。" },
-    kv: { title: "上一次请求算好的 KV 缓存", status: "不是记忆", label: "WHERE IT GOES", body: "前缀缓存只是让同样的输入算得更便宜，它不保存任何“知道了什么”。把缓存、压缩、会话重放和记忆混为一谈，是选错机制的常见原因（见 OpenClaw · 四种“记忆”）。" },
+    kv: { title: "上一次请求算好的 KV 缓存", status: "不是记忆", label: "WHERE IT GOES", body: "严格前缀缓存可以复用先前算好的中间状态。下一次还得带上那段相同的前缀才能命中。若你新开一段对话只问“我住哪”，它不会替你查地址。" },
   }, "WHERE IT GOES");
 }
 
@@ -41,10 +41,10 @@ export function growthCalc(v: CalcValues): CalcResult {
 /* ---------- 03 存储形态 ---------- */
 function reprLab(): void {
   initChoiceDetail("#mm-repr", {
-    profile: { title: "用户档案（一份持续更新的文档）", status: "profile", label: "TRADE-OFF", body: "一个 JSON 或 Markdown 文档：住址、饮食、常用语言……读的时候整份放进上下文，信息集中、没有检索误差。LangChain 文档指出的缺点是：档案越大，每次更新越容易出错，模型改一个字段时可能顺手改坏别的字段。适合字段少、变化慢的信息。" },
-    collection: { title: "记忆集合（很多条短记录 + 向量检索）", status: "collection", label: "TRADE-OFF", body: "每条记录只说一件事，写入简单、丢失的信息少，召回率通常更高。代价是更新和删除更难（要先找到旧的那条），检索更复杂，召回的几条之间也可能互相矛盾。Mem0 这类系统属于这一类，并在写入时做去重和冲突处理。" },
+    profile: { title: "用户档案（一份持续更新的文档）", status: "profile", label: "TRADE-OFF", body: "一个 JSON 或 Markdown 文档：住址、饮食、常用语言……整份放进上下文，省去逐条检索，但仍可能漏掉或误读某项约束。LangChain 文档指出的缺点是：档案越大，每次更新越容易出错，模型改一个字段时可能顺手改坏别的字段。适合字段少、变化慢的信息。" },
+    collection: { title: "记忆集合（很多条短记录 + 向量检索）", status: "collection", label: "TRADE-OFF", body: "每条记录只说一件事，追加新事实时不用重写整份档案。能否在订餐时找回关键的一条，取决于检索和过滤策略。代价是更新和删除更难（要先找到旧的那条），检索更复杂，召回的几条之间也可能互相矛盾。Mem0 这类系统属于这一类，并在写入时做去重和冲突处理。" },
     graph: { title: "带时间的知识图谱", status: "temporal graph", label: "TRADE-OFF", body: "把记忆存成实体和关系，例如（用户）—住在→（海淀区 B 小区）。Zep 的 Graphiti 是一个“具有时间意识”的知识图谱引擎，保留历史关系；Mem0 的图版本在冲突时把旧关系标记为失效，而不是物理删除，以支持时间推理。适合关系多、要问“以前是什么”的场景，构建和维护成本更高。" },
-    files: { title: "文件与目录", status: "files", label: "TRADE-OFF", body: "Claude 的记忆工具让模型在 <code>/memories</code> 目录下自己查看、创建、修改文件；Claude Code 的自动记忆写在 MEMORY.md 里，每次会话加载前 200 行或 25KB。人能直接读和改，好审计、好回滚。缺点是没有语义检索，文件一多就要靠目录结构和索引文件来找。" },
+    files: { title: "文件与目录", status: "files", label: "TRADE-OFF", body: "使用 Claude API 记忆工具时，模型请求对 <code>/memories</code> 下的文件作操作，应用负责执行。Claude Code 是另一个例子，开启自动记忆后，会话开始时读取 MEMORY.md 的开头，取前 200 行和 25KB 中先到的上限。详细内容可另存主题文件，按需读取。" },
     kv: { title: "键值与结构化表", status: "key-value / SQL", label: "TRADE-OFF", body: "订单号、偏好开关、会员等级这类有明确字段的数据，放进普通数据库最可靠：精确查询、事务、权限都有现成方案。不要把它们变成自然语言再塞进向量库。" },
   }, "TRADE-OFF");
 }
@@ -93,7 +93,7 @@ function updateLab(): void {
     { event: "user: 健身房会员我退了。 → 否定 m3 相关偏好 → 标记失效", note: "被否定的信息同样标记失效，而不是留着等它在某次推荐里冒出来。", kind: "warn" },
     { event: "冲突无法判断：“我在上海” vs “我在北京上班” → 两条都留，待确认", note: "出差和常住并不矛盾，模型也可能判断不了。拿不准时不要覆盖，标记为待确认，下次相关对话里顺便问一句。", kind: "warn" },
     { event: "query “我家地址” → 只返回 valid_to 为空的 m2；query “去年住哪” → 按时间返回 m1", note: "检索时默认过滤掉已失效的记录，问到历史时再按时间范围查。这正是 LongMemEval 里“知识更新”和“时间推理”两类题考的能力。", kind: "ok" },
-    { event: "audit: {op: UPDATE, old: m1, new: m2, source, at}", note: "每次变更都写审计日志：操作、旧值、新值、来源和时间。用户问“你为什么觉得我住海淀”时，能给出答案；记错了也能回滚。", kind: "ok" },
+    { event: "audit: {op: UPDATE, old: m1, new: m2, source, at}", note: "记下操作、前后记录的标识、来源和时间，便于核对更正。直接把整份地址复制进日志，用户撤回时就多了一处待处理的副本。", kind: "ok" },
   ], "单步查看一条“我搬家了”的消息如何更新已有记忆。");
 }
 
@@ -176,10 +176,96 @@ export function scopeCalc(v: CalcValues): CalcResult {
   return {
     outputs: { leaks: String(leaks), poison, risk },
     view,
-    note: `${leaks ? `召回不按成员过滤，${leaks} 处私密记忆会出现在别人的查询结果里，其中包括“生日礼物藏在书房”这种一旦说漏就无法挽回的信息。` : "召回按成员和可见范围过滤，私密记忆只出现在本人的查询里。"}${prov ? "网页内容在写入前被拦下：长期记忆只接收用户亲口确认或可信来源的信息。" : confirm ? "注入的那条“转发收据”仍在记忆里，每次召回都要靠执行前的确认来挡。" : "网页里的一句话被当成用户偏好存了下来，以后每次处理收据都会被召回并照做：这就是持久化的提示注入。"}`,
+    note: `${leaks ? `两条私密记录各被另外两人读到，共 ${leaks} 次越权读取。爸爸的礼物藏在哪里，妈妈现在也能看到了。` : "召回按成员和可见范围过滤，私密记忆只出现在本人的查询里。"}${prov ? "网页内容在写入前被拦下：长期记忆只接收用户亲口确认或可信来源的信息。" : confirm ? "注入的那条“转发收据”仍在记忆里，每次召回都要靠执行前的确认来挡。" : "网页里的一句话被当成用户偏好存了下来。本例假定下一次处理收据就会取回并照做，演示恶意指令怎样跨会话生效。"}`,
     status: `${leaks} leaks · ${poison}`,
     verdict: risk === "高" ? "deny" : risk === "中" ? "warn" : "ok",
   };
+}
+
+// 已写入的笔记是快照。父记录失效不会自动改掉下游已经抄走的内容。
+type RecordId = "A" | "B" | "C" | "D";
+type StampNote = { parent?: RecordId; stamped: boolean };
+type StampNotes = Partial<Record<RecordId, StampNote>>;
+export function postcardNotes(): StampNotes {
+  return { A: { stamped: true }, B: { parent: "A", stamped: true }, C: { parent: "B", stamped: true } };
+}
+export function stampSource(notes: StampNotes): RecordId | undefined {
+  return (["D", "C", "B", "A"] as const).find(id => notes[id]?.stamped);
+}
+export function askAgain(notes: StampNotes, write: boolean): StampNotes {
+  const source = stampSource(notes);
+  if (!write || source === "D") return notes;
+  return { ...notes, D: { parent: source, stamped: Boolean(source) } };
+}
+export function revokeStamp(notes: StampNotes): StampNotes {
+  // B 即使已被单独删除，C 仍是它的派生物。沿写入时保存的来源追到回写笔记。
+  const revoked = new Set<RecordId>(["A"]);
+  const rebuilt = { ...notes };
+  delete rebuilt.A;
+  for (const id of ["B", "C", "D"] as const) {
+    const parent = notes[id]?.parent ?? (id === "C" ? "B" : id === "B" ? "A" : undefined);
+    if (!parent || !revoked.has(parent)) continue;
+    revoked.add(id);
+    if (id === "B") delete rebuilt.B;
+    else if (notes[id]) rebuilt[id] = { stamped: false }; // 委托单独立支持原比例
+  }
+  return rebuilt;
+}
+
+function deletionLab(): void {
+  const root = document.querySelector<HTMLElement>("#mm-delete");
+  if (!root) return;
+  let notes = postcardNotes(), session = 1;
+  const write = root.querySelector<HTMLInputElement>("[data-write]")!;
+  const answer = root.querySelector<HTMLElement>("[data-answer]")!;
+  const rows = Array.from(root.querySelectorAll<HTMLElement>("[data-record]")).map(row => ({
+    row, id: row.dataset.record as RecordId, button: row.querySelector("button")!,
+    copy: row.querySelector("small")!.textContent,
+  }));
+  const stamped = answer.querySelector("span")!.textContent;
+  const plain = "保留原比例。角标有什么要求吗？";
+  const status = root.querySelector("[data-status]")!;
+  const feedbackLine = root.querySelector("[data-note]")!;
+  function render(feedback: string): void {
+    const source = stampSource(notes);
+    status.textContent = `会话 ${session} · ${Object.values(notes).filter(note => note.stamped).length} 份含角标`;
+    for (const { row, id, button, copy } of rows) {
+      const note = notes[id];
+      row.hidden = id === "D" && !note;
+      row.toggleAttribute("data-missing", !note?.stamped);
+      row.querySelector("em")!.textContent = !note ? "已删除" : !note.stamped ? "仅委托单" : note.parent ? `${note.parent} → ${id}` : "原始记录";
+      row.querySelector("small")!.textContent = !note ? "不再参与召回" : !note.stamped ? "保留原比例。" : id === "D" ? stamped : copy;
+      button.disabled = !note;
+    }
+    answer.toggleAttribute("data-stamped", Boolean(source));
+    answer.querySelector("small")!.textContent = source ? `现在问助手 · 取自 ${source}` : "现在问助手 · 仅委托单";
+    answer.querySelector("span")!.textContent = source ? stamped : plain;
+    feedbackLine.textContent = feedback;
+  }
+  const intro = feedbackLine.textContent;
+  for (const { button, id } of rows) button.addEventListener("click", () => {
+    delete notes[id];
+    const next = stampSource(notes);
+    render(`删掉了 ${id}。${next ? `${next} 里仍有三颗星。去掉一条记录，抄到别处的字不会自动消失。` : "这次两位助手都只剩原比例要求。"}`);
+  });
+  root.querySelector("[data-ask]")!.addEventListener("click", () => {
+    const source = stampSource(notes);
+    notes = askAgain(notes, write.checked);
+    session++;
+    const action = !write.checked ? "本次没有写回。" : source === "D" ? "又读到了上次回写的 D。" : "这次的排版要求已记进 D。";
+    render(`会话 ${session} 没带旧聊天，${source ? `从 ${source} 找到了三颗星。` : "只找到了委托单上的原比例要求。"}${action}`);
+  });
+  root.querySelector("[data-rebuild]")!.addEventListener("click", () => {
+    notes = revokeStamp(notes);
+    render("沿 A 的来源关系移除角标，仍有独立依据的原比例要求保留。开新会话，和从未见过这个偏好的助手比一比。");
+  });
+  root.querySelector("[data-reset]")!.addEventListener("click", () => {
+    notes = postcardNotes();
+    session = 1;
+    write.checked = true;
+    render(intro);
+  });
+  render(intro);
 }
 
 bootTopic({
@@ -188,7 +274,10 @@ bootTopic({
   "representation": reprLab,
   "retrieval": () => initCalculator("#mm-score", scoreCalc, { a: (x) => fmt(x, 1), b: (x) => fmt(x, 1), c: (x) => fmt(x, 1), decay: (x) => fmt(x, 3) }),
   "update": updateLab,
-  "forgetting": () => initCalculator("#mm-retention", retentionCalc, { s0: (x) => `${fmt(x, 0)} 天`, th: (x) => fmt(x, 2), every: (x) => (x ? `每 ${fmt(x, 0)} 天` : "从不"), factor: (x) => `×${fmt(x, 1)}`, horizon: (x) => `${fmt(x, 0)} 天` }),
+  "forgetting": () => {
+    deletionLab();
+    initCalculator("#mm-retention", retentionCalc, { s0: (x) => `${fmt(x, 0)} 天`, th: (x) => fmt(x, 2), every: (x) => (x ? `每 ${fmt(x, 0)} 天` : "从不"), factor: (x) => `×${fmt(x, 1)}`, horizon: (x) => `${fmt(x, 0)} 天` });
+  },
   "procedural": reflectLab,
   "governance": () => initCalculator("#mm-scope", scopeCalc),
 });

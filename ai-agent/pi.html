@@ -21,6 +21,7 @@
     <link href="/src/styles/course.css" rel="stylesheet" />
     <link href="/src/styles/codex.css" rel="stylesheet" />
     <link href="/src/styles/pi.css" rel="stylesheet" />
+    <link href="/src/styles/projects-play.css" rel="stylesheet" />
     <script>
       document.documentElement.classList.add("js");
       try {
@@ -70,14 +71,15 @@
       <section class="hero shell" id="top" data-spy>
         <div class="hero-grid">
           <div data-reveal>
-            <p class="eyebrow label-mono">项目课程 · 一张全局图 · 六个设计押注</p>
-            <h1>Pi 是怎么设计的，<span class="alt">为什么一个小内核撑得起整个 agent。</span></h1>
-            <p class="sub">Pi 自称是一个“极简、可扩展、可以改成你自己的” agent harness，用 TypeScript 写成并且开源。它刻意不内建子代理、计划模式和权限系统，内核只有一个事件循环和一套统一的模型接口，其余能力都从外面装进来。这门课不按包和目录拆模块，而是先给你一张全局图，再讲它押注的六个关键设计：每个设计解决什么问题，朴素做法会怎样出错，Pi 怎么做，又付出了什么代价。</p>
-            <ul class="hero-outcomes" aria-label="读完这门课你能讲清"><li>Pi 由哪几层组成，小内核守住了哪几条不变量</li><li>一次 run 什么时候继续、什么时候停，插话为什么分成 Steer 和 Follow-up</li><li>为什么无论并行、截断还是取消，每个工具调用都恰好有一个结果</li><li>会话树怎样只追加不改写，压缩为什么只是多写一条记录</li><li>Pi 为什么不做权限系统，IDE 又该等哪个信号才算真正结束</li></ul>
+            <p class="eyebrow label-mono">项目课程 · 工具发现与请求结算</p>
+            <h1>Pi 的代码审阅要等多久？</h1>
+            <p class="sub">本地工具已经就绪，远端索引还在连接。你打算先看本地修改，还是等两个目录都到齐？沿一次审阅，把 Pi 内核坚持的调用配对、宿主安排的等待和界面显示的进度拆开看。</p>
             <div class="hero-cta">
-              <a class="btn-primary" href="#layers">先看全局图 <span class="arrow" aria-hidden="true">→</span></a>
-              <a class="btn-secondary" href="#pi-atlas">六个押注一览</a>
+              <a class="btn-primary" href="#pi-search">试着查一次工具 <span class="arrow" aria-hidden="true">→</span></a>
+              <a class="btn-secondary" href="#layers">先看全局图</a>
+              <a class="btn-secondary" href="#pi-atlas" data-pp-map>按章节读</a>
             </div>
+            <ul class="hero-outcomes" aria-label="读完这门课你能讲清"><li>Pi 由哪几层组成，小内核守住了哪几条不变量</li><li>一次 run 什么时候继续、什么时候停，插话为什么分成 Steer 和 Follow-up</li><li>为什么无论并行、截断还是取消，每个工具调用都恰好有一个结果</li><li>会话树怎样只追加不改写，压缩为什么只是多写一条记录</li><li>Pi 为什么不做权限系统，IDE 又该等哪个信号才算真正结束</li></ul>
           </div>
           <figure class="hero-loop" data-hero-loop data-reveal data-reveal-delay="120">
             <svg viewBox="0 0 480 360" role="img" aria-labelledby="pi-hero-title pi-hero-desc">
@@ -94,9 +96,9 @@
             <figcaption><span>agent_loop / live map</span><button class="pause-btn" type="button" data-loop-pause aria-pressed="false">⏸ 暂停</button></figcaption>
           </figure>
         </div>
-        <div class="hero-meta label-mono" aria-label="课程范围"><span>PI CODING AGENT 1.10.0 · 67b13e5dacc7</span><span>8 章 · 13 个实验</span><span>全局图 → 设计押注 → 代价 → 查证</span></div>
+        <div class="hero-meta label-mono" aria-label="课程范围"><span>PI CODING AGENT 1.10.0 · 67b13e5dacc7</span><span>8 章 · 13 个实验</span><span>本地审阅 → 远端索引 → 最终结算</span></div>
         <div class="maxim-board" id="pi-atlas" data-reveal>
-          <div class="maxim-board-head"><span class="label-mono">一张图 · 六个押注 · 一个收束</span><p>每章讲 Pi 的一个设计决定，标题上方那句话就是这一章的结论。读法很简单：先看它要解决的问题，朴素做法错在哪里，再看 Pi 的答案和代价。术语用到时才出现，事件名、函数名和源码位置都收在每章末尾的“查证源码”里。</p></div>
+          <div class="maxim-board-head"><span class="label-mono">沿一次代码审阅走</span><p>第 3 章检查每个工具调用有没有结果。第 6 章把慢服务器拨到 65 秒，看看目录里少了什么。第 7 章再判断，界面最早什么时候可以交卷。</p></div>
           <ol class="maxim-list">
             <li><a href="#layers"><span class="maxim-no">01</span><span class="maxim-text">内核只守不变量，策略交给宿主</span></a></li>
             <li><a href="#loop"><span class="maxim-no">02</span><span class="maxim-text">事件定下事实，宿主决定停止</span></a></li>
@@ -114,14 +116,15 @@
       <section class="chapter shell" id="layers" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">OVERVIEW · WHAT THE HARNESS ADDS</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">内核只守不变量，策略交给宿主</span></p><h2>先看全局：Pi 在模型外面加了什么</h2>
-          <p class="lede">你想给团队做一个 coding agent。最小版本二十行就够：把用户的话和工具清单交给模型；模型要调用工具，就执行它，把结果拼回去再问一次；模型不再调用工具，就把回复交给用户。Pi 也是从这二十行出发的，但它做了一个不太常见的决定：不往这二十行里塞功能，而是把它们磨成一个很小、很严格的内核，其余一切都推到外面。要看懂这个决定，先看这二十行会在哪里坏掉。</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">内核只守不变量，策略交给宿主</span></p><h2>做一位能换工具的审阅助手</h2>
+          <p class="lede">你要让助手读本地改动、找远端调用方，再给出审阅意见。明天团队就会换一个模型。哪些约定每次都必须成立，哪些取舍应该交给装配它的程序？先从一次调用怎样配对开始。</p>
         </header>
         <div class="prose" data-reveal>
-          <h3>最小循环会在七个地方坏掉</h3>
+          <h3>把审阅工具接进最小循环</h3>
+          <p>把本地搜索的结果交还给模型，模型还想查远端，就再跑一次工具。这个小循环先要守住几条约定。否则，搜索结果可能对错提问，或者同一段历史根本无法换模型重读。</p>
           <p>第一处是<strong>停</strong>。最小循环把“模型这一步没调用工具”当成结束，再写死一个请求上限；可用户也许正在补一句话，而“这个任务值得跑几轮”本该由使用它的人决定。第二处是<strong>工具批次</strong>：模型一次发出几个调用，有的快有的慢，有的因为输出被截断只剩半截参数，用户还可能中途取消；历史里的调用和结果一旦对不上，下一次请求就是坏的。第三处是<strong>换模型</strong>：同一段历史，各家 API 对工具 ID、thinking 片段和图片的写法各有要求。第四处是<strong>历史</strong>：它越来越长，你还想回到早先某一步换条路。</p>
           <p>后三处在接进真实环境之后才出现。模型写出的命令有真实的<strong>副作用</strong>，团队还想加工具、加流程、接外部系统。同一个 agent 要进终端、IDE 和脚本，甚至要在进程重启后接着跑，这是<strong>外壳</strong>。网络抖动、配额用尽、上下文溢出，这是<strong>失败</strong>。</p>
-          <p>下面把最小循环和 Pi 的分层画在一起。点左边任何一个红点，右边会亮出 Pi 用哪一层接住它。</p>
+          <p>点“2 工具批次”，记下谁负责把结果配回调用。再换到“3 换模型”，看看供应商要求的格式变化落在哪一层。</p>
           <p><strong>先确定自己接的是哪一层</strong>　假设你只引入底层 Agent 循环，收到完整的工具结果后立刻退出进程。能在内存里看到消息，不能推出重启后会自动恢复。再看上层有没有把它写入会话树，或实际使用的是否为独立的 Durable 运行时。后两条路线提供的保证不能互相借用。</p>
         </div>
         <div class="machine" id="pi-overview" data-reveal>
@@ -213,15 +216,15 @@
       <section class="chapter shell" id="loop" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">DESIGN 01 · THE EVENT LOOP</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">事件定下事实，宿主决定停止</span></p><h2>一次 run 什么时候继续，什么时候停</h2>
-          <p class="lede">流里出现过输出，工具也已经返回，为什么延后消息还没进入这次会话？沿着内层工具循环和外层任务队列分别找交付点，检查公开状态何时折叠了相应事件。</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">事件定下事实，宿主决定停止</span></p><h2>补了一句“只看改动”，什么时候生效？</h2>
+          <p class="lede">助手还在读代码，你发来修改范围，又排了一条“写审阅结论”。看哪一句能赶上下一次采样，哪一句要等当前工作自然停下，再找出界面什么时候看得到它们。</p>
         </header>
         <div class="prose" data-reveal>
-          <h3>朴素做法的问题：流和事实不分，循环和预算不分</h3>
+          <h3>一段实时输出能说明什么？</h3>
           <p>最小循环里，屏幕上的字、内存里的消息、磁盘上的记录是同一个东西，正在生成的半句话也会被当成结果。停止条件则写死在循环里：模型没再调用工具就停，再加一个硬编码的请求上限。前者让业务读到不完整的消息；后者把一个策略问题（这个任务值得跑几轮）焊死在机制里，换一个宿主就得改循环。</p>
         </div>
         <div class="prose" data-reveal id="state">
-          <h3>Pi 的做法：公开状态是事件的折叠</h3>
+          <h3>根据已经发生的事件更新公开状态</h3>
           <p>Pi 的 Agent 对外只做一件事：按顺序发事件，并在每个事件到来时更新自己的公开状态。message_start 和 message_update 带来的是“正在生成的那条消息”，Agent 把它放进 streamingMessage，不往历史里写；只有 message_end 到来，这条消息才追加进 messages。工具开始和结束时，Agent 增删 pendingToolCalls。正在生成的消息、待完成的工具这些运行期状态，只随事件变化；宿主可以在两次 run 之间整体替换消息列表，但一次 run 里的新消息只从 message_end 进来。</p>
           <p>画字读 partial，确认消息定稿读 message_end。Coding Agent 会把这条最终消息写入会话树；监听回调触发时，写入可能还未完成。还有一个更细的时刻：agent_end 只表示循环不会再发事件，Agent 还要按注册顺序逐个等完 agent_end 的监听器，才清掉运行状态，waitForIdle() 在那之后才返回。一个慢监听器还在收尾时就开新 run，两次 run 的动作会交错在一起。</p>
           <p><strong>把两句补充放进一次运行</strong>　执行工具 A 时，用户先说“只看失败项”，又说“做完再写一份总结”。前一句若走 Steer，可以随批次结果进入下一次采样。后一句若走 Follow-up，要等内部循环收口。只要工具结果还要交给模型，队列里有总结请求却尚未处理就是合理状态。</p>
@@ -269,7 +272,7 @@
         <div class="prose" data-reveal><p>在双队列调度台里按“开始工具 → + Steer → + Follow-up → 完成工具批次”点一遍，看两个计数各剩几。要让 Follow-up 出队，还得点哪个按钮？</p></div>
         <div class="machine" id="pi-queues" data-reveal><div class="machine-bar"><span class="title"><span class="led" data-led></span><strong>双队列调度台</strong></span><span class="label-mono" data-phase>idle</span></div><div class="machine-body state-layout"><div><div class="state-counters"><div><span class="label-mono">TOOL</span><strong data-tool>idle</strong></div><div><span class="label-mono">STEER</span><strong data-steer>0</strong></div><div><span class="label-mono">FOLLOW-UP</span><strong data-follow>0</strong></div></div><div class="state-actions"><button class="cbtn primary" type="button" data-queue="start">开始工具</button><button class="cbtn" type="button" data-queue="steer">+ Steer</button><button class="cbtn" type="button" data-queue="follow">+ Follow-up</button><button class="cbtn" type="button" data-queue="turn">完成工具批次</button><button class="cbtn" type="button" data-queue="answer">模型答完，无新工具</button><button class="cbtn" type="button" data-queue="abort">Abort</button><button class="cbtn" type="button" data-queue="reset">重置</button></div></div><div class="stream-log elog" data-log aria-live="polite"></div></div></div>
         <div class="prose cx-cost" data-reveal>
-          <h3>代价</h3>
+          <h3>慢工具和运行预算归谁处理？</h3>
           <p>预算得宿主自己装。Pi 把“跑多久”完全交给 finishTurn 这类钩子，接入方如果什么都不接，一个总想再看一眼的模型确实可能停不下来。Steer 要等整批工具落定，批次里有一个慢工具，转向就跟着慢；必须立刻停只能用 Abort，再自己去核对已经发生的副作用。</p>
         </div>
         <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“用户问一次，Pi 发了五次模型请求，要不要在循环里加一个请求上限？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">先分清回合和输入。一次输入引出多个回合是正常的，每个回合是一次助手响应加一批工具。真正的风险是宿主没有接预算。上限应该接在 finishTurn 这类宿主钩子上，按任务决定何时返回“结束”，而不是去改循环本身。</div></details></div></div>
@@ -281,13 +284,13 @@
       <section class="chapter shell" id="tools" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">DESIGN 02 · CALL / RESULT PAIRING</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">批次结算时，逐项核对调用和结果</span></p><h2>并行、截断还是取消，调用和结果都必须配对</h2>
-          <p class="lede">三个并发工具中有一个因插话或取消未能执行，其余工具仍可能有结果。Pi 的内核需要让每个调用都有对应结局，后续请求才能把这一批完整交给供应商。</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">批次结算时，逐项核对调用和结果</span></p><h2>三个工具只执行了两个，历史怎么补？</h2>
+          <p class="lede">本地读取已完成，远端搜索还在等，第三项被取消。下一次请求要带上三个调用的去向。若把未启动项直接从历史里抹掉，模型还能分清没查过和查无结果吗？</p>
         </header>
         <div class="prose" data-reveal>
-          <h3>朴素做法的问题：历史里出现对不上的调用和结果</h3>
+          <h3>少一个结果会留下怎样的请求？</h3>
           <p>谁先完成谁先写回，模型下一次读到的结果顺序就和它发出调用的顺序对不上，同一组调用跑两次可能得到两份不同的历史。截断时照常执行，就可能拿半截参数跑了一个命令。取消时什么都不留，历史里就多出一个只有调用、没有结果的孤儿。几乎所有模型 API 都要求每个工具调用后面跟着对应的结果，少一个、多一个或顺序乱了，下一次请求要么被拒，要么让模型困惑。</p>
-          <h3>Pi 的做法：把配对做成内核不变量</h3>
+          <h3>把调用与结果配对写进内核约定</h3>
           <p>在练习里给三个工具标上 A、B、C。若 B 先结束，界面可以报告 B 的进度。历史里仍按 A、B、C 找回各自结果，C 即使被跳过也要有对应的说明。回放看的是配对和结算出来的消息，调进度看的是实时事件。</p>
           <p>一个工具批次分三段。<strong>预备</strong>按模型列出的顺序逐个进行：发出开始事件，查找工具、规范参数、按 schema 校验、运行调用前钩子，任何一步失败都直接生成一条错误结果。通过预备的调用<strong>并发执行</strong>；只要有一个工具声明必须串行，整批就改为逐个执行。最后等所有结果到齐，按调用顺序生成工具结果消息<strong>写回</strong>。进度事件按完成顺序发，界面能最快显示哪个好了；写进历史的顺序只认调用顺序。</p>
           <p>两种例外也走同一条路。助手的回答因长度截断时，Pi 一个工具都不执行，而是为批次里每个调用各写一条错误结果，让模型重发。取消发生时，还没开始的调用各补一条 “Operation aborted” 错误结果。批次结束后，只有每一个结果都声明了 terminate，才会取消“把结果交给模型”的那次续跑。</p>
@@ -314,7 +317,7 @@
         <div class="machine" id="pi-tools" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>工具批次排序实验</strong></span><span class="label-mono" data-status>parallel</span></div><div class="machine-body surface-layout"><div><div class="seg-row" data-mode><button class="cbtn" type="button" data-v="parallel">Parallel</button><button class="cbtn" type="button" data-v="sequential">Sequential</button><button class="cbtn" type="button" data-v="length">截断响应</button></div><div class="m-controls"><button class="cbtn primary" type="button" data-run>运行 slow_read + fast_grep</button><button class="cbtn" type="button" data-reset>重置</button></div><p class="stage-note">试两种执行顺序，再切到截断响应，观察为什么收到 start 事件也不能证明工具体运行过。</p></div><div class="stream-log elog" data-log aria-live="polite"></div></div></div>
         <div class="course-update" data-reveal><span>1.6.0 更新 · 取消补齐配对</span><h3>按下取消之后，历史里不再留下孤儿调用。</h3><p>1.6.0 修复了一个问题：在一批工具调用进行中按 Esc，还没开始的调用在会话里没有结果。现在它们各得到一条 “Operation aborted” 结果，无论下一次读的是哪段历史，每个调用都有结果可配。</p></div>
         <div class="prose cx-cost" data-reveal>
-          <h3>代价</h3>
+          <h3>配对完整后仍要核对真实效果</h3>
           <p>有序写回用的是“全部到齐再写”，批次里一个慢工具会让快工具的结果也等着进历史。截断时整批作废，前面也许完好的调用要模型再发一遍。取消只是请求，工具得自己响应信号；否则历史里记着 aborted，真实世界里文件已经写了一半，配对齐了，事实却要你自己去核对。</p>
         </div>
         <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“快工具先完成，为什么不先把它的结果写进会话？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">进度和历史是两条线。进度事件按完成顺序发，界面可以先显示快工具已经好了；写进历史的工具结果要等整批结算后按调用顺序生成，所以同一组调用永远得到同一份历史，下一次请求与模型发出的调用一一对应。截断的批次则整批写错误结果，一个都不执行。</div></details></div></div>
@@ -326,13 +329,13 @@
       <section class="chapter shell" id="providers" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">DESIGN 03 · THE PROVIDER EDGE</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">方言留在适配层，把失败写进可判断的结束状态</span></p><h2>换模型不改循环：一种输入，一种事件流，一个出口</h2>
-          <p class="lede">把会话从一个供应商换到另一个，先检查能否转换已有消息，再检查目标 API 能否接受转换后的请求。旧模型私有的推理块、图片能力和调用 ID 都可能改变投影。</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">方言留在适配层，把失败写进可判断的结束状态</span></p><h2>审阅到一半换模型，图和推理还在吗？</h2>
+          <p class="lede">你给新模型带上旧回复、截图和两次搜索结果。先看旧的推理块和调用编号能否转换，再问目标 API 是否接受图片。丢失的内容可能发生在发出请求之前。</p>
         </header>
         <div class="prose" data-reveal>
-          <h3>朴素做法的问题：在循环里为每一家写分支</h3>
+          <h3>把供应商分支写进循环会发生什么？</h3>
           <p>最直接的修法是在循环里写“如果是 B，就把 ID 截短、把 thinking 删掉”。每接一家新 API，循环就多一个分支，最后变成各家规矩的合集。错误处理也一样：有的 SDK 抛异常，有的返回错误对象，有的在流中途断开，循环得为每种失败形态各写一套 catch。</p>
-          <h3>Pi 的做法：循环只认一种流</h3>
+          <h3>适配器把不同响应译成统一事件</h3>
           <p>pi-ai 只暴露一种调用形状：输入是模型、上下文和流式选项，输出是助手消息的事件流，文本、thinking、工具调用各有开始、增量和结束事件，最后以 done 或 error 收口。循环只认识这一种流，从不关心对面是哪家。</p>
           <p>消息在去往模型的路上要过三道转换，各管一件事。第一道是应用层的 transformContext，按需裁剪或注入 Agent 消息。第二道是 convertToLlm，把只给界面用的自定义角色过滤掉，变成标准消息。第三道在 pi-ai 内部：按目标模型重放历史，降级它不支持的图片、规范工具调用 ID、丢弃别的模型留下的 thinking 块，再由各家适配器写成私有格式。</p>
           <p>失败被收进同一条流。流式函数的合同写得很明确：一旦返回了流，请求、模型和运行时的失败都要编码在流里，以一条 stopReason 为 error 或 aborted 的助手消息结束。于是循环只看一个字段：error 或 aborted 就结束 run，length 进入“整批不执行”的安全分支，toolUse 进入工具回合。</p>
@@ -348,7 +351,7 @@
           <p>适配层还会影响成本。在支持 Anthropic Message Threads 的请求里，Pi 会检查本地前缀。续接条件满足时只发新消息，模型或思考档位等固定字段变化、前缀被改写，或者服务端拒绝续接时，则会重新发送完整请求。同样的一次模型切换，既可能改系统提示，也可能触发更大的请求。</p>
         </div>
         <div class="prose cx-cost" data-reveal>
-          <h3>代价</h3>
+          <h3>换模型后哪些细节可能丢失？</h3>
           <p>跨模型重放会丢掉原模型的 thinking 块，换模型之后推理的连续性只能靠可见的回复文本承接；不支持图片的模型只拿到占位文字，原图仍保存着留给视觉模型。合同也有边界：回调或监听器自己抛出的异常不走这条流，仍可能让 Promise 直接 reject；Agent 的生命周期会兜底补一条失败消息，但那和正常的 error 事件是两条路。</p>
         </div>
         <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“换模型后第一次请求被拒，该改主循环吗？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">先检查扩展最终送出的 system 提示是否指向 B，再查看发给 B 的请求。如果 <code>convertToLlm</code> 放过了只给界面的角色，在应用转换层修。工具 ID、thinking 或图片违反目标模型约束时，在历史重放或适配器层修。单独切换模型，未改动其他系统设置时，原始会话应只追加新的 <code>model</code> 段。</div></details></div></div>
@@ -360,13 +363,13 @@
       <section class="chapter shell" id="sessions" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">DESIGN 04 · APPEND-ONLY SESSION TREE</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">历史只追加，模型看的是投影</span></p><h2>会话是一棵只追加的树，压缩也只是多写一条</h2>
-          <p class="lede">从较早消息重新出发时，新回答会长到另一条分支上。检查请求时沿当前选中节点向上找，而不是直接取文件最后几行。压缩也只影响模型从这条路径的哪里开始读取。</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">历史只追加，模型看的是投影</span></p><h2>从第二条批注重来，能回到旧文件吗？</h2>
+          <p class="lede">你从第二条批注另开一条思路，重新审阅当前代码。把会话树上的指针向前挪，读出下一次请求里的消息，再去看工作区。两边的“回到上一步”需要各自的操作。</p>
         </header>
         <div class="prose" data-reveal>
-          <h3>朴素做法的问题：一个可以改写的数组</h3>
+          <h3>如果撤销时直接删掉后面的记录</h3>
           <p>最小循环的历史是内存里的一个数组。回到过去就截断数组，压缩就把前半段换成摘要，省略某条消息就把它删掉。每一步都在改写：原来那条路走到了哪里、模型当时到底看到了什么，事后都说不清；进程一重启，内存里的改动也没了。</p>
-          <h3>Pi 的做法：只追加，按路径投影</h3>
+          <h3>从当前节点向上重建请求</h3>
           <p>Coding Agent 把会话存成一个 JSONL 文件。每条 entry 带一个短 id 和父节点 id，新 entry 永远追加在当前 <strong>leaf</strong>（叶子）下面。回到早先某一步，只是把 leaf 指针移过去，原来的分支一条都不删；下一次追加时，新 entry 的父节点是那个旧位置，树上才多出一条分支。</p>
           <p>发给模型的上下文是从树上算出来的<strong>投影</strong>：从当前 leaf 走回根，取这条路径；路径上如果有压缩记录，用最新一次的摘要加上它保留的部分；再应用路径上最新的 context_edit，按来源 id 省略或替换某些消息。省略、替换、压缩都是追加的新记录，原始 entry 始终可以回读。</p>
           <p><strong>沿树走一次</strong>　假设路径是 A → B → C，在 B 处分支写入 D。新叶的祖先路径是 A、B、D，旧记录 C 仍可从旧分支找到。若 C 已经改过磁盘，切换到 D 后模型历史可能没有那条修改记录，文件却保留了改动。续跑前重新读取工作区差异。</p>
@@ -418,7 +421,7 @@
         <div class="prose" data-reveal><p>投影台用一个 64k 的教学窗口。选 reserve 16k，点两次“+ 长输出 Turn”再执行压缩：shouldCompact 会返回 true 吗？首个保留条目是最后那条工具结果，还是它前面的助手消息？</p></div>
         <div class="machine" id="pi-compaction" data-reveal><div class="machine-bar"><span class="title"><span class="led" data-led></span><strong>上下文压缩投影台</strong></span><span class="label-mono" data-status>阈值选择</span></div><div class="machine-body state-layout"><div><div class="state-counters"><div><span class="label-mono">ENTRIES</span><strong data-entries>0</strong></div><div><span class="label-mono">CONTEXT</span><strong data-tokens>0</strong></div><div><span class="label-mono">投影后</span><strong data-projected>0</strong></div></div><div class="seg-row" data-reserve><button class="cbtn" type="button" aria-pressed="false" data-r="16384">reserve 16k</button><button class="cbtn" type="button" aria-pressed="false" data-r="32768">reserve 32k</button></div><div class="m-controls"><button class="cbtn primary" type="button" data-cp="heavy">+ 长输出 Turn</button><button class="cbtn" type="button" data-cp="light">+ 轻量 Turn</button><button class="cbtn" type="button" data-cp="compact">执行压缩</button><button class="cbtn" type="button" data-cp="reset">重置</button></div><div class="pi-cut-strip" data-strip></div></div><div class="stream-log elog" data-log aria-live="polite"></div></div></div>
         <div class="prose cx-cost" data-reveal>
-          <h3>代价</h3>
+          <h3>旧分支、文件和摘要各自要维护</h3>
           <p>会话文件只增不减，长期使用的会话会越来越大，旧分支要你自己清理或导出。摘要是有损的：工具结果只截 2000 字符进摘要，细节得回原始 entry 去查，模型自己看不到。工作区不跟着树走，“回到过去”只回会话，不回文件。溢出恢复只给一次机会，第二次溢出就要人来处理：缩小上下文，或者换一个窗口更大的模型。</p>
         </div>
         <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“回到早先的消息重来，原分支和文件改动会怎样？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">原分支保留：移动的只是 leaf，下一次追加才产生新分支，旧 entry 都还在文件里，模型的投影换成新路径。文件改动不会回滚，工作区不在会话树里，要靠 Git 或隔离的工作区。如果之后压缩，切点也不会把工具调用和它的结果拆开。</div></details></div></div>
@@ -430,13 +433,26 @@
       <section class="chapter shell" id="extensions" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">DESIGN 05 · NO BUILT-IN PERMISSIONS</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">内核不设权限，边界画在进程外</span></p><h2>不做权限系统，能力和边界都从外面装</h2>
-          <p class="lede">Pi 保留工具配对和循环推进这些内核责任。任务预算、操作系统隔离和凭据交由宿主决定。判断某次文件修改能否执行时，要查真正授权和执行的那一层。</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">内核不设权限，边界画在进程外</span></p><h2>远端还在连接，审阅能先开始吗？</h2>
+          <p class="lede">团队把搜索工具接到 MCP 服务器。你希望先看本地代码，等索引就绪再补查。用不同入口找同一个工具，看看等待发生在哪一步，再追问谁有权真正访问文件。</p>
         </header>
+        <figure class="project-play" id="pi-search">
+          <h3>本地能查了，还等远端吗？</h3>
+          <p>你要审阅一段代码。远端索引还在连，本地工具已经能用。先用脚本跨库搜索，再指名查找远端工具，比较第一条有用的反馈会在什么时候回来。</p>
+          <noscript><p>远端索引在 15 秒后就绪。跨库搜索可以立即交还本地匹配和连接标记，指名查找要等这 15 秒。把连接推迟到 65 秒，指名查找先在一分钟处结束等待。</p></noscript>
+          <form hidden autocomplete="off" aria-label="本地能查了，还等远端吗？">
+            <div class="pp-view" data-pp-view></div>
+            <p class="pp-result" data-pp-result role="status" aria-atomic="true"></p>
+            <fieldset><legend>从哪里查工具</legend><label><input type="radio" name="lookup" value="wide" checked><span>脚本跨库搜索</span></label><label><input type="radio" name="lookup" value="named"><span>脚本指名远端</span></label><label><input type="radio" name="lookup" value="search"><span>独立 tool_search</span></label></fieldset>
+            <label class="pp-dial"><span>远端就绪</span><input type="range" name="ready" min="0" max="75" step="5" value="15"><span><output data-value="ready">15</output> 秒</span></label>
+            <button type="button" data-pp-reset>↺ 还原</button>
+          </form>
+          <figcaption class="pp-note">Pi 1.10.0，假设 Codemode 已启用，两个目录都有匹配。只计从查找开始等连接的时间。指名查找最多等一分钟。模拟中若恰好同时就绪，先处理就绪事件。试试 65 秒。<a href="/tools#mcp">回看 MCP 发现流程</a>。　<a href="https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/coding-agent/src/extensions/codemode/execute.ts#L753-L873">查命名空间等待 ↗</a></figcaption>
+        </figure>
         <div class="prose" data-reveal>
-          <h3>朴素做法的问题：在 agent 进程里做一层权限</h3>
+          <h3>进程内的权限检查能拦住哪些动作？</h3>
           <p>常见的做法是在 agent 里加一层权限：执行前弹框，按命令前缀放行，给工具打危险标签。问题在于这一层和 agent 同处一个进程。它拦得住模型提出的调用，拦不住扩展代码、包安装脚本、语言服务器这些同样跑在进程里的东西。它还容易制造一种错觉，好像点过几次“允许”，系统就安全了。</p>
-          <h3>Pi 的做法：不假装，把边界交给操作系统</h3>
+          <h3>由宿主安排能力，隔离交给进程外部</h3>
           <p>Pi 的 README 直说：它没有内建权限系统，不限制文件、进程、网络和凭证，默认以启动它的用户和进程的权限运行。需要更强的边界，就把它放进容器或沙箱。官方文档给了三种做法：用 Gondolin 扩展把内建工具和 ! 命令送进本地的微型虚拟机，Pi 和模型凭证留在宿主上；把整个 Pi 进程放进 Docker；或者放进按策略控制的 OpenShell 沙箱。</p>
           <p><strong>Project Trust</strong> 也因此只回答一个问题：要不要加载这个项目带来的东西，包括项目设置、.pi/mcp.json，以及 .pi 下的扩展、Skill、提示词模板和主题。拒绝信任就跳过它们；但 AGENTS.md 这类上下文文件照常加载，选择会话目录用的 sessionDir 设置也在信任判断之前就读了。信任一旦给出，项目扩展就是 Pi 进程里的一段代码，你能读的文件、能用的凭证，它都能。</p>
           <p><strong>信任项目以后还要问什么</strong>　允许加载一个扩展，只说明接受这段代码进入当前进程。若它能以启动用户身份访问文件，把模型工具清单缩到只剩读取，也不能替进程建立隔离。分别验收加载来源、模型可见能力和运行账户的实际权限。</p>
@@ -491,7 +507,7 @@
           <p>子代理也不在内核里。README 写明 Pi 不内建子代理和计划模式；仓库里的 subagent 是一个示例扩展，用新进程跑子任务，支持单个、并行（最多 8 个、同时 4 个）和链式三种方式，父模型只收到最终文本，完整记录留在工具详情里。</p>
         </div>
         <div class="prose cx-cost" data-reveal>
-          <h3>代价</h3>
+          <h3>信任扩展前先查它能接触什么</h3>
           <p>安全成了使用者自己的事。不加容器直接跑 Pi，模型写出的任何命令都以你的身份执行；点了信任的项目扩展，等于在你机器上运行别人的代码。权限扩展只是进程内的策略，挡得住模型的调用，挡不住扩展、安装脚本和子进程。</p>
         </div>
         <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“扫描本地文件的脚本，需要等远端索引服务器连上吗？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">假设 Codemode 已启用，脚本可以马上调用本地工具。只有命名查找或调用该远端命名空间时，才等待工具注册。把脚本改为跨命名空间搜索，可以预期先拿到本地匹配和远端仍在连接的提示。若改用独立的 tool_search，则仍会等服务器。加载已信任的扩展仍会赋予它 Pi 进程的权限，等待机制本身只负责工具何时可用。</div></details></div></div>
@@ -503,13 +519,13 @@
       <section class="chapter shell" id="protocol" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">DESIGN 06 · SURFACES &amp; SETTLEMENT</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 07</span><span class="maxim-text">等 agent_settled，画面只是投影</span></p><h2>同一个会话，几种外壳：等结算，不等画面</h2>
-          <p class="lede">前端已经看到最后一段文字时，工具清理或事件折叠可能还在进行。调用者需要知道应等哪个结算信号，以及重连后用哪个状态重新绘制。</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 07</span><span class="maxim-text">等 agent_settled，画面只是投影</span></p><h2>审阅意见已经显示，脚本可以退出了吗？</h2>
+          <p class="lede">终端上出现了最后一个字，调用方也收到了 agent_end。假如随后还有一次压缩或重试，此时断开连接会漏掉什么？用同一组事件检查命令响应、回合结束和最终结算。</p>
         </header>
         <div class="prose" data-reveal>
-          <h3>朴素做法的问题：以某个结束事件或画面为准</h3>
+          <h3>把界面末行当成作业回执的风险</h3>
           <p>最直接的判断是“循环结束了就是结束了”，或者“屏幕不动了就是卡住了”。可在 Pi 里，低层循环结束之后，会话壳还可能自动重试、做溢出恢复、压缩、处理排队的转向和跟进；终端界面只重画变化的行，屏幕安静可能只是没有新内容。重启时直接重新提交，又可能让同一个请求跑两遍。</p>
-          <h3>Pi 的做法：一个会话壳，几种投影</h3>
+          <h3>从同一会话生成不同客户端视图</h3>
           <p>Coding Agent 的所有入口都驱动同一个 AgentSession：交互式终端界面、print 模式、把会话事件逐行输出的 JSON 模式、给 IDE 和跨语言客户端用的 RPC 子进程，以及直接嵌入 Node 应用的 SDK。它们的差别只在怎样呈现事件、怎样收集输入。</p>
           <p>判断“结束”要看三个信号，各回答一个问题。RPC 的 prompt 响应带一个 data.disposition：started 表示开了新 run，queued 表示排进了队列，handled 表示被扩展消费、不会为它开 run。agent_end 表示一次低层 run 结束，会话壳转发它时还附上 willRetry，告诉你后面是否还有重试。<strong>agent_settled</strong> 表示会话壳的所有自动动作都结束了，Pi 不会再自己继续。IDE 要等的是最后这一个，而且要先订阅事件再发 prompt，否则可能漏掉一次很快的完成。</p>
           <p><strong>哪个事件可以点亮“已完成”</strong>　基础 Agent 发出 <code>agent_end</code> 时，监听器可能还在处理收尾。Coding Agent 的会话壳如果提示 <code>willRetry</code>，还可能启动下一次尝试。接 IDE 时要按对应层的结算事件更新最终状态。只订阅底层循环的宿主则要等自己的监听器结束。</p>
@@ -563,7 +579,7 @@
           <p>Durable 最关键的一步发生在工具执行之前：每个工具调用都是一个独立的持久任务，它的意图先提交，execute() 才运行。所以进程死在工具中途时，重启后的 Durable 知道“这个调用开始了，但没有结果”。默认它不重做，而是给模型一条 interrupted 错误结果，连同已经提交的输出；声明了 replay: "safe" 的工具可在重启后重做。如果连续重启达到上限，也会收到 restart_limit 错误结果。调用和结果隔了一次崩溃仍能配对，但刚完成的外部操作是否已生效，要靠外部回执或幂等标识判断。</p>
         </div>
         <div class="prose cx-cost" data-reveal>
-          <h3>代价</h3>
+          <h3>断线前还要读完哪些信号？</h3>
           <p>客户端要多读一段事件流，不能在第一个 agent_end 就断开，否则会漏掉随后的重试。RPC 分帧也有讲究：按 LF 分行、容忍 CRLF，JSON 字符串里的 U+2028 和 U+2029 是内容而不是换行，所以不能直接用 Node 的 readline 去切。Durable 的 replay safe 只保证任务重跑，外部副作用的幂等仍要工具自己用幂等键保证。</p>
         </div>
         <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“IDE 在 agent_end 时把按钮切回发送，为什么不对？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">agent_end 只是一次低层 run 结束，之后会话壳仍可能重试、做溢出恢复、压缩或处理排队的消息，agent_end 上的 willRetry 也会提示这一点。要等 agent_settled。另外，prompt 响应的 disposition 若是 handled，说明没有开 run，就不必等结算。</div></details></div></div>
@@ -575,8 +591,8 @@
       <section class="chapter shell" id="practice" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">CLOSING · FAILURE &amp; THE WHOLE PICTURE</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">每种失败只有一条出路</span></p><h2>失败时各归其位，再回头看全局</h2>
-          <p class="lede">凌晨的账单告警：一个 Pi 会话一小时里发了几百次模型请求。翻开日志，什么都有：429 之后的退避重试、上下文溢出后的压缩重试、工具报错后模型自己的重试，还有一个配额错误被当成普通的 429 反复重试。每一种单独看都说得过去，叠在一起就是一场风暴。这几种失败各自该交给谁，哪一种绝不能自动重试？</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">每种失败只有一条出路</span></p><h2>这次审阅怎么发了几百个请求？</h2>
+          <p class="lede">先前的远端搜索只是在等连接。现在账单上却多了几百次模型请求。把退避、压缩后重试、模型主动再试和配额错误分开，判断哪一层有资格继续，哪一层该交回失败原因。</p>
         </header>
         <div class="prose" data-reveal>
           <h3>先给失败分类，再决定交给谁</h3>
@@ -599,8 +615,8 @@
           </div></details></div>
         </div>
         <div class="prose" data-reveal>
-          <h3>回到全局图：Pi 强在哪</h3>
-          <p>把前面七章合起来看，Pi 的强处不在于功能多，恰恰在于内核里功能少，而那几条不变量执行得一丝不苟。每个问题都有一个明确的“说了算”的地方，而且那个地方往往不是你直觉里的那个。</p>
+          <h3>审阅报告要随附哪些记录？</h3>
+          <p>回答“查完了吗”，先列出应查询的本地和远端目录，再把调用 ID 和结果逐一对齐。目录里缺少一个名字时，还要查那台服务器当时是否已经就绪。最后查看会话的结算信号。</p>
         </div>
         <figure class="cx-figure" data-reveal>
           <svg viewBox="0 0 720 330" role="img" aria-labelledby="pi-recap-title">
@@ -620,9 +636,10 @@
         </figure>
         <div class="prose" data-reveal>
           <p>这让模型可以犯错、宿主可以换策略，而历史不会坏：模型以为做完了，循环会再看一眼队列；输出被截断，整批调用不执行；换了模型，适配层负责翻译；想回头重来，树上的旧分支都在；扩展再能干，也只是进程里的一段代码，边界在进程外面。Pi 把内核做小，换来的是每一层都能被替换，而替换时不必担心破坏那几条不变量。</p>
-          <p>读下一个 harness 时，可以带着同样的问题去读：什么算事实，谁决定停，调用和结果怎样配对，模型差异关在哪里，历史能不能改写，边界画在哪一层，什么才算真正结束。答案不同的地方，就是那个项目的设计取舍。</p>
+          <p>现在让另一位助手去查远端。读<a href="/openclaw#oclaw-receipt">OpenClaw 的投递工单</a>，找出子任务完成到你收到回复之间多出来的证据。</p>
         </div>
         <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/ai/src/utils/retry.ts#L7-L36">不可重试名单</a> · <a href="https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/ai/src/utils/retry.ts#L329-L334">先查名单再判断可重试</a> · <a href="https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/coding-agent/src/core/agent-session.ts#L3955-L3963">溢出不走普通重试</a> · <a href="https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/coding-agent/docs/compaction.md#overflow-and-length-recovery-ordering">溢出恢复的顺序</a></p></details>
+        <p class="pp-recall" data-pp-recall="pi-search" hidden><span></span> <a href="#pi-search">回到刚才的选择</a></p>
         <p class="lesson-result" data-reveal><strong>课程完成：</strong>工具错误交回模型，瞬态错误按预算退避，溢出压缩后只重试一次，配额和账单错误即使是 429 也交回用户。Pi 的六个设计押注，都是“内核只守不变量，策略交给宿主”的落地。</p>
         <section aria-labelledby="glossary-title" data-reveal><h3 id="glossary-title">速查术语</h3><dl class="gloss"><div><dt>Turn</dt><dd>一次助手响应，加上紧随其后的那一批工具调用。</dd></div><div><dt>Run</dt><dd>从循环开始到它停下的一整次执行，可能包含多个回合。</dd></div><div><dt>Entry</dt><dd>会话树上的一条记录，带 id 与父节点 id，只追加。</dd></div><div><dt>Leaf</dt><dd>会话树上的当前位置；移动它就是分叉，下一次追加才产生新分支。</dd></div><div><dt>Steer</dt><dd>当前工具批次落定后、下一次模型请求前送达的转向消息。</dd></div><div><dt>Follow-up</dt><dd>run 本该停下时才送达的跟进消息。</dd></div><div><dt>context_edit</dt><dd>按来源 id 省略或替换消息的追加记录，原 entry 仍可回读。</dd></div><div><dt>Compaction</dt><dd>追加一条带摘要和首个保留 entry 的记录，改变投影，不删除历史。</dd></div><div><dt>agent_settled</dt><dd>会话壳的重试、压缩、续跑都结束后发出的信号。</dd></div><div><dt>Project Trust</dt><dd>项目资源的加载门，不是操作系统沙箱。</dd></div><div><dt>Checkpoint</dt><dd>Durable 任务提交的进度，进程重启后可从此继续。</dd></div></dl></section>
         <section class="source-notes" aria-labelledby="sources-title" data-reveal><span class="label-mono">VERSION BOUNDARY · PI 67b13e5dacc7</span><h3 id="sources-title">继续查证</h3><p>采用 <code>earendil-works/pi</code> 的源码提交 <a href="https://github.com/earendil-works/pi/tree/67b13e5dacc7b7b26e13b4e6874fdf54853141fd"><code>67b13e5dacc7</code></a>。Coding Agent 包版本为 1.10.0，发布与本次源码核查的日期均为 2026-12-11。</p><div><a href="https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/coding-agent/docs/session-format.md">会话格式</a><a href="https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/coding-agent/docs/compaction.md">压缩</a><a href="https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/coding-agent/docs/rpc.md">RPC</a><a href="https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/coding-agent/docs/security.md">安全运行</a><a href="https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/coding-agent/docs/mcp.md">MCP</a><a href="https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/durable/README.md">Pi Durable</a></div><details class="course-evidence"><summary>源码快照与版本记录</summary><ul><li><a href="https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/agent/src/agent-loop.ts#L172-L339">agent-core 主循环</a></li><li><a href="https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/coding-agent/src/core/agent-session.ts">Coding Agent 会话壳</a></li><li><a href="https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/chord/README.md">Chord 对象模型</a></li><li><a href="https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/apps/p4/README.md#session-workers">p4 的会话 Worker</a></li></ul><p>本课逐段核对固定提交的源码、包内文档与上游测试；版本变化以包内的更新记录为准。</p><div><a href="https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/coding-agent/CHANGELOG.md#1100---2026-12-11">1.10.0 版本记录</a><a href="https://github.com/earendil-works/pi/blob/67b13e5dacc7b7b26e13b4e6874fdf54853141fd/packages/coding-agent/CHANGELOG.md#160---2026-11-20">1.6.0 历史版本记录</a></div></details></section>
@@ -630,5 +647,6 @@
     </main>
     <footer class="site"><div class="shell"><span>Pi 是怎么设计的</span><div><a href="/codex">Codex</a> · <a href="/grok">Grok Build</a> · <a href="/deepseek">DeepSeek Harness</a> · <a href="/opencode">OpenCode</a> · <a href="/openclaw">OpenClaw</a> · <a href="/hermes">Hermes Agent</a> · <a href="#top">返回顶部 ↑</a></div></div></footer>
     <script type="module" src="/src/pi.ts"></script>
+    <script type="module" src="/src/projects-play/pi.ts"></script>
   </body>
 </html>

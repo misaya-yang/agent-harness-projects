@@ -1,3 +1,5 @@
+import { figure, text, xy } from "./math-kit.mjs";
+
 const imageSizes = {
   document: [1920, 1080],
   desktop: [2560, 1440],
@@ -81,22 +83,84 @@ const preferenceOdds = {
   },
 };
 
+const scoreOptions = Array.from({ length: 16 }, (_, i) => {
+  const value = i.toString(2).padStart(4, "0");
+  return { value, label: [...value].map((bit, j) => `${"ABCD"[j]} ${bit}`).join(" · ") };
+});
+
+function rewardPanels(answers, perToken, method) {
+  const scale = perToken ? 1000 : 1;
+  const unit = perToken ? "每个 token 的系数 × 10⁻³" : "整条回答的系数之和";
+  const signed = value => value === 0 ? "0" : (value > 0 ? "+" : "−") + fixed(Math.abs(value), 3);
+  // Use the same scale for both objectives. The outline is the alternative
+  // normalization applied to the very same four sampled responses.
+  const max = perToken ? 9 : 1.1;
+  const offset = w => 90 * w * scale / max;
+  let tokens = text(2, 16, "得分", "lab-fig-note") + text(58, 16, "一格 50 token", "lab-fig-note") +
+    text(292, 16, "优势 A", "lab-fig-note", "end");
+  let weights = text(20, 16, "下调", "lab-fig-note") + text(110, 16, "0", "lab-fig-value", "middle") +
+    text(200, 16, "上调", "lab-fig-note", "end") + text(292, 16, method, "lab-fig-title", "end") +
+    '<path class="lab-fig-gridline" d="M110 24V206"/>';
+  for (const [i, answer] of answers.entries()) {
+    const y = 48 + i * 44;
+    const { right, length, adv, weight, other } = answer;
+    const tone = right ? "var(--lab-teal)" : "var(--lab-rose)";
+    const label = "ABCD"[i];
+    const flip = answers.map((a, j) => Number(i === j ? !a.right : a.right)).join("");
+    tokens += `<g data-grade="${flip}" style="cursor:pointer">
+      <rect x="1" y="${y - 17}" width="44" height="34" rx="8" fill="${tone}" fill-opacity=".13" stroke="${tone}"/>
+      ${text(23, y + 4, `${label} ${Number(right)}`, "lab-fig-value", "middle")}</g>` +
+      Array.from({ length: 10 }, (_, j) =>
+        `<rect x="${53 + j * 16}" y="${y - 10}" width="13" height="20" rx="3" fill="${j < length / 50 ? tone : "var(--lab-empty)"}"/>
+          ${right ? "" : `<rect data-tokens="${(j + 1) * 50}" x="${52 + j * 16}" y="${y - 18}" width="16" height="36" fill="transparent" style="cursor:pointer"/>`}`
+      ).join("") + text(292, y + 4, signed(adv), "lab-fig-value", "end");
+    const w = offset(weight), ghost = offset(other);
+    weights += `<path d="M20 ${y}H200" class="lab-fig-gridline is-faint"/>
+      <rect x="${xy(110 + Math.min(w, 0))}" y="${y - 7}" width="${xy(Math.abs(w))}" height="14" rx="2" fill="${tone}"/>
+      <circle cx="${xy(110 + ghost)}" cy="${y}" r="4.5" stroke="var(--ink)" stroke-width="1.5" fill="var(--lab-stage)"/>` +
+      text(292, y + 4, signed(weight * scale), "lab-fig-value", "end");
+  }
+  return [
+    { shape: "svg", title: "点击得分，给四条回答判对错", svg: figure(296, 210, "每条回答的奖励、长度与标准化优势", tokens) },
+    { shape: "svg", title: unit, svg: figure(296, 210, `${method} 更新系数，空心圆为另一种归一化`, weights) },
+  ];
+}
+
 const groupAdvantage = {
-  title: "一条错误回答变长，谁的更新被稀释？",
-  question: "保持 4 条回答里 1 条正确，把错误回答从 100 token 拉到 400 token，再切换到 DAPO。两种归一化的力度比各是多少？",
+  title: "同一个错误，写得越长挨罚越轻吗？",
+  question: "点 B 行的第八格，把错答都拉长到 400 token。再把 B 改判为正确，看看 A 没改一个字，为什么权重也变了？",
   check: {
     question: "若这组改成两对两错，且错误回答为 400 token，GRPO 和 DAPO 的更新力度比各是多少？",
     answer: "两边的优势绝对值都是 1。GRPO 的正确∶错误力度比为 4∶1，来自长度分母。DAPO 的力度比为 1∶1。",
   },
   controls: [
-    { key: "correct", label: "4 条回答中的正确条数", min: 0, max: 4, step: 1, initial: 1 },
-    { key: "wrongLength", label: "错误回答长度", min: 50, max: 500, step: 50, initial: 400, unit: " token" },
+    { key: "scores", label: "四条回答的得分", initial: "1000", options: scoreOptions },
+    { key: "wrongLength", label: "每条错答的长度", min: 50, max: 500, step: 50, initial: 100, unit: " token" },
     { key: "normalization", label: "损失归一化", initial: "sequence", options: [
-      { value: "sequence", label: "GRPO · 每条回答先平均" },
-      { value: "batch", label: "DAPO · 全组 token 一起平均" },
+      { value: "sequence", label: "GRPO" },
+      { value: "batch", label: "DAPO" },
+    ] },
+    { key: "view", label: "比较哪一个量", initial: "token", options: [
+      { value: "token", label: "单个 token" },
+      { value: "answer", label: "整条求和" },
     ] },
   ],
-  evaluate({ correct, wrongLength, normalization }) {
+  presets: [
+    { label: "等长作答", values: { scores: "1000", wrongLength: 100, normalization: "sequence", view: "token" } },
+    { label: "错答拉长四倍", values: { scores: "1000", wrongLength: 400, normalization: "sequence", view: "token" } },
+    { label: "一错三对", values: { scores: "1110", wrongLength: 400, normalization: "sequence", view: "token" } },
+    { label: "四条全对", values: { scores: "1111" } },
+  ],
+  bind(scene, applyValues) {
+    scene.addEventListener("click", event => {
+      const grade = event.target.closest("[data-grade]");
+      const tokens = event.target.closest("[data-tokens]");
+      if (grade) applyValues({ scores: grade.dataset.grade });
+      if (tokens) applyValues({ wrongLength: Number(tokens.dataset.tokens) });
+    });
+  },
+  evaluate({ scores, wrongLength, normalization, view = "token" }) {
+    const correct = [...scores].filter(bit => bit === "1").length;
     const correctLength = 100;
     const groupSize = 4;
     const passRate = correct / groupSize;
@@ -105,19 +169,25 @@ const groupAdvantage = {
     const wrongAdv = sd ? passRate / sd : 0;
     const totalTokens = correct * correctLength + (groupSize - correct) * wrongLength;
     const bySequence = normalization === "sequence";
-    const rightWeight = rightAdv / (bySequence ? groupSize * correctLength : totalTokens);
-    const wrongWeight = wrongAdv / (bySequence ? groupSize * wrongLength : totalTokens);
+    const perToken = view === "token";
+    const answers = Array.from({ length: groupSize }, (_, i) => {
+      const right = scores[i] === "1";
+      const length = right ? correctLength : wrongLength;
+      const adv = right ? rightAdv : -wrongAdv;
+      const numerator = adv * (perToken ? 1 : length);
+      const sequence = numerator / (groupSize * length), batch = numerator / totalTokens;
+      return { right, length, adv, weight: bySequence ? sequence : batch, other: bySequence ? batch : sequence };
+    });
+    const ratio = sd ? Math.abs(answers.find(a => a.right).weight / answers.find(a => !a.right).weight) : 0;
+    const method = bySequence ? "GRPO" : "DAPO";
+    const denominator = bySequence ? "GRPO 把每条优势除以 4 倍的本条长度" : `DAPO 把每条优势都除以全组的 ${integer(totalTokens)} 个 token`;
     return {
-      type: "bars",
-      maxValue: 10,
-      rows: [
-        { label: "正确回答 · 每 token 上推", value: rightWeight * 1000, display: `${fixed(rightWeight * 1000, 2)} × 10⁻³` },
-        { label: "错误回答 · 每 token 下压", value: wrongWeight * 1000, display: `${fixed(wrongWeight * 1000, 2)} × 10⁻³` },
-      ],
-      unit: "单 token 权重的绝对值（×10⁻³）",
-      readout: sd ? `正确和错误回答的单 token 力度比为 ${fixed(rightWeight / wrongWeight, 1)}∶1。组内优势为 +${fixed(rightAdv, 3)} 与 −${fixed(wrongAdv, 3)}。`
-        : `这组 ${correct ? "全对" : "全错"}，所有奖励都等于组均值，奖励项优势为 0。`,
-      explanation: `固定正确回答长度为 100 token。按总体标准差做组内标准化，取第一次更新时的 ρ = 1，仅比较奖励项。${bySequence ? "每条回答有自己的长度分母。" : "所有 token 共用同一个分母。"}`,
+      type: "panels", panels: rewardPanels(answers, perToken, method),
+      caption: `正答固定为 100 token，点错答方格可统一调整错答长度。彩条表示 ${method}，空心圆标出换用 ${bySequence ? "DAPO" : "GRPO"} 后的位置。`,
+      readout: sd ? `${method} 下，正答与错答的${perToken ? "单 token 系数" : "整条系数之和"}绝对值之比为 ${fixed(ratio, 2)}∶1。组均值 ${fixed(passRate)}，总体标准差 ${fixed(sd, 3)}。`
+        : `这组${correct ? "全对" : "全错"}，所有奖励都等于组均值，奖励项优势为 0。`,
+      explanation: !sd ? "组内标准差为零，这里跳过该组的奖励项。改动长度也找不到可以比较的两条回答。"
+        : `${denominator}。${perToken ? "把长度调成一样，两种分母就相等了。" : "把每个系数乘回本条长度。GRPO 的长度因子被约掉，DAPO 下长回答累加的项更多。"} 这里只算 ρ = 1 时的奖励项系数，各位置的梯度方向仍可能不同。`,
     };
   },
 };

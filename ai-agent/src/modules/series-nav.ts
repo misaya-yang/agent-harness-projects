@@ -144,10 +144,12 @@ export function initSeriesNav(): void {
   const current = courses.find((course) => course.id === currentId);
   const track: Track = current?.track ?? "project";
   const ordered = currentSection ? [currentSection, ...sectionOrder.filter((s) => s !== currentSection)] : sectionOrder;
+  const compact = matchMedia("(max-width: 760px)");
 
   // QA 的 slug 和技术专题的 id 有重名（memory、tools、multi-agent），只在当前栏目里标记“当前页”。
   const panel = (section: Section) => `
             <div class="series-panel-head"><a href="${sectionHome[section]}">${sectionNames[section]}</a><small>${sectionCount(section)}</small></div>
+            ${section === "topic" ? '<div class="series-try"><a href="/night">带 Agent 去观星</a><a href="/start">查一次退票费</a></div>' : ""}
             <nav aria-label="选择${sectionNames[section]}">${sectionItems(section, section === currentSection ? currentId : "")}</nav>`;
 
   const renderNav = () => {
@@ -162,15 +164,17 @@ export function initSeriesNav(): void {
       }
 
       // 宽屏：三个栏目各一个下拉，任何页面都能一步跳到别的栏目。窄屏：合成一个“目录”。
-      const menus = sectionOrder.map((section) => `
+      const menus = compact.matches ? "" : sectionOrder.map((section) => `
         <details class="series-menu site-menu" ${section === currentSection ? "data-current" : ""}>
           <summary aria-label="${sectionNames[section]}${section === currentSection ? "（当前栏目）" : ""}"><span class="site-menu-label">${sectionNames[section]}</span><span class="series-chevron" aria-hidden="true">⌄</span></summary>
           <div class="series-panel">${panel(section)}
           </div>
         </details>`).join("");
       const currentName = currentSection === "qa" ? reviewCategories.find(({ slug }) => slug === currentId)?.title : current?.name;
-      root.innerHTML = `
-        <nav class="site-nav" aria-label="全站栏目">${menus}</nav>
+      // Build only one copy of the 22 links and their local progress records.
+      root.innerHTML = !compact.matches
+        ? `<nav class="site-nav" aria-label="全站栏目">${menus}</nav>`
+        : `
         <details class="series-menu series-menu-compact">
           <summary aria-label="打开全站目录">
             <span class="series-summary-label">${currentSection ? sectionNames[currentSection] : "目录"}</span>
@@ -193,6 +197,7 @@ export function initSeriesNav(): void {
   };
 
   renderNav();
+  compact.addEventListener("change", renderNav);
 
   document.addEventListener("click", (event) => {
     const target = event.target;

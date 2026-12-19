@@ -1,5 +1,6 @@
 // Labs for 6.1 scaling laws: IsoFLOP curves and the overtraining trade-off, both from L(N, D) = E + A/N^α + B/D^β.
 import { f2, f3, pct, sci, clamp, xy, figure, text } from "./math-kit.mjs";
+import { dragInFigure } from "./geometry-controls.mjs";
 
 const LAWS = {
   epoch: { name: "Epoch 复现", E: 1.8172, A: 482.01, B: 2085.43, a: 0.3478, b: 0.3658 },
@@ -76,30 +77,41 @@ const isoflop = {
 
 /* ---------- 6.1 Overtraining: the (N, D) plane ---------- */
 const overtrain = {
-  title: "过训练的账：小模型训更久，值不值？",
-  question: "在参数量 × token 数的平面上，灰色斜线是等算力线（C = 6ND），蓝色曲线是等 loss 线。选一个模型大小和训练 token 数，看它的 loss、达到同样 loss 的算力最优模型（等 loss 线与等算力线相切的点），以及推理量多大时小模型才回本（Epoch 复现的常数）。",
+  title: "8B 小模型要接多少请求才能回本？",
+  question: "两边的预测 loss 相同，谁用的总算力少谁赢。拖动总算力图中的金点，找出 8B 方案反超的时刻。再到等损失图里把模型调大，看看谁赢。",
+  scrub: { key: "traffic" },
   controls: [
+    { key: "traffic", label: "累计推理量", min: 0, max: 30, step: 0.1, initial: 1, unit: "T token" },
     { key: "logN", label: "参数量 N", min: 8.5, max: 11.5, step: 0.005, initial: 9.905, format: v => fmtN(10 ** v) },
     { key: "logD", label: "训练 token 数 D", min: 10.5, max: 13.5, step: 0.005, initial: 13.175, format: v => fmtD(10 ** v) },
   ],
   presets: [
-    { label: "Llama-3-8B · 15T", values: { logN: 9.905, logD: 13.175 } },
-    { label: "Chinchilla · 70B · 1.4T", values: { logN: 10.845, logD: 12.145 } },
-    { label: "GPT-3 · 175B · 300B", values: { logN: 11.245, logD: 11.475 } },
-    { label: "1B · 10T", values: { logN: 9, logD: 13 } },
+    { label: "8B · 刚上线", values: { logN: 9.905, logD: 13.175, traffic: 0 } },
+    { label: "8B · 推理 20T", values: { logN: 9.905, logD: 13.175, traffic: 20 } },
+    { label: "70B · 训 1.4T", values: { logN: 10.845, logD: 12.145, traffic: 20 } },
+    { label: "大模型 · 只训 300B", values: { logN: 11.245, logD: 11.475, traffic: 20 } },
+    { label: "小模型 · 训 10T", values: { logN: 9, logD: 13, traffic: 20 } },
   ],
   check: {
     question: "GPT-3（175B 参数、300B token）在这张图上落在算力最优路径的哪一侧？它的问题是什么？",
     answer: "它落在路径的右下方：模型太大、数据太少，每参数只看了 1.7 个 token。达到同样 loss 的算力最优模型要小得多、看的数据多得多，训练算力只要 GPT-3 的一小部分，推理也更便宜。这正是 Kaplan 的分配建议（N ∝ C^0.73）造成的偏差；Chinchilla 纠正之后，后来的模型都往左上方移动，再因为推理成本进一步移向“小模型、多数据”的方向。",
   },
-  evaluate({ logN, logD }) {
+  bind(scene, applyValues) {
+    dragInFigure(scene, applyValues, "[data-model-plane]", ({ x, y }, bounds) => {
+      const n = clamp(8 + 4 * (x - Number(bounds.left)) / Number(bounds.width), 8.5, 11.5);
+      const d = clamp(14 - 4 * (y - Number(bounds.top)) / Number(bounds.height), 10.5, 13.5);
+      return { logN: Math.round(n * 200) / 200, logD: Math.round(d * 200) / 200 };
+    });
+  },
+  evaluate({ logN, logD, traffic = 1 }) {
     const L = LAWS.epoch, N = 10 ** logN, D = 10 ** logD, C = 6 * N * D, Lhere = lossAt(L, N, D);
     // Minimum compute reaching the same loss: bisect along the compute-optimal path.
     let lo = 1e15, hi = 1e30;
     for (let i = 0; i < 200; i++) { const mid = Math.sqrt(lo * hi); const o = optimal(L, mid); if (lossAt(L, o.N, o.D) > Lhere) lo = mid; else hi = mid; }
     const twin = optimal(L, hi), tax = C / hi;
-    const breakeven = tax > 1.05 && twin.N > N ? (C - hi) / (2 * (twin.N - N)) : 0;
-    const X0 = 60, X1 = 430, Y0 = 26, Y1 = 290, nLo = 8, nHi = 12, dLo = 10, dHi = 14;
+    const saving = 2 * (twin.N - N);
+    const breakeven = saving > 0 ? Math.max(0, C - hi) / saving / 1e12 : null;
+    const X0 = 40, X1 = 280, Y0 = 24, Y1 = 168, nLo = 8, nHi = 12, dLo = 10, dHi = 14;
     const px = n => X0 + (Math.log10(n) - nLo) / (nHi - nLo) * (X1 - X0);
     const py = d => Y1 - (Math.log10(d) - dLo) / (dHi - dLo) * (Y1 - Y0);
     const clipId = "ot-clip";
@@ -122,26 +134,40 @@ const overtrain = {
     const levels = [2.0, 2.1, 2.3, 2.6].map(l => `<path d="${contour(l)}" class="lab-fig-contour"/>`).join("");
     const path = [];
     for (let c = 17; c <= 28; c += 0.25) { const o = optimal(L, 10 ** c); path.push(`${xy(px(o.N))} ${xy(py(o.D))}`); }
-    const ticksX = [8, 9, 10, 11, 12].map(e => text(px(10 ** e), Y1 + 16, e === 9 ? "1B" : e === 12 ? "1T" : e === 8 ? "100M" : e === 10 ? "10B" : "100B", "lab-fig-note", "middle")).join("");
+    const ticksX = [8, 9, 10, 11, 12].map(e => text(px(10 ** e), Y1 + 21, e === 9 ? "1B" : e === 12 ? "1T" : e === 8 ? "100M" : e === 10 ? "10B" : "100B", "lab-fig-note", "middle")).join("");
     const ticksY = [10, 11, 12, 13, 14].map(e => text(X0 - 6, py(10 ** e) + 4, e === 12 ? "1T" : e === 13 ? "10T" : e === 14 ? "100T" : e === 11 ? "100B" : "10B", "lab-fig-note", "end")).join("");
-    const sx = 450;
-    const rows = [["训练算力", sci(C)], ["预测 loss", f3(Lhere)], ["token / 参数", sci(D / N)], ["最优参数量", fmtN(twin.N)], ["最优 token 数", fmtD(twin.D)], ["算力倍数", `${f2(tax)}×`], ["推理回本点", breakeven > 0 ? `${fmtD(breakeven)} token` : "—"]]
-      .map(([a, b], i) => `${text(sx, 56 + i * 29, a, "lab-fig-label")}${text(632, 56 + i * 29, b, "lab-fig-value", "end")}`).join("");
     const body = `<defs><clipPath id="${clipId}"><rect x="${X0}" y="${Y0}" width="${X1 - X0}" height="${Y1 - Y0}"/></clipPath></defs>
       <rect x="${X0}" y="${Y0}" width="${X1 - X0}" height="${Y1 - Y0}" rx="8" class="lab-fig-plane"/>
       <g clip-path="url(#${clipId})">${isoC}${levels}<path d="${contour(Lhere)}" class="lab-fig-path lab-stroke-blue"/><path d="M${path.join(" L")}" class="lab-fig-cut"/>
-      <circle cx="${xy(px(twin.N))}" cy="${xy(py(twin.D))}" r="5" class="lab-fill-sage"/>
-      <circle cx="${xy(px(N))}" cy="${xy(py(D))}" r="6.5" class="lab-fill-amber"/></g>
-      ${ticksX}${ticksY}${text((X0 + X1) / 2, Y1 + 34, "参数量 N（对数轴）", "lab-fig-note", "middle")}
-      ${text(X0, 18, "训练 token 数 D（对数轴）", "lab-fig-note")}
-      ${text(sx, 30, "你的选择（橙点）", "lab-fig-title")}${rows}
-      ${text(sx, 265, "绿点为同等损失下的最优解", "lab-fig-note")}
-      ${text(sx, 284, "红虚线连接各算力下的最优解", "lab-fig-note")}`;
-    const side = tax < 1.05 ? "接近算力最优路径" : twin.N > N ? "在最优路径的左上方（小模型、多数据）" : "在最优路径的右下方（大模型、少数据）";
+      <circle cx="${xy(px(twin.N))}" cy="${xy(py(twin.D))}" r="5" fill="var(--muted)" stroke="var(--lab-stage)"/>
+      <circle cx="${xy(px(N))}" cy="${xy(py(D))}" r="5" class="lab-point"/></g>
+      ${ticksX}${ticksY}${text((X0 + X1) / 2, Y1 + 40, "参数量 N（对数轴）", "lab-fig-note", "middle")}
+      ${text(X0, 15, "训练 token 数 D（对数轴）", "lab-fig-note")}
+      <rect x="${X0}" y="${Y0}" width="${X1-X0}" height="${Y1-Y0}" fill="transparent"
+        data-model-plane="" data-left="${X0}" data-width="${X1-X0}" data-top="${Y0}" data-height="${Y1-Y0}" style="cursor:crosshair;touch-action:none"/>`;
+
+    const mine = t => C + 2 * N * t * 1e12;
+    const theirs = t => hi + 2 * twin.N * t * 1e12;
+    const peak = Math.max(mine(30), theirs(30));
+    const exponent = Math.floor(Math.log10(peak)), scale = 10 ** exponent;
+    const line = total => [[0, total(0) / scale], [30, total(30) / scale]];
+    const ratio = mine(traffic) / theirs(traffic);
+    const leader = Math.abs(ratio - 1) < .0005 ? "总算力相差不到 0.05%" :
+      `${ratio < 1 ? "你的方案" : "对手"}少用 ${pct(1 - Math.min(ratio, 1 / ratio))} 算力`;
+    const crossing = breakeven === null ? "你的模型不比对手小，增加推理量无法反超。"
+      : `每个推理 token 省 ${sci(saving)} FLOPs。按每次 1,000 个 token 估算，约 ${f2(breakeven * 10)} 亿次调用（${f2(breakeven)}T token）能抵消训练差额。`;
     return {
-      type: "svg", svg: figure(640, 330, "参数量与训练数据平面上的等 loss 线、等算力线与算力最优路径", body),
-      readout: `${fmtN(N)} × ${fmtD(D)}：loss ${f3(Lhere)}，训练算力是同 loss 最优方案的 ${f2(tax)} 倍${breakeven > 0 ? `，推理超过 ${fmtD(breakeven)} token 回本` : ""}`,
-      explanation: `这个选择${side}。达到同样 loss 的算力最优模型是 ${fmtN(twin.N)} 参数训 ${fmtD(twin.D)} token，训练算力只需 ${sci(hi)}。${tax < 1.05 ? "训练算力几乎没有浪费：这就是 Chinchilla 意义下的最优。" : twin.N > N ? `你的模型更小，每个推理 token 少花 2 × (${fmtN(twin.N)} − ${fmtN(N)}) FLOPs，推理量超过约 ${fmtD(breakeven)} token 后，多花的训练算力就赚回来了。` : "你的模型比同 loss 的最优模型还大：训练多花了算力，推理也更贵，两头吃亏。"}（常数来自 Chinchilla 的数据，远离拟合范围时只作示意。）`,
+      type: "panels", panels: [
+        { shape: "svg", title: `同一条等损失线 · loss ${f3(Lhere)}`,
+          svg: figure(304, 214, "你的模型和训练算力最少的对手在同一条等损失线上", body) },
+        { shape: "lines", title: leader, xLabel: "累计推理量（T token）", yLabel: `训练 + 推理（10${supE(exponent)} FLOPs）`,
+          domainX: [0, 30], domainY: [0, 1.05 * peak / scale],
+          series: [{ label: "同损失下训练最省", points: line(theirs) }, { label: "你的模型", points: line(mine) }],
+          point: { x: traffic, y: mine(traffic) / scale, label: "你的总算力" } },
+      ],
+      caption: `金点是你的 ${fmtN(N)} × ${fmtD(D)}，灰点是对手的 ${fmtN(twin.N)} × ${fmtD(twin.D)}。红虚线连接训练最优点。总算力图中，实线是你，虚线是对手。`,
+      readout: `推理 ${traffic}T token 后，${leader}。双方总算力分别为 ${sci(mine(traffic))} 和 ${sci(theirs(traffic))} FLOPs。`,
+      explanation: `你的模型每参数训练 ${f2(D / N)} 个 token，训练算力是对手的 ${f2(tax)} 倍。${crossing} 计算采用 Epoch 复现的拟合常数，外推只作示意。真实部署还要计入访存和调度。`,
     };
   },
 };

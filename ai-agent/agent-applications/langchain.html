@@ -27,8 +27,14 @@
         <p class="qa-eyebrow">面试 QA · 20 道题 · 6 条心法</p>
         <h1>LangChain 框架</h1>
         <p class="atlas-lede">20 道面试问答。基于 LangChain Python v1 和 LangGraph 的官方文档，沿一次带审批的任务追踪控制流、状态和恢复。</p>
-        <p class="qa-hook">用订单 42 走一遍“查资格、等审批、再付款”。在每次暂停处指出线程标识、已持久化的状态和可能再执行的代码。下面按 LangChain Python v1 与所引 LangGraph 文档讨论，例子里的金额和订单用于推演。</p>
+        <p class="qa-hook">把订单 42 停在经理签字前，再从同一个线程恢复。看清哪一行会执行两次，你就知道该把发信动作放在哪里。</p>
       </div>
+      <section id="scene" class="qa-scene" aria-labelledby="scene-title">
+        <h2 id="scene-title">只审批一次，邮箱里会有几封信？</h2>
+        <p class="qa-case-file">订单 42 正在等批。沿同一线程恢复这次中断，模拟邮件服务每被调用一次就发一封。</p>
+        <div data-case-play><p>LangGraph 恢复时会从包含 interrupt 的节点开头重新执行。中断前的发信动作可能重复。若只需要批准通知，就把它移到获批分支并做去重。</p></div>
+        <div class="qa-case-links"><a href="/harness#state">回看状态与恢复 ↗</a></div>
+      </section>
     </div>
     <section class="qa-overview" aria-labelledby="qa-overview-title">
       <div class="qa-overview-head">
@@ -66,6 +72,7 @@
                 <p>以客服查询为例，先用 LangChain 绑定模型和订单工具。高层 Agent 在 LangGraph 之上运行，保留着切换到显式节点与边的余地。接入 LangSmith 后可以追查某次调用用了哪个工具、耗时多少。只想本地跑通一个查询，无需先把观测平台接完；要跨进程恢复，也不能用一份 trace 代替持久化执行状态。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「三个都是 LangChain，装上就一起用。」</span>它们解决不同问题：只跑通一个查询不必先接观测平台，trace 也代替不了持久化的执行状态。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>带审批就必须手写整张图吗？</summary><p>单个敏感工具需要暂停时，可以先用高层 Agent 的人工审核中间件并配置持久检查点。若拒绝后要回到报价、超额要两人依次复核，显式画出状态与分支更容易查出遗漏。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>筹办一场晚会，谁写节目单、谁按顺序叫场、谁记录实际发生的事？</summary><p>编导把节目和道具串起来，舞台监督按进度推进，场记记下哪一步耽搁了。场记能帮忙复盘，是否开场仍由现场流程决定。</p></details>
                 <div class="topic-links"><a href="https://docs.langchain.com/oss/python/langchain/overview">LangChain Python 总览</a> · <a href="https://docs.langchain.com/oss/python/langgraph/persistence">LangGraph 持久化</a></div>
               </div>
             </div>
@@ -80,6 +87,7 @@
                 <p>以只读订单查询为例，工具负责验证订单参数和调用身份，再返回结构化的查询结果。<code>agent.invoke</code> 接收对话消息，运行时负责让模型提出调用、执行工具并把结果交回模型，直到模型给出最终回答或运行受限。旧代码若从 <code>langgraph.prebuilt</code> 导入 <code>create_react_agent</code>，应按迁移指南一起检查 prompt 参数和旧钩子；单改函数名容易漏掉行为差异。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「旧教程的 <code>create_react_agent</code> 改个函数名就能用。」</span>参数和钩子都变了，只改名字容易漏掉行为差异，要按迁移指南逐项核对。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>只读例子最小的一次调用长什么样？</summary><p>假设模型和查询工具已经配置，先建 <code>agent = create_agent(model, tools=[lookup_order])</code>，再传入 <code>agent.invoke({"messages": [{"role": "user", "content": "查订单 42"}]})</code>。迁移验收还要用无权用户查 42，比较调用记录和实际返回。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>朋友照旧菜谱找不到烤箱上的按钮，怎样让他做出第一盘可验证的饼干？</summary><p>先对上烤箱型号和那一版说明书，只试最小的一盘。记下输入的温度、模式和实际结果。能找到按钮后，再加预约和多段烘烤。</p></details>
                 <div class="topic-links"><a href="https://docs.langchain.com/oss/python/migrate/langchain-v1">v1 迁移指南</a> · <a href="https://docs.langchain.com/oss/python/langchain/agents">Agents 文档</a></div>
               </div>
             </div>
@@ -94,6 +102,7 @@
                 <p>小额信息查询通常可以用标准的工具循环。若退款先要查资格，超过上限必须进入审批，批准后才能调用付款，就把查询、审批和提交拆成节点，用条件边按状态分流。这样审查者能直接检查有没有一条未批准却能到达付款节点的路径，实际付款服务也仍要核验授权。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「提示词写清楚了，模型会遵守的。」</span>文字要求无法排除未经批准的路径。审查图上的每条边，再测试提交端能否拒绝缺少批准的请求。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样发现图上还有旁路？</summary><p>按分输入 9999、10000、10001，分别记录实际进入的节点。最后一例再分批准、拒绝、超时，断言决定前以及拒绝后付款调用均为零。还要检查静态边有没有直达提交，付款服务是否验证审批对应的金额与版本。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>墙上写着“需签字才领货”，怎样知道没有人能绕过去？</summary><p>把前台、自提柜和后门这几条交付路径都走一遍。每条都试一次没签字的单，查仓库实际有没有出货。只在前台贴提示挡不住后门。</p></details>
                 <div class="topic-links"><a href="https://docs.langchain.com/oss/python/langgraph/graph-api">Graph API · 节点与边</a></div>
               </div>
             </div>
@@ -111,6 +120,7 @@
                 <p>若两个节点分别返回来源 A 和 B，就可以给来源列表定义 reducer，使两次更新都保留下来。没有适当 reducer 的普通字段在并发写入时可能报冲突。简单拼接也会留下重复引用；业务上要求去重时，应定义稳定的来源键与顺序，并测试 A、B 到达次序互换时结果是否仍然合理。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「两个节点都返回了，最终状态自然两份都有。」</span>普通单值字段在同一执行步收到多个更新时会报并发更新错误。跨步的默认覆盖规则不能拿来合并同一步的结果。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>用列表相加作 reducer，能同时保证去重和排序吗？</summary><p>只能拼接，B 仍会出现两次。若要求三项，按文档 ID、版本和页码去重，在汇总处显式排序。测试时交换输入次序并重复送入一份结果，核对最终来源集合。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>两人各摘了三篇参考资料，合起来一定有六篇吗？</summary><p>如果后交的直接替换前一份，就只剩三篇。拼在一起可能有重复，先按文章编号合并，再按约定排序，才能说清有几篇不同的资料。</p></details>
                 <div class="topic-links"><a href="https://docs.langchain.com/oss/python/langgraph/graph-api">Graph API · State 与 reducers</a></div>
               </div>
             </div>
@@ -125,13 +135,14 @@
                 <p>内存 <code>checkpointer</code> 很适合测试，进程退出后其中的数据也会消失。数据库 <code>checkpointer</code> 可以支持持久线程，但它还不是所有用户记忆的公共数据库。跨线程复用的偏好可由 store 按命名空间管理；知道一个 <code>thread_id</code> 本身也不等于有权读取它。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「传了 <code>thread_id</code> 就能恢复。」</span>用内存 checkpointer 时，进程一退出数据就没了；跨进程恢复要用持久化后端。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样分辨线程号错和检查点没落盘？</summary><p>先在测试后端按原配置读暂停位置和待执行节点，再彻底重建运行实例，使用同一后端和同一线程号读取。另查一个新线程，应没有这笔审批。跨线程偏好另用按用户隔离的 store。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>有了寄存牌，为什么换班后仍可能找不到外套？</summary><p>先核对是不是同一间寄存处，再看上一班有没有把牌号与衣架号记到交接簿。牌号帮人找记录，单凭号码还原不出外套。</p></details>
                 <div class="topic-links"><a href="https://docs.langchain.com/oss/python/langgraph/persistence">检查点与线程</a> · <a href="https://docs.langchain.com/oss/python/langchain/long-term-memory">跨线程存储</a></div>
               </div>
             </div>
           </details>
           <details class="atlas-topic">
             <summary><strong>人工审批调用 <code>interrupt</code> 之后，恢复时会从那一行的下一句继续吗？</strong></summary>
-            <div class="atlas-topic-body">
+            <div class="atlas-topic-body" data-case-topic>
               <p class="qa-think"><span class="qa-tag">先想</span>把“发通知”放在 interrupt 之前，暂停一次再恢复一次，函数开头可能跑几遍？</p>
               <div class="qa-answer">
                 <p class="qa-anchor"><span class="qa-tag">一句话记住</span><span class="qa-anchor-text">触发中断的节点恢复时会从头执行</span></p>
@@ -139,6 +150,7 @@
                 <p>例如节点先发邮件，再请求经理批准。若恢复后从节点开头重跑，就可能再发一封。把外部写入放到批准后的独立步骤，或让它支持幂等。恢复时，用相同的 <code>thread_id</code> 并通过 <code>Command(resume=...)</code> 提交决定；运行时据此找到暂停的执行，业务层仍须验证决定来自有权审批的人。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「恢复会从 <code>interrupt</code> 那一行的下一句接着跑。」</span>实际上整个节点会从头再执行一遍，<code>interrupt</code> 之前的代码会再跑一次。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>同一节点先确认金额，再确认账户。新版把两次询问交换位置，有什么风险？</summary><p>同一任务内的恢复值按中断出现的次序匹配。旧的金额确认可能被当成账户确认。让在途任务按原流程版本完成，或显式迁移后重新确认。通知另做幂等，避免节点重新进入时重复发送。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>办事窗口每次叫号先印收据，等主管批复后重新叫一次号，会印几张？</summary><p>照原流程从头做会印两张。若收据表示已获批，就等批准后再印，并按申请号检查是否已经出过。拒绝时不应印出成功收据。</p></details>
                 <div class="topic-links"><a href="https://docs.langchain.com/oss/python/langgraph/interrupts">Interrupts · 恢复与副作用</a></div>
               </div>
             </div>
@@ -156,6 +168,7 @@
                 <p>例如模型返回“金额 100、币种 USD”。字段全部合法，但原始票据也许是 EUR。应检查 agent 状态里的 <code>structured_response</code>，再和票据、币种规则及业务主键核对。选 <code>ProviderStrategy</code> 或 <code>ToolStrategy</code> 时要考虑模型支持和验证失败时的处理；仅能解析为 JSON 还不能证明内容正确。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「字段类型都合法，就可以直接入账。」</span>类型合法不代表内容正确：票据是欧元，模型可能写成美元。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>原生结构化输出和工具策略如何选？</summary><p>模型支持所需结构时可用 ProviderStrategy，不支持原生结构但能调用工具时可用 ToolStrategy。模拟漏字段、币种错和无权入账三例，分别验证结构报错、业务拒绝、权限拒绝，避免让模型反复重试越权操作。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>报销单每一栏都填对了，为什么会计还不一定付款？</summary><p>日期和金额看起来合规，仍要对发票原件、报销人、剩余额度和是否重复。把数字多写一个零也可能符合表格格式。</p></details>
                 <div class="topic-links"><a href="https://docs.langchain.com/oss/python/langchain/structured-output">Structured output</a></div>
               </div>
             </div>
@@ -170,6 +183,7 @@
                 <p>若调用参数里的订单号已错，检查模型输入和工具说明；若参数正确而工具读错租户，应该修业务层的身份绑定。若工具返回正确，后续多轮反复查到超预算，可在模型或工具调用边界加入计数、时限等策略，再把原案例放入回归集。三类失败呈现给用户的可能是同一句错答，却需要三种修法。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「答错了就改 prompt。」</span>如果是工具读错了租户，改 prompt 无济于事，要修的是业务层的身份绑定。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>加入重试中间件后，成功率上升就够了吗？</summary><p>固定一次临时超时和一次权限拒绝。前者在剩余预算内允许再查，后者应直接返回。再按逻辑请求统计真实后端调用，避免一次 SDK 重试叠一轮中间件重试，把隐藏成本当成改进。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>店员报错了取货日期，先培训话术还是先改交接流程？</summary><p>拿当天的订单依次查排产表、送到柜台的通知和店员的复述。排产表就错了，背熟话术也只会更流利地报错。</p></details>
                 <div class="topic-links"><a href="https://docs.langchain.com/oss/python/langchain/middleware/overview">Middleware</a> · <a href="/eval#trajectory">轨迹归因</a></div>
               </div>
             </div>
@@ -187,6 +201,7 @@
                 <p>一份合同 3 页就发 3 份工作，另一份 18 页就发 18 份。每份输出带原页号，最终按页排序并检查缺页；不要把完成顺序当文档顺序。<code>Send</code> 解决动态分派，不替你定义合并规则，也不保证 18 个任务应当同时占用外部服务的配额。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「建图时预先画好 20 个页面节点。」</span>页数一变就不够用或浪费；<code>Send</code> 按实际页数派发同一种节点。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>收到了 18 个结果，怎么还会少一页？</summary><p>第 7 页重试返回两份，第 8 页没交，计数仍是 18。按合同版本与页号合并，对照 1 到 18 的集合。四个并发名额即使等时无开销也至少要五批，跨图共享配额时还要统一限流。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>影印店收到十八页校对稿，为什么第十二页还可能没人看？</summary><p>检查应有的页码集合。第十一页交了两份、十二页漏了，合计仍是十八。只补缺的页，再看重复那两份是否意见一致。</p></details>
                 <div class="topic-links"><a href="https://docs.langchain.com/oss/python/langgraph/graph-api#send">LangGraph · Send</a></div>
               </div>
             </div>
@@ -201,6 +216,7 @@
                 <p>对这个决策点选一种路由方式：无条件后继就用静态边，按状态择一就用条件边；需要同时更新状态和选后继时可用 <code>Command</code>。分别用小额和超额请求记录实际执行的节点集合，重点断言超额请求在获批前从未到达提交节点，而不只是“日志里看见了审批”。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「<code>Command</code> 指定了 goto，就只会去那里。」</span>静态边依然存在，两条路径都可能执行。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>声明 Command 的返回类型就能阻止错误付款吗？</summary><p><code>Command[Literal["approval", "submit"]]</code> 有助于展示可能的去向。要保证互斥，应移除多余的固定后继，让同一决策只用一种路由，再在提交端核对批准证据。类型标注不会自动删除边。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>路口装了“先到服务台”的新指示牌，为什么仍有人直达仓库？</summary><p>旧直通道还开着。先决定这个路口由哪一套引导，再实地走一遍。仓库领货时仍要验单，不能凭“路上有牌子”就发货。</p></details>
                 <div class="topic-links"><a href="https://docs.langchain.com/oss/python/langgraph/graph-api#command">LangGraph · Command 与边</a></div>
               </div>
             </div>
@@ -215,6 +231,7 @@
                 <p>在测试对话中先写一条订单号为 123 的消息，再用同一 ID 更正为 132，检查下一步输入是否只有修订后的那一条。若产品要求保留审计历史，可在审计记录中保存更正事件；模型下一步要读的有效对话和不可变的审计日志不必共用一种表示。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「再追加一条正确的消息，模型会以后者为准。」</span>模型同时看到新旧两个订单号，可能用错；要用相同 ID 更新原消息。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>修正消息后，旧工具回执还能证明新订单状态吗？</summary><p>不能。消息 ID 解决对话中替换哪条内容，工具调用 ID 解决哪一次执行返回了什么。旧结果仍属于 123。保留原审计记录，在新请求中排除失效证据并重新查 132。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>订餐群里发一句“把二号桌改成三号桌”，厨房为什么仍出了两桌菜？</summary><p>厨房把更正当成了新单。更正要指向原小票，更新桌号并通知已经接单的人。原来的签收记录也不能直接挪给三号桌。</p></details>
                 <div class="topic-links"><a href="https://docs.langchain.com/oss/python/langgraph/graph-api#working-with-messages-in-graph-state">LangGraph · 消息状态</a></div>
               </div>
             </div>
@@ -229,6 +246,7 @@
                 <p>例如核验子图只需客户标识，内部会生成临时搜索记录。包装节点从父状态只取客户标识，返回“核验状态、证据引用”，无需把临时历史混进父图。边界还便于测试：缺少客户标识时应报告可处理的错误，而不是让子图猜测试数据。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「两边共享整份状态最省事。」</span>子图的临时记录会混进父图，父图的无关字段也暴露给子图，边界没法单独测试。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>包装节点先发一封通知再调子图，子图中断后会怎样？</summary><p>恢复时，父图中调用子图的节点会从开头重进，子图也会从中断节点重进。把通知移到独立、可去重的步骤，测试中断前后只出现一封。旁支节点可能已经完成，不应假设整个父图都重做。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>请打印店印会议名牌，要把整份报名表发过去吗？</summary><p>只交印刷所需的姓名、单位和排版编号，回来按编号核对。饮食禁忌和住址留在会务组。这样也不必让印厂跟着每次报名表改版。</p></details>
                 <div class="topic-links"><a href="https://docs.langchain.com/oss/python/langgraph/use-subgraphs">LangGraph · 子图通信</a></div>
               </div>
             </div>
@@ -246,6 +264,7 @@
                 <p>LangChain Python 可通过 <code>context_schema</code> 描述运行上下文，调用时传入本次上下文，工具读取 <code>runtime.context</code>。这样同一个查询工具能服务多个用户，提示中出现别人姓名也不会更换实际身份。测试应使用权限不同的两个账户请求同一订单，比较服务端的真实返回。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「在提示里告诉模型当前用户 ID，让它填进参数。」</span>提示里出现别人的名字或被注入时，模型可能填错，工具就会替错误的人查询。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>员工在等待审批时离职了，恢复时还能沿用旧身份吗？</summary><p>把线程里的原操作者留作审计，恢复时由宿主再验证本次操作者和当前委托范围。即便原申请曾合法，执行端也要按现行权限检查。若换人接手，记录新的操作者与交接依据。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>在前台报出室友的房号，能领到他的房卡吗？</summary><p>房号只说要找哪间房，前台还得核实来人和当前登记。昨天登记过、今天已经退房的人也不能凭老记录领卡。</p></details>
                 <div class="topic-links"><a href="https://docs.langchain.com/oss/python/langchain/runtime">LangChain · Runtime context</a></div>
               </div>
             </div>
@@ -260,6 +279,7 @@
                 <p>逐张发票核验通常要求每次从干净状态开始，同时可能需要在本次调用内部暂停和恢复。持续多轮的专家访谈才可能需要同线程内继承上次状态。先在父图配置适当的 checkpointer，再用两张不同发票连续调用，检查第二次是否意外读到第一张的临时判断；不要把“可中断”误读成“一定跨调用共享历史”。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「子图能中断恢复，所以它一定记得上一次调用。」</span>可中断不等于跨调用共享历史，取决于持久化粒度的配置。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>子图编译时 None、True、False 分别会怎样？</summary><p>父图配置了 checkpointer 时，子图默认的 <code>None</code> 按调用隔离，本次调用内可以恢复。<code>True</code> 在同一线程跨调用累积状态，不宜并行调用同一有状态子图。<code>False</code> 关闭子图检查点，不能靠它恢复子图内部进度。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>翻译两封信，第二封应该接着用第一封的称呼吗？</summary><p>若是同一封信的续页，保留前文能统一称呼。两封分别写给不同客户，就得各自开始。判断依据是任务之间的关系。</p></details>
                 <div class="topic-links"><a href="https://docs.langchain.com/oss/python/langgraph/use-subgraphs#subgraph-persistence">LangGraph · 子图持久化</a></div>
               </div>
             </div>
@@ -274,6 +294,7 @@
                 <p>同一商品在公开目录可共享描述，在合同价目录却按客户变化。为确实可缓存的节点选择充分的键与有效期，或将敏感查询排除出共享缓存。用客户 A 暖缓存，再让客户 B 查同一商品；只有 B 获得自己有权查看的价格，缓存才通过这项测试。缓存命中率高并不能证明键设计正确。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「缓存命中率高，说明设计得好。」</span>键里漏掉租户或价目表版本，命中率越高，串用的价格就越多。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>把缓存时间缩到一秒就能解决吗？</summary><p>一秒内仍可能有两个客户请求同一 SKU。默认按节点输入算键时，运行时上下文中的身份未必参与。可将经验证的定价范围和版本放进可信输入，或只共享商品描述，把合同价拆到不共享的查询里。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>一家店今天卖同一双鞋，为什么两个人的小票金额可能不同？</summary><p>会员等级、优惠券和领取时间都可能不同。按鞋号贴一张统一折后价，会把第一个人的优惠带给第二个人。缩短展示时间也挡不住同时来店的人。</p></details>
                 <div class="topic-links"><a href="https://docs.langchain.com/oss/python/langgraph/graph-api#node-caching">LangGraph · 节点缓存</a></div>
               </div>
             </div>
@@ -288,6 +309,7 @@
                 <p>要回答“昨天到底收到了什么”，先读历史快照与当时的轨迹；要回答“若把错误参数改正，会走哪条路”，可以从旧检查点修改状态并 fork 出另一路径。涉及付款或通知时，在隔离环境重放并替换真实外部写入，因为检查点能恢复图的进度，不能把外部世界调回昨天。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「replay 就是把昨天的执行再放一遍录像。」</span>它会重新执行后续节点，可能得到不同结果，还可能再付一次款、再发一次通知。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>从旧检查点另开分支，会覆盖过去的记录吗？</summary><p>在指定检查点上用 <code>update_state</code> 生成新分支，原记录仍在，线程里却多了新的检查点。保留返回的配置与检查点 ID，避免只按线程号读到另一个分支。重放到中断处也会再次暂停。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>看昨天的厨房录像和按昨天的菜谱再做一桌，有什么区别？</summary><p>录像只告诉我昨天发生了什么。重做会消耗今天的食材，火候也可能改变。若只想查是谁加盐，先看录像就够。</p></details>
                 <div class="topic-links"><a href="https://docs.langchain.com/oss/python/langgraph/use-time-travel">LangGraph · Replay 与 Fork</a></div>
               </div>
             </div>
@@ -305,6 +327,7 @@
                 <p>例如第一步写入订单号，第二步只写风险等级。简单界面可消费完整快照；希望减少传输时，就按字段的合并语义处理更新。尤其要区分覆盖字段和追加列表，同一步也可能有多条节点更新。模型的 token 流是另一种信号，不能拿最后一个 token 当成工作流完成。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「每个事件都是完整状态，直接替换页面数据。」</span><code>updates</code> 只发本步的增量，拿它整体替换就会清掉之前的字段。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>流结束了，为什么页面仍该显示“待审批”？</summary><p>一次运行可以在人工中断处交还控制权。检查中断信息、保存状态和待执行节点，把待审批、正常结束、异常断开分别显示。断线后先取权威快照，再接后续增量。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>第二条快递短信只写“到站”，第一条的地址是不是被删掉了？</summary><p>短信逐条报变化。要看完整地址得回订单页，断网漏收时也从那里核对。最后一条短信停在到站，不代表已经签收。</p></details>
                 <div class="topic-links"><a href="https://docs.langchain.com/oss/python/langgraph/streaming">LangGraph · 流模式</a></div>
               </div>
             </div>
@@ -319,6 +342,7 @@
                 <p>假设图要求“剩余文档数为零才结束”，某个错误分支却把同一份文档不断放回队列。提高 <code>recursion_limit</code> 只会推迟失败。先打印每步剩余集合和选中的边；确认每次确实在处理不同文档、上限确实低于正常任务所需后，再结合成本预算调大它。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「调大 <code>recursion_limit</code> 就好了。」</span>循环的停止条件写错时，调大只会推迟失败，还多烧钱。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>同样三页，如果每页处理完才派下一页呢？</summary><p>只看核验与汇总这段，并行三页共享一个 super-step，再汇总共两步。串行三页再汇总共四步。图的入口和其他路由另计。记录剩余页号是否减少，才能区分任务确实长和反复跑同一页。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>让三张试卷先分别批完再汇总，和一张批完才发下一张，需要几轮？</summary><p>假设发卷、批卷、汇总各占一轮，同时批用三轮。逐张发且每次发卷都单占一轮，就要三轮发、三轮批、再一轮汇总。先约定怎样数轮次。</p></details>
                 <div class="topic-links"><a href="https://docs.langchain.com/oss/python/langgraph/graph-api#recursion-limit">LangGraph · Recursion limit</a></div>
               </div>
             </div>
@@ -333,6 +357,7 @@
                 <p>例如把汇率抓取与费用计算拆开，用确定的日期、版本和已保存的汇率计算。若汇率已被持久记录，恢复时就不必悄悄换成今天的值；若外部请求发出却没有可靠回执，仍要处理未知状态。拆得越细，持久化与调度开销越大，值得拆的是昂贵、容易失败或必须复现的边界。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「节点一开始执行就有检查点，重启会从中间接着跑。」</span>完整检查点按执行步保存。同一步可以有多个并行节点，已持久化的成功节点写入可供恢复。普通函数内部没有逐行检查点。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>把读取拆成节点，是否意味着进程一退出就一定能找回它？</summary><p>还要看检查点是否已写入可恢复后端、采用何种持久化时机。要求下一步开始前记录就可恢复，可评估同步持久化及其等待成本。用固定汇率与版本演练重启，观察读取次数和计算输入。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>老师抄完黑板数据，算到一半停电了。怎样才能接着算昨天那道题？</summary><p>先把那一版数据和日期写进可带走的本子，下一步从这份记录算。若只是记在计算器的临时屏幕上，断电后还得重新找原题。</p></details>
                 <div class="topic-links"><a href="https://docs.langchain.com/oss/python/langgraph/graph-api">LangGraph · 节点执行与 tasks</a> · <a href="https://docs.langchain.com/oss/python/langgraph/persistence">LangGraph · 检查点</a></div>
               </div>
             </div>
@@ -347,6 +372,7 @@
                 <p>需要隔离的用例，分别建立图实例与干净的测试后端，或者使用独立命名空间。需要验证恢复的用例则故意复用同一份持久状态和 <code>thread_id</code>，并在中断后重建运行实例。把这两类测试分开，既能发现意外泄漏，也能证明应当保留的进度确实保留了。</p>
                 <p class="qa-trap"><span class="qa-tag">常见误答</span><span class="qa-wrong">「测试顺序随机导致的偶发失败，重跑就好。」</span>这是状态泄漏的信号：上一个测试写入的数据，被下一个当成了恢复历史。</p>
                 <details class="qa-follow"><summary><span class="qa-tag">追问</span>怎样用最少的实验区分线程泄漏和共享后端泄漏？</summary><p>固定 A、B 顺序，先只换 B 的线程号。若仍串单，再分别隔离 store 命名空间、节点缓存和模拟后端。最后另跑一组刻意复用线程的恢复测试，防止清空所有状态掩盖恢复故障。</p></details>
+                <details class="qa-retell"><summary><span class="qa-tag">换个场景</span>两个班分开考试都没问题，合在一起却有人拿到上一班的成绩，怎样查？</summary><p>先让两个班用不同准考证号、共用登记簿，再保留原编号但换两本登记簿。分别对照原来串分的情况，找到是哪一种共用造成的。</p></details>
                 <div class="topic-links"><a href="https://docs.langchain.com/oss/python/langgraph/test">LangGraph · 测试有状态的图</a></div>
               </div>
             </div>

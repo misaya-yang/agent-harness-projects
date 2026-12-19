@@ -1,3 +1,4 @@
+import { clearPresetOnEdit } from "./play-presets";
 import { bootTopic, initStepper, initCalculator, barsSvg, fmt, pct, compact, esc, type CalcValues, type CalcResult } from "../modules/topic-kit";
 
 // Agent Harness 专题的交互实验。所有数字都在这里按公式计算；HTML 里的初始读数由同一套函数预先算出。
@@ -167,16 +168,32 @@ export function crashCalc(v: CalcValues): CalcResult {
   const kinds = ["只读", "幂等写", "非幂等副作用"];
   const rows = events.map((e, i) => `<tr class="${i < written ? "" : "is-drop"}"><td class="num">e${i + 1}</td><td>${esc(e)}</td><td>${i < written ? "已落盘" : "丢失 / 未发生"}</td></tr>`).join("");
   let known = "", action = "", verdict: CalcResult["verdict"] = "ok";
-  if (p === 0) { known = "请求已发出，回复没有落盘"; action = "重新请求模型；没有调用被执行"; }
-  else if (p === 1) { known = "调用已发出，tool_started 不存在"; action = "直接执行 c1：日志证明它从未开始"; }
+  if (p === 0) { known = "模型请求已开始，完整回复未落盘"; action = "标明输出中断，检查预算后重新请求"; }
+  else if (p === 1) { known = "已保存调用，尚无启动记录"; action = "重新核对授权和参数，再执行 c1"; }
   else if (p === 4) { known = "结果已落盘"; action = "不重跑工具，带着结果发下一次请求"; }
   else {
-    known = "c1 已开始，结果不在日志里";
-    if (k === 2) { action = "不要重跑：写入“状态未知”结果，先核对外部状态或问人"; verdict = "deny"; }
-    else { action = k === 0 ? "重跑：只读调用没有副作用" : "重跑：同一输入重复执行结果相同"; verdict = "warn"; }
+    known = "c1 有启动记录，结果尚未落盘";
+    if (k === 2) { action = "保留未知状态，暂不重发"; verdict = "deny"; }
+    else { action = k === 0 ? "重读，核对文件版本" : "重跑前核实目标不变且可安全重复"; verdict = "warn"; }
   }
-  const same = p === 2 || p === 3 ? "崩溃点 C 与 D 在日志里完全相同：都停在 tool_started。工具其实跑完了没有，日志回答不了，只能看工具类型或查外部状态。" : p === 1 ? "提交点的价值：先写调用、再写 tool_started、最后才执行，缺哪一条就能推断进度停在哪里。" : p === 0 ? "流式输出的半截文本没有保存价值，恢复时重新请求即可；代价只是重复一次输入 token。" : "结果已经提交，恢复就是普通的下一次请求。";
-  return { outputs: { last: events[written - 1], known, action }, view: `<table class="mini-table"><thead><tr><th>#</th><th>事件</th><th>状态</th></tr></thead><tbody>${rows}</tbody></table>`, note: same, status: `${"ABCDE"[p]} · ${kinds[k]}`, verdict };
+  let note = p === 2 || p === 3 ? "崩溃点 C 与 D 在日志里完全相同，都停在 tool_started。先切到发通知的例子，看看哪种回执能让你改变决定。"
+    : p === 1 ? "本例先持久化启动记录，再调用工具。因此没有启动记录才能推断它尚未执行。"
+    : p === 0 ? "没有完整的调用可执行。用户可能已经看过半段回复，重试前要处理界面上的旧内容和已产生的费用。"
+    : "结果已经提交，恢复时可以取回它，接着发下一次模型请求。";
+  if (k === 2 && (p === 2 || p === 3)) {
+    if (v.receipt === 1) {
+      action = "补记送达回执，不再发送";
+      note = "消息服务确认同一通知号、群聊和内容已送达。把回执追加到本地日志即可。若换个编号重发，大家会收到两条集合通知。";
+      verdict = "ok";
+    } else if (v.receipt === 2) {
+      action = "重验地点、时间和授权，再决定补发";
+      note = "服务端确认这一单已终止，未送达且不会再投递。这比暂时查不到记录多了一项保证。先看朋友们是否又换了集合地点。";
+      verdict = "warn";
+    } else {
+      note = "群里那条“改到月湖集合”的通知可能已经发出。查询暂时没有返回记录，既可能还在排队，也可能回执尚未同步。切换 C、D，能从本地日志区分这两种情况吗？";
+    }
+  }
+  return { outputs: { last: events[written - 1], known, action }, view: `<table class="mini-table"><thead><tr><th>#</th><th>事件</th><th>状态</th></tr></thead><tbody>${rows}</tbody></table>`, note, status: `${"ABCDE"[p]} · ${kinds[k]}`, verdict };
 }
 
 /* ---------- 05 退避时间表 ---------- */
@@ -311,7 +328,10 @@ bootTopic({
   "minimal-loop": turnLab,
   "stop": () => initCalculator("#hn-budget", budgetCalc, { n: (x) => fmt(x, 0), base: compact, d: compact, hit: (x) => `${fmt(x, 0)}%`, budget: (x) => usd(x) }),
   "messages": () => initCalculator("#hn-history", historyCalc),
-  "state": () => initCalculator("#hn-crash", crashCalc),
+  "state": () => {
+    clearPresetOnEdit("#hn-crash");
+    initCalculator("#hn-crash", crashCalc);
+  },
   "errors": () => initCalculator("#hn-backoff", backoffCalc, { base: (x) => `${fmt(x, 0)} ms`, factor: (x) => `×${fmt(x, 1)}`, cap: (x) => `${fmt(x, 0)} s`, attempts: (x) => fmt(x, 0), p: (x) => `${fmt(x, 0)}%`, ra: (x) => (x ? `${fmt(x, 0)} s` : "无") }),
   "permissions": () => initCalculator("#hn-perm", permCalc),
   "steering": () => initCalculator("#hn-steer", steerCalc),

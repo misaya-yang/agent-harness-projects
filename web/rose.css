@@ -1,0 +1,275 @@
+/* Lesson 4.2 uses the Academy header and theme with a wide, unboxed plot. */
+html[data-route-kind="rose"] {
+  --rose-amber: #895011;
+  --rose-active: #ece3d4;
+  --rose-highlight: #f1dfc5;
+  --rose-panel: #f2eee5;
+  --rose-line: #ded7cb;
+  --rose-track: #cec4b2;
+  --rose-text: #30291e;
+}
+html.dark[data-route-kind="rose"] {
+  --rose-amber: #efc88f;
+  --rose-active: #302e2c;
+  --rose-highlight: #4f4436;
+  --rose-panel: #202020;
+  --rose-line: #333231;
+  --rose-track: #484747;
+  --rose-text: #f3f0ec;
+}
+.rose-lesson {
+  --rail-size: clamp(192px, 15.05vw, 240px);
+  --gutter: clamp(23px, 2.02vw, 36px);
+  --left-edge: max(var(--gutter), 50vw - 715px);
+  --content-edge: max(var(--gutter) + var(--rail-size) + 4vw, 50vw - 433px);
+  display: grid;
+  grid-template-columns: var(--rail-size) minmax(0, 1140px);
+  column-gap: calc(var(--content-edge) - var(--rail-size) - var(--left-edge));
+  padding: clamp(25px, 2.1vw, 33px) 33px 0 var(--left-edge);
+  align-items: start; font-family: var(--font-serif); color: var(--rose-text);
+}
+.rose-rail {
+  position: sticky; top: calc(65px + 2.05vw); height: calc(96.32svh - 65px - 2.05vw);
+  overflow: auto; background: var(--rose-panel); border-radius: 17px;
+}
+.rose-outline {
+  display: grid; gap: 5px; padding: 22px 11px;
+  font: 600 clamp(16px, 1.22vw, 19px)/1.58 var(--font-serif); letter-spacing: .015em; color: var(--body);
+}
+.rose-outline strong { font-size: 1.03em; font-weight: 600; padding: 0 19px 9px; line-height: 1.7; }
+.rose-outline a { position: relative; border-radius: 9px; padding: 10px 4px 10px 20px; }
+.rose-outline a:hover { background: var(--hover); color: var(--rose-text); }
+.rose-outline a[aria-current] { color: var(--rose-text); background: var(--rose-active); }
+.rose-outline a[aria-current]::before {
+  content: ""; position: absolute; left: 5px; top: 9px; bottom: 9px;
+  border-radius: 6px; width: 3px; background: var(--rose-amber);
+}
+.nav-panel .rose-outline { padding: 4px 0; }
+.rose-lesson button {
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 0; background: none; padding: 0; touch-action: manipulation;
+}
+.rose-lesson button:disabled { cursor: default; }
+.rose-lesson button:active { opacity: .77; }
+.rose-lesson .lucide { width: 1.07em; height: 1.07em; stroke-width: 1.65; flex-shrink: 0; }
+.rose-lesson :is(a, summary, button):hover { color: var(--rose-amber); }
+.rose-kicker { color: var(--rose-amber); font: 700 clamp(16px, 1.26vw, 20px)/1.7 var(--font-serif); letter-spacing: .085em; }
+.rose-lesson :is(h1, h2) { font-weight: 600; line-height: 1.32; letter-spacing: .037em; text-wrap: balance; }
+.rose-lesson h1 { font-size: clamp(34px, 3.34vw, 52px); margin: 7px 0 4px; }
+.rose-lead { font: 600 clamp(18px, 1.53vw, 23px)/1.65 var(--font-serif); letter-spacing: .047em; color: var(--body); }
+#bloom { scroll-margin-top: 25px; }
+
+/* Particle layer and playback controls. */
+.rose-exhibit { margin-top: -15px; }
+.rose-sky { position: relative; width: 100%; aspect-ratio: 1160 / 520; }
+.rose-sky canvas, .rose-still { display: block; width: 100%; height: 100%; }
+.rose-sky canvas { cursor: crosshair; touch-action: pan-y pinch-zoom; outline-offset: -1px; border-radius: 6px; }
+.rose-note {
+  text-align: center; position: absolute; left: 50%; bottom: 2%; transform: translateX(-50%);
+  color: var(--body); font: clamp(13px, 1.04vw, 16px)/1.5 var(--font-sans);
+  pointer-events: none; width: max-content; max-width: 96%;
+}
+.rose-note:not(:empty) { padding: 5px 9px; border-radius: 7px; background: color-mix(in srgb, var(--ground) 88%, transparent); }
+.rose-retry { margin: 14px 0; text-align: center; color: var(--body); }
+.rose-retry button { color: var(--rose-amber); text-decoration: underline; text-underline-offset: 4px; }
+.rose-static-values { display: none; font: 1rem/1.8 var(--font-sans); color: var(--body); max-width: 750px; }
+.rose-retry:not([hidden]) + .rose-static-values { display: block; }
+.rose-lesson:has(.rose-retry:not([hidden])) :is(.rose-player, .rose-options, .rose-follow-row, .rose-lead span) { display: none; }
+.rose-player, .rose-options, .rose-steps { display: flex; align-items: center; justify-content: center; }
+.rose-player {
+  margin: clamp(10px, .88vw, 16px) 5.2% 0 1.6%; gap: clamp(12px, 1.8vw, 28px);
+  font-size: clamp(17px, 1.34vw, 21px); font-weight: 600; white-space: nowrap; color: var(--body);
+}
+.rose-player .rose-play {
+  background: var(--rose-amber); color: var(--accent-ink); width: 37px; height: 37px;
+  flex-shrink: 0; border-radius: 50%; box-shadow: 0 0 10px #f7cb850e;
+}
+.rose-play .lucide { fill: currentColor; width: 17px; height: 17px; }
+.rose-play .lucide-play { margin-left: 2px; }
+.rose-play[data-playing] .lucide-play, .rose-play:not([data-playing]) .lucide-pause { display: none; }
+.rose-player .rose-play:hover { color: var(--accent-ink); filter: brightness(1.09); }
+.rose-reset { width: 38px; height: 39px; font-size: 22px; border-radius: 14px; }
+.rose-scale {
+  --handle: 20px;
+  flex: 1; min-width: 30px; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center;
+}
+.rose-scale > * { grid-column: 1; grid-row: 1; }
+.rose-scale progress {
+  margin-inline: auto; pointer-events: none; appearance: none; width: 100%; height: 4px;
+  background: var(--rose-track); border: none; border-radius: 6px; overflow: hidden;
+}
+.rose-scale progress::-webkit-progress-bar { background: var(--rose-track); }
+.rose-scale progress::-webkit-progress-value { background: var(--rose-amber); border-radius: 6px; }
+.rose-scale progress::-moz-progress-bar { background: var(--rose-amber); }
+.rose-scale input {
+  position: relative; appearance: none; width: 100%; min-width: 28px; height: 44px; margin: 0;
+  outline-offset: 0; cursor: pointer; accent-color: var(--rose-amber); background: transparent;
+}
+.rose-scale input::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: transparent; }
+.rose-scale input::-webkit-slider-thumb {
+  appearance: none; width: var(--handle); height: var(--handle); border-radius: 50%;
+  margin-top: calc(2px - var(--handle) / 2); background: var(--rose-amber); box-shadow: 0 0 8px #ffda9380;
+}
+.rose-scale input::-moz-range-track { height: 4px; background: transparent; }
+.rose-scale input::-moz-range-thumb {
+  border: none; border-radius: 50%; width: var(--handle); height: var(--handle); background: var(--rose-amber);
+}
+.rose-options {
+  margin: 22px 0 0; gap: 68px; padding-right: 6.8%;
+  font-weight: 600; color: var(--body); font-size: clamp(17px, 1.28vw, 20px);
+}
+.rose-steps { background: var(--rose-panel); border: 1px solid var(--rose-line); padding: 3px; border-radius: 40px; }
+.rose-steps button {
+  position: relative; min-width: clamp(80px, 7.7vw, 116px); height: 36px;
+  border-radius: 40px; line-height: 1; white-space: nowrap;
+}
+.rose-steps button[aria-pressed="true"] { background: var(--rose-highlight); color: var(--rose-amber); }
+.rose-steps button[aria-pressed="false"] + button[aria-pressed="false"]::before, .rose-again::before {
+  content: ""; position: absolute; left: 0; height: 15px; width: 1px; background: var(--rose-track);
+}
+.rose-options .rose-again {
+  gap: 12px; height: 46px; border: 1px solid var(--rose-line); border-radius: 38px; padding: 0 29px;
+  position: relative; white-space: nowrap; background: var(--rose-panel);
+}
+.rose-again::before { left: -35px; height: 26px; }
+.rose-options .rose-again:hover, .rose-reset:hover { background: var(--rose-active); color: var(--rose-amber); }
+
+/* Reading column and independent velocity example. */
+.rose-reading { max-width: 750px; }
+.rose-reading section { margin-top: 52px; padding-top: 35px; border-top: 1px solid var(--rose-line); }
+.rose-reading section:first-child { margin-top: clamp(29px, 2.38vw, 39px); padding: 0; border: 0; }
+.rose-lesson h2 { font-size: clamp(29px, 2.43vw, 37px); margin-bottom: 12px; }
+.rose-reading p { font: 400 18px/1.94 var(--font-sans); color: var(--body); margin: .9em 0; }
+.rose-reading p a { color: var(--rose-amber); text-underline-offset: 4px; text-decoration: underline; text-decoration-thickness: 1px; }
+#trail > p:first-of-type {
+  font: 600 clamp(19px, 1.47vw, 23px)/1.6 var(--font-serif); letter-spacing: .024em; margin: 0 0 2.45em;
+}
+.rose-follow, .rose-average {
+  padding: 22px 25px; margin: 28px 0; border-radius: var(--radius-card); background: var(--rose-panel);
+}
+.rose-follow > span, .rose-samples button { color: var(--rose-amber); font-family: var(--font-sans); }
+.rose-positions, .rose-samples, .rose-predict, .rose-follow-row, .rose-next { display: flex; align-items: center; gap: 14px; }
+.rose-positions { padding: 15px 0; justify-content: space-between; }
+.rose-positions strong, .rose-positions small { display: block; }
+.rose-positions small { color: var(--muted); font: 15px var(--font-sans); margin-bottom: 7px; }
+.rose-positions strong, .rose-predict b { font: 500 18px var(--font-mono); }
+.rose-follow p, .rose-average p { font-size: 16px; line-height: 1.76; margin: .6em 0; }
+.rose-average > p:first-child { margin-top: 0; }
+.rose-follow-row, .rose-next {
+  justify-content: space-between; flex-wrap: wrap; border-top: 1px solid var(--rose-line); padding-top: 16px; margin-top: 18px;
+}
+.rose-follow-row a, .rose-follow-row button, .rose-next a {
+  display: inline-flex; align-items: center; gap: 9px; color: var(--rose-amber); font-size: 17px; font-weight: 700;
+}
+.rose-follow-row a:hover, .rose-follow-row button:hover, .rose-next a:hover { text-decoration: underline; }
+.rose-samples { margin: 19px 0 5px; }
+.rose-samples button {
+  background: var(--raised-2); gap: 8px; padding: 9px; min-height: 44px; border-radius: 10px; flex: 1; font-size: 18px;
+}
+.rose-samples button:hover { background: var(--rose-highlight); }
+.rose-samples button[value="-2"] svg { transform: rotate(180deg); }
+.rose-predict { margin: 9px 0; white-space: nowrap; font: 16px var(--font-sans); }
+.rose-predict b { display: inline-block; min-width: 42px; text-align: right; color: var(--rose-amber); }
+.rose-average .rose-explain { min-height: 3.5em; }
+.rose-reading details { font-family: var(--font-sans); border-top: 1px solid var(--rose-line); padding: 14px 0; }
+.rose-reading details:last-child { padding-bottom: 0; }
+.rose-reading summary { line-height: 1.6; color: var(--body); font-weight: 500; }
+.rose-reading summary::before {
+  content: ""; display: inline-block; width: .42em; height: .42em; margin: 0 .75em .13em .12em;
+  border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(-45deg);
+}
+.rose-reading details[open] > summary { color: var(--rose-amber); }
+.rose-reading details[open] > summary::before { transform: rotate(45deg); }
+.rose-reading details p { font-size: 16px; line-height: 1.9; }
+.rose-equation { padding: 18px 0; color: var(--rose-amber); text-align: center; font: italic 22px var(--font-serif); }
+.rose-next a { font-size: 18px; }
+
+@media (min-width: 1600px) {
+  .rose-lesson { --content-edge: calc(50vw - 410px); }
+}
+@media (max-width: 1150px) {
+  .rose-lesson { --content-edge: calc(var(--gutter) + var(--rail-size) + 2.7vw); padding-right: 25px; }
+}
+@media (min-width: 1001px) {
+  [data-route-kind="rose"] .reader-header-outline { display: none; }
+}
+@media (min-width: 1001px) and (max-height: 900px) {
+  .rose-lesson { padding-top: 18px; }
+  .rose-sky { max-height: max(250px, calc(100svh - 255px - min(7vw, 110px))); }
+  .rose-options { margin-top: 12px; }
+  .rose-player { margin-top: 7px; }
+}
+@media (max-width: 1000px) {
+  .rose-rail { display: none; }
+  .rose-lesson { display: block; padding-inline: 4.6vw; }
+  .rose-reading { margin-inline: auto; }
+  .rose-exhibit { margin-top: 0; }
+}
+@media (max-width: 850px) {
+  html[data-route-kind="rose"] { --reader-header-height: 56px; scroll-padding-top: 73px; }
+}
+@media (max-width: 680px) {
+  .rose-lesson { padding: 20px 5vw 0; }
+  .rose-kicker { font-size: 15px; }
+  .rose-lesson h1 { font-size: clamp(23px, 6.18vw, 34px); letter-spacing: 0; margin: 8px 0; }
+  .rose-lead { font-size: 16px; letter-spacing: 0; }
+  .rose-sky { aspect-ratio: 866 / 742; margin: 5px 0; }
+  .rose-note { min-width: 90%; bottom: 0; }
+  .rose-player { margin: 7px 0 0; font-size: 15px; gap: 10px; }
+  .rose-player .rose-play { width: 33px; height: 33px; }
+  .rose-reset { width: 30px; font-size: 19px; }
+  .rose-options { padding-right: 0; gap: clamp(18px, 7vw, 34px); font-size: 15px; margin-top: 10px; }
+  .rose-steps { flex: 1; max-width: 284px; }
+  .rose-steps button { min-width: auto; flex: 1; }
+  .rose-options .rose-again { padding: 0 14px; gap: 7px; height: 44px; }
+  .rose-again::before { left: clamp(-18px, -3.5vw, -9px); height: 20px; }
+  .rose-lesson h2 { font-size: 25px; margin-bottom: 8px; }
+  .rose-reading > section > p { font-size: 17px; line-height: 1.88; }
+  .rose-reading section:first-child { margin-top: 29px; }
+  #trail > p:first-of-type { font-size: 17px; margin-bottom: 18px; }
+  .rose-reading section { margin-top: 28px; padding-top: 24px; }
+  .rose-average, .rose-follow { padding: 17px; margin: 20px 0; }
+  .rose-positions { gap: 5px; }
+  .rose-positions strong { font-size: 13px; }
+  .rose-positions small, .rose-predict { font-size: 14px; }
+  .rose-samples { gap: 7px; }
+  .rose-samples button { font-size: 16px; gap: 2px; padding: 6px; }
+  .rose-predict { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .rose-predict .rose-scale { grid-row: 2; grid-column: 1 / -1; }
+  .rose-predict b { min-width: 40px; font-size: 16px; }
+  .rose-follow-row a, .rose-follow-row button, .rose-next a { font-size: 15px; }
+  .rose-equation { font-size: 18px; }
+}
+@media (max-width: 375px) {
+  .rose-options .rose-again { padding: 0 10px; }
+  .rose-positions strong { font-size: 11px; }
+  .rose-samples button { font-size: 14px; }
+  .rose-options { gap: 15px; }
+  .rose-again::before { display: none; }
+  .rose-lesson h2 { font-size: 22px; letter-spacing: 0; }
+  .rose-predict b { min-width: auto; }
+  .rose-predict { gap: 7px; }
+}
+@media (max-width: 370px) {
+  .rose-lesson h1 { font-size: 28px; }
+  .rose-lesson h1 span { display: block; }
+  .rose-lead { font-size: 15px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-route-kind="rose"] { scroll-behavior: smooth; }
+  .rose-lesson :is(button, a) { transition: color .13s, background-color .13s; }
+}
+@media (scripting: none) {
+  .rose-static-values { display: block; }
+}
+@media (scripting: none), print {
+  .rose-lesson [data-rose-action], .rose-lesson .rose-scale { display: none; }
+  .rose-sky { aspect-ratio: 1160 / 520; }
+  .rose-lesson .rose-predict { justify-content: space-between; }
+  .rose-exhibit { margin-top: 12px; }
+}
+@media print {
+  .rose-lesson { display: block; padding: 0; }
+  .rose-rail { display: none; }
+  .rose-reading details::details-content { content-visibility: visible; display: block; }
+}

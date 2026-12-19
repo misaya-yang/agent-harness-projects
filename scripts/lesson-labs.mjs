@@ -57,10 +57,17 @@ export function renderLab(id, lessonId) {
       <form class="lab-controls" aria-label="${esc(lab.title)}参数" hidden>
         <div class="lab-fields">${lab.controls.map(c=>controlField(c,anchor)).join("")}</div>
         <div class="lab-actions">${lab.presets?.length ? `<div class="lab-presets"><span>示例工况</span>${lab.presets.map((preset,i)=>`<button type="button" data-preset="${i}">${esc(preset.label)}</button>`).join("")}</div>` : ""}
+        <button type="button" class="lab-hold" data-hold aria-pressed="false">留作对照</button>
         <button type="reset" class="lab-reset">恢复初始值</button></div>
       </form>
     </div>
-    <div class="lab-findings"><strong data-readout>${esc(model.readout)}</strong><p data-explanation>${esc(model.explanation)}</p></div>
+    <div class="lab-findings"><strong data-readout>${esc(model.readout)}</strong><p data-explanation>${esc(model.explanation)}</p>
+      <div class="lab-baseline" data-baseline hidden>
+        <div><span data-changes></span><button type="button" data-swap>对调两组</button></div>
+        <p data-held-readout></p>
+      </div>
+    </div>
+    ${id === "3.4" ? '<section id="audio-demo" hidden></section>' : ""}
     ${lab.check ? `<details class="lab-check"><summary>${esc(lab.check.question)}</summary><p>${esc(lab.check.answer)}</p></details>` : ""}
     <span class="sr-only" data-announcement role="status"></span>
     ${id === lessonId ? lessonReferenceTable(id) : ""}

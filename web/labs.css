@@ -305,3 +305,13 @@ html.dark[data-route-kind="reader"] .learning-lab {
 .lesson-atlas a:hover .atlas-title, .lesson-atlas a:focus-visible .atlas-title { color: var(--accent); }
 .atlas-title { color: var(--ink); font-weight: 600; font-size: .95rem; }
 .atlas-why { color: var(--muted); font-size: .86rem; line-height: 1.65; }
+
+/* One voluntary comparison. Preserve the graph and the control positions. */
+.lab-hold,.lab-baseline button { font:500 .875rem/1.5 var(--font-sans); color:var(--muted); padding:8px 2px; border:0; background:none; }
+.lab-hold { margin-inline-start:auto; }
+.lab-hold + .lab-reset { margin-left:6px; font-size:.875rem; }
+.lab-hold[aria-pressed=true], .lab-hold:hover, .lab-baseline button { color:var(--accent); }
+.lab-baseline { margin-top:14px; padding-top:10px; border-top:1px solid var(--line); }
+.lab-baseline div { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:4px 15px; font-size:.93rem; color:var(--c-blue); }
+.lab-baseline button:hover { text-decoration:underline; text-underline-offset:3px; }
+.lab-baseline [data-held-readout] { margin:5px 0 0; font: 1rem/1.65 var(--font-sans); color:var(--body); }

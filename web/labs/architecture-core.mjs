@@ -27,8 +27,8 @@ function softmaxStats(values) {
   return { p, H };
 }
 const attentionSharpness = {
-  title: "softmax 的锐度：除以 √d 改变了什么",
-  question: "一个 query 对 T 个随机 key 打分，其中一个“相关 key”的原始分数比随机 key 高出 z 个标准差。调头维度、缩放方式和信号强度，看权重怎样分布、相关 key 能分到多少权重。权重很小时，梯度也会被压小。注意看这个 key 的排名和权重是否同步变化。",
+  title: "排第一的键，能分到一半注意力吗？",
+  question: "金点标出要找的键。切换「不缩放」和「标准设置」，观察它的名次和权重。再将信号调弱，它还能排第一吗？",
   controls: [
     { key: "logd", label: "头维度 d", min: 4, max: 10, step: 1, initial: 7, format: v => String(2 ** v) },
     { key: "scale", label: "分数缩放", initial: "sqrt", options: [
@@ -54,6 +54,10 @@ const attentionSharpness = {
     const scores = [...raw, rel].map(s => s / div);
     const { p, H } = softmaxStats(scores);
     const pRel = p[T - 1];
+    // Competing keys keep their scores. Only the signal changes here.
+    const background = scores.slice(0, -1), maxOther = Math.max(...background);
+    const logMass = maxOther + Math.log(background.reduce((sum, x) => sum + Math.exp(x - maxOther), 0));
+    const margin = logMass - scores[T - 1];
     const order = p.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]);
     const rank = order.findIndex(([, i]) => i === T - 1) + 1;
     const mean = scores.reduce((a, b) => a + b, 0) / T;
@@ -90,20 +94,15 @@ const attentionSharpness = {
       ${text(sx, 36, `d = ${d}，${scale === "sqrt" ? "÷√d" : scale === "d" ? "÷d" : "不缩放"}`, "lab-fig-title")}${rows}
       <circle cx="${sx + 6}" cy="257" r="5" class="lab-fill-amber"/>${text(sx + 19, 261, "相关 key 在排序中的位置", "lab-fig-note")}
       </g>`;
-    const scaleNote = scale === "none"
-      ? `不缩放时分数标准差约 √d = ${f2(Math.sqrt(d))}，softmax 被推向 one-hot：只有约 ${eff.toFixed(1)} 个 key 拿到可观的权重。`
-      : scale === "d"
-        ? `÷d 让初始分数的标准差只有 1/√d = ${f2(1 / Math.sqrt(d))}，注意力在初始化时几乎是均匀的；μP 这样做，是因为训练后 q 与 k 变得相关，点积按 d 增长。`
-        : "÷√d 让分数标准差回到 1，与维度无关：权重摊在几百个 key 上。";
-    const relNote = rank === 1
-      ? `相关 key 排第 1，权重 ${sci(pRel)}。`
-      : pRel * T >= 1
-        ? `相关 key 排第 ${rank}，但权重仍有平均份额的 ${sci(pRel * T)} 倍。梯度方向还取决于它的值向量与任务目标。`
-        : `相关 key 排第 ${rank}，权重只有 ${sci(pRel)}，几乎拿不到梯度：模型“看不见”它。`;
+    const marginNote = Math.abs(margin) < .005 ? "此时它和其他键的总份额几乎持平。"
+      : margin > 0 ? `其他键不动，目标分数还需增加 ${f2(margin)} 才能占到一半。`
+      : `它已超过一半，分数降低 ${f2(-margin)} 才回到一半。`;
+    const chance = pRel < .0001 ? sci(100 * pRel) + "%" : pRel > .99995 ? "超过 99.99%" : pct(pRel, 2);
     return {
       type: "svg", svg: figure(640, 300, "注意力权重按排名的分布与相关 key 的位置", body),
-      readout: `分数标准差 ${f2(sd)} · 有效候选数 ${eff >= 10 ? eff.toFixed(0) : eff.toFixed(1)} · 相关 key 第 ${rank}，权重 ${sci(pRel)}`,
-      explanation: scaleNote + relNote + "缩放从不改变排名，只改变权重和梯度怎样在 key 之间分配。",
+      readout: `相关键排第 ${rank}，份额 ${chance}。${marginNote}`,
+      caption: "图中按权重排名，横纵轴均为对数轴。小于 10⁻¹² 的权重贴在下边界。",
+      explanation: `相关键现在的分数是 ${f2(scores[T - 1])}，最强对手是 ${f2(maxOther)}。把其余 ${T - 1} 个分数分别取指数、求和、再取对数，得到 ${f2(logMass)}。追平这个数，才刚好拿到一半权重。${scale === "sqrt" ? "标准缩放将随机点积除以 √d，减弱分数差对权重的影响。" : "同除一个正数，排名不变，各键的份额会重新分配。"}`,
     };
   },
 };
@@ -208,8 +207,8 @@ const memoryCapacity = {
     { label: "N = 8D", values: { D: "32", mult: "4", logN: 8 } },
   ],
   check: {
-    question: "线性最小二乘为什么恰好在 N = D 处开始掉？加一层 ReLU 隐藏层为什么能把这条线推到 N = F？",
-    answer: "线性记忆 W 只能把 D 维空间里的 N 个键映射出去：N ≤ D 且键线性无关时，方程组 W k_i = v_i 有精确解；超过 D，键之间必然线性相关，只能取回最小二乘意义下的投影，余弦约为 √(D/N)。ReLU 隐藏层把每个键映射到 F 维特征 relu(R k)，非线性让这 N 个特征向量在 N ≤ F 时仍线性无关，读出层于是能精确存下 F 条。每多一个隐藏单元，就多一个能独立存东西的维度，这就是 FFN 容量随宽度和参数增长的原因。",
+    question: "当 N 超过 D 时，线性记忆为什么会出现误差？加一层 ReLU 能保证精确存下 F 组吗？",
+    answer: "若 N 个键线性无关，可以给它们指定任意目标。超过 D 后，相关的键要求值也满足相同的线性关系，随机目标几乎不会恰好满足。加一层 ReLU 后要看 N 个隐藏向量是否线性无关，F 只给出秩的上限。重复或恒为零的特征不能增加独立方向。",
   },
   evaluate({ D: dStr, mult, logN }) {
     const D = Number(dStr), F = D * Number(mult), N = Math.round(2 ** logN);
@@ -226,14 +225,14 @@ const memoryCapacity = {
     return {
       type: "lines", scaleX: "log", xLabel: "存入条数 N", yLabel: "取回向量与目标的平均余弦", domainX: [4, 1024], domainY: [0, 1.05],
       series: [
-        { label: "赫布外积（理论）", points: grid.map(n => [n, 1 / Math.sqrt(1 + (n - 1) / D)]) },
-        { label: "线性最小二乘（理论）", points: grid.map(n => [n, Math.min(1, Math.sqrt(D / n))]) },
-        { label: `ReLU 隐藏层 F = ${F}（理论）`, points: grid.map(n => [n, Math.min(1, Math.sqrt(F / n))]) },
+        { label: "赫布外积（估计）", points: grid.map(n => [n, 1 / Math.sqrt(1 + (n - 1) / D)]) },
+        { label: "线性最小二乘（估计）", points: grid.map(n => [n, Math.min(1, Math.sqrt(D / n))]) },
+        { label: `ReLU 隐藏层 F = ${F}（估计）`, points: grid.map(n => [n, Math.min(1, Math.sqrt(F / n))]) },
       ],
       markers: [{ x: D, label: "N = D" }, { x: F, label: "N = F" }],
       point: { x: N, y: rf, label: `N = ${N} 实测` },
       readout: `N = ${N}：赫布 ${hebb.toFixed(3)}，线性最小二乘 ${lin.toFixed(3)}，ReLU 隐藏层 ${rf.toFixed(3)}（实测）`,
-      explanation: `${N <= D ? `N ≤ D = ${D}：线性最小二乘和 ReLU 记忆都能精确取回，赫布外积已经有串扰（方差约 (N − 1)/D）。` : N <= F ? `N 超过了 D = ${D}，线性记忆只能取回投影（理论余弦 √(D/N) = ${Math.sqrt(D / N).toFixed(3)}）；ReLU 隐藏层把键映射到 ${F} 维非线性特征，仍能精确存下。` : `N 连 F = ${F} 也超过了，三种记忆都开始丢信息；ReLU 记忆的理论余弦是 √(F/N) = ${Math.sqrt(F / N).toFixed(3)}。`}曲线是理论值，圆点是这一组随机键值的实测（ReLU 隐藏层）。`,
+      explanation: `${N <= D ? `N ≤ D = ${D}：线性最小二乘和 ReLU 记忆都能精确取回，赫布外积已经有串扰（方差约 (N − 1)/D）。` : N <= F ? `N 超过了 D = ${D}，线性记忆只能取回投影（理论余弦 √(D/N) = ${Math.sqrt(D / N).toFixed(3)}）；ReLU 隐藏层把键映射到 ${F} 维非线性特征，仍能精确存下。` : `N 连 F = ${F} 也超过了，三种记忆都开始丢信息；ReLU 记忆的理论余弦是 √(F/N) = ${Math.sqrt(F / N).toFixed(3)}。`}曲线给出随机键值下的近似趋势，圆点是本次 ReLU 隐藏层的模拟值。`,
     };
   },
 };
@@ -370,55 +369,78 @@ function bpeEncode(text, merges) {
   });
 }
 const bpeReplay = {
-  title: "BPE 合并回放：一步步把字符合成词",
-  question: "在一小段英文语料上训练 BPE：每一步把最常相邻的一对符号合并成新符号。拖动合并次数，看例句怎样被切开、词表怎样变大、序列怎样变短。空格粘在后面的词上，用 ▁ 表示。",
+  title: "多学一条合并规则，句子就会变短吗？",
+  question: "点例句里已经合并的片段，回到它刚出现的那一步。再看第 1 步和第 6 步，训练语料里常见的组合，在例句中各用了几次？",
   controls: [
     { key: "k", label: "合并次数", min: 0, max: BPE.merges.length, step: 1, initial: 40, format: v => String(v) },
   ],
   presets: [
     { label: "只有字符", values: { k: 0 } },
+    { label: "第 1 步", values: { k: 1 } },
+    { label: "第 6 步", values: { k: 6 } },
     { label: "10 次", values: { k: 10 } },
     { label: "60 次", values: { k: 60 } },
     { label: `全部 ${BPE.merges.length} 次`, values: { k: BPE.merges.length } },
   ],
   check: {
-    question: "例句里的 frequent、tokens 在语料中出现过，merges 却是新词形。为什么合并到最后，前两个能成为整 token，merges 仍然是碎片？",
-    answer: "BPE 只会合并训练语料里频繁出现的相邻对。语料里有 frequent 和 token(s)，它们的字符对被一步步合并成整词；merges 只以 merging、merge 的形式出现，“merg”这一段可能已经合并，但 “es” 结尾的组合在语料里不够多，或排在合并表很靠后。编码时按合并表的先后重放，用不上的合并就停在碎片状态。真实分词器在几百 GB 语料上做十几万次合并，常见词都会变成整 token，罕见词才拆开。",
+    question: "例句中的 merges 也在训练语料里出现过，怎么到最后仍分成两片？",
+    answer: "这里的训练器在最高频相邻对只出现一次时停止。merges 在语料里只出现了一次，▁merg 和 es 没有足够的机会连在一起。即使词形出现过，也未必会成为一个 token。",
+  },
+  bind(scene, applyValues) {
+    scene.addEventListener("click", event => {
+      const step = event.target.closest("[data-bpe-step]")?.dataset.bpeStep;
+      if (step) applyValues({ k: Number(step) });
+    });
   },
   evaluate({ k: raw }) {
     const k = Math.min(raw, BPE.merges.length), used = BPE.merges.slice(0, k);
     const sample = bpeEncode(BPE_SAMPLE, used);
     const corpusTokens = bpeEncode(BPE_TEXT, used).length;
     const chars = [...BPE_TEXT].length;
-    // Lay the sample's tokens out as chips with wrapping.
-    const CW = 8.4, PAD = 7, H = 30, GAP = 6, X0 = 20, XMAX = 620;
-    let x = X0, y = 46;
-    const chips = sample.map((tok, i) => {
-      const label = tok.replace(/ /g, "▁");
-      const w = [...label].length * CW + PAD * 2;
-      if (x + w > XMAX) { x = X0; y += H + 10; }
-      const fresh = k > 0 && tok === used[k - 1].a + used[k - 1].b;
-      const out = `<rect x="${xy(x)}" y="${y}" width="${xy(w)}" height="${H}" rx="8" class="${fresh ? "lab-fill-amber is-soft" : i % 2 ? "lab-fill-sage is-soft" : "lab-fill-blue is-soft"}"/>${text(x + w / 2, y + 20, label, "lab-fig-mono", "middle")}`;
-      x += w + GAP;
+    const mergedAt = new Map(used.map(({ a, b }, index) => [a + b, index + 1]));
+    const show = s => s.replaceAll(" ", "▁");
+    const latest = used.at(-1);
+    const saved = latest ? bpeEncode(BPE_SAMPLE, used.slice(0, -1)).length - sample.length : 0;
+    const average = (chars / corpusTokens).toFixed(2);
+    let x = 7, y = 40;
+    const chips = sample.map(tok => {
+      const w = [...tok].length * 8.4 + 14;
+      if (x + w > 325) { x = 7; y += 36; }
+      const step = mergedAt.get(tok);
+      const color = !step ? "neutral" : step === k ? "amber" : "blue";
+      const action = step ? `data-bpe-step="${step}" style="cursor:pointer"` : "";
+      const out = `<g ${action}><title>${step ? `第 ${step} 步合并，点按回看` : "原始字符"}</title>
+        <rect x="${xy(x)}" y="${y}" width="${xy(w)}" height="31" rx="7" stroke="var(--lab-${color})" stroke-opacity="${step ? .8 : .28}" fill="var(--lab-${color})" fill-opacity="${step === k ? .38 : .12}"/>
+        ${text(x + w / 2, y + 20, show(tok), "lab-fig-mono", "middle")}</g>`;
+      x += w + 5;
       return out;
     }).join("");
-    const listY = Math.max(y + H + 44, 150);
-    const recent = used.slice(-6).map((m, i, arr) => {
-      const idx = k - arr.length + i + 1;
-      return `${text(X0, listY + 26 + i * 22, `#${idx}`, "lab-fig-note")}${text(X0 + 44, listY + 26 + i * 22, `${m.a.replace(/ /g, "▁")} + ${m.b.replace(/ /g, "▁")} → ${(m.a + m.b).replace(/ /g, "▁")}`, "lab-fig-mono")}${text(X0 + 330, listY + 26 + i * 22, `${m.n} 次`, "lab-fig-value", "end")}`;
+    const recent = used.slice(-5).reverse().map((m, i) => {
+      const h = 60 + i * 26;
+      return `<g data-bpe-step="${k - i}" style="cursor:pointer">
+        <rect x="340" y="${h - 18}" width="300" height="25" rx="6" fill="var(--lab-amber)" fill-opacity="${i ? 0 : .14}"/>
+        ${text(348, h, `#${k - i}`, "lab-fig-note")}
+        ${text(389, h, `${show(m.a)} + ${show(m.b)}`, "lab-fig-mono")}
+        ${text(632, h, `${m.n} 次`, "lab-fig-value", "end")}</g>`;
     }).join("");
-    const sx = 400;
-    const stats = [["词表大小", `${BPE.baseSize} + ${k} = ${BPE.baseSize + k}`], ["例句 token 数", String(sample.length)], ["语料 token 数", String(corpusTokens)], ["语料每 token 字符数", (chars / corpusTokens).toFixed(2)]]
-      .map(([a, b], i) => `${text(sx, listY + 26 + i * 26, a, "lab-fig-label")}${text(620, listY + 26 + i * 26, b, "lab-fig-value", "end")}`).join("");
-    const h = listY + 26 + 6 * 22 + 10;
-    const body = `${text(X0, 26, `例句的切分（第 ${k} 次合并后）`, "lab-fig-title")}${chips}
-      ${text(X0, listY, k ? "最近的合并（按先后）" : "还没有合并：每个字符都是一个 token", "lab-fig-title")}${recent}${stats}`;
+    const stats = [["词表大小", `${BPE.baseSize} + ${k} = ${BPE.baseSize + k}`], ["语料 token 数", String(corpusTokens)], ["语料每 token 字符数", average]]
+      .map(([a, b], i) => `${text(348, 215 + i * 29, a, "lab-fig-label")}${text(632, 215 + i * 29, b, "lab-fig-value", "end")}`).join("");
+    const body = `${text(7, 24, `例句 · ${sample.length} 个 token`, "lab-fig-title")}${chips}
+      ${text(7, 306, latest ? `第 ${k} 步在例句中合并 ${saved} 处` : "还没有合并，每个字符占一格", "lab-fig-label")}
+      <g data-stack="332 -324 323 620">
+        ${text(348, 24, "最近合并的两段", "lab-fig-title")}${text(632, 24, "在语料中", "lab-fig-title", "end")}
+        ${recent || text(348, 60, "还没有学习任何合并规则", "lab-fig-note")}
+        <path d="M348 184H632" class="lab-fig-gridline"/>${stats}
+      </g>`;
+    const phrase = latest && `${show(latest.a)} + ${show(latest.b)}`;
     return {
-      type: "svg", svg: figure(640, h, "BPE 合并若干次后例句的切分、最近的合并与统计", body),
-      readout: `${k} 次合并：词表 ${BPE.baseSize + k}，例句 ${sample.length} 个 token，语料平均每 token ${(chars / corpusTokens).toFixed(2)} 个字符`,
-      explanation: k === 0
-        ? "没有合并时，每个字符（包括空格）都是一个 token，序列最长。"
-        : `第 ${k} 次合并是“${used[k - 1].a.replace(/ /g, "▁")} + ${used[k - 1].b.replace(/ /g, "▁")}”（在语料里相邻出现 ${used[k - 1].n} 次）。最早的合并是高频的字母对和“空格 + 首字母”，然后是常见的词根和整词。每次合并让词表加一、序列变短；语料里没出现过的词形只能停在碎片状态。`,
+      type: "svg", svg: figure(648, 320, `第 ${k} 步，例句切分为 ${sample.map(show).join("、")}`, body),
+      caption: "▁ 表示空格。蓝框是已合并的片段，金框是这一步刚合成的片段。合并只在同一个预分词块内发生。",
+      readout: `${k} 次合并：词表 ${BPE.baseSize + k}，例句 ${sample.length} 个 token，语料平均每 token ${average} 个字符`,
+      explanation: !latest ? "这个例句有 72 个英文字符，连空格和句号都单独计数。试试第 1 步。"
+        : `「${phrase}」在语料中相邻出现 ${latest.n} 次。${saved
+          ? `例句中用到 ${saved} 次，每处省一个 token，长度从 ${sample.length + saved} 变成 ${sample.length}。`
+          : "这句话没有用到它，词表多了一项，例句长度没变。"}`,
     };
   },
 };

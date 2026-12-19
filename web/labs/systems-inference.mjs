@@ -25,7 +25,19 @@ const CONTEXTS = (() => {
   };
 })();
 
-function truncation(ctx, T, k, P, m) {
+// Labels illustrate a toy vocabulary. Sampling still uses every logit, even
+// when the selected candidate falls beyond the 48 bars in the detailed plot.
+const places = ["", "山顶的", "湖边的", "城外的", "河岸的", "远处的", "窗外的", "雨后的", "画里的", "梦里的"];
+const sights = ["星星", "月亮", "流星", "银河", "萤火虫", "灯火", "云海", "夜景", "烟花", "星座", "猎户座", "北斗七星", "夜空", "薄雾", "灯塔"];
+const oddWords = ["订书钉", "百分号", "邮政编码", "电池盖", "目录页", "逗号"];
+function sampleLabel(isHead, index) {
+  if (!isHead[index]) return oddWords[index % oddWords.length];
+  let rank = 0;
+  for (let i = 0; i < index; i++) rank += isHead[i];
+  return places[Math.floor(rank / sights.length)] + sights[rank % sights.length];
+}
+
+function truncation(ctx, T, k, P, m, draw) {
   const { z, isHead } = ctx, w = new Float64Array(z.length);
   let S = 0;
   for (let i = 0; i < z.length; i++) { w[i] = Math.exp((z[i] - z[0]) / T); S += w[i]; }
@@ -34,7 +46,12 @@ function truncation(ctx, T, k, P, m) {
   const stats = n => {
     let kept = 0, tail = 0, tailCount = 0;
     for (let i = 0; i < n; i++) { kept += w[i]; if (!isHead[i]) { tail += w[i]; tailCount++; } }
-    return { n, tailShare: tail / kept, tailCount };
+    // Couple the three draws by their common percentile after renormalization.
+    let index = 0, before = 0;
+    while (index < n - 1 && before + w[index] <= draw * kept) before += w[index++];
+    return { n, tailShare: tail / kept, tailCount,
+      index, word: sampleLabel(isHead, index), head: Boolean(isHead[index]),
+      lo: before / kept, hi: (before + w[index]) / kept };
   };
   let nP = 0, c = 0;
   while (nP < z.length && c < P * S) c += w[nP++];
@@ -45,28 +62,44 @@ function truncation(ctx, T, k, P, m) {
 }
 
 const truncLab = {
-  title: "截断采样：同一个分布，三种规则各留下什么？",
-  question: "柱子是按概率排好的前 48 个 token（纵轴是对数），蓝色是合理候选，红色是尾部；最右边一根是其余 12.8 万个 token 的总质量。三条竖线标出 top-k、top-p、min-p 各自的截断位置。升高温度，看哪条规则开始把尾部吃进来。",
+  title: "「今晚，我们去看……」下一个词是什么？",
+  question: "先选「高温 · 同一张签」，看哪句话突然变得奇怪。再点横条换个结尾，找出三种规则都选「星星」的地方。",
   controls: [
+    { key: "draw", label: "抽签位置 u", min: 0, max: .99999, step: .00001, initial: .85, format: v => v.toFixed(5) },
     { key: "ctx", label: "语境", initial: "open", options: [{ value: "confident", label: "确定" }, { value: "open", label: "开放" }, { value: "creative", label: "创作" }] },
     { key: "T", label: "温度 T（先除温度再截断）", min: 0.3, max: 2, step: 0.05, initial: 1, format: v => v.toFixed(2) },
     { key: "k", label: "top-k 的 k", min: 5, max: 200, step: 5, initial: 40, format: v => String(v) },
     { key: "P", label: "top-p 的 p", min: 0.5, max: 0.99, step: 0.01, initial: 0.9, format: v => v.toFixed(2) },
-    { key: "m", label: "min-p 的阈值（相对最大概率）", min: 0.01, max: 0.3, step: 0.01, initial: 0.1, format: v => v.toFixed(2) },
+    { key: "m", label: "min-p 相对阈值", min: 0.01, max: 0.3, step: 0.01, initial: 0.1, format: v => v.toFixed(2) },
   ],
   presets: [
     { label: "T = 1 · 确定", values: { ctx: "confident", T: 1, k: 40, P: 0.9, m: 0.1 } },
-    { label: "T = 1.6 · 开放", values: { ctx: "open", T: 1.6, k: 40, P: 0.9, m: 0.1 } },
+    { label: "常温 · 第 85 百分位", values: { ctx: "open", T: 1, k: 40, P: 0.9, m: 0.1, draw: .85 } },
+    { label: "高温 · 同一张签", values: { ctx: "open", T: 1.6, k: 40, P: 0.9, m: 0.1 } },
     { label: "创作 · T = 1", values: { ctx: "creative", T: 1, k: 40, P: 0.9, m: 0.1 } },
     { label: "T = 0.7 · 开放", values: { ctx: "open", T: 0.7, k: 40, P: 0.9, m: 0.1 } },
   ],
   check: {
     question: "温度从 1 升到 1.6 时，为什么 top-p 保留的 token 数从几十个暴涨到上万个，min-p 却几乎不变？",
-    answer: "top-p 要凑够固定的累计质量。升温后头部的优势 Δ/T 缩水，而尾部有 12.8 万个 token，log|V| ≈ 11.8 的“人多势众”不随温度变化，尾部的总质量迅速上涨；要凑够 90%，只能一路把尾部吃进来。min-p 的阈值是最大概率的固定比例，尾部 token 的概率始终远低于最大概率的 10%，所以进不来。反过来，在“创作”语境下 top-k 40 会砍掉一大半合理候选：k 固定，不看分布形状。",
+    answer: "升温缩小了头部的优势，12.8 万个尾部 token 合计占去更多概率。top-p 要凑够 90%，因此要保留大量尾部候选。min-p 逐个比较每个候选与首位的概率之比，在本例两档温度下，尾部每个词都没达到首位的 10%。",
   },
-  evaluate({ ctx, T, k, P, m }) {
-    const C = CONTEXTS[ctx], r = truncation(C, T, k, P, m);
-    const X0 = 56, BW = 5.4, GAP = 1.6, Y0 = 34, Y1 = 262, lo = -8;
+  bind(scene, applyValues) {
+    const reroll = document.createElement("button");
+    reroll.type = "button";
+    reroll.textContent = "再抽一次";
+    reroll.addEventListener("click", () => applyValues({ draw: Math.floor(Math.random() * 1e5) / 1e5 }));
+    scene.closest("figure").querySelector(".lab-presets span").after(reroll);
+    scene.addEventListener("click", event => {
+      const strip = event.target.closest("[data-probability]");
+      const matrix = strip?.getScreenCTM();
+      if (!matrix) return;
+      const { x } = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+      applyValues({ draw: clamp((x - 12) / 282, 0, .99999) });
+    });
+  },
+  evaluate({ ctx, T, k, P, m, draw = .85 }) {
+    const C = CONTEXTS[ctx], r = truncation(C, T, k, P, m, draw);
+    const X0 = 36, BW = 4, GAP = 1, Y0 = 36, Y1 = 242, lo = -8;
     const py = v => Y1 - (clamp(Math.log10(Math.max(v, 1e-12)), lo, 0) - lo) / -lo * (Y1 - Y0);
     const bx = i => X0 + i * (BW + GAP);
     const restX = bx(48) + 10;
@@ -80,26 +113,38 @@ const truncLab = {
       const label = ["k", "p", "min-p"][j];
       if (u.n >= 48) return "";
       const x = bx(u.n) - GAP / 2;
-      return `<path d="M${xy(x)} ${Y0 + 2 + j * 12} V${Y1}" class="${j === 1 ? "lab-fig-cut" : j === 0 ? "lab-fig-band" : "lab-fig-band is-mean"}"/>${text(x + 3, Y0 + 8 + j * 12, label, "lab-fig-note")}`;
+      return `<path d="M${xy(x)} ${Y0 + 2 + j * 14} V${Y1}" class="${j === 1 ? "lab-fig-cut" : j === 0 ? "lab-fig-band" : "lab-fig-band is-mean"}"/>${text(x + 3, Y0 + 8 + j * 14, label, "lab-fig-note")}`;
     }).join("");
     const beyond = r.rules.filter(u => u.n > 48).map(u => u.name.split(" ")[0]).join("、");
-    const sx = 452;
-    const rows = r.rules.map((u, i) => `${text(sx, 60 + i * 58, u.name, "lab-fig-label")}${text(632, 60 + i * 58, `留 ${u.n.toLocaleString("en-US")} 个`, "lab-fig-value", "end")}${text(sx, 80 + i * 58, `其中尾部 ${u.tailCount >= 10000 ? (u.tailCount / 1e4).toFixed(1) + " 万" : u.tailCount} 个`, "lab-fig-note")}${text(632, 80 + i * 58, `尾部占 ${pct(u.tailShare)}`, u.tailShare > 0.01 ? "lab-fig-value is-accent" : "lab-fig-value", "end")}`).join("");
+    const pos = q => xy(12 + 282 * q);
+    const rows = r.rules.map((rule, i) => {
+      const y = 63 + i * 81;
+      const tail = rule.tailShare * 282;
+      return `${text(12, y - 12, rule.name, "lab-fig-title")}
+        ${text(294, y - 12, `${rule.word} · 第 ${rule.index + 1} 位`, rule.head ? "lab-fig-value" : "lab-fig-value is-accent", "end")}
+        <rect x="12" y="${y}" width="282" height="14" rx="2" class="lab-fill-blue" fill-opacity=".45"/>
+        <rect x="${xy(294 - tail)}" y="${y}" width="${xy(tail)}" height="14" class="lab-fill-rose"/>
+        <rect x="${pos(rule.lo)}" y="${y}" width="${xy(282 * (rule.hi - rule.lo))}" height="14" fill="var(--ink)" fill-opacity=".7"/>
+        <path d="M${pos(draw)} ${y - 4}v22" stroke="var(--lab-amber)" stroke-width="2.5"/>
+        <rect data-probability="" x="12" y="${y - 7}" width="282" height="28" fill="transparent" style="cursor:crosshair"/>
+        ${text(12, y + 34, `留 ${rule.n.toLocaleString("en-US")} 个`, "lab-fig-note")}
+        ${text(294, y + 34, `尾部 ${rule.tailCount.toLocaleString("en-US")} 个 · ${pct(rule.tailShare)}`, "lab-fig-note", "end")}`;
+    }).join("");
     const hit = 1 - (1 - r.tailAll) ** 500;
     const body = `${text(X0, 18, `${C.label} · T = ${T.toFixed(2)}`, "lab-fig-title")}${grid}${bars}${cuts}
       ${text(restX + BW * 1.2, Y1 + 16, "其余", "lab-fig-note", "middle")}${text(X0, Y1 + 16, "按概率排序的前 48 个 token", "lab-fig-note")}
-      ${beyond ? text(X0, 300, `${beyond} 保留的候选超过 48 个，超出部分计入“其余”。`, "lab-fig-note") : ""}
-      ${text(sx, 30, "截断之后", "lab-fig-title")}${rows}
-      ${text(sx, 238, `不截断：尾部质量 ${sci(r.tailAll)}`, "lab-fig-note")}${text(sx, 256, `500 token 内踩中尾部 ${pct(hit)}`, "lab-fig-note")}`;
+      ${text(X0, 280, beyond ? `${beyond} 超过图中 48 个候选` : "三种截断位置都在图内", "lab-fig-note")}
+      <g data-stack="310 -324 301 595"><g transform="translate(324 0)">
+        ${text(12, 18, "今晚，我们去看……", "lab-fig-title")}${text(294, 18, `u = ${draw.toFixed(5)}`, "lab-fig-value is-accent", "end")}
+        ${rows}
+        ${text(12, 282, `不截断时，500 次独立抽签至少一次落入尾部 ${pct(hit)}`, "lab-fig-note")}
+      </g></g>`;
     const [K, Pp, M] = r.rules;
     return {
-      type: "svg", svg: figure(640, 314, "按概率排序的 token 分布，以及 top-k、top-p、min-p 三种截断位置", body),
-      readout: `${K.name} 留 ${K.n} 个（尾部占 ${pct(K.tailShare)}）· ${Pp.name} 留 ${Pp.n.toLocaleString("en-US")} 个（尾部占 ${pct(Pp.tailShare)}）· ${M.name} 留 ${M.n} 个（尾部占 ${pct(M.tailShare)}）`,
-      explanation: Pp.tailShare > 0.05
-        ? `高温把头部的优势压平了，尾部总质量升到 ${pct(r.tailAll)}。top-p 为了凑够 ${pct(P, 0)} 的累计质量吃进了 ${Pp.tailCount.toLocaleString("en-US")} 个尾部 token，采样有 ${pct(Pp.tailShare)} 的概率落在尾部；min-p 的阈值跟着最大概率走，尾部进不来。`
-        : ctx === "creative" && K.n < 150
-          ? `创作语境有 150 个合理候选，top-k ${k} 只留下其中 ${K.n - K.tailCount} 个：k 固定，不看分布的形状。top-p 和 min-p 会随分布展开，保留更多候选。`
-          : `这个温度下三种规则都没有放进多少尾部。注意不截断时尾部总质量是 ${sci(r.tailAll)}，一段 500 token 的回答踩中尾部的概率是 ${pct(hit)}：单个 token 小，加起来不小。`,
+      type: "svg", svg: figure(636, 294, "同一个抽签位置落在三种截断分布中的不同候选上", body),
+      caption: "点任一横条换签。金线标出抽签位置，亮段是抽中的词。蓝色代表预设的合理候选，红色代表尾部。柱高按对数显示原概率，末柱合并其余候选。",
+      readout: `top-k 从 ${K.n} 个词里抽到「${K.word}」，top-p 从 ${Pp.n.toLocaleString("en-US")} 个词里抽到「${Pp.word}」，min-p 从 ${M.n.toLocaleString("en-US")} 个词里抽到「${M.word}」。`,
+      explanation: `这是用短语标记候选的模拟词表。每种规则把留下的概率重新铺满整条签，从左到右按概率递减。${Pp.name} 保留 ${Pp.n.toLocaleString("en-US")} 个候选，尾部占 ${pct(Pp.tailShare)}。${M.name} 保留 ${M.n.toLocaleString("en-US")} 个，尾部占 ${pct(M.tailShare)}。固定签号再改温度，能单独看出概率区间怎样移动。`,
     };
   },
 };

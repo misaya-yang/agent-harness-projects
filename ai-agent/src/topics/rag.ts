@@ -344,6 +344,79 @@ const hopSteps: StepEvent[] = [
   { event: "answer · 引用 [S7][S15]", note: "回答“本周 on-call 是 Payments-Core 的某位工程师”，并附两条引用。全程 3 次检索，其中一次是带过滤的重查。", kind: "ok" },
 ];
 
+type EvidenceRow = "header" | "token" | "document";
+type Claim = "single" | "median" | "tail" | "all";
+const evidenceRows: Record<EvidenceRow, string> = { header: "表头", token: "对照行", document: "文档行" };
+const evidenceColumns = { single: [1], median: [1], tail: [2], all: [1, 2] };
+export function checkClaim(claim: Claim, present: Set<EvidenceRow>) {
+  const required: EvidenceRow[] = claim === "single" ? ["header", "document"] : ["header", "token", "document"];
+  const missing = required.filter(id => !present.has(id));
+  const supported = !missing.length && claim !== "all";
+  return { required, missing, supported, columns: evidenceColumns[claim] };
+}
+
+function evidenceLab(): void {
+  const root = document.querySelector<HTMLElement>("#rg-evidence");
+  if (!root) return;
+  const rows = Array.from(root.querySelectorAll<HTMLTableRowElement>("[data-part]")).map(row => ({
+    id: row.dataset.part as EvidenceRow,
+    row, cells: Array.from(row.cells, cell => cell.innerHTML),
+    kept: root.querySelector<HTMLInputElement>(`[data-keep="${row.dataset.part}"]`)!,
+  }));
+  const claims = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-claim]"));
+  const recover = root.querySelector<HTMLButtonElement>("[data-recover]")!;
+  const note = root.querySelector("[data-note]")!;
+  const status = root.querySelector("[data-status]")!;
+  const explanations = {
+    single: "只看文档行和表头就能写 415 ms。拿走对照行，试试第二句还能不能写。",
+    median: note.textContent,
+    tail: "现在看右边一列，477 − 459 = 18 ms。文档法在这个分位上等得更久。两句话可以同时成立。",
+    all: "补齐表格也推不出“每个请求”。P95 的变化方向甚至相反。要核对每一次，需要相同请求逐一配对的计时记录。",
+  };
+  let current: Claim = "median";
+  const available = () => new Set(rows.filter(x => x.kept.checked).map(x => x.id));
+  const render = () => {
+    const present = available();
+    let supportedCount = 0;
+    for (const button of claims) {
+      const claim = button.dataset.claim as Claim;
+      const { supported } = checkClaim(claim, present);
+      if (supported) supportedCount++;
+      button.setAttribute("aria-pressed", String(claim === current));
+      button.toggleAttribute("data-supported", supported);
+      button.querySelector("small")!.textContent = claim === "all" ? "越界" : supported ? "有据" : "缺证";
+    }
+    const { required, missing, columns } = checkClaim(current, present);
+    for (const { row, id, cells } of rows) {
+      row.toggleAttribute("data-omitted", !present.has(id));
+      Array.from(row.cells).forEach((cell, i) => {
+        cell.toggleAttribute("data-used", required.includes(id) && (i === 0 || columns.includes(i)));
+        cell.innerHTML = present.has(id) ? cells[i] : i === 0 ? `缺${evidenceRows[id]}` : "—";
+      });
+    }
+    recover.disabled = !missing.length || current === "all";
+    status.textContent = `可写 ${supportedCount} / ${claims.length} 句`;
+    note.textContent = current === "all" || !missing.length ? explanations[current]
+      : `这句还缺${missing.map(id => evidenceRows[id]).join("、")}。${missing.includes("header") ? "哪列是中位数？单位是秒还是毫秒？单看数字分不出来。" : current === "single" ? "对照组的数值不能填进文档行。" : "要比较两种方法，得把同一列的两行都找回来。"}`;
+  };
+  for (const button of claims) button.addEventListener("click", () => {
+    current = button.dataset.claim as Claim;
+    render();
+  });
+  for (const { kept } of rows) kept.addEventListener("change", render);
+  recover.addEventListener("click", () => {
+    const { missing } = checkClaim(current, available());
+    for (const { id, kept } of rows) if (missing.includes(id)) kept.checked = true;
+    render();
+  });
+  root.querySelector("[data-reset]")!.addEventListener("click", () => {
+    for (const { kept } of rows) kept.checked = true;
+    current = "median";
+    render();
+  });
+  render();
+}
+
 bootTopic({
   "why": () => lab("#rg-cost"),
   "chunking": () => lab("#rg-chunk"),
@@ -351,7 +424,7 @@ bootTopic({
   "hybrid": () => lab("#rg-rrf"),
   "rerank": () => lab("#rg-rerank"),
   "query": () => initChoiceDetail("#rg-query", queryKinds, "REWRITE"),
-  "assembly": () => lab("#rg-assembly"),
+  "assembly": () => { lab("#rg-assembly"); evidenceLab(); },
   "agentic": () => initStepper("#rg-hop", hopSteps, "按“单步”沿一个两跳问题查看每次检索、抽取与停止判断。"),
   "practice": () => lab("#rg-metrics"),
 });

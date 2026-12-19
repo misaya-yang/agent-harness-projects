@@ -1,3 +1,4 @@
+import { clearPresetOnEdit } from "./play-presets";
 import { bootTopic, initCalculator, initChoiceDetail, barsSvg, fmt, pct, compact, type CalcValues, type CalcResult } from "../modules/topic-kit";
 
 // 上下文工程专题的交互实验。计算器的默认读数由同一套函数预先写进 HTML。
@@ -65,40 +66,46 @@ export function positionCalc(v: CalcValues): CalcResult {
 }
 
 /* ---------- 03 前缀缓存的账 ---------- */
+const WRITE = 1.25, READ = 0.1;
+const breakEven = (WRITE - 1) / (WRITE - READ);
+
 export function cacheCost(T: number, S: number, g: number, N: number, h: number, vol: number): { tokens: number; equiv: number; read: number } {
-  let tokens = 0, equiv = 0, read = 0;
-  for (let i = 1; i <= N; i += 1) {
-    const input = T + S + i * g;
-    tokens += input;
-    if (vol === 2 || i === 1) { equiv += input * 1.25; continue; } // 工具顺序每轮变化：整段重写
-    if (vol === 1) { // 时间戳在系统提示开头：只有工具段还能命中
-      equiv += h * (T * 0.1) + (1 - h) * (T * 1.25) + (S + i * g) * 1.25;
-      read += h * T;
-      continue;
-    }
-    const prev = T + S + (i - 1) * g;
-    equiv += h * (prev * 0.1 + g * 1.25) + (1 - h) * (input * 1.25);
-    read += h * prev;
-  }
-  return { tokens, equiv, read };
+  // 单位为千 token。首轮全写。其后若前缀不变，最多读回前 N−1 轮输入之和。
+  const tokens = N * (T + S) + N * (N + 1) * g / 2;
+  const prefix = vol === 1 ? (N - 1) * T : vol === 2 && T > 0 ? 0 : tokens - (T + S + N * g);
+  const read = h * prefix;
+  return { tokens, equiv: READ * read + WRITE * (tokens - read), read };
 }
 export function cacheCalc(v: CalcValues): CalcResult {
   const T = v.tools, S = v.sys, g = v.growth, N = Math.round(v.turns), h = v.hit / 100, vol = Math.round(v.vol);
   const cur = cacheCost(T, S, g, N, h, vol), ideal = cacheCost(T, S, g, N, 1, 0);
   const none = (cur.tokens * 1000 * PRICE) / 1e6, paid = (cur.equiv * 1000 * PRICE) / 1e6, best = (ideal.equiv * 1000 * PRICE) / 1e6;
-  const names = ["动态内容放在末尾", "时间戳在系统提示开头", "工具列表每轮重排"];
-  const view = barsSvg([
-    { label: "不用缓存", value: none, tone: "mute", text: usd(none) },
-    { label: "当前配置", value: paid, tone: paid > none ? "deny" : "accent", text: usd(paid) },
-    { label: "理想前缀", value: best, tone: "ok", text: usd(best) },
-  ]);
+  const names = ["动态内容放在末尾", "时间戳在系统提示开头", T ? "工具列表每轮重排" : "无工具可重排"];
+  const share = cur.read / cur.tokens;
   const saving = 1 - paid / none;
+  const tie = Math.abs(saving) < 1e-10;
+  const precision = Math.abs(saving) < 0.01 ? 5 : 3;
+  const money = (x: number) => `$${fmt(x, precision)}`;
+  const change = tie ? "持平" : `${saving > 0 ? "省" : "多花"} ${pct(Math.abs(saving), Math.abs(saving) < 0.001 ? 3 : 2)}`;
+  const view = `<div class="prefix-share">
+      <span>读回 ${fmt(cur.read, 3)}k</span><span>写入 ${fmt(cur.tokens - cur.read, 3)}k</span>
+      <div aria-hidden="true"><b style="width:${share * 100}%"></b><i style="left:${breakEven * 100}%"></i></div>
+      <small>虚线为收支平衡点 ${pct(breakEven, 2)} · 分母是全部 ${fmt(cur.tokens, 3)}k 输入</small>
+    </div>` + barsSvg([
+    { label: "不用缓存", value: none, tone: "mute", text: money(none) },
+    { label: "当前配置", value: paid, tone: saving < 0 && !tie ? "deny" : "accent", text: money(paid) },
+    { label: "理想前缀", value: best, tone: "ok", text: money(best) },
+  ]);
+  const prefix = vol === 1 ? `时间戳一变，系统提示和之后的历史全要重写。每轮最多复用工具定义的 ${k(T)}。`
+    : vol === 2 && T ? "第一项工具就变了，整段输入按写入价计费。"
+    : `${vol === 2 ? "没有工具可重排。" : ""}前缀有效时能读回上一轮全部输入，只写新增的 ${k(g)}。`;
+  const probability = h < 1 && (vol !== 2 || !T) ? `按 ${pct(h, 0)} 的有效概率算期望值。失效的轮次全写。` : "";
   return {
-    outputs: { none: usd(none), paid: usd(paid), saving: saving >= 0 ? pct(saving, 0) : `多花 ${pct(-saving, 0)}`, read: pct(cur.read / cur.tokens, 0) },
+    outputs: { none: money(none), paid: money(paid), saving: change, read: pct(share, 2) },
     view,
-    note: `${N} 轮共发送 ${k(cur.tokens)} 输入 token。${names[vol]}：${vol === 0 ? `每轮只有新增的 ${k(g)} 按 1.25 倍写入，之前的前缀按 0.1 倍读取。${h < 1 ? `命中率 ${pct(h, 0)}，未命中的轮次（例如用户停顿超过缓存有效期）要整段重写。` : ""}` : vol === 1 ? "时间戳一变，系统提示和之后的全部内容都要重新写入缓存，只剩排在最前面的工具定义还能命中。写入比普通输入贵 25%，结果比不用缓存还贵。" : "工具定义排在最前面，顺序一变，整个前缀全部失效，每轮都按写入价付费。"}`,
-    status: names[vol],
-    verdict: paid > none ? "deny" : saving < 0.5 ? "warn" : "ok",
+    note: `累计 ${N} 轮，${tie ? "两笔账刚好相抵" : `比不用缓存${saving > 0 ? "少花" : "多花"} $${fmt(Math.abs(paid - none), 6)}`}。首轮全写。${prefix}${probability}`,
+    status: `${N} 轮 · ${names[vol]}`,
+    verdict: saving < 0 && !tie ? "deny" : saving < 0.5 ? "warn" : "ok",
   };
 }
 
@@ -117,7 +124,7 @@ function conflictLab(): void {
 /* ---------- 05 预加载 vs 按需加载 ---------- */
 export function jitSim(v: CalcValues, mode: "pre" | "jit"): { total: number; peak: number; requests: number } {
   const B = 20, a = 0.4, M = 3;
-  const cand = Math.round(v.cand), f = v.ftok, need = Math.round(v.need), steps = Math.round(v.steps), s = v.search, mask = v.mask === 1;
+  const cand = Math.round(v.cand), f = v.ftok, need = Math.min(cand, Math.round(v.need)), steps = Math.round(v.steps), s = v.search, mask = v.mask === 1;
   if (mode === "pre") {
     const P = cand * f;
     let total = 0, peak = 0;
@@ -141,6 +148,9 @@ export function jitSim(v: CalcValues, mode: "pre" | "jit"): { total: number; pea
 export function jitCalc(v: CalcValues): CalcResult {
   const pre = jitSim(v, "pre"), jit = jitSim(v, "jit");
   const ratio = pre.total / jit.total;
+  const need = Math.min(v.need, v.cand);
+  const files = v.need > v.cand ? `本例只有 ${v.cand} 个候选，按全部读取计算。` : `预加载先放进 ${v.cand} 个文件（${k(v.cand * v.ftok)}），任务要用 ${need} 个。`;
+  const change = Math.abs(ratio - 1) < 1e-10 ? "两种策略的总输入相同" : `按需加载的累计输入${ratio > 1 ? "少" : "多"}了 ${k(Math.abs(pre.total - jit.total))}`;
   const view = barsSvg([
     { label: "预加载 · 总输入", value: pre.total, tone: "mute", text: `${k(pre.total)} · ${pre.requests} 次请求` },
     { label: "按需 · 总输入", value: jit.total, tone: "accent", text: `${k(jit.total)} · ${jit.requests} 次请求` },
@@ -150,7 +160,7 @@ export function jitCalc(v: CalcValues): CalcResult {
   return {
     outputs: { pre: k(pre.total), jit: k(jit.total), ratio: `${fmt(ratio, 1)}×`, trips: `+${jit.requests - pre.requests}` },
     view,
-    note: `预加载把 ${fmt(v.cand, 0)} 个候选文件（${k(v.cand * v.ftok)}）一开始就放进上下文，真正用到的只有 ${fmt(v.need, 0)} 个。按需加载每个文件要多两次请求（先 grep，再读取），但每次请求都轻得多。${v.mask === 1 ? "打开旧观察遮蔽后，只保留最近 3 份结果原文，更早的换成一行占位，需要时再读一遍。" : ""}预加载的前缀稳定、能被缓存，实际美元差距会比 token 差距小；它更大的代价是让模型在一堆无关文件里找答案。`,
+    note: `${files}每份文件先搜索再读取，多出 ${2 * need} 次请求。${change} token。${v.mask === 1 ? "遮蔽后只保留最近 3 份结果原文，之前的换成占位。" : ""}这里没算缓存折扣，美元账单还要看前缀能否复用。`,
     status: `${fmt(ratio, 1)}× · +${jit.requests - pre.requests} trips`,
     verdict: ratio > 2 ? "warn" : "ok",
   };
@@ -237,10 +247,10 @@ export function delegateCalc(v: CalcValues): CalcResult {
 /* ---------- 08 失败模式诊断 ---------- */
 function diagnoseLab(): void {
   initChoiceDetail("#cx-diagnose", {
-    repeat: { title: "一遍遍重复几十步之前做过的动作", status: "分心 distraction", label: "DIAGNOSIS", body: "Drew Breunig 引用的 Gemini 玩宝可梦的例子：上下文远超 10 万 token 后，智能体倾向于重复历史里的动作，而不是制定新计划。上下文越长，模型越依赖它，越少动用训练中学到的东西。<strong>处理：</strong>压缩或开新会话，用结构化笔记（目标、进度、下一步）代替原始历史。" },
+    repeat: { title: "一遍遍重复几十步之前做过的动作", status: "分心 distraction", label: "DIAGNOSIS", body: "刚才两次查车都报“线路停运”，助手又按原条件查第三次。先看它有没有收到停运回执。若已收到，保留目标和这条回执，暂时拿走更早的调用记录，再看下一步是否换线路。" },
     ghost: { title: "坚持一个早先“看到过”、其实不存在的事实", status: "污染 poisoning", label: "DIAGNOSIS", body: "一个幻觉或错误结论写进了上下文（或者目标、笔记里），之后每一步都在引用它。<strong>处理：</strong>写入笔记和记忆之前校验；发现污染后不要在原上下文里“纠正”，而是带着干净的摘要重开；把工具结果和模型推测分开存放。" },
-    tools: { title: "工具一多，开始调无关的工具", status: "混淆 confusion", label: "DIAGNOSIS", body: "多余的内容会降低回答质量。Breunig 引用伯克利函数调用排行榜：给的工具多于一个时，每个模型的表现都会下降。<strong>处理：</strong>按任务裁剪工具集，低频工具延迟加载（见工具专题第 4 章）。" },
-    clash: { title: "需求分几轮补齐后，模型抓着早期的错误假设不放", status: "冲突 clash", label: "DIAGNOSIS", body: "Microsoft 与 Salesforce 的研究把完整提示拆成几轮依次给出，结果平均下降 39%，o3 从 98.1 降到 64.1。早期回合里模型基于不完整信息作的回答留在上下文里，和后来的信息冲突。<strong>处理：</strong>需求变化大时，汇总成一份完整说明重新开始，而不是在旧上下文上打补丁。" },
+    tools: { title: "工具一多，开始调无关的工具", status: "混淆 confusion", label: "DIAGNOSIS", body: "查退款政策时，助手总去查订单状态。只拿掉名字相近的订单工具，保留原问题和其他上下文再试。如果误选明显减少，先改两份描述的适用范围，再比较裁剪工具集和延迟加载的收益。" },
+    clash: { title: "需求分几轮补齐后，模型抓着早期的错误假设不放", status: "冲突 clash", label: "DIAGNOSIS", body: "用户先说“想拍星轨”，助手据此选了北山。后来补上一句“今晚不开车”，最早的推荐却还在历史里。把当前要求完整写在一起，保留相同的班次表再跑。若不再推荐北山，就该检查旧建议何时失效。" },
     middle: { title: "关键约束写在长文档中间，被忽略了", status: "位置与长度", label: "DIAGNOSIS", body: "“迷失在中间”的研究发现，相关信息在开头或结尾时表现最好，在中间时明显下降；Chroma 的测试也显示，即使任务很简单，输入变长后可靠性也会下降。<strong>处理：</strong>把约束放进指令文件；像 Manus 那样维护一个 todo.md，不断把目标重写到上下文末尾。" },
     copy: { title: "批量处理时，一直照抄前面几次的做法", status: "模式惯性", label: "DIAGNOSIS", body: "Manus 的经验：历史里重复的“动作—观察”模式会让模型照着模仿，哪怕已经不合适。<strong>处理：</strong>在序列化格式和措辞上加入少量受控的变化，打破固定模式。" },
   }, "DIAGNOSIS");
@@ -249,7 +259,10 @@ function diagnoseLab(): void {
 bootTopic({
   "anatomy": () => initCalculator("#cx-ledger", ledgerCalc, { sys: k, tools: k, inst: k, hist: k, results: k, out: k }),
   "budget": () => initCalculator("#cx-position", positionCalc, { len: (x) => `${fmt(x, 0)}k`, eff: (x) => `${fmt(x, 0)}k`, dist: (x) => fmt(x, 0), pos: (x) => `${fmt(x, 0)}%` }),
-  "cache": () => initCalculator("#cx-cache", cacheCalc, { tools: k, sys: k, growth: k, turns: (x) => fmt(x, 0), hit: (x) => `${fmt(x, 0)}%` }),
+  "cache": () => {
+    clearPresetOnEdit("#cx-cache");
+    initCalculator("#cx-cache", cacheCalc, { tools: k, sys: k, growth: k, turns: (x) => fmt(x, 0), hit: (x) => `${fmt(x, 0)}%` });
+  },
   "instructions": conflictLab,
   "retrieval": () => initCalculator("#cx-jit", jitCalc, { cand: (x) => fmt(x, 0), ftok: k, need: (x) => fmt(x, 0), steps: (x) => fmt(x, 0), search: k }),
   "compaction": () => initCalculator("#cx-sawtooth", sawtoothCalc, { steps: (x) => fmt(x, 0), obs: k, th: (x) => `${fmt(x, 0)}%`, summary: k, keep: (x) => fmt(x, 0) }),

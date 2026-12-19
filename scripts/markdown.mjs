@@ -2,6 +2,7 @@ import MarkdownIt from "markdown-it";
 import texmath from "markdown-it-texmath";
 import katex from "katex";
 import { renderLab, labDefinitions } from "./lesson-labs.mjs";
+import { continueWorkshop } from "./experiences.mjs";
 import { renderFigure } from "./static-figures.mjs";
 import { lessonSources } from "./lesson-sources.mjs";
 import { lessonTopics } from "./lesson-topics.mjs";
@@ -51,7 +52,7 @@ function sectionInfo(title, topic) {
 
 md.renderer.rules.fence = (tokens, index, options, env) => {
   const { info, content } = tokens[index];
-  if (info.trim() === "academy-lab") return renderLab(content.trim(), env.lesson);
+  if (info.trim() === "academy-lab") return renderLab(content.trim(), env.lesson) + continueWorkshop(content.trim());
   if (info.trim() === "academy-figure") return renderFigure(content.trim());
   const highlighted = info === "python" ? hljs.highlight(content, { language: "python" }).value : escape(content);
   const pre = `<pre tabindex="0"><code>${highlighted}</code></pre>`;

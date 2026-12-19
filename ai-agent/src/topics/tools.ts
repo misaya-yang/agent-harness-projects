@@ -1,3 +1,4 @@
+import { clearPresetOnEdit } from "./play-presets";
 import { bootTopic, initStepper, initCalculator, initChoiceDetail, barsSvg, fmt, pct, compact, esc, type CalcValues, type CalcResult } from "../modules/topic-kit";
 
 // 工具管理专题的交互实验。计算器的默认读数由同一套函数预先写进 HTML。
@@ -52,16 +53,18 @@ const teachAcc = (n: number): number => Math.min(0.98, Math.max(0.4, 0.98 - 0.07
 export function selectCalc(v: CalcValues): CalcResult {
   const T = Math.round(v.tools), t = v.per, s = v.deferred / 100, m = Math.round(v.loaded), R = Math.round(v.requests), q = Math.round(v.searches);
   const searchDef = 600, recall = 0.92, price = 3;
-  const resident = (1 - s) * T * t;
+  const deferred = Math.round(s * T);
+  const resident = (T - deferred) * t;
   const searchPart = s > 0 ? searchDef : 0;
-  const loadedPart = s > 0 ? Math.min(m, Math.round(s * T)) * t : 0;
+  const loadedPart = Math.min(m, deferred) * t;
   const perReq = resident + searchPart + loadedPart;
   const extra = s > 0 ? q * perReq : 0;
   const session = R * perReq + extra;
-  const visible = Math.round((1 - s) * T + (s > 0 ? Math.min(m, Math.round(s * T)) : 0));
+  const visible = T - deferred + Math.min(m, deferred);
   const p = teachAcc(visible);
-  const acc = s > 0 ? (1 - s) * p + s * recall * p : p;
+  const acc = p * (1 - (deferred / T) * (1 - recall));
   const baseline = T * t * R;
+  const change = session === baseline ? "总量持平" : `整个会话${session < baseline ? "省下" : "多用"} ${pct(Math.abs(1 - session / baseline))}`;
   const w = 520, h = 150, padL = 36, padB = 24;
   const x = (n: number) => padL + (n / 300) * (w - padL - 12);
   const y = (a: number) => h - padB - ((a - 0.4) / 0.6) * (h - padB - 10);
@@ -75,7 +78,7 @@ export function selectCalc(v: CalcValues): CalcResult {
   return {
     outputs: { per: compact(perReq), session: compact(session), cost: usd((session * price) / 1e6), acc: pct(acc, 0) },
     view: bars + curve,
-    note: `${s > 0 ? `延迟加载 ${pct(s, 0)} 后，每次请求的工具定义从 ${compact(T * t)} 降到 ${compact(perReq)}，整个会话省下 ${pct(1 - session / baseline, 0)}；多出的 ${q} 次搜索往返已计入。` : `${T} 个工具全部常驻，每次请求先付 ${compact(T * t)} token。`}准确率是教学模型：可见工具越多越容易选错；延迟加载的工具还要先被搜到（这里假设搜索召回 ${pct(recall, 0)}）。`,
+    note: `${s > 0 ? `${T} 个工具中有 ${deferred} 个改为延迟加载。每次请求的工具定义从 ${compact(T * t)} 变成 ${compact(perReq)}。计入 ${q} 次额外搜索后，${change}。` : `${T} 个工具全部常驻，每次请求先付 ${compact(T * t)} token。`}准确率是教学模型：可见工具越多越容易选错；延迟加载的工具还要先被搜到（这里假设搜索召回 ${pct(recall, 0)}）。`,
     status: `${visible} visible / ${T} tools`,
     verdict: perReq > 30000 ? "warn" : "ok",
   };
@@ -102,11 +105,15 @@ export function scheduleCalc(v: CalcValues): CalcResult {
     for (let i = 0; i < n; i += 1) { if (members.some((j) => conflict(i, j))) { seg += 1; members = []; } members.push(i); segOf[i] = seg; }
     for (let i = 0; i < n; i += 1) deps[i] = calls.map((_, j) => j).filter((j) => segOf[j] < segOf[i]);
   }
+  if (mode === 3) {
+    // 保持每对冲突调用的先后关系。c4 只读 b.ts，可以独立于 c3、c5 推进。
+    for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) if (conflict(i, j)) deps[i].push(j);
+  }
   const start = Array<number>(n).fill(-1), end = Array<number>(n).fill(-1);
   let t = 0; let guard = 0;
   while (end.some((e) => e < 0) && guard < 50) {
     guard += 1;
-    const running = calls.map((_, i) => i).filter((i) => start[i] >= 0 && end[i] > t);
+    const running = calls.map((_, i) => i).filter((i) => start[i] >= 0 && end[i] > t + 1e-9);
     for (let i = 0; i < n && running.length < limit; i += 1) {
       if (start[i] >= 0) continue;
       if (deps[i].every((j) => end[j] >= 0 && end[j] <= t + 1e-9)) { start[i] = t; end[i] = t + dur[i]; running.push(i); }
@@ -127,13 +134,18 @@ export function scheduleCalc(v: CalcValues): CalcResult {
     return `<text class="tick" x="${padL - 8}" y="${top + i * rowH + 15}" text-anchor="end">${esc(c.id)} ${esc(c.name)}</text><rect class="${bad ? "mark-deny" : "mark-accent"}" x="${fmt(padL + start[i] * scale, 1)}" y="${top + i * rowH + 3}" width="${fmt(Math.max(2, dur[i] * scale), 1)}" height="16" rx="3"/><text class="tick" x="${fmt(Math.min(padL + end[i] * scale + 6, w - 62), 1)}" y="${top + i * rowH + 15}">${fmt(end[i], 1)}s</text>`;
   }).join("");
   const view = `<svg viewBox="0 0 ${w} ${top + n * rowH + 22}" role="img" aria-label="五个调用的甘特图，红色表示与冲突调用的执行时间重叠">${rows}<line class="axis" x1="${padL}" x2="${w - 70}" y1="${top + n * rowH + 4}" y2="${top + n * rowH + 4}"/><text class="tick" x="${padL}" y="${top + n * rowH + 18}">0</text><text class="tick" x="${w - 70}" y="${top + n * rowH + 18}" text-anchor="end">${fmt(total, 1)} s</text></svg>`;
-  const modeName = ["串行", "全部并行", "按冲突分段"][mode];
+  const modeName = ["串行", "全部并行", "按冲突分段", "只等前置调用"][mode];
+  const gap = start[4] - end[2];
+  const order = `进度按 ${doneOrder.join(" → ")} 显示。回注仍按 c1 到 c5 排列。`;
+  const dependency = mode === 2 && gap > 1e-9 ? `c3 在第 ${fmt(end[2], 1)} 秒已写完。分段要等同组的 c4 也读完，测试又等了 ${fmt(gap, 1)} 秒。换成只等前置调用，能省掉这段吗？`
+    : mode === 3 ? `c3 等 c1、c2 读完才改。c5 只依赖 c3，${gap > 1e-9 ? "并发名额占满，还要排队" : "写完就能测"}。c4 单独读 b.ts。`
+    : mode === 2 ? "同组的 c4 没拖慢测试。把 c4 调到 5 秒，看看 c5 的起点。" : "";
   return {
     outputs: { total: `${fmt(total, 1)} s`, done: doneOrder.join(" "), inject: calls.map((c) => c.id).join(" "), bad: String(violations.length) },
     view,
     note: violations.length
-      ? `${modeName}最快，但 ${violations.join("、")} 在时间上重叠：edit_file 写 a.ts 时，另一个调用正在读它，读到的可能是旧内容，也可能是写了一半的内容。${violations.some((p) => p.includes("c5")) ? "run_tests 甚至在修改完成前就开始了，测试结果对应的不是新代码。" : ""}`
-      : `${modeName}：完成顺序是 ${doneOrder.join(" → ")}，界面可以按这个顺序显示进度；写回历史时仍按调用顺序 c1 → c5。${mode === 2 ? "分段规则：遇到与本段冲突的调用就另起一段，写操作独占它碰到的资源。" : ""}`,
+      ? `${violations.join("、")} 在时间上重叠。edit_file 写 a.ts 时，另一个调用正在读它，可能读到旧内容或中间版本。${violations.some((p) => p.includes("c5")) ? "测试在修改完成前就启动了，不能凭这次通过断言新代码可用。" : ""}`
+      : dependency + order,
     status: `${modeName} · 并发 ${limit}`,
     verdict: violations.length ? "deny" : mode === 0 ? "warn" : "ok",
   };
@@ -213,7 +225,10 @@ bootTopic({
   "design": () => initCalculator("#tl-granularity", granularityCalc, { depth: (x) => fmt(x, 0), entries: (x) => fmt(x, 0), reads: (x) => fmt(x, 0), file: compact }),
   "schema": repairLab,
   "selection": () => initCalculator("#tl-select", selectCalc, { tools: (x) => fmt(x, 0), per: (x) => fmt(x, 0), deferred: (x) => `${fmt(x, 0)}%`, loaded: (x) => fmt(x, 0), requests: (x) => fmt(x, 0), searches: (x) => fmt(x, 0) }),
-  "execution": () => initCalculator("#tl-schedule", scheduleCalc, { d1: (x) => `${fmt(x, 1)} s`, d2: (x) => `${fmt(x, 1)} s`, d3: (x) => `${fmt(x, 1)} s`, d4: (x) => `${fmt(x, 1)} s`, d5: (x) => `${fmt(x, 1)} s`, limit: (x) => fmt(x, 0) }),
+  "execution": () => {
+    clearPresetOnEdit("#tl-schedule");
+    initCalculator("#tl-schedule", scheduleCalc, { d1: (x) => `${fmt(x, 1)} s`, d2: (x) => `${fmt(x, 1)} s`, d3: (x) => `${fmt(x, 1)} s`, d4: (x) => `${fmt(x, 1)} s`, d5: (x) => `${fmt(x, 1)} s`, limit: (x) => fmt(x, 0) });
+  },
   "results": () => initCalculator("#tl-truncate", truncateCalc, { lines: (x) => fmt(x, 0), tpl: (x) => fmt(x, 0), limit: compact, pos: (x) => `${fmt(x, 0)}%`, remain: (x) => fmt(x, 0) }),
   "mcp": mcpLab,
   "security": () => initCalculator("#tl-trifecta", trifectaCalc),

@@ -64,115 +64,190 @@ const activations = {
   relu: { label: "ReLU", f: z => Math.max(0, z), d: z => (z > 0 ? 1 : 0), dText: "z > 0 ? 1 : 0" },
 };
 const stages = ["只看图", "前向 ① m = w·x", "前向 ② z = m + b", "前向 ③ a = σ(z)", "前向 ④ L = ½(a − y)²",
-  "反向 ① ∂L/∂a", "反向 ② ∂L/∂z", "反向 ③ ∂L/∂w、∂L/∂b、∂L/∂x"];
+  "反向 ① ∂L/∂a", "反向 ② ∂L/∂z", "反向 ③ 参数与输入"];
 const X_IN = 1.5, Y_TARGET = 0.8;
 const g3 = v => (v !== 0 && Math.abs(v) < 1e-3 ? sci(v) : f3(v));
 function neuron(w, b, act) {
-  const m = w * X_IN, z = m + b, a = act.f(z), L = 0.5 * (a - Y_TARGET) ** 2;
+  // Decimal controls can leave round-off exactly at the intended ReLU kink.
+  const m = w * X_IN, z = Math.abs(m + b) < 1e-12 ? 0 : m + b;
+  const a = act.f(z), L = 0.5 * (a - Y_TARGET) ** 2;
   const gA = a - Y_TARGET, gZ = gA * act.d(z);
   return { m, z, a, L, gA, gZ, gW: gZ * X_IN, gB: gZ, gX: gZ * w };
 }
 const computationGraph = {
   title: "计算图回放：一个神经元的前向与反向",
-  question: "输入 x = 1.5、目标 y = 0.8。拖动阶段滑杆，先一步步算出 loss，再从 loss 往回，把每条边上的局部导数连乘起来。",
+  question: "输入 x = 1.5，目标 y = 0.8。分别点两个加 0.01 的预设，再走完反向，看看损失对哪个参数更敏感。",
   controls: [
     { key: "stage", label: "阶段", min: 0, max: 7, step: 1, initial: 4, format: v => stages[v] },
-    { key: "w", label: "权重 w", min: -2, max: 2, step: 0.05, initial: 0.7, format: v => v.toFixed(2) },
-    { key: "b", label: "偏置 b", min: -2, max: 2, step: 0.05, initial: -0.2, format: v => v.toFixed(2) },
+    { key: "w", label: "权重 w", min: -2, max: 2, step: 0.01, initial: 0.7, format: v => v.toFixed(2) },
+    { key: "b", label: "偏置 b", min: -2, max: 2, step: 0.01, initial: -0.2, format: v => v.toFixed(2) },
     { key: "act", label: "激活函数", initial: "tanh", options: Object.entries(activations).map(([value, a]) => ({ value, label: a.label })) },
   ],
   presets: [
+    { label: "只把 w 加 0.01", values: { stage: 4, w: 0.71, b: -0.2, act: "tanh" } },
+    { label: "只把 b 加 0.01", values: { stage: 4, w: 0.7, b: -0.19, act: "tanh" } },
     { label: "走完反向", values: { stage: 7, w: 0.7, b: -0.2, act: "tanh" } },
     { label: "tanh 饱和", values: { stage: 7, w: 2, b: 1.5, act: "tanh" } },
     { label: "ReLU 死区", values: { stage: 7, w: -1, b: -0.5, act: "relu" } },
   ],
   check: {
     question: "为什么反向传播必须保留前向时的中间结果？在这张图里具体要存哪些量？",
-    answer: "每条边的局部导数都要用到前向的值：∂a/∂z 要用 z（或 a），∂m/∂w 要用 x，∂m/∂x 要用 w，∂L/∂a 要用 a。所以训练时要把这些激活存在显存里，等反向用完才能释放。activation checkpointing 只存一部分，反向时重算其余的，用算力换显存（→ 5.1）。",
+    answer: "有些局部导数需要前向的值。∂a/∂z 要用 z（或 a），∂m/∂w 要用 x，∂m/∂x 要用 w，∂L/∂a 要用 a。所以训练时要把这些激活存在显存里，等反向用完才能释放。activation checkpointing 只存一部分，反向时重算其余的，用算力换显存（→ 5.1）。",
+  },
+  bind(scene, applyValues) {
+    scene.addEventListener("click", event => {
+      const step = event.target.closest("[data-neuron-step]")?.dataset.neuronStep;
+      if (step) applyValues({ stage: Number(step) });
+    });
   },
   evaluate({ stage, w, b, act }) {
     const A = activations[act], v = neuron(w, b, A);
+    const baseline = neuron(.7, -.2, activations.tanh).L;
+    const difference = baseline - v.L;
     const h = 1e-5, numeric = (neuron(w + h, b, A).L - neuron(w - h, b, A).L) / (2 * h);
     const on = k => stage >= k, cur = k => (stage === k ? " is-current" : "");
     const fwd = (x, y, value, k) => on(k) ? text(x, y, value, "lab-fig-forward", "middle") : "";
     const bwd = (x, y, value, k, anchor = "middle") => on(k) ? text(x, y, value, "lab-fig-backward", anchor) : "";
     const edge = (x1, y1, x2, y2, k) => `<path d="M${x1} ${y1} L${x2} ${y2}" class="lab-fig-edge${on(k) ? " is-back" : ""}" marker-end="url(#cg-arrow)"/>`;
-    const box = (cx, cy, w0, label, value, k) => `<g class="lab-fig-node${cur(k)}"><rect x="${cx - w0 / 2}" y="${cy - 20}" width="${w0}" height="40" rx="12"/>
+    const action = k => k <= 7 ? `data-neuron-step="${k}" style="cursor:pointer"` : "";
+    const box = (cx, cy, width, label, value, k) => `<g class="lab-fig-node${cur(k)}" ${action(k)}>
+      <rect x="${cx - width / 2}" y="${cy - 20}" width="${width}" height="40" rx="12"/>
       ${text(cx, value ? cy - 3 : cy + 4, label, "lab-fig-label", "middle")}${value ? text(cx, cy + 13, value, "lab-fig-value", "middle") : ""}</g>`;
-    const op = (cx, cy, label, k) => `<g class="lab-fig-node${cur(k)}"><circle cx="${cx}" cy="${cy}" r="20"/>${text(cx, cy + 5, label, "lab-fig-op", "middle")}</g>`;
+    const op = (cx, label, k) => `<g class="lab-fig-node${cur(k)}" ${action(k)}>
+      <circle cx="${cx}" cy="126" r="20"/>${text(cx, 131, label, "lab-fig-op", "middle")}</g>`;
     const body = `<defs><marker id="cg-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" class="lab-fig-arrowhead"/></marker></defs>
-      ${edge(100, 130, 168, 130, 7)}${edge(210, 130, 298, 130, 7)}${edge(340, 130, 406, 130, 6)}${edge(494, 130, 548, 130, 5)}
-      ${edge(190, 60, 190, 108, 99)}${edge(320, 60, 320, 108, 7)}${edge(585, 60, 585, 108, 99)}
-      ${box(190, 40, 76, "x = 1.5", "", 99)}${box(320, 40, 76, `b = ${f2(b)}`, "", 99)}${box(585, 40, 70, "y = 0.8", "", 99)}
-      ${box(60, 130, 80, `w = ${f2(w)}`, "", 7)}${op(190, 130, "×", 1)}${op(320, 130, "+", 2)}
-      ${box(450, 130, 88, A.label, on(3) ? `a = ${f3(v.a)}` : "", 3)}${box(585, 130, 70, "L", on(4) ? f3(v.L) : "", 4)}
-      ${fwd(255, 120, `m = ${f2(v.m)}`, 1)}${fwd(373, 120, `z = ${f2(v.z)}`, 2)}
-      ${bwd(521, 171, `∂L/∂a = ${g3(v.gA)}`, 5)}${bwd(373, 171, `∂L/∂z = ${g3(v.gZ)}`, 6)}
-      ${bwd(255, 171, `∂L/∂m = ${g3(v.gZ)}`, 7)}${bwd(134, 171, `∂L/∂w = ${g3(v.gW)}`, 7)}
-      ${bwd(200, 88, `∂L/∂x = ${g3(v.gX)}`, 7, "start")}${bwd(330, 88, `∂L/∂b = ${g3(v.gB)}`, 7, "start")}
-      ${text(20, 196, `局部导数：∂m/∂w = x　∂z/∂m = 1　∂a/∂z = ${A.dText}　∂L/∂a = a − y`, "lab-fig-note")}
-      ${text(20, 216, on(5) ? "反向要用到的缓存：x、w、z（或 a）、a" : "前向时把 x、w、z、a 记下来，反向会用到", "lab-fig-note")}`;
-    const readout = stage < 5
-      ? (stage === 0 ? "从左往右是前向：输入经过乘、加、激活，得到 loss" : `前向到第 ${stage} 步：m = ${f2(v.m)}，z = ${f2(v.z)}${stage >= 3 ? `，a = ${f3(v.a)}` : ""}${stage >= 4 ? `，L = ${f3(v.L)}` : ""}`)
-      : `反向：∂L/∂w = ${g3(v.gW)}（数值差分 ${g3(numeric)}），∂L/∂b = ${g3(v.gB)}`;
+      ${text(8, 18, "① 线性变换", "lab-fig-title")}
+      ${edge(93, 126, 117, 126, 7)}${edge(161, 126, 250, 126, 7)}${edge(294, 126, 315, 126, 6)}
+      ${edge(139, 62, 139, 104, 7)}${edge(272, 62, 272, 104, 7)}
+      ${box(139, 42, 76, "x = 1.5", "", 99)}${box(272, 42, 82, `b = ${f2(b)}`, "", 7)}
+      ${box(51, 126, 84, `w = ${f2(w)}`, "", 7)}${op(139, "×", 1)}${op(272, "+", 2)}
+      ${fwd(205, 116, `m = ${f3(v.m)}`, 1)}${fwd(321, 130, "z", 2)}
+      ${bwd(128, 86, `∂L/∂x = ${g3(v.gX)}`, 7, "end")}${bwd(262, 86, `∂L/∂b = ${g3(v.gB)}`, 7, "end")}
+      ${bwd(78, 169, `∂L/∂w = ${g3(v.gW)}`, 7)}${bwd(228, 169, `∂L/∂m = ${g3(v.gZ)}`, 7)}
+      ${text(164, 198, "z = wx + b　　 ∂z/∂w = x　　 ∂z/∂b = 1", "lab-fig-note", "middle")}
+      <g data-stack="330 -330 219 432">
+      ${text(345, 18, "② 激活与损失", "lab-fig-title")}
+      ${edge(408, 126, 437, 126, 6)}${edge(529, 126, 565, 126, 5)}${edge(607, 62, 607, 104, 99)}
+      ${box(607, 42, 70, "y = 0.8", "", 99)}
+      ${box(374, 126, 66, "z", on(2) ? f3(v.z) : "", 2)}
+      ${box(483, 126, 88, A.label, on(3) ? `a = ${f3(v.a)}` : "", 3)}${box(607, 126, 80, "L", on(4) ? v.L.toFixed(5) : "", 4)}
+      ${bwd(569, 169, `∂L/∂a = ${g3(v.gA)}`, 5)}${bwd(420, 169, `∂L/∂z = ${g3(v.gZ)}`, 6)}
+      ${text(495, 198, `∂a/∂z = ${A.dText}　　 ∂L/∂a = a − y`, "lab-fig-note", "middle")}
+      </g>`;
+    const corner = act === "relu" && v.z === 0;
+    const readout = [
+      "从左向右读，乘法、加法和激活函数依次算出预测值，最后与目标比较。",
+      `乘法得到 m = ${f3(v.m)}`,
+      `加上偏置后 z = ${f3(v.z)}`,
+      `激活后 a = ${f3(v.a)}，目标为 ${Y_TARGET}`,
+      `输出 ${f3(v.a)}，损失 ${v.L.toFixed(5)}。${difference ? `与初始值相比${difference > 0 ? "下降" : "上升"} ${Math.abs(difference).toFixed(5)}。` : ""}`,
+      `反向第 1 步，∂L/∂a = a − y = ${g3(v.gA)}`,
+      `反向第 2 步，∂L/∂z = ${g3(v.gZ)}`,
+      `反向：∂L/∂w = ${g3(v.gW)}（数值差分 ${g3(numeric)}），∂L/∂b = ${g3(v.gB)}`,
+    ][stage];
     const dz = A.d(v.z);
-    const explanation = stage < 5
-      ? "每个节点只做一件简单的事。前向算出的 m、z、a 要先存起来：反向时每条边的局部导数都要用到它们。"
+    const explanation = stage === 4
+      ? "分别将 w 或 b 增加 0.01，对照损失的变化。再选「走完反向」，看两个梯度的比例能否解释这个差别。"
+      : stage < 5
+        ? "每个节点只做一件简单的事。反向求乘法的导数要知道乘数，求加法的导数只需要常数 1。沿图找出需要保留或重算的值。"
+      : corner ? "ReLU 在 0 处不可导。这里采用零梯度约定，中心差分却对两侧斜率取平均。稍微改变偏置，让展开点离开折角，再比较两者。"
       : dz < 0.05
         ? `激活函数在 z = ${f2(v.z)} 处的导数只有 ${f3(dz)}：再大的 ∂L/∂a 乘上它也几乎归零，梯度传不回去。这就是饱和与"死神经元"，深网络里层层相乘，就是梯度消失。`
         : `链式法则：∂L/∂w = ∂L/∂a · ∂a/∂z · ∂z/∂m · ∂m/∂w = ${g3(v.gA)} × ${f3(dz)} × 1 × ${X_IN}。反向从 loss 出发只走一遍，就把所有参数的梯度都求出来了。`;
-    return { type: "svg", svg: figure(640, 228, "单个神经元的计算图，标出前向值与反向梯度", body), readout, explanation };
+    return {
+      type: "svg", svg: figure(660, 210, "单个神经元的计算图，标出前向值与反向梯度", body), readout, explanation,
+      caption: "点乘号、加号、激活函数或损失 L 逐步看前向值。点 w 或 b 看各条路径的梯度。",
+    };
   },
 };
 
 /* ---------- 0.3 Probability ---------- */
+const detectorGroups = [
+  { value: "alarm", label: "报警的" }, { value: "ai", label: "AI 写的" },
+  { value: "human", label: "人写的" }, { value: "quiet", label: "没报警的" },
+];
 const detector = {
-  title: "贝叶斯检测器：报警了，就真是 AI 写的吗？",
-  question: "一个 AI 文本检测器的检出率和误报率看起来都不错。调整基率（待检文本里 AI 写的比例），看报警的那些文本里，真是 AI 写的占多少。",
+  title: "报警的 590 篇里，多少篇真是 AI 写的？",
+  question: "点表头「报警」和行名「AI 写的」来回切换。入选的两组变了，为什么金色那格一直在？",
   controls: [
-    { key: "logBase", label: "基率（AI 写的比例）", min: -3, max: -0.3, step: 0.05, initial: -2, format: v => (10 ** v * 100).toFixed(10 ** v < 0.01 ? 2 : 1) + "%" },
-    { key: "tpr", label: "检出率（AI 文本被抓到）", min: 0.5, max: 0.995, step: 0.005, initial: 0.95, format: v => (v * 100).toFixed(1) + "%" },
-    { key: "fpr", label: "误报率（人写的被误判）", min: 0.005, max: 0.2, step: 0.005, initial: 0.05, format: v => (v * 100).toFixed(1) + "%" },
+    { key: "given", label: "只看哪一组文章", initial: "alarm", options: detectorGroups },
+    { key: "logBase", label: "基率（AI 写的比例）", min: -3, max: -0.3, step: 0.05, initial: -2, format: v => pct(10 ** v, v < -2 ? 2 : 1) },
+    { key: "tpr", label: "检出率（AI 文本被识别）", min: 0.5, max: 0.995, step: 0.005, initial: 0.95, format: v => pct(v) },
+    { key: "fpr", label: "误报率（人写的被误判）", min: 0.005, max: 0.2, step: 0.005, initial: 0.05, format: v => pct(v) },
   ],
   presets: [
-    { label: "论文抽查：基率 1%", values: { logBase: -2, tpr: 0.95, fpr: 0.05 } },
-    { label: "作业批改：基率约 20%", values: { logBase: -0.7, tpr: 0.95, fpr: 0.05 } },
-    { label: "只降误报率至 1%", values: { logBase: -2, tpr: 0.95, fpr: 0.01 } },
+    { label: "基率 1%", values: { given: "alarm", logBase: -2, tpr: 0.95, fpr: 0.05 } },
+    { label: "基率约 20%", values: { given: "alarm", logBase: -0.7, tpr: 0.95, fpr: 0.05 } },
+    { label: "误报率降到 1%", values: { given: "alarm", logBase: -2, tpr: 0.95, fpr: 0.01 } },
   ],
   check: {
     question: "检出率为 95%，误报率为 5%。基率 1% 时报警的可信度只有约 16%。要把它提高到 50% 左右，改哪个参数最有效？",
-    answer: "后验 = p·TPR ÷ (p·TPR + (1 − p)·FPR)。基率低时分母被 (1 − p)·FPR 主导，所以要压误报率：FPR 降到 1% 时后验约 49%，降到 0.5% 时约 66%。把检出率从 95% 提到 99%，后验只从 16.1% 变成 16.7%。",
+    answer: "后验 = p·TPR ÷ (p·TPR + (1 − p)·FPR)。基率低时分母被 (1 − p)·FPR 主导。FPR 降到 1% 时后验约 49%，降到 0.5% 时约 66%。把检出率从 95% 提到 99%，后验只从 16.1% 变成 16.7%。",
   },
-  evaluate({ logBase, tpr, fpr }) {
-    const p = 10 ** logBase, post = p * tpr / (p * tpr + (1 - p) * fpr);
-    const miss = p * (1 - tpr) / (p * (1 - tpr) + (1 - p) * (1 - fpr));
-    // Keep the same 10,000 documents as the worked example. Only the dots
-    // are binned into tens. Compute the posterior before rounding counts.
-    const pos = 10000 * p, tp = pos * tpr, fp = (10000 - pos) * fpr;
-    const count = n => n < 10 ? n.toFixed(2) : String(Math.round(n));
-    const kinds = Array.from({ length: 1000 }, (_, i) => {
-      const midpoint = 10 * i + 5;
-      return midpoint < tp ? "tp" : midpoint < pos ? "fn" : midpoint < pos + fp ? "fp" : "tn";
+  bind(scene, applyValues) {
+    scene.addEventListener("click", event => {
+      const given = event.target.closest("[data-given]")?.dataset.given;
+      if (given) applyValues({ given });
     });
-    const dots = kinds.map((kind, i) => `<circle cx="${xy(20 + (i % 50) * 9)}" cy="${xy(44 + Math.floor(i / 50) * 9)}" r="3.2" class="lab-dot-${kind}"/>`).join("");
-    const barTop = 44, barH = 171, tpH = barH * post;
-    const body = `${text(16, 24, "10,000 篇待检文本，每点约 10 篇", "lab-fig-title")}${dots}
-      ${text(500, 24, "报警的文本里", "lab-fig-title")}
-      <rect x="500" y="${barTop}" width="44" height="${barH}" rx="10" class="lab-bar-fp"/>
-      <rect x="500" y="${xy(barTop + barH - tpH)}" width="44" height="${xy(Math.max(tpH, 0.01))}" rx="10" class="lab-bar-tp"/>
-      ${text(556, xy(barTop + barH - tpH / 2 + 4), `真 AI ${pct(post)}`, "lab-fig-value")}
-      ${text(556, xy(barTop + (barH - tpH) / 2 + 4), `误报 ${pct(1 - post)}`, "lab-fig-note")}
-      <g class="lab-fig-note">
-        <circle cx="22" cy="242" r="4" class="lab-dot-tp"/>${text(32, 246, `真阳性 ${count(tp)}`)}
-        <circle cx="152" cy="242" r="4" class="lab-dot-fn"/>${text(162, 246, `漏报 ${count(pos - tp)}`)}
-        <circle cx="282" cy="242" r="4" class="lab-dot-fp"/>${text(292, 246, `误报 ${count(fp)}`)}
-        <circle cx="412" cy="242" r="4" class="lab-dot-tn"/>${text(422, 246, `真阴性 ${count(10000 - pos - fp)}`)}
-      </g>`;
+  },
+  evaluate({ logBase, tpr, fpr, given = "alarm" }) {
+    const pos = 10000 * 10 ** logBase, tp = pos * tpr, fp = (10000 - pos) * fpr;
+    const counts = [tp, pos - tp, fp, 10000 - pos - fp];
+    const count = n => String(Number(n.toFixed(2)));
+    const [i, j, question] = {
+      alarm: [0, 2, "报警的文章里，多少是 AI 写的？"],
+      ai: [0, 1, "AI 写的文章里，多少触发了报警？"],
+      human: [2, 3, "人写的文章里，多少触发了报警？"],
+      quiet: [1, 3, "未报警的文章里，多少是 AI 写的？"],
+    }[given];
+    const total = counts[i] + counts[j], probability = counts[i] / total;
+    const names = ["真阳性", "漏报", "误报", "真阴性"];
+    const colors = ["amber", "violet", "blue", "teal"];
+    const color = index => `var(--lab-${colors[index]})`;
+    const header = (id, label, x, y) => `<g transform="translate(${x} ${y})" data-given="${id}" style="cursor:pointer">
+      <rect x="-34" y="-19" width="68" height="38" rx="9" fill="${id === given ? "var(--accent-soft)" : "var(--raised)"}" stroke="${id === given ? "var(--accent)" : "var(--lab-grid)"}"/>
+      ${text(0, 4.5, label, "lab-fig-label", "middle")}</g>`;
+    const cells = counts.map((n, index) => {
+      const selected = i === index || j === index;
+      return `<g transform="translate(${131 + 111 * (index % 2)} ${119 + 74 * (index >> 1)})">
+        <rect x="-53" y="-34" width="106" height="68" rx="10" fill="${color(index)}" fill-opacity="${selected ? .14 : .03}" stroke="${selected ? color(index) : "var(--lab-grid)"}"/>
+        <circle cy="-10" r="5" fill="${color(index)}" opacity="${selected ? 1 : .35}"/>
+        ${text(0, 17, names[index] + " " + count(n), selected ? "lab-fig-title" : "lab-fig-note", "middle")}</g>`;
+    }).join("");
+    // A single 100-dot field for the selected denominator. Fill the fractional
+    // dot by width, without rounding any expected counts in the calculation.
+    const fraction = probability * 100;
+    const dots = Array.from({ length: 100 }, (_, index) => {
+      const fill = index < Math.floor(fraction) ? color(i) : index < fraction ? "url(#conditional-dot)" : color(j);
+      return `<circle cx="${20 + (index % 20) * 13.7}" cy="${79 + Math.floor(index / 20) * 18}" r="4.8" fill="${fill}"/>`;
+    }).join("");
+    const percent = probability < .0001 ? pct(probability, 4) : pct(probability, probability < .01 ? 2 : 1);
+    const result = `${count(counts[i])} ÷ ${count(total)} ≈ ${percent}`;
+    const body = `<defs><linearGradient id="conditional-dot">
+        <stop offset="${fraction % 1}" stop-color="${color(i)}"/><stop offset="${fraction % 1}" stop-color="${color(j)}"/></linearGradient></defs>
+      ${text(150, 22, "10,000 篇文章的预期去向", "lab-fig-title", "middle")}
+      ${header("alarm", "报警", 131, 56)}${header("quiet", "未报警", 242, 56)}
+      ${header("ai", "AI 写的", 36, 119)}${header("human", "人写的", 36, 193)}
+      ${cells}
+      <g data-stack="302 -318 242 480"><g transform="translate(318 0)">
+        ${text(150, 22, question, "lab-fig-title", "middle")}
+        ${text(150, 53, result, "lab-fig-op", "middle")}${dots}
+        <circle cx="39" cy="181" r="4.6" fill="${color(i)}"/>${text(51, 185, names[i] + " " + count(counts[i]), "lab-fig-label")}
+        <circle cx="167" cy="181" r="4.6" fill="${color(j)}"/>${text(179, 185, names[j] + " " + count(counts[j]), "lab-fig-label")}
+        ${text(150, 222, "100 个点代表所选的全部文章", "lab-fig-note", "middle")}
+      </g></g>`;
+    const post = pct(tp / (tp + fp));
+    const explanation = {
+      alarm: `预计 ${count(pos)} 篇 AI 文本中有 ${count(tp)} 篇报警。另有 ${count(10000 - pos)} 篇人写的文章，带来 ${count(fp)} 次误报。只保留报警这列，两种来源都要计入分母。`,
+      ai: `已知是 AI 写的，只数这一行的 ${count(pos)} 篇。检出率是 ${pct(tpr)}。切回「报警的」，分子仍是 ${count(tp)}，分母里漏报换成了误报，答案变成 ${post}。`,
+      human: `这一行里，每百篇约有 ${count(100 * fpr)} 篇误报。试着降低基率，误报率即使不动，人写的文章越多，误报的篇数就越多。`,
+      quiet: `未报警的文章里混入了 ${count(counts[1])} 篇漏掉的 AI 文本。换到「AI 写的」看，同一批漏掉的文章占所有 AI 文本的 ${pct(1 - tpr)}。`,
+    }[given];
     return {
-      type: "svg", svg: figure(640, 256, "一万篇文本的预期检测结果点阵与报警样本构成", body),
-      readout: `检测器报警时，真是 AI 写的概率为 ${pct(post)}`,
-      caption: "图例列出各类文章的预期篇数，经过取整或保留两位小数。概率按未舍入的期望值计算。",
-      explanation: `一万篇里，预计有 ${count(pos)} 篇由 AI 生成，其中 ${count(tp)} 篇会触发报警。人写的文章还会带来约 ${count(fp)} 次误报。只看报警的文章，真阳性占 ${pct(post)}。基率越低，人写的文章越多，同样的误报率就越能左右结果。没报警的文章里，仍有 ${pct(miss, 2)} 由 AI 生成。`,
+      type: "svg", svg: figure(620, 238, `${question}${result}。${names[j]} ${count(counts[j])} 篇。`, body),
+      readout: `${question}${result}`,
+      caption: "表中为预期篇数，最多显示两位小数。比例按未舍入的数值计算。",
+      explanation,
     };
   },
 };
@@ -278,7 +353,7 @@ const covariance = {
     return {
       type: "svg", svg: figure(640, 344, "二维高斯的样本、等高线椭圆与主轴", body),
       readout: `λ₁ = ${f2(l1)}，λ₂ = ${f2(l2)}，主轴与 x₁ 轴夹角 ${deg.toFixed(1)}°`,
-      explanation: `椭圆的主轴是 Σ 的特征向量，半轴长是 √λ。ρ 越接近 ±1，λ₂ 越接近 0，椭圆压扁成一条线：两个变量几乎线性相关，Σ 接近奇异。${cond === "on" ? `固定 x₁ = 1 后，x₂ 的均值移到 ${f2(cm)}，标准差从 ${f2(s2)} 缩到 ${f2(csd)}：知道 x₁ 让你对 x₂ 更有把握。` : ""}`,
+      explanation: `椭圆的主轴是 Σ 的特征向量，半轴长是 √λ。ρ 越接近 ±1，λ₂ 越接近 0，椭圆压扁成一条线：两个变量几乎线性相关，Σ 接近奇异。${cond === "on" ? `固定 x₁ = 1 后，x₂ 的条件均值为 ${f2(cm)}，标准差为 ${f2(csd)}。${rho === 0 ? "此时两维独立，知道 x₁ 不会影响 x₂ 的分布。" : "把相关系数改成相反数，比较均值和标准差的变化。"}` : ""}`,
     };
   },
 };
@@ -401,8 +476,8 @@ const klDirections = {
 
 const VOCAB = [["好", 3.2], ["热", 2.6], ["冷", 2.1], ["不错", 1.7], ["晴朗", 1.2], ["闷", 0.4], ["奇怪", -0.5], ["蓝", -1.8]];
 const temperature = {
-  title: "温度与熵：困惑度是“等效候选数”",
-  question: "模型读到“今天天气很”，给 8 个候选词打出 logits。调温度，看概率、熵和困惑度怎么变；再选一个真实的下一个词，看交叉熵。",
+  title: "模型更有把握，猜错时会多付多少？",
+  question: "模型给“今天天气很”后面的 8 个词打了分。先保持温度，换一个真实的下一个词。再降低温度，观察损失。",
   controls: [
     { key: "logT", label: "温度 T", min: -1, max: 0.7, step: 0.02, initial: 0, format: v => (10 ** v).toFixed(2) },
     { key: "truth", label: "真实的下一个词", initial: "热", options: [{ value: "热", label: "热" }, { value: "晴朗", label: "晴朗" }, { value: "蓝", label: "蓝" }] },
@@ -422,10 +497,11 @@ const temperature = {
     const ce = -(z[VOCAB.findIndex(([w]) => w === truth)] - lse);
     return {
       type: "bars", unit: "%", maxValue: 100,
-      rows: VOCAB.map(([word], i) => ({ label: word, value: probs[i] * 100, display: pct(probs[i]) })),
+      rows: VOCAB.map(([word], i) => ({ label: word === truth ? word + " · 目标" : word,
+        value: probs[i] * 100, display: probs[i] < .001 ? sci(100 * probs[i]) + "%" : pct(probs[i]) })),
       reference: { label: "均匀分布", value: 100 / VOCAB.length },
-      readout: `T = ${T.toFixed(2)}：熵 ${f2(H)} nats，困惑度 ${f2(ppl)}，相当于在约 ${f2(ppl)} 个词里均匀地猜`,
-      explanation: `若真实的下一个词是“${truth}”，交叉熵 −log p = ${f2(ce)} nats。T → 0 时分布退化成只选“好”，熵 → 0，可一旦猜错，交叉熵会随 1/T 增长；T 很大时分布趋向均匀，困惑度趋向 ${VOCAB.length}。训练 loss 就是这个交叉熵在所有位置上的平均，e^loss 就是困惑度。`,
+      readout: `T = ${T.toFixed(2)}，等效候选数 ${f2(ppl)}。目标「${truth}」的损失为 ${f2(ce)} nat。`,
+      explanation: `分布熵为 ${f2(H)} nat。只换目标词，柱高和熵都不变，变化的是目标词对应的 −ln p。把温度调低，第一名「好」会拿到更多份额。评测困惑度要把各位置真实目标的损失取平均后再求指数。`,
     };
   },
 };
@@ -455,7 +531,7 @@ const langevin = {
   ],
   check: {
     question: "为什么 Langevin 只需要 score ∇log p，而不需要知道 p 的归一化常数？",
-    answer: "log p = log p̃ − log Z，Z 与 x 无关，求导后消失：∇log p = ∇log p̃。所以只要能算未归一化密度的梯度，就能采样。扩散模型训练一个网络去近似各个噪声级别下的 score，采样时走的正是退火 Langevin 的连续版本（→ 4.1）。",
+    answer: "log p = log p̃ − log Z，Z 与 x 无关，求导后消失：∇log p = ∇log p̃。所以只要能算未归一化密度的梯度，就能采样。退火 Langevin 和反向扩散都可利用不同噪声级的 score，演化方程有所区别（→ 4.1）。",
   },
   evaluate({ sampler, start, steps, logEps }) {
     const eps = 10 ** logEps, z = normals(1234), init = normals(99), vMin = 0.25;

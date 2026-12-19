@@ -40,8 +40,10 @@ function roiLab(v: CalcValues): CalcResult {
     { label: "单 Agent 耗时", value: v.t, tone: "mute", text: `${fmt(v.t, 0)} 分钟` },
     { label: "多 Agent 耗时", value: timeM, tone: "accent", text: `${fmt(timeM, 1)} 分钟` },
   ]);
-  const note = lift <= 0
-    ? "多 Agent 的成功率不高于单 Agent：不论任务多值钱，拆分都只是多花钱。只剩缩短墙钟时间这一个理由。"
+  const note = Math.abs(evM - evS) < 1e-9
+    ? `两种方案每次的期望净值都是 ${money(evS)}。这时可以单独比较交付时间和返工风险。`
+    : lift <= 0
+    ? "成功率没有提高，成本也没有下降。若想靠缩短等待时间说服团队，还要单独给省下的时间定价。"
     : evM > evS
       ? `任务价值 ${money(v.value)} 高于盈亏平衡点 ${money(breakeven)}：成功率多出的 ${fmt(lift * 100, 0)} 个点，抵得过 ${fmt(v.m, 2)} 倍的 token。墙钟时间从 ${fmt(v.t, 0)} 分钟降到约 ${fmt(timeM, 1)} 分钟。`
       : `任务价值 ${money(v.value)} 低于盈亏平衡点 ${money(breakeven)}：成功率多出的 ${fmt(lift * 100, 0)} 个点，抵不上 ${fmt(v.m, 2)} 倍的 token。除非时间本身值钱，否则不该拆。`;
@@ -122,7 +124,7 @@ function conflictLab(v: CalcValues): CalcResult {
   const p = conflict(v.n);
   const uniform = 1 - disjointProbability(v.n, v.k, v.m);
   const hot = 1 - hotOk(v.n, v.h);
-  const pairs = (v.n * (v.n - 1)) / 2 * (1 - chooseRatio(v.m - v.k, v.m, v.k));
+  const pairs = (v.n * (v.n - 1)) / 2 * conflict(2);
   let maxN = 1; for (let n = 2; n <= 50; n++) { if (conflict(n) < 0.1) maxN = n; else break; }
   const ns = Array.from({ length: 11 }, (_, i) => i + 2);
   const view = plot({
@@ -169,13 +171,13 @@ function voteLab(v: CalcValues): CalcResult {
     xFmt: (x) => fmt(x, 0), yFmt: (y) => pct(y, 0), xLabel: "投票者数（虚线：完全独立；实线：当前相关度）", aria: "多数投票准确率随投票者数变化",
     marker: [n, corr],
   });
-  const note = v.p < 0.5
-    ? `单个投票者准确率 ${pct(v.p, 0)} 低于一半：多数投票会把错误放大，人越多越错。先换更强的单体或验证者。`
-    : v.rho === 0
-      ? `${n} 个彼此独立的投票者、单个准确率 ${pct(v.p, 0)}：多数正确率 ${pct(ind)}，比单个高 ${fmt((ind - v.p) * 100, 1)} 个点。把相关度调上去，看这份增益还剩多少。`
-      : `${n} 个投票者、单个准确率 ${pct(v.p, 0)}：完全独立时多数正确率 ${pct(ind)}；相关度 ${fmt(v.rho, 2)} 时只有 ${pct(corr)}，相当于约 ${nEff} 个独立投票者。`;
+  const note = n === 1 ? "只有一票，没有第二个判断可以比较。增加票数，再改变共同犯错的比例。"
+    : v.p === 0.5 ? "每一票都像抛一枚公平的硬币。无论投几票，在这个模型里多数判对的概率仍是 50%。"
+    : v.rho === 1 ? "所有人都抄同一份答案。这时增加票数，准确率仍等于单票准确率。"
+    : v.p < 0.5 ? `单票准确率只有 ${pct(v.p, 0)}。独立的那部分题目里，多数投票反而会放大错误。`
+    : `单票准确率 ${pct(v.p, 0)}。如果各票独立，${n} 票多数正确率为 ${pct(ind)}。换成 ${pct(v.rho, 0)} 的题目共享同一答案，多数正确率为 ${pct(corr)}，接近 ${nEff} 个独立投票者。`;
   return {
-    outputs: { single: pct(v.p), ind: pct(ind), corr: pct(corr), gain: `${corr >= v.p ? "+" : ""}${fmt((corr - v.p) * 100, 1)} 点`, neff: `${nEff}` },
+    outputs: { single: pct(v.p), ind: pct(ind), corr: pct(corr), gain: `${corr >= v.p ? "+" : ""}${fmt((corr - v.p) * 100, 1)} 点`, neff: v.p === 0.5 ? "不唯一" : `${nEff}` },
     view, note, status: `n = ${n} · ρ = ${fmt(v.rho, 2)}`,
     verdict: v.p < 0.5 ? "deny" : corr - v.p >= 0.05 ? "ok" : "warn",
   };
@@ -205,7 +207,26 @@ function treeLab(v: CalcValues): CalcResult {
   };
 }
 
+/* Same marginal pass counts, different regressions on the very same 20 tasks. */
+function pairedLab(v: CalcValues): CalcResult {
+  const gained = 14 - v.both;
+  const lost = 11 - v.both;
+  const neither = 20 - v.both - gained - lost;
+  return {
+    outputs: { gained: `${gained} 份`, lost: `${lost} 份`, net: `+${gained - lost} 份` },
+    view: `<table class="mini-table"><thead><tr><th>20 个问题</th><th>新版过</th><th>新版未过</th></tr></thead><tbody>
+      <tr><th>原版过</th><td>${v.both}</td><td>${lost}</td></tr>
+      <tr><th>原版未过</th><td>${gained}</td><td>${neither}</td></tr>
+      </tbody></table>`,
+    note: lost
+      ? `补上 ${gained} 份，又丢了 ${lost} 份，净增仍是 3 份。翻开退步的 ${lost} 份，查是否集中在同一个地区，或都遗漏了生效日期。`
+      : "原来做对的 11 份全部保住了，另有 3 份从不合格变为合格。把滑杆往左拉，观察同样的提升还能藏下多少退步。",
+    status: "55% → 70%",
+  };
+}
+
 export const labs: Lab[] = [
+  { id: "#ma-paired", compute: pairedLab, formats: { both: x => `${x} 份` } },
   { id: "#ma-roi", compute: roiLab, formats: { tok: (x) => compact(x * 1000), price: (x) => `$${fmt(x, 2)}`, m: (x) => `${fmt(x, 2)}×`, ps: (x) => pct(x, 0), pm: (x) => pct(x, 0), value: (x) => `$${fmt(x, 1)}`, f: (x) => pct(x, 0), n: (x) => fmt(x, 0), t: (x) => `${fmt(x, 0)} 分钟` } },
   { id: "#ma-brief", compute: briefLab },
   { id: "#ma-relay", compute: relayLab, formats: { r: (x) => fmt(x, 2), h: (x) => fmt(x, 0), facts: (x) => fmt(x, 0), a: (x) => fmt(x, 2) } },
@@ -257,7 +278,7 @@ const patterns: Record<string, Detail> = {
   vote: {
     title: "并行·投票 (voting)：同一任务做几遍",
     body: fan("一段代码", ["审查 1", "审查 2", "审查 3"], "投票", "并行投票：三次独立审查后投票")
-      + "同一个任务跑多次，用投票或阈值合并，提高置信度，例如“三次里有两次标记为漏洞才报”。它只在各次的错误彼此独立时有效；同模型、同提示、同输入时错误高度相关，见第 7 章。",
+      + "三次里有两次发现同一问题就报告。三人都抄了同一份过期说明时，三票只能算一条证据。把第 7 章的相关度从 0 慢慢调高，观察收益怎样变化。",
     status: "parallelization · voting",
   },
   orch: {
@@ -290,7 +311,7 @@ const patterns: Record<string, Detail> = {
 const lifeSteps: StepEvent[] = [
   { event: "created · 任务 T-17：简报、预算、截止时间", note: "父 Agent 先写一条任务记录：编号、简报、token 预算、截止时间、结果要交给谁。之后所有状态变化都挂在这条记录上。", kind: "sys" },
   { event: "accepted · spawn 返回句柄", note: "运行时受理了任务，返回句柄。这只说明任务被接住了，不说明做成了什么。此刻告诉用户“已完成”，就是本章开头的事故。", kind: "warn" },
-  { event: "running · 每 30 s 心跳", note: "子 Agent 定期写心跳。连续 3 次没收到（约 90 s），父方判定它可能已经死掉，按策略重试或标为失败。", kind: "tool" },
+  { event: "running · 每 30 s 心跳", note: "距离上一次心跳满 90 秒，连续漏掉三次，父任务就会告警。告警说明可能失联，重试前仍需查清原任务有没有产生外部影响。", kind: "tool" },
   { event: "completed · 写入工件与结构化结果", note: "子 Agent 把完整产出写成工件，再生成结构化结果：状态、摘要、发现及其证据引用、未解决的问题。终态还可能是 failed、cancelled 或 timed_out。", kind: "ok" },
   { event: "deliver #1 · 父 Agent 正在回复 → 进收件箱", note: "结果到达时父 Agent 正在生成一条回复，不能把结果插进正在进行的消息序列。通知先进父 Agent 的收件箱排队。", kind: "sys" },
   { event: "parent idle · 唤醒并投递", note: "父 Agent 这一轮结束后，收件箱里的通知触发新的一轮，结果作为新输入进入上下文。", kind: "tool" },
@@ -308,4 +329,5 @@ bootTopic({
   "concurrency": () => lab("#ma-conflict"),
   "aggregation": () => lab("#ma-vote"),
   "failure": () => lab("#ma-tree"),
+  "practice": () => lab("#ma-paired"),
 });

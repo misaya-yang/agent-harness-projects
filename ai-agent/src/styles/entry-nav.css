@@ -1,0 +1,19 @@
+@import "./site-nav.css";
+
+.review-page .atlas-head { z-index: 9; gap: 24px; }
+.review-page .atlas-head .series-nav { margin-left: auto; }
+/* entry.css 给页头里的 nav 设了横排和链接样式，下拉面板里要还原。 */
+.review-page .atlas-head .series-nav nav { margin: 0; gap: 0; }
+.review-page .atlas-head .series-panel nav { display: block; }
+.review-page .atlas-head .series-panel a { color: var(--text); font-size: inherit; }
+.review-page .atlas-head .series-panel .series-panel-head a { color: var(--text-2); }
+@media (max-width: 720px) {
+  .review-page .atlas-head { gap: 8px; }
+  .review-page .atlas-head .series-nav { min-width: 0; }
+  .review-page .series-menu-compact > summary { max-width: 100%; }
+  .review-page .atlas-head .theme-btn { flex-shrink: 0; }
+}
+
+@media (max-width: 359px) {
+  .review-page .atlas-head .atlas-brand { font-size: 0; gap: 0; }
+}

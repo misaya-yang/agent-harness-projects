@@ -996,7 +996,10 @@ body[data-agent] .rail .rail-theme{display:none}
 @media(max-width:600px){
   body[data-agent] .topbar {gap:6px;padding:7px 9px;height:53px}
   body[data-agent] .topbar .brand{font-size:.92rem;gap:5px}.topbar .brand img{width:23px;height:23px}
-  .topbar-actions{gap:3px}.topbar .series-menu>summary{min-height:34px;padding:3px 7px}
+  .topbar-actions{gap:3px;min-width:0}
+  .topbar .brand,.topbar .menu-btn,.topbar .theme-btn{flex-shrink:0}
+  .topbar .series-nav-top{min-width:0}
+  .topbar .series-menu>summary{min-height:34px;padding:3px 7px;max-width:100%}
   .topbar .theme-btn{width:33px;min-height:34px}.topbar .menu-btn{min-height:34px}
   body[data-agent] .chapter-nav{inset-block-start:53px}
   .reader-mode .reader-main{padding-top:53px}
@@ -1024,4 +1027,7 @@ body[data-agent] .rail .rail-theme{display:none}
   .reader-stage .machine .cbtn:not(.primary, [aria-pressed="true"], [aria-expanded="true"]) {
     background: var(--control-surface);
   }
+}
+@media (max-width: 359px) {
+  body[data-agent] .topbar .brand { font-size: 0; gap: 0; }
 }

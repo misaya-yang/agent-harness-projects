@@ -41,6 +41,7 @@ const types = ${JSON.stringify({
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".png": "image/png",
+  ".webp": "image/webp",
   ".svg": "image/svg+xml; charset=utf-8",
 })};
 
@@ -60,7 +61,7 @@ export default {
   async fetch(request) {
     const url = new URL(request.url);
     const routeAliases = { "/": "/index.html", "/start": "/start.html", "/codex": "/codex.html", "/grok": "/grok.html", "/deepseek": "/deepseek.html", "/pi": "/pi.html", "/opencode": "/opencode.html", "/openclaw": "/openclaw.html", "/hermes": "/hermes.html", "/dify": "/dify.html", "/harness": "/harness.html", "/tools": "/tools.html", "/context": "/context.html", "/memory": "/memory.html", "/rag": "/rag.html", "/eval": "/eval.html", "/multi-agent": "/multi-agent.html", "/personal": "/personal.html" };
-    Object.assign(routeAliases, ${JSON.stringify(reviewRoutes)});
+    Object.assign(routeAliases, { "/night": "/night.html" }, ${JSON.stringify(reviewRoutes)});
     if (Object.hasOwn(routeAliases, url.pathname + "/")) {
       url.pathname += "/";
       return Response.redirect(url.toString(), 308);
@@ -76,7 +77,7 @@ export default {
     const headers = {
       "content-type": contentType(path),
       "x-content-type-options": "nosniff",
-      "cache-control": path.endsWith(".html") ? "public, max-age=60" : "public, max-age=31536000, immutable",
+      "cache-control": path.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "public, max-age=60",
     };
     if (Object.hasOwn(textAssets, path)) return new Response(textAssets[path], { headers });
     if (Object.hasOwn(binaryAssets, path)) return new Response(decodeBase64(binaryAssets[path]), { headers });

@@ -104,36 +104,76 @@ const ropeSpectrum = {
   },
 };
 
+const BUDGET_GB = 500;
+const TRACK_GB = 600;
+const cacheDelta = value => `${value > BUDGET_GB ? "超出" : "余"} ${Math.abs(BUDGET_GB - value).toFixed(2)} GB`;
+
+// One SVG unit is always 1 GB. Continue large values on the next line so
+// crossing the budget never shortens a bar or moves the 500 GB reference.
+function cacheTrack({ label, value, display, unitGB, limit }, batch) {
+  const lines = Math.ceil(value / TRACK_GB);
+  const marks = indices(lines).map(i => {
+    const used = Math.min(TRACK_GB, value - i * TRACK_GB);
+    const fits = i ? 0 : Math.min(BUDGET_GB, used);
+    const divisions = unitGB < 4 ? "" : indices(batch - 1).map(n => (n + 1) * unitGB - i * TRACK_GB)
+      .filter(x => x > 0 && x < TRACK_GB)
+      .map(x => `M${x} 4v12`).join("");
+    return `<g transform="translate(0 ${20 * i})">
+      <rect y="4" width="600" height="12" rx="3" fill="var(--lab-grid)"/>
+      <rect y="4" width="${fits}" height="12" fill="var(--lab-teal)"/>
+      ${used > fits ? `<rect x="${fits}" y="4" width="${used - fits}" height="12" fill="var(--lab-rose)"/>` : ""}
+      ${divisions ? `<path d="${divisions}" stroke="var(--lab-stage)" stroke-width="1" stroke-opacity=".7" vector-effect="non-scaling-stroke"/>` : ""}
+      ${i ? "" : `<line x1="${BUDGET_GB}" x2="${BUDGET_GB}" y1="0" y2="20" stroke="var(--lab-amber)" stroke-width="2" vector-effect="non-scaling-stroke"/>`}
+    </g>`;
+  }).join("");
+  return `<div role="listitem">
+    <strong class="lab-panel-title" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 12px">
+      <span>${label}</span><span style="font-variant-numeric:tabular-nums">${display} · ${cacheDelta(value)}</span>
+    </strong>
+    <svg viewBox="0 0 ${TRACK_GB} ${20 * lines}" class="lab-bar-track" style="height:${20 * lines}px;border-radius:0" preserveAspectRatio="none" aria-hidden="true">${marks}</svg>
+    <div class="lab-axis-name">每条 ${unitGB.toFixed(2)} GB · 最多 ${limit} 条</div>
+  </div>`;
+}
+
 const cacheBudget = {
-  title: "同一个 KV 预算，能容纳多少条序列？",
-  question: "先在 128K、BF16 下比较 GQA 和 MLA，再把批量翻倍。每种架构的缓存量和它们的比值分别怎么变？",
+  title: "第 12 条请求，显存还够吗？",
+  question: "将并发从 11 条加到 12 条。哪根柱子越过了 500 GB 的金线？保持并发不变，试着给新请求腾出空间。",
   check: {
     question: "把上下文从 128K 提到 256K，同时将 BF16 KV 换成 FP8，500 GB 能容纳的序列数怎么变？",
     answer: "在这个只计缓存元素的模型中，条目数翻倍而每元素字节数减半。单条用量相同，所以 GQA 仍为 11 条，MLA 仍为 41 条。",
   },
   controls: [
-    { key: "length", label: "每条序列的上下文", options: [4096, 16384, 32768, 65536, 131072, 262144].map(value => ({ value: String(value), label: `${value / 1024}K token` })), initial: "131072" },
     { key: "batch", label: "并发序列数", min: 1, max: 64, step: 1, initial: 11, unit: "条" },
+    { key: "length", label: "每条序列的上下文", options: [4096, 16384, 32768, 65536, 131072, 262144].map(value => ({ value: String(value), label: `${value / 1024}K token` })), initial: "131072" },
     { key: "bytes", label: "每个 KV 元素的存储精度", options: [{ value: "2", label: "BF16（2 字节）" }, { value: "1", label: "FP8（1 字节）" }], initial: "2" },
   ],
+  presets: [
+    { label: "接入第 12 条", values: { length: "131072", bytes: "2", batch: 12 } },
+    { label: "12 条换 FP8", values: { length: "131072", bytes: "1", batch: 12 } },
+    { label: "MLA 接入第 42 条", values: { length: "131072", bytes: "2", batch: 42 } },
+  ],
   evaluate({ length, batch, bytes }) {
-    const perElement = (80 * Number(length) * Number(bytes)) / 1e9;
-    const gqa = perElement * 2 * 8 * 128;
-    const mqa = perElement * 2 * 128;
-    const mla = perElement * (512 + 64);
-
+    const perElement = 80 * Number(length) * Number(bytes) / 1e9;
+    const rows = [
+      ["GQA · 8 个 KV 头", 2 * 8 * 128],
+      ["V3 式 MLA", 512 + 64],
+      ["MQA · 1 个 KV 头", 2 * 128],
+    ].map(([label, elements]) => {
+      const unitGB = perElement * elements, value = unitGB * batch;
+      return { label, unitGB, value, limit: Math.floor(BUDGET_GB / unitGB), display: `${value.toFixed(2)} GB` };
+    });
+    const [gqa, mla] = rows;
+    const extra = gqa.limit - batch;
+    const status = extra < 0 ? `至少要移出 ${-extra} 条等长请求才能放下。`
+      : extra === 0 ? `下一条还要 ${gqa.unitGB.toFixed(2)} GB，会超出 ${(gqa.value + gqa.unitGB - BUDGET_GB).toFixed(2)} GB。`
+      : `还能接 ${extra} 条同长度的请求。`;
     return {
-      type: "bars",
-      rows: [
-        { label: "GQA（8 个 KV 头）", value: gqa * batch, display: `${(gqa * batch).toFixed(2)} GB` },
-        { label: "V3 式 MLA", value: mla * batch, display: `${(mla * batch).toFixed(2)} GB` },
-        { label: "MQA（1 个 KV 头）", value: mqa * batch, display: `${(mqa * batch).toFixed(2)} GB` },
-      ],
-      unit: "GB",
-      maxValue: Math.max(600, Math.ceil(gqa * batch / 500) * 500),
-      reference: { value: 500, label: "缓存预算" },
-      readout: `并发 ${batch} 条时，GQA 的 KV 用量是 MLA 的 ${(gqa / mla).toFixed(2)} 倍。若 500 GB 全给 KV，分别可容纳 ${Math.floor(500 / gqa)} 条和 ${Math.floor(500 / mla)} 条同长度序列。`,
-      explanation: "统一取 80 层和 128 维的常规 KV 头。每层每 token 的 MLA 缓存含 512 维内容与 64 维共享位置。GB 按 10⁹ 字节计，只算缓存数据本身。每个请求的缓存单独存取，批量翻倍会翻倍用量。",
+      type: "svg", rows, maxValue: TRACK_GB, reference: { value: BUDGET_GB, label: "缓存预算" }, unit: "GB",
+      svg: `<div class="lab-axis-name">每行 600 GB · 金线标出 500 GB 预算</div>
+        <div class="lab-bars" role="list">${rows.map(row => cacheTrack(row, batch)).join("")}</div>`,
+      caption: `格线分隔独立请求，间距太小时隐藏。红色表示超出预算的部分。${gqa.value > TRACK_GB ? "超过 600 GB 的柱子折到下一行继续画，刻度保持不变。" : ""}`,
+      readout: `并发 ${batch} 条，GQA 用去 ${gqa.display}，${cacheDelta(gqa.value)}。${status}`,
+      explanation: `在相同的 80 层里，GQA 每层每 token 存 2 × 8 × 128 = 2,048 个数，MLA 存 512 + 64 = 576 个数。并发翻倍，两者用量都翻倍，比值仍为 ${(gqa.unitGB / mla.unitGB).toFixed(2)}。只计 KV 数据，1 GB = 10⁹ 字节。`,
     };
   },
 };
@@ -216,6 +256,10 @@ const tiledSoftmax = {
     { key: "tile", label: "每块 token 数", options: [2, 3, 4, 6].map(value => ({ value: String(value), label: `${value} token` })), initial: "3" },
     { key: "boost", label: "第 7 个分数的增量", min: 0, max: 12, step: 0.5, initial: 6 },
   ],
+  presets: [
+    { label: "首块就有最大值", values: { tile: "3", boost: 0 } },
+    { label: "同一行，改成每块 2 个", values: { tile: "2", boost: 0 } },
+  ],
   evaluate({ tile, boost }) {
     const scores = [-1.5, -0.8, 1, 0.6, -0.7, -0.2, 0.1 + boost, 0.9, 1, 1, 0.5, -0.8];
     const values = [1, 1, 0.9, 1.1, 0.8, 1, -1, 0.1, -0.3, -0.1, 0.1, -0.2];
@@ -224,7 +268,7 @@ const tiledSoftmax = {
     let numerator = 0;
     let unscaledSum = 0;
     let unscaledNumerator = 0;
-    let previousWeightAtSpike = 1;
+    let firstRescale;
     const online = [];
     const unscaled = [];
 
@@ -239,7 +283,9 @@ const tiledSoftmax = {
       unscaledNumerator += current.numerator;
       online.push([end, numerator / sum]);
       unscaled.push([end, unscaledNumerator / unscaledSum]);
-      if (start <= 6 && end > 6) previousWeightAtSpike = previousWeight;
+      if (start > 0 && previousWeight < 1 && !firstRescale) {
+        firstRescale = `读到第 ${start + 1}–${end} 项时，最大值首次从 ${previousMax} 升至 ${max}，旧累计乘 ${previousWeight.toPrecision(3)}。`;
+      }
       previousMax = max;
     }
     const full = scoreSums(scores, values, 0, scores.length, Math.max(...scores));
@@ -256,8 +302,8 @@ const tiledSoftmax = {
       domainX: [0, scores.length],
       domainY: [-1.1, 1.1],
       markers: [{ x: 7, label: "改动的分数" }],
-      readout: `包含第 7 个 token 的块将旧累计乘以 ${previousWeightAtSpike.toFixed(4)}。重标定后的最终输出 ${online.at(-1)[1].toFixed(3)}，与整行 softmax 的绝对误差${error < 1e-12 ? "低于 10⁻¹²" : "为 " + error.toExponential(1)}。省略重标定则得到 ${unscaled.at(-1)[1].toFixed(3)}。`,
-      explanation: "示例是一条查询、12 个分数和标量 value。新块有更大分数时，旧分母与旧分子一起乘 exp(旧最大值 − 新最大值)。当最大值保持不变，两种累计方式重合。",
+      readout: `${firstRescale ?? "首块已含最大值，后续换算系数都是 1。"}重标定后的最终输出 ${online.at(-1)[1].toFixed(3)}，与整行 softmax 的绝对误差${error < 1e-12 ? "低于 10⁻¹²" : "为 " + error.toExponential(1)}。省略重标定则得到 ${unscaled.at(-1)[1].toFixed(3)}。`,
+      explanation: "示例是一条查询、12 个分数和标量 value。新块有更大分数时，旧分母与旧分子一起乘 exp(旧最大值 − 新最大值)。如果首块已含全局最大值，两种累计方式就会始终重合。",
     };
   },
 };

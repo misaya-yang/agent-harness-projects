@@ -1,3 +1,5 @@
+import { dragInFigure } from "./geometry-controls.mjs";
+import { clamp, f3, xy, figure, text } from "./math-kit.mjs";
 import { parameterStudy } from "./parameter-study.mjs";
 
 const residualCorrelation = /* @__PURE__ */ parameterStudy({
@@ -10,15 +12,94 @@ const residualCorrelation = /* @__PURE__ */ parameterStudy({
   check: "什么角度下，写入了非零更新，长度却恰好不变？", answer: "令 1.25 + cosθ = 1，得到 cosθ = −0.25。负的交叉项恰好抵消更新自身的平方长度。",
 });
 
-const relativePhase = /* @__PURE__ */ parameterStudy({
-  title: "平移 100 个位置，会改变注意力分数吗？",
-  question: "固定相距 2 个 token，同时向右移动 query 和 key；再观察只移动 key 的对照曲线。",
-  control: { key: "shift", label: "平移 token 数", min: 0, max: 100, step: 1, initial: 4 },
-  axis: "旋转后的点积", labels: ["两端同移", "只移动 key"],
-  measure: shift => [Math.cos(.5), Math.cos((2 + shift) * .25)],
-  explanation: "两端的原向量均为 (1,0)，每步转 0.25 弧度。共同相位在内积中相消；只移一端才改变相对角。",
-  check: "两端同移仍得到相同分数，能推出任意长序列都能正确检索吗？", answer: "这一对维度只验证了相对位移恒等式。不同距离也可能产生接近的相位；完整模型还要在大量干扰词中挑出目标。",
-});
+// Two copies of the same key, with or without the query moving alongside it.
+// A dotted perpendicular identifies the key's signed projection onto the query.
+function phaseDial(m, n, rate, shift, { label, points }, right) {
+  const q = rate * m, k = rate * n;
+  const dot = points[shift][1], R = 73;
+  const position = (t, r) => `${xy(r * Math.cos(t))} ${xy(-r * Math.sin(t))}`;
+  const ticks = Array.from({ length: 48 }, (_, i) => {
+    const t = Math.PI * i / 24;
+    return `M${position(t, 83)}L${position(t, i % 4 ? 87 : 92)}`;
+  }).join("");
+  const x = d => 28 + d * 2.44, y = score => 270 - score * 26;
+  const line = points.map(([distance, score]) => `${xy(x(distance))} ${xy(y(score))}`).join("L");
+  const signed = dot < 0 ? "rose" : "teal";
+  return `<g transform="translate(${right ? 320 : 0} 0)">
+    ${text(150, 18, label, "lab-fig-title", "middle")}
+    <g transform="translate(150 124)">
+      <circle r="79" class="lab-fig-plane"/>
+      <path d="${ticks}" stroke="var(--muted)" stroke-opacity=".7"/>
+      <circle r="73" fill="none" stroke="var(--lab-line)" stroke-dasharray="1.4 4.6"/>
+      <path d="M${position(q, -R)}L${position(q, R)}" class="lab-fig-basis"/>
+      <path d="M0 0 L${position(q, R)}" class="lab-stroke-blue" stroke-width="2.2"/>
+      <path d="M0 0 L${position(k, R)}" class="lab-fig-axis-vec"/>
+      <path d="M${position(k, R)} L${position(q, R * dot)}" class="lab-fig-basis"/>
+      <path d="M0 0 L${position(q, R * dot)}" stroke="var(--lab-${signed})" stroke-width="6" stroke-linecap="round"/>
+      <circle r="3" class="lab-fill-ink"/>
+      <g transform="translate(${position(q, R)})"><circle r="7" class="lab-stroke-blue" stroke-width="2.6" fill="var(--lab-stage)"/></g>
+      <g transform="translate(${position(k, R)})"><circle r="12" class="lab-fill-amber" opacity=".16"/><path d="M0 -6L6 0L0 6L-6 0Z" class="lab-fill-amber"/></g>
+    </g>
+    ${text(150, 234, `q 在 ${m}　k 在 ${n}　点积 ${f3(dot)}`, "lab-fig-label", "middle")}
+    <path d="M28 244H272M28 296H272" class="lab-fig-gridline is-faint"/>
+    <path d="M28 270H272" class="lab-fig-gridline"/>
+    ${[1, 0, -1].map(s => text(21, y(s) + 4, String(s), "lab-fig-note", "end")).join("")}
+    <path d="M${line}" class="lab-fig-path lab-stroke-${right ? "amber" : "sage"}"/>
+    <path d="M${xy(x(shift))} 244V296" class="lab-fig-basis"/>
+    <circle cx="${xy(x(shift))}" cy="${xy(y(dot))}" r="5.5" class="lab-point"/>
+    ${text(28, 315, "0", "lab-fig-note", "middle")}${text(150, 315, `平移 ${shift} 格`, "lab-fig-label", "middle")}${text(272, 315, "100", "lab-fig-note", "middle")}
+    <rect data-phase-strip="" x="16" y="238" width="268" height="68" fill="transparent" style="cursor:ew-resize;touch-action:pan-y"/>
+  </g>`;
+}
+
+const relativePhase = {
+  title: "两根指针一起转，点积会变吗？",
+  question: "左右拖动任一条曲线上的金点。两只表的金色指针一起走，只有一只表的蓝色指针跟着转。",
+  controls: [
+    { key: "shift", label: "向右平移", min: 0, max: 100, step: 1, initial: 4, unit: " 格" },
+    { key: "frequency", label: "每格转角", initial: "quarterRad", options: [
+      { value: "quarterRad", label: "0.25 弧度" }, { value: "slow", label: "0.025 弧度" },
+      { value: "quarterTurn", label: "1/4 圈" },
+    ] },
+  ],
+  presets: [
+    { label: "从原位出发", values: { shift: 0, frequency: "quarterRad" } },
+    { label: "只移一端也同分", values: { shift: 4, frequency: "quarterTurn" } },
+    { label: "右移 100 格", values: { shift: 100, frequency: "quarterRad" } },
+  ],
+  check: {
+    question: "两端同移仍得到相同分数，能推出任意长序列都能正确检索吗？",
+    answer: "这一对维度只验证了相对位移恒等式。不同距离也可能产生相同或接近的相位。完整模型还要在大量干扰词中挑出目标。",
+  },
+  bind(scene, applyValues) {
+    dragInFigure(scene, applyValues, "[data-phase-strip]", ({ x }) =>
+      ({ shift: clamp(Math.round((x - 28) / 2.44), 0, 100) }));
+  },
+  evaluate({ shift, frequency = "quarterRad" }) {
+    const rate = { quarterRad: .25, slow: .025, quarterTurn: Math.PI / 2 }[frequency];
+    const projection = distance => {
+      const value = Math.cos(distance * rate);
+      return Math.abs(value) < 1e-12 ? 0 : value;
+    };
+    const series = ["两端同移", "只移动 key"].map((label, i) => ({
+      label, points: Array.from({ length: 101 }, (_, s) => [s, projection(2 + i * s)]),
+    }));
+    const together = series[0].points[shift][1], apart = series[1].points[shift][1];
+    const readout = `两端同移 ${f3(together)} · 只移动 key ${f3(apart)}`;
+    const body = phaseDial(shift, shift + 2, rate, shift, series[0], false)
+      + `<g data-stack="300 -320 328 652">${phaseDial(0, shift + 2, rate, shift, series[1], true)}</g>`;
+    const example = frequency === "quarterTurn"
+      ? "每步转四分之一圈，距离多 4 格，金针又回到原来的位置。仅靠这一对维度，分不清距离 2 和距离 6。"
+      : `另一边相距 ${shift + 2} 格，点积等于 cos(${f3((shift + 2) * rate)})。转一圈约需 ${(2 * Math.PI / rate).toFixed(1)} 格。`;
+    return {
+      type: "svg", series, point: { x: shift, y: together, label: "两端同移" },
+      svg: figure(620, 324, `平移 ${shift} 格。${readout}`, body),
+      readout,
+      caption: "蓝环是查询 q，金色菱形是键 k。粗线表示 k 在 q 方向上的投影，反向时点积为负。下方曲线给出每种平移量下的点积。",
+      explanation: `旋转前 q 和 k 都是 (1, 0)。两端同移，间隔始终是 2 格，点积固定在 cos(${f3(2 * rate)})。${example}`,
+    };
+  },
+};
 
 const absorbedProjection = /* @__PURE__ */ parameterStudy({
   title: "改变查询方向，能否分辨两种 MLA 计算顺序？",

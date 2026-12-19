@@ -80,19 +80,47 @@ const pairedLab = {
   },
 };
 
-// Effective hypothetical rates: scalar FP32 10 TFLOP/s, global memory 1 TB/s,
-// 5 microseconds per launch. One fused throughput factor scales both rates.
+import { figure, text, xy } from "./math-kit.mjs";
+
+// Effective hypothetical rates: scalar FP32 10 TFLOP/s, global memory 1 TB/s.
+// One fused throughput factor scales both rates.
 const BYTES_PER_US = 1e6, FLOPS_PER_US = 1e7, LAUNCH_US = 5;
 function simple(n) {
   return { separate: 3 * (LAUNCH_US + 8 * n / BYTES_PER_US), fused: LAUNCH_US + 8 * n / BYTES_PER_US };
 }
-function fanout(n, eta) {
+function fanout(n, eta, launch) {
   const fStage = Math.max(8 * n / BYTES_PER_US, 80 * n / FLOPS_PER_US);
   const reluStage = 8 * n / BYTES_PER_US;
   const addStage = Math.max(8 * n / BYTES_PER_US, n / FLOPS_PER_US);
-  const separate = 3 * LAUNCH_US + fStage + reluStage + addStage;
-  const fused = LAUNCH_US + Math.max(12 * n / (eta * BYTES_PER_US), 81 * n / (eta * FLOPS_PER_US));
-  return { separate, fused };
+  const separate = 3 * launch + fStage + reluStage + addStage;
+  const work = Math.max(12 * n / BYTES_PER_US, 81 * n / FLOPS_PER_US);
+  const fused = launch + work / eta;
+  return { separate, fused, threshold: work / (separate - launch),
+    stages: [[fStage, reluStage, addStage], [work / eta]] };
+}
+function fusionTimeline({ separate, fused, stages }, launch) {
+  const scale = 276 / Math.max(separate, fused);
+  const lane = (i, title, time, top) => {
+    let x = 10;
+    let blocks = "";
+    for (const stage of stages[i]) {
+      const start = x + launch * scale;
+      blocks += `<rect x="${xy(x)}" y="${top}" width="${xy(launch * scale)}" height="25" class="lab-fill-amber"/>
+        <rect x="${xy(start)}" y="${top}" width="${xy(stage * scale)}" height="25" class="lab-fill-blue"/>
+        <path d="M${xy(x)} ${top}v25" stroke="var(--lab-stage)" stroke-width="1.4"/>`;
+      x = start + stage * scale;
+    }
+    const startup = launch * stages[i].length;
+    return text(10, top - 12, title, "lab-fig-title") +
+      text(286, top - 12, `${f(time, 3)} μs`, "lab-fig-value", "end") +
+      `<path d="M10 ${top + 12.5}H286" class="lab-fig-gridline is-faint"/>${blocks}
+       <path d="M${xy(x)} ${top - 4}v33" stroke="var(--ink)" stroke-width="1.5"/>` +
+      text(10, top + 44, `启动 ${f(startup, 1)}`, "lab-fig-note") +
+      text(286, top + 44, `执行 ${f(time - startup, 3)} μs`, "lab-fig-note", "end");
+  };
+  return figure(296, 192, "相同时间刻度上的分离与融合耗时，分别标出启动和执行时间",
+    lane(0, "三次独立启动", separate, 30) +
+    lane(1, "合成一次启动", fused, 125));
 }
 const sizeFormat = e => `${(2 ** e).toLocaleString("en-US")} 个`;
 const fusion = {
@@ -119,35 +147,47 @@ const fusion = {
   },
 };
 const fusionPenalty = {
-  title: "融合有多大的吞吐损失才会亏？",
-  question: "中间值同时被两个输出使用，融合后在同一线程复用它。独立阶段的有效带宽设为 1 TB/s、算力为 10 TFLOP/s；融合后的两者均乘 η。比较不同 η 和 N 的估算，η 是假设，必须实测。",
+  title: "少启动两次，能省下多少时间？",
+  question: "先在曲线上拖动 η，试着让两条时间轴一样长。再切到小向量，看看还能不能让三个独立 kernel 先跑完。",
+  scrub: { key: "eta" },
   controls: [
     { key: "eta", label: "融合后相对吞吐 η", min: 0.20, max: 1, step: 0.01, initial: 0.35, format: percent },
     { key: "logN", label: "向量长度 N", min: 8, max: 25, step: 1, initial: 20, format: sizeFormat },
+    { key: "launch", label: "每次启动开销", min: 0, max: 10, step: 0.5, initial: LAUNCH_US, unit: " μs" },
   ],
   presets: [
-    { label: "假设吞吐 100%", values: { eta: 1, logN: 20 } },
-    { label: "吞吐 35%", values: { eta: .35, logN: 20 } },
-    { label: "小向量也为 35%", values: { eta: .35, logN: 10 } },
+    { label: "大向量 · 100%", values: { eta: 1, logN: 20, launch: 5 } },
+    { label: "大向量 · 35%", values: { eta: .35, logN: 20, launch: 5 } },
+    { label: "小向量 · 35%", values: { eta: .35, logN: 10, launch: 5 } },
+    { label: "小向量 · 启动免费", values: { eta: .35, logN: 10, launch: 0 } },
   ],
   check: {
     question: "吞吐只剩 35%，为什么小向量仍可能从融合中受益？",
     answer: "小向量的访存和计算时间很短，减少两次 5 μs 启动能超过吞吐下降的代价。较大向量中额外执行时间随 N 增长，可能超过启动节省。",
   },
-  evaluate({ eta, logN }) {
-    const n = 2 ** logN, r = fanout(n, eta);
+  evaluate({ eta, logN, launch = LAUNCH_US }) {
+    const n = 2 ** logN, r = fanout(n, eta, launch);
     const xs = Array.from({ length: 81 }, (_, i) => (20 + i) / 100);
-    const ymax = Math.max(...xs.map(x => fanout(n, x).fused), r.separate) * 1.08;
-    const threshold = 12 * n / BYTES_PER_US / (r.separate - LAUNCH_US);
+    const ymax = Math.max(fanout(n, .2, launch).fused, r.separate) * 1.08;
+    const diff = r.separate - r.fused;
+    const leader = Math.abs(diff) < 1e-9 ? "两种方案持平" :
+      `${diff > 0 ? "融合" : "分离"}快 ${Number(Math.abs(diff).toPrecision(3))} μs`;
+    const savings = 2 * launch;
+    const extraWork = savings - diff;
     return {
-      type: "lines", xLabel: "融合后的相对吞吐 η", yLabel: "估算耗时（微秒）", domainX: [.2, 1], domainY: [0, ymax],
-      series: [
-        { label: "融合一次", points: xs.map(x => [x, fanout(n, x).fused]) },
-        { label: "三个独立 kernel", points: xs.map(x => [x, r.separate]) },
+      type: "panels", panels: [
+        { title: "吞吐下降到哪里会反超？", shape: "lines",
+          xLabel: "融合后的相对吞吐 η", yLabel: "估算耗时（μs）", domainX: [.2, 1], domainY: [0, ymax],
+          series: [
+            { label: "分离", points: [[.2, r.separate], [1, r.separate]] },
+            { label: "融合", points: xs.map(x => [x, fanout(n, x, launch).fused]) },
+          ],
+          markers: [{ x: r.threshold }], point: { x: eta, y: r.fused, label: "当前融合耗时" } },
+        { title: leader, shape: "svg", svg: fusionTimeline(r, launch) },
       ],
-      point: { x: eta, y: r.fused, label: "当前融合耗时" },
-      readout: `N=${n.toLocaleString("en-US")}，η=${percent(eta)}：独立 ${f(r.separate, 3)} μs，融合 ${f(r.fused, 3)} μs；独立/融合 ${f(r.separate / r.fused, 3)}×。`,
-      explanation: `此假设模型下的持平阈值 η≈${percent(threshold)}；低于阈值融合变慢。资源使用与缓存可能改变有效吞吐，η 本身必须用目标设备测量。`,
+      caption: "曲线上，虚线是分离耗时，实线是融合耗时。时间轴上，金色是启动时间，蓝色是执行时间。",
+      readout: `${leader}。分离 ${f(r.separate, 3)} μs，融合 ${f(r.fused, 3)} μs。持平时 η ≈ ${(100 * r.threshold).toPrecision(3)}%。`,
+      explanation: `融合省掉 ${f(savings, 1)} μs 启动时间，执行阶段${Math.abs(extraWork) < 1e-9 ? "耗时相同" : `${extraWork > 0 ? "多花" : "省下"} ${Number(Math.abs(extraWork).toPrecision(3))} μs`}。${r.threshold < .2 ? "持平点在滑杆范围之外，当前可选的 η 都使融合更快。" : "η 越过持平点后，融合更快。"} 这里假设两个输出复用同一中间值，带宽 1 TB/s 与算力 10 TFLOP/s 在融合后都乘 η。实际吞吐需测量。`,
     };
   },
 };

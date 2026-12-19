@@ -61,11 +61,13 @@ if (root.dataset.routeKind === "home") {
   let contextLost = false;
   let paused = get("sky-paused", false);
   const rose = select("[data-rose-anchor]");
-  let roseVisible = true;
+  let roseVisible = false;
+  let loadingSky = false;
   new IntersectionObserver(([entry]) => {
     roseVisible = entry.isIntersecting;
     sky.toggleAttribute("data-hero-away", !roseVisible);
     scene?.setPaused(paused || !roseVisible);
+    if (roseVisible && !scene && !paused && !failed) queueSky();
   }).observe(rose);
   function updateSkyControl() {
     root.toggleAttribute("data-static-rose", motion.matches || saveData || failed || contextLost || (!scene && paused));
@@ -86,9 +88,11 @@ if (root.dataset.routeKind === "home") {
       updateSkyControl();
       return;
     }
+    if (scene || loadingSky || !roseVisible || document.hidden) return;
+    loadingSky = true;
     try {
       const { createStarfield } = await import("./sky.js");
-      if (motion.matches || paused || scene) return;
+      if (motion.matches || paused || scene || !roseVisible || document.hidden) return;
       scene = createStarfield(sky, { light: !root.classList.contains("dark"), reducedMotion: false, page: location.pathname });
       scene.setPaused(paused || !roseVisible);
       failed = false;
@@ -96,12 +100,19 @@ if (root.dataset.routeKind === "home") {
       delete sky.dataset.fallback;
     } catch {
       failed = true;
+    } finally {
+      loadingSky = false;
     }
     updateSkyControl();
   }
   updateSkyControl();
-  if ("requestIdleCallback" in window) requestIdleCallback(setupSky, { timeout: 1000 });
-  else setTimeout(setupSky, 80);
+  function queueSky() {
+    if ("requestIdleCallback" in window) requestIdleCallback(setupSky, { timeout: 1000 });
+    else setTimeout(setupSky, 80);
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && roseVisible && !scene && !paused && !failed) queueSky();
+  });
   motion.addEventListener("change", setupSky);
   document.addEventListener("academy:theme", () => scene?.setTheme(!root.classList.contains("dark")));
   sky.addEventListener("webglcontextlost", () => {

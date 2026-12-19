@@ -1,6 +1,7 @@
 import { initTheme } from "./modules/theme";
 import { initSeriesNav } from "./modules/series-nav";
 import { initInterviewPractice, ratingsList as RATINGS, type Rating } from "./modules/interview-practice";
+import { initInterviewScene } from "./modules/interview-scenes";
 
 // 面试 QA：默认直接读答案；打开“自测”后先想再看。自评后可以只练没掌握的题。没有 JS 时页面照常显示全部答案。
 initTheme();
@@ -123,7 +124,8 @@ toolbar.innerHTML = `
   </div>`;
 const layout = document.querySelector(".review-layout");
 layout?.before(toolbar);
-const refreshPractice = initInterviewPractice(slug, cards, key => ratings[key], recordRating);
+const currentCase = initInterviewScene(slug);
+const refreshPractice = initInterviewPractice(slug, cards, key => ratings[key], recordRating, currentCase);
 
 const recallInput = toolbar.querySelector<HTMLInputElement>("[data-qa-recall]");
 const hideInput = toolbar.querySelector<HTMLInputElement>("[data-qa-hide]");

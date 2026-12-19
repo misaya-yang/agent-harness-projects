@@ -1,12 +1,14 @@
 import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
+import { transformFlow } from "../web/rose/transport.mjs";
 import { build, transform } from "esbuild";
 import { available, modules, roadmap } from "./curriculum.mjs";
 import { labAnchor, labDefinitions, labGroups } from "./lesson-labs.mjs";
 import { lessonSources } from "./lesson-sources.mjs";
 import { renderMarkdown, mathErrors } from "./markdown.mjs";
-import { allPaths, homePage, lessonPage, modulePage, primerPage, progressPage, researchPage, reviewPage, roadmapPage } from "./pages.mjs";
+import { allPaths, homePage, lessonPage, modulePage, primerPage, progressPage, researchPage, reviewPage, roadmapPage, studioPage, studios } from "./pages.mjs";
 import { readings } from "./research.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -21,7 +23,8 @@ function buildLessonLabs({ lesson, ids }) {
   return build({
     stdin: { contents: `import { activateLabs } from "/labs/client.js";
       import { ${imports} } from "./web/labs/${group}.mjs";
-      activateLabs({ ${bindings} });`, resolveDir: root },
+      activateLabs({ ${bindings} });
+      ${lesson === "3.4" ? "import { startAudioDemo } from './web/audio-demo.mjs'; startAudioDemo();" : ""}`, resolveDir: root },
     outfile: resolve(dist, "labs", `lesson-${lesson}.js`), external: ["/labs/client.js"],
     format: "esm", target: "es2022", charset: "utf8", bundle: true, minify: true,
   });
@@ -42,12 +45,12 @@ await Promise.all([
   ...["fonts", "assets"].map(asset =>
     cp(input(`web/${asset}`), resolve(dist, asset), { recursive: true })),
   stylesheet("academy.css", "misaya/typefaces.css", "academy.css"),
-  ...["labs.css", "tech-map.css", "primer.css", "misaya/starfield.css"].map(name => stylesheet(name, name)),
+  ...["labs.css", "tech-map.css", "primer.css", "misaya/starfield.css", "rose.css", "album.css"].map(name => stylesheet(name, name)),
   cp(input("node_modules/katex/dist/katex.min.css"), resolve(dist, "katex/katex.min.css")),
   cp(input("node_modules/katex/dist/fonts"), resolve(dist, "katex/fonts"), { recursive: true }),
   build({
     absWorkingDir: root,
-    entryPoints: { app: "web/app.mjs", primer: "web/primer.mjs", sky: "web/starfield/scene.ts", "tech-map": "web/tech-map.mjs", "labs/client": "web/labs/client.mjs" },
+    entryPoints: { app: "web/app.mjs", primer: "web/primer.mjs", rose: "web/rose.mjs", album: "web/album.mjs", sky: "web/starfield/scene.ts", "tech-map": "web/tech-map.mjs", "labs/client": "web/labs/client.mjs" },
     alias: { "@/lib/skyEvents": input("web/lib/skyEvents.ts") },
     define: { "import.meta.env.DEV": "false" },
     outdir: dist, bundle: true, minify: true, charset: "utf8", format: "esm", target: ["es2022"],
@@ -56,6 +59,10 @@ await Promise.all([
 ]);
 
 const index = [];
+// Keep the original table as a fallback for older browsers. Only one file
+// is requested, and only by the dedicated flower experiment.
+const points = await readFile(input("web/assets/rose-flow.bin"));
+await write("/assets/rose-deltas.bin", gzipSync(transformFlow(points), { level: 9 }));
 const lessonBundles = [];
 for (const lesson of available) {
   const rendered = renderMarkdown(lesson.body, { id: lesson.id });
@@ -96,12 +103,14 @@ await Promise.all([
   ...lessonBundles.map(buildLessonLabs),
   write("/", homePage()),
   write("/start.html", primerPage()),
+  ...studios.map(item => write(item.url, studioPage(item))),
   write("/research.html", researchPage()),
   write("/roadmap.html", roadmapPage(renderedRoadmap)),
   write("/progress.html", progressPage()),
   write("/review.html", reviewPage()),
   ...modules.map(module => write(module.url, modulePage(module))),
-  write("/search-index.json", JSON.stringify([...index, ...researchIndex])),
+  write("/search-index.json", JSON.stringify([...studios.map(({title, url, summary, keywords}) =>
+    ({ id: "体验课", title, url, body: summary, module: keywords })), ...index, ...researchIndex])),
   write("/robots.txt", "User-agent: *\nAllow: /\n"),
 ]);
 console.log(`Built ${allPaths.length} pages, ${index.length} searchable lessons`);

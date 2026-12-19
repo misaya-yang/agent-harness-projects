@@ -65,8 +65,8 @@ const elboLab = {
     { label: "双峰：硬盖两个峰", values: { model: "square", x: 2, mu: 0, s: 1.4 } },
   ],
   check: {
-    question: "在 z² 模型里，把 q 调到最好，差距也停在约 0.69 不再下降。0.69 是什么数？它说明了什么？",
-    answer: "0.69 ≈ log 2。真实后验在 ±√x 附近各有一个几乎相同的峰，单个高斯只能贴住其中一个。贴住一个峰时 KL(q‖p(z|x)) ≈ log 2：q 把全部概率放在后验只占一半质量的地方。这是近似族不够灵活造成的差距，优化器再好也消不掉。ELBO 最大化的是反向 KL，所以 q 选择抓住一个峰，而不是盖住两个（→ 0.5）。",
+    question: "在 z² 模型里取 x = 2，为什么贴住一个峰时的差距 0.73 接近 ln 2？",
+    answer: "把后验近似看作两个互不重叠、各占一半的峰。如果 q 完全贴合其中一个峰，它在该峰上的密度就是后验的两倍，KL(q‖后验) 约为 ln 2。实际的峰有少量重叠，也不完全是高斯，网格搜索得到的差距约为 0.73。固定生成模型时，最大化 ELBO 等于最小化这个 KL。",
   },
   evaluate({ model, x, mu, s }) {
     const { logPx, post } = evidence(model, x);
@@ -75,7 +75,7 @@ const elboLab = {
     const klPost = klToPosterior(model, x, mu, s, logPx);
     // Density plot.
     const X0 = 28, X1 = 368, Y0 = 44, Y1 = 270, zLo = -3.5, zHi = 3.5;
-    const top = Math.max(1.1 * Math.max(...post), 0.5);
+    const top = Math.max(1.15 * Math.max(...post, ...q), 0.5);
     const zx = z => xy(X0 + (z - zLo) / (zHi - zLo) * (X1 - X0)), dy = d => xy(Y1 - clamp(d / top, 0, 1.05) * (Y1 - Y0));
     const idx = ZS.map((z, i) => i).filter(i => ZS[i] >= zLo && ZS[i] <= zHi && i % 2 === 0);
     const line = arr => "M" + idx.map(i => `${zx(ZS[i])} ${dy(arr[i])}`).join(" L");
@@ -109,11 +109,12 @@ const elboLab = {
         ${text(0, 20, `ELBO = 重建 ${f2(rec)} − KL(q‖p(z)) ${f2(klp)}`, "lab-fig-note")}
       </g>
       </g>`;
-    const bimodal = model === "square" && x > 0.8;
+    // log p(z|x) = const − z²/2 − (x−z²)²/(2·SX²).
+    const mode = Math.sqrt(Math.max(0, x - SX * SX / 2));
     return {
       type: "svg", svg: figure(640, 320, "真实后验、近似分布 q 与 ELBO 账本", body),
       readout: `log p(x) = ${f2(logPx)}，ELBO = ${f2(elbo)}，差距 ${f2(gap)} = KL(q‖后验) ${f2(klPost)}`,
-      explanation: `差距 log p(x) − ELBO 和直接数值积分得到的 KL(q‖p(z|x)) 相同（${f2(gap)} 与 ${f2(klPost)}）：固定观测 x 和生成模型，log p(x) 不变。此时 ELBO 越高，q 到后验的 KL 散度就越小。${model === "linear" ? "线性高斯模型的后验本身就是高斯，q 调到后验的均值和方差时差距为 0。" : bimodal ? `x = ${f2(x)} 时后验在 ±${f2(Math.sqrt(x))} 附近各有一个峰。单个高斯最好只能贴住一个峰，差距停在 log 2 ≈ 0.69 附近；硬把两个峰都盖住，q 会把大量概率放在两峰之间的低谷，差距反而更大。` : "x 很小时 z² 模型的后验只有一个宽峰，高斯近似得不错。"}`,
+      explanation: `直接数值积分验证 KL(q‖后验) = ${f2(klPost)}。保持观测和生成模型不动，ELBO 提高多少，这个 KL 就减少多少。${model === "linear" ? "线性高斯模型的后验本身就是高斯，匹配均值和方差时差距为零。" : `在标准高斯先验下，两个峰位于 ±${f2(mode)}。${x >= 1.5 ? "试试两个双峰预设，比较把概率放在中间低谷的代价。" : "观测减小时，两峰靠近，中间的低谷变浅。"}`}`,
     };
   },
 };
@@ -309,7 +310,7 @@ const brownian = {
   ],
   check: {
     question: "Euler–Maruyama 的一步是 x ← x + f·Δt + g·√Δt·z。为什么噪声项是 √Δt 而不是 Δt？",
-    answer: "n 个独立增量相加，方差相加。每段方差 g²Δt，总方差 g²·nΔt = g²·t，与切多细无关，这才是一个有定义的连续极限。若按 Δt 缩放，每段方差 g²Δt²，总方差 g²t·Δt，n → ∞ 时趋向 0，噪声消失，过程退化成常微分方程。这也说明布朗路径处处不可导：增量 ~ √Δt，Δx/Δt ~ 1/√Δt → ∞。",
+    answer: "当 g 是常数时，n 个独立噪声增量相加，方差相加。每段方差 g²Δt，总方差 g²·nΔt = g²·t，与切多细无关，这才是一个有定义的连续极限。若按 Δt 缩放，每段方差 g²Δt²，总方差 g²t·Δt，n → ∞ 时趋向 0，噪声消失，过程退化成常微分方程。差商的标准差按 1/√Δt 增长，网格越细，观察到的局部斜率波动反而越大。",
   },
   evaluate({ logN, scaling, process }) {
     const n = Math.max(2, Math.round(10 ** logN)), dt = 1 / n, vp = process === "vp", x0 = vp ? 1.5 : 0;
@@ -343,6 +344,7 @@ const brownian = {
     ends.forEach(v => { const k = Math.floor((v - lo) / (hi - lo) * bins); if (k >= 0 && k < bins) counts[bins - 1 - k]++; });
     const peak = Math.max(...counts, 1);
     const hist = counts.map((c, k) => c ? `<rect x="${H0}" y="${xy(Y0 + k * (Y1 - Y0) / bins + 0.6)}" width="${xy(c / peak * HW)}" height="${xy((Y1 - Y0) / bins - 1.2)}" rx="1.5" class="lab-fill-blue is-soft"/>` : "").join("");
+    const varianceText = variance < .1 ? variance.toFixed(4) : f2(variance);
     const sd1 = Math.sqrt(theoryVar(1)), binW = (hi - lo) / bins;
     const curve = sd1 > 0.05 ? "M" + grid(lo, hi, 97).map(v => `${xy(H0 + Math.min(normalPdf(v, theoryMean(1), sd1) * PATHS * binW / peak, 1.3) * HW)} ${sy(v)}`).join(" L") : "";
     const body = `
@@ -353,14 +355,15 @@ const brownian = {
       <path d="${band(2)}" class="lab-fig-band"/><path d="${band(-2)}" class="lab-fig-band"/><path d="M${ts.map(t => `${sx(t)} ${sy(theoryMean(t))}`).join(" L")}" class="lab-fig-band is-mean"/></g>
       ${text(X0, Y1 + 16, "t = 0", "lab-fig-note")}${text(X1, Y1 + 16, "t = 1", "lab-fig-note", "end")}
       ${text(H0, 22, "t = 1 的分布", "lab-fig-title")}${hist}${curve ? `<path d="${curve}" class="lab-fig-target"/>` : ""}
-      ${text(H0, Y1 + 16, `样本方差 ${f2(variance)}（理论 ${sci(theoryVar(1))}）`, "lab-fig-note")}
+      ${text(H0, Y1 + 16, `样本方差 ${varianceText}`, "lab-fig-note")}
+      ${text(H0, Y1 + 34, `理论方差 ${sci(theoryVar(1))}`, "lab-fig-note")}
       ${text(X0, Y1 + 34, "琥珀虚线：理论均值 ± 2 个标准差", "lab-fig-note")}`;
     const varianceNote = vp
       ? `每一步的均值乘 1−2Δt，方差先乘 (1−2Δt)²，再加 4 × ${scaling === "sqrt" ? "Δt" : "Δt²"}。黄线按图中有限步长计算；终点均值为 ${f2(theoryMean(1))}。`
       : `独立增量的方差相加。每步方差为 ${scaling === "sqrt" ? "Δt" : "Δt²"}，${n} 步之后为 ${sci(theoryVar(1))}。`;
     return {
       type: "svg", svg: figure(640, 340, "随机游走路径、理论方差包络与 t = 1 的分布", body),
-      readout: `n = ${n}：t = 1 时样本方差 ${f2(variance)}，理论值 ${sci(theoryVar(1))}`,
+      readout: `n = ${n}：t = 1 时样本方差 ${varianceText}，理论值 ${sci(theoryVar(1))}`,
       explanation: varianceNote + (scaling === "linear" ? "把噪声按 Δt 缩小，加密网格后随机波动消失。" : "按 √Δt 缩放噪声，网格加密后仍保留有限的随机波动。"),
     };
   },

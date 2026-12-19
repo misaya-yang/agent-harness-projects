@@ -20,6 +20,7 @@
     <link rel="icon" href="/atlas-mark.svg" type="image/svg+xml" />
     <link href="/src/styles/course.css" rel="stylesheet" />
     <link href="/src/styles/codex.css" rel="stylesheet" />
+    <link href="/src/styles/projects-play.css" rel="stylesheet" />
     <script>
       document.documentElement.classList.add("js");
       try {
@@ -69,14 +70,15 @@
       <section class="hero shell" id="top" data-spy>
         <div class="hero-grid">
           <div data-reveal>
-            <p class="eyebrow label-mono">项目课程 · 一张全局图 · 六个设计押注</p>
-            <h1>Codex 是怎么设计的，<span class="alt">为什么它敢让模型自己改代码。</span></h1>
-            <p class="sub">模型只会一件事：读一段输入，写出下一段输出。让它连续工作几个小时、改真实的仓库、跑真实的命令，靠的是模型外面那一层程序，也就是 harness。Codex 的 harness 用 Rust 写成并且开源。这门课不按源码目录拆模块，而是先给你一张全局图，再讲它押注的六个关键设计：每个设计解决什么问题，朴素做法会怎样出错，Codex 怎么做，又付出了什么代价。</p>
-            <ul class="hero-outcomes" aria-label="读完这门课你能讲清"><li>Codex 由哪四层组成，每一层拥有什么事实</li><li>一个回合什么时候停，中途插的话为什么不会落错地方</li><li>“模型看到的历史”和“发生过的历史”为什么必须是两份账</li><li>它的安全为什么是三根独立的轴，而不是一个审批开关</li><li>同一个内核怎样同时驱动终端、IDE、SDK 和 CI</li></ul>
+            <p class="eyebrow label-mono">项目课程 · 测试完成与回合收尾</p>
+            <h1>Codex 怎样把测试修到通过？</h1>
+            <p class="sub">车次已查到，行程却迟迟没有更新。你让 Codex 修这个测试，终端亮起了绿灯，界面还在转。沿着两条同时发出的查询，看看工具、回合和整个修复目标各在等什么。</p>
             <div class="hero-cta">
-              <a class="btn-primary" href="#overview">先看全局图 <span class="arrow" aria-hidden="true">→</span></a>
-              <a class="btn-secondary" href="#kernel-atlas">六个押注一览</a>
+              <a class="btn-primary" href="#codex-order">给查询换个顺序 <span class="arrow" aria-hidden="true">→</span></a>
+              <a class="btn-secondary" href="#overview">先看全局图</a>
+              <a class="btn-secondary" href="#kernel-atlas" data-pp-map>按章节读</a>
             </div>
+            <ul class="hero-outcomes" aria-label="读完这门课你能讲清"><li>Codex 由哪四层组成，每一层拥有什么事实</li><li>一个回合什么时候停，中途插的话为什么不会落错地方</li><li>“模型看到的历史”和“发生过的历史”为什么必须是两份账</li><li>它的安全为什么是三根独立的轴，而不是一个审批开关</li><li>同一个内核怎样同时驱动终端、IDE、SDK 和 CI</li></ul>
           </div>
           <figure class="hero-loop" data-hero-loop data-reveal data-reveal-delay="120">
             <svg viewBox="0 0 480 360" role="img" aria-labelledby="hero-loop-title hero-loop-desc">
@@ -93,9 +95,9 @@
             <figcaption><span>turn_loop / live map</span><button class="pause-btn" type="button" data-loop-pause aria-pressed="false">⏸ 暂停</button></figcaption>
           </figure>
         </div>
-        <div class="hero-meta label-mono" aria-label="课程范围"><span>SOURCE SNAPSHOT · eddf6d54f2ba</span><span>8 章 · 12 个实验</span><span>全局图 → 设计押注 → 代价 → 查证</span></div>
+        <div class="hero-meta label-mono" aria-label="课程范围"><span>SOURCE SNAPSHOT · eddf6d54f2ba</span><span>8 章 · 12 个实验</span><span>工具完成 → 按序写回 → 目标续跑</span></div>
         <div class="maxim-board" id="kernel-atlas" data-reveal>
-          <div class="maxim-board-head"><span class="label-mono">一张图 · 六个押注 · 一个收束</span><p>每章讲 Codex 的一个设计决定，标题上方那句话就是这一章的结论。读法很简单：先看它要解决的问题，朴素做法错在哪里，再看 Codex 的答案和代价。每章末尾的“查证源码”链接到本课程所用的固定提交。</p></div>
+          <div class="maxim-board-head"><span class="label-mono">从一次红灯开始</span><p>想查“测试已过，为什么还在跑”，从第 2 章沿回合读到第 3 章的历史。想查车次为什么没及时显示，从第 5 章交换两个调用。每章末尾可以核对固定版本的源码。</p></div>
           <ol class="maxim-list">
             <li><a href="#overview"><span class="maxim-no">01</span><span class="maxim-text">模型提出动作，内核管理回合，宿主执行</span></a></li>
             <li><a href="#loop"><span class="maxim-no">02</span><span class="maxim-text">回合由内核判停，插话在采样边界生效</span></a></li>
@@ -113,14 +115,15 @@
       <section class="chapter shell" id="overview" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">OVERVIEW · WHAT THE HARNESS ADDS</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">模型提出动作，内核管理回合，宿主执行</span></p><h2>先看全局：Codex 在模型外面加了什么</h2>
-          <p class="lede">让一个 Agent 修测试，模型可以解释错误、提出命令和阅读输出。真正落盘、暂停、重连与收尾都发生在模型外面。用同一个任务跟踪这几件事，就能看清客户端、Core、执行宿主和会话记录各自要维护什么。</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">模型提出动作，内核管理回合，宿主执行</span></p><h2>谁来修这条失败的测试？</h2>
+          <p class="lede">观星程序加了一条测试，要求云量和车次都返回后才能生成行程。模型提出了修改意见，但谁能落盘、谁能运行测试、谁能告诉界面这一轮已经结束？</p>
         </header>
         <div class="prose" data-reveal>
-          <h3>最小循环会在七个地方坏掉</h3>
+          <h3>一次测试从提议走到交付，哪里会卡住？</h3>
+          <p>先想一个最小实现。模型提议跑测试，程序执行、把输出交还模型，直到它给出答案。这样的循环可以修好一道练习，交给多个客户端一起用时，还要补上七处判断。</p>
           <p>第一处是<strong>停</strong>。最小循环把“模型这一步没调用工具”当成结束，可用户也许正在补一句话。第二处是<strong>长度</strong>：每次都把全部历史拼回去，几个小时后请求就超出窗口；删掉旧消息能省 token，可审计、恢复和授权判断也跟着失去了依据。第三处是<strong>副作用</strong>：模型写出的 <code>rm</code>、<code>git push</code>、<code>curl</code> 会直接在你的机器上执行。第四处是<strong>工具</strong>：工具一多，光是定义就吃掉大量上下文；几个工具并行时，结果按完成顺序写回，同样的调用会产生不同的历史。</p>
           <p>后三处在产品化之后才出现。同一个 agent 要进终端、IDE、桌面应用和 CI，最小循环把交互写死在一个地方，这是<strong>界面</strong>。团队想加规则、接内部系统、派子代理分头干活，这是<strong>扩展</strong>。网络一断就重试，可工具已经执行过一次，这是<strong>失败</strong>。</p>
-          <p>Codex 的整套设计，可以看成对这七处的回答。下面把最小循环和 Codex 的分层画在一起。点左边任何一个红点，右边会亮出 Codex 用哪一层接住它。</p>
+          <p>点图下的“4 工具与并行”，看谁负责安排读取。再选“1 什么时候停”，测试结果写回以后，谁来决定整个回合能否结束？</p>
           <p><strong>先跟踪一次修复</strong>　假设终端显示“我会运行测试”。走到这里，只知道模型提出了计划。看到执行记录才能说命令已启动，看到退出状态才知道命令结局。接着核对测试对应的代码版本，最后看这个回合怎样结束。后面每层解决的都是其中一段证据可能缺失的问题。</p>
         </div>
         <div class="machine" id="cx-overview" data-reveal>
@@ -215,13 +218,26 @@
       <section class="chapter shell" id="loop" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">DESIGN 01 · THE TURN LOOP</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">回合由内核判停，插话在采样边界生效</span></p><h2>回合什么时候停，中途插的话交给谁</h2>
-          <p class="lede">测试命令已经退出 0，客户端却还显示回合在运行。要分开看工具完成、模型这一轮采样结束，以及整个回合的终态。如果用户此时补了话，还要看那句话是否已经被下一次采样采用。</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">回合由内核判停，插话在采样边界生效</span></p><h2>绿灯亮了，这一轮结束了吗？</h2>
+          <p class="lede">测试命令退出 0。你又发来一句“顺便修另外两个模块”。这句话能赶上当前回合吗？如果它原本就写在长期目标里，下一次运行会沿用当前的回合 ID 吗？</p>
         </header>
+        <figure class="project-play" id="codex-goal">
+          <h3>让第二个模块接着修</h3>
+          <p>任务是修三个模块。回合 A 修完第一个就结束了。留着目标不动，往邮箱里放一条能触发回合的新输入，观察这次自动启动。</p>
+          <noscript><p>A 已经结束。目标活跃、线程空闲并通过准入时，可用新 ID 开启 B。暂停目标或已有待触发的输入都会改变这次判定。</p></noscript>
+          <form hidden autocomplete="off" aria-label="让第二个模块接着修">
+            <div class="pp-view" data-pp-view></div>
+            <p class="pp-result" data-pp-result role="status" aria-atomic="true"></p>
+            <fieldset><legend>线程现场</legend><label><input type="radio" name="thread" value="free" checked><span>空闲</span></label><label><input type="radio" name="thread" value="queued"><span>有待办输入</span></label><label><input type="radio" name="thread" value="busy"><span>其他回合在跑</span></label></fieldset>
+            <fieldset><legend>持久目标</legend><label><input type="radio" name="goal" value="active" checked><span>继续修复</span></label><label><input type="radio" name="goal" value="pause"><span>暂停目标</span></label></fieldset>
+            <button type="button" data-pp-reset>↺ 还原</button>
+          </form>
+          <figcaption class="pp-note">这里只改两个条件，其他准入检查均通过。目标可以触发新回合，不能改写已结束的 A。　<a href="https://github.com/openai/codex/blob/eddf6d54f2ba8a7599ceab8b80fbfef077a5dcb6/codex-rs/ext/goal/src/runtime.rs#L516-L602">查目标状态 ↗</a> · <a href="https://github.com/openai/codex/blob/eddf6d54f2ba8a7599ceab8b80fbfef077a5dcb6/codex-rs/core/src/session/turn_input.rs#L643-L700">查宿主准入 ↗</a></figcaption>
+        </figure>
         <div class="prose" data-reveal>
-          <h3>朴素做法的问题：把模型的沉默当终点</h3>
+          <h3>最后一段文字之后还有谁在等？</h3>
           <p>最小循环的停止条件是“模型这一步没有调用工具”。这有两个毛病。一是它只看模型，不看用户：你在回合中途补的话，要么被丢掉，要么被硬塞进正在进行的请求，和半截工具调用搅在一起。二是它把几种不同的“完成”混成了一个。命令退出 0、一次模型调用返回、整个任务结束，是三件事。客户端在退出 0 那一刻显示成功，就过早报喜了；把一次模型调用失败当成任务失败，又可能让已经执行过的工具再跑一遍。</p>
-          <h3>Codex 的做法：一条续跑等式</h3>
+          <h3>把模型、队列和收尾钩子放在一起判断</h3>
           <p>Codex 把一次请求拆成两层。外层是 Turn，负责这次请求引出的全部工作；内层是<strong>采样步骤</strong>，一次模型调用就是一个采样步骤。一个 Turn 里通常有好几个：先改代码，再跑测试，再读结果写说明。每个采样步骤结束后，内核算一条等式：</p>
           <p><code>needs_follow_up = model_needs_follow_up || has_pending_input</code></p>
           <p>前一项是模型这一步要求继续，比如它刚发起了工具调用，得看结果。后一项是输入队列里还有没处理的东西，比如你刚补的那句话。两项都为假，内核进入收尾。适用的停止钩子仍可要求再采样。等到 <code>turn/completed</code>，再由状态字段判断这一轮是完成、被中断还是失败。</p>
@@ -274,7 +290,7 @@
         </div>
         <div class="machine" id="machine-stream" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>在途干预事件回放</strong></span><span class="label-mono" data-phase>0/17</span></div><div class="machine-body"><p class="stage-note">示意回放，省略协议字段，内部处理单独标记。</p><div class="m-controls"><button class="cbtn primary" type="button" data-play aria-pressed="false">▶ 播放</button><button class="cbtn" type="button" data-speed aria-pressed="false">1×</button><button class="cbtn" type="button" data-restart>↻ 重播</button></div><div class="stream-log elog" data-log aria-live="polite"></div></div></div>
         <div class="prose cx-cost" data-reveal>
-          <h3>代价</h3>
+          <h3>客户端要显示三个不同的时刻</h3>
           <p>客户端要分清 steer 被受理、新约束被后续采样采用、回合到达终态这三个时刻。有些配置会提前中止当前采样流，让内核更早处理新输入。工具已经产生的副作用仍要向执行宿主查证。</p>
         </div>
         <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“测试正在运行，用户补充‘不要修改数据库’，应该 steer 还是 interrupt？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">如果当前命令可以安全跑完，用 steer，让后续采样读到这条约束。如果必须尽快停下在途操作，用 interrupt，再向执行宿主确认已经启动的工具实际做了什么。两种都要盯住目标回合：steer 带 expectedTurnId，定向 interrupt 核对目标 Turn。</div></details><details><summary>回合已完成，为什么线程又出现了一个 Turn？</summary><div class="ans">比较两个 Turn ID，再看线程是否有活跃目标和新的调度。活跃 Goal 且宿主准入时可另开回合。若仍是原 ID，则应沿采样、队列和收尾钩子查证。</div></details></div></div>
@@ -286,13 +302,13 @@
       <section class="chapter shell" id="context" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">DESIGN 02 · TWO LEDGERS</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">模型看到的是工作集，发生过的是账本</span></p><h2>模型看到的历史，和发生过的历史，是两份账</h2>
-          <p class="lede">工具刚输出一份长测试日志。重连后界面能翻到更多原文，模型续跑却只看见截断内容。沿着同一个调用 ID 查两份记录，分别确认实际发生过什么、这一轮还能看到什么。</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">模型看到的是工作集，发生过的是账本</span></p><h2>模型能翻回那行报错吗？</h2>
+          <p class="lede">修复后你又追问第一次出错的断言。重连的界面还能翻到日志中段，模型只引用了首尾。拿同一个调用 ID 对照持久记录和当前请求，找出那一行在哪一步消失。</p>
         </header>
         <div class="prose" data-reveal>
-          <h3>朴素做法的问题：一份历史，既给模型看，又当存档</h3>
+          <h3>一份记录要同时满足两种读者</h3>
           <p>最小循环只有一个 messages 数组，它既是下一次请求的输入，也是会话的全部记录。短对话里没问题，长任务里会两头出错：数组越长，请求越贵、越慢，最后超出窗口；为了塞进窗口而删掉或摘要旧消息，又等于改写了存档。省 token 和保留事实，在一份账里只能此消彼长。</p>
-          <h3>Codex 的做法：账本只追加，工作集可替换</h3>
+          <h3>给历史留底，给模型换一份工作集</h3>
           <p>Codex 把这两件事拆成两份账。持久化线程的 <strong>rollout</strong> 在常规记录路径上追加消息、工具事件和压缩检查点等事实；各类 Item、工具输出与事件有各自的保存策略。另一份是<strong>活跃历史</strong>（active history），它为下一次模型请求准备工作集，可以截断，也可以被整段替换。</p>
           <p>实验里，214 行测试输出在左列保留原样，在右列按预算截断并注明省略。真实工具可在写入前就限制载荷，客户端历史也有自己的投影。判断模型读到了多少，要从同一调用的执行记录、已存 Item 和实际请求输入逐层核对。</p>
           <p><strong>三个回合的恢复题</strong>　线程先后完成 A、B、C。若在适用的分页线程上以 C 为界执行 <code>thread/revert</code>，保留的是 A、B。返回对象没有列出历史回合时，按游标再读，不能判断 A、B 都被清空。C 期间写过的文件须单独核查。能读旧回退事件也不代表今天还能发起旧的回退请求。</p>
@@ -390,7 +406,7 @@
             <div class="machine-body atlas-layout"><div class="atlas-choices"><button class="layer-row" type="button" data-atlas="active">Active History</button><button class="layer-row" type="button" data-atlas="rollout">Thread Rollout</button><button class="layer-row" type="button" data-atlas="review">Review History</button><button class="layer-row" type="button" data-atlas="verified">Verified Answers</button><button class="layer-row" type="button" data-atlas="longterm">Long-term Memories</button></div><div class="atlas-detail"><span class="label-mono">SELECTED MEMORY</span><h3 data-atlas-title></h3><p data-atlas-role></p><div class="stage-note"><span class="label-mono">READ / CLEAR BOUNDARY</span><span data-atlas-boundary></span></div></div></div>
           </div>
         <div class="prose cx-cost" data-reveal>
-          <h3>代价</h3>
+          <h3>同一个调用要在两处对得上</h3>
           <p>两份账意味着两套一致性要维护：每个工具调用都要在两边配对，截断、压缩和恢复的规则都要各自正确。对使用者来说，代价是一个反直觉的事实：界面上看得到，不等于模型看得到。排查“模型忘了”，先问信息在哪一步被裁掉：根本没注入、写入时被截断、被压缩、被 revert 掉，还是躺在长期记忆里没被检索。</p>
         </div>
         <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“压缩之后，下一次模型请求会重新读取完整的 rollout 吗？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">不会。下一次请求从 replacement history 派生的工作集出发，rollout 单独负责恢复与审计。后续再压缩时，以当时的工作集为输入，新检查点替换旧检查点。</div></details><details><summary>界面只有图片占位，模型一定也没看见原图吗？</summary><div class="ans">先看历史响应是否有 <code>imageRef</code>。若有，可按引用向历史接口取内容。模型是否看到了图片，要检查实际请求中的工作集。</div></details></div></div>
@@ -402,13 +418,13 @@
       <section class="chapter shell" id="safety" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">DESIGN 03 · THREE AXES OF SAFETY</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">安全是三根轴的组合，不是一个开关</span></p><h2>安全不靠模型自觉，靠三根互相独立的轴</h2>
-          <p class="lede">看见“用户已批准”却仍然写入失败，先对照三件事。命令规则怎样分类本次操作，审批策略是否会询问，以及实际启动进程时加载了哪份权限配置。三个答案合起来才能解释故障。</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">安全是三根轴的组合，不是一个开关</span></p><h2>明明点了批准，为什么还写不进去？</h2>
+          <p class="lede">测试会在工作区外写一份缓存。你已经批准这条命令，它仍然失败。把“能否提议”“是否需要询问”和“进程能写到哪里”分别查清，就知道该改哪项设置。</p>
         </header>
         <div class="prose" data-reveal>
-          <h3>朴素做法的问题：拦的是模型说要做什么</h3>
+          <h3>模型描述的意图和进程执行的动作</h3>
           <p>很多自制 agent 的安全只有两样：提示词里叮嘱模型谨慎，执行前弹一个确认框。前者靠模型自觉，一段混进网页或文件里的注入文字就能绕过。后者把所有判断压在人身上，弹得一多，人很快就会不看内容直接点批准。更根本的问题是，确认框拦的是“模型说要做什么”，危险却在于“命令实际碰到了什么”：一句看似无害的 <code>npm test</code>，也可能在测试脚本里删文件。</p>
-          <h3>Codex 的做法：三个问题，各管一件事</h3>
+          <h3>把规则、审批和沙箱拆开试</h3>
           <p>Codex 把一次命令的放行拆成三个独立的问题。<strong>命令规则</strong>问“这类命令本身该不该做”，给出允许、询问或禁止。<strong>审批策略</strong>（AskForApproval）问“能不能拿这件事去问人”，取值有 <code>untrusted</code>、<code>on-request</code>、<code>never</code>，以及可以逐类开关的 <code>granular</code>。<strong>权限画像加沙箱</strong>问“真正执行时，物理边界在哪”：哪些目录可写，能不能联网。</p>
           <p>前两问是判断，第三问是强制，而强制发生在操作系统层。macOS 用 Seatbelt，Linux 用 bubblewrap 隔离文件系统，再加 seccomp 和 no_new_privs，Windows 有单独的沙箱实现。启用受限沙箱时，写入在实际加载的文件系统边界上被检查。因此要核对进程用了哪份权限配置。</p>
           <p><strong>同一句“不能写”怎么分流</strong>　一次拒绝发生在创建进程前，另一次发生在编辑器保存文件时。前者先看命令规则、审批策略和是否有人应答，后者再查实际写入路径、挂载与系统权限。只改审批模式无法说明第二次为什么失败。</p>
@@ -447,7 +463,7 @@
           <p>凭据走另一道防线。受管网络可以把出口收敛到一个代理；启用凭据代管时，沙箱里的进程只看到占位值，真实凭据在出口处才被替换进去。命令就算把环境变量打印出来，泄露的也只是占位符。</p>
         </div>
         <div class="prose cx-cost" data-reveal>
-          <h3>代价</h3>
+          <h3>哪一层拒绝，就回哪一层排查</h3>
           <p>三轴组合给了很细的控制，也带来了排查成本：同样一句“被拒了”，可能来自规则、来自不允许询问，也可能来自沙箱。沙箱还有兼容性代价，一些需要联网或写全局目录的工具链在受限沙箱里跑不起来。正确的处理是调整可写目录和网络策略，或者让模型去申请升级，而不是直接关掉沙箱。</p>
         </div>
         <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“审批策略设成 never，是不是就没有安全边界了？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans"><code>never</code> 关闭的是常规升级审批，沙箱、有效权限和禁止规则仍然生效。<code>on-request</code> 下普通的沙箱失败也通常先返回模型，由模型决定是否明确申请其他权限。受管规则还可以要求必须由人当场确认的检查点。</div></details></div></div>
@@ -459,13 +475,27 @@
       <section class="chapter shell" id="tools" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">DESIGN 04 · TOOLS</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">注册了不等于公布了，并行了不等于乱序</span></p><h2>工具要先被公布，结果按调用顺序回来</h2>
-          <p class="lede">工具能从配置里找到，却没有出现在这一轮的模型请求中。先查它是否被公布、需要搜工具后才可见，还是被当前策略拦住。工具真正开始后，再按调用 ID 区分开始、完成和写回。</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">注册了不等于公布了，并行了不等于乱序</span></p><h2>车次先查完，为什么历史里还是空的？</h2>
+          <p class="lede">读云量和查车次都已返回成功，界面滚动的顺序却与历史不同。先把两次调用排在一根时间轴上，观察哪一项在等。接着往前追，看看模型最初怎样获得这两个工具。</p>
         </header>
+        <figure class="project-play" id="codex-order">
+          <h3>第 3 秒，车次能先写回吗？</h3>
+          <p>两个只读工具都已获准。车次花 3 秒，云量花 4 秒，同时发出。先看看第 3 秒的历史。保持时间不动，把车次排到第一位。</p>
+          <noscript><p>云量排在前面时，车次在第 3 秒完成，第 4 秒才写回。交换顺序后，车次在第 3 秒就可以写回。两项都要到第 4 秒才齐，合并仍在第 5 秒结束。</p></noscript>
+          <form hidden autocomplete="off" aria-label="第 3 秒，车次能先写回吗？">
+            <div class="pp-view" data-pp-view></div>
+            <p class="pp-result" data-pp-result role="status" aria-atomic="true"></p>
+            <label class="pp-dial"><span>回放</span><input type="range" name="second" min="0" max="5" step="1" value="3"><span><output data-value="second">3</output> 秒</span></label>
+            <fieldset><legend>模型提出调用的顺序</legend><label><input type="radio" name="order" value="cloud" checked><span>云量在前</span></label><label><input type="radio" name="order" value="bus"><span>车次在前</span></label></fieldset>
+            <label class="pp-dial"><span>云量耗时</span><input type="range" name="weather" min="1" max="8" step="1" value="4"><span><output data-value="weather">4</output> 秒</span></label>
+            <button type="button" data-pp-reset>↺ 还原</button>
+          </form>
+          <figcaption class="pp-note">观星算例只计查询和合并。合并用 1 秒，写回时间忽略。历史按调用顺序接收结果，界面可以更早报告进度。<a href="/tools#execution" data-trip>换成有依赖的查询</a>。　<a href="https://github.com/openai/codex/blob/eddf6d54f2ba8a7599ceab8b80fbfef077a5dcb6/codex-rs/core/src/session/turn.rs#L3404-L3424">看有序回填 ↗</a></figcaption>
+        </figure>
         <div class="prose" data-reveal>
-          <h3>朴素做法的问题：注册即可见，完成即写回</h3>
+          <h3>从配置里的名字到请求里的声明</h3>
           <p>最小循环把注册的工具全部塞进每次请求，工具结果谁先回来就先追加谁。工具少时没问题。工具一多，定义本身就吃掉大量上下文，模型的选择也变差；并行时结果顺序随完成时间变化，同样的一组调用会产生不同的历史，下一次请求既不确定，也没法重放。</p>
-          <h3>Codex 的做法：可见性分层，回注有序</h3>
+          <h3>分层公布工具，按提议顺序写回</h3>
           <p>在 Codex 里，注册了不等于公布了。一个工具定义有几种去处：直接发给模型；先登记，等模型用 <code>tool_search</code> 搜到后才公布；只允许 Code Mode 写的程序嵌套调用；或者只留在内部派发表里。每个采样步骤都会生成这一步的可见工具集。所以模型说“没有部署能力”时，该查的是这一步实际发给它的工具清单，而不是你的配置文件。</p>
           <p>执行和回注是两条时间线。允许并行的调用共享一把执行锁、同时启动，要求串行的调用独占这把锁；结果进入一个有序队列，按模型发出调用的顺序回填，每条结果用 call ID 和它的调用配对。不管哪个先跑完，模型看到的顺序都一样。构造下一次请求之前，内核还会检查历史里有没有缺了回执的调用、有没有找不到调用的孤儿输出，并把它们补齐或清掉。</p>
           <p><strong>为什么第一项慢会拖住整批</strong>　设三个独立读取同时开始，耗时分别 8、2、1 秒。界面第 1 秒就可能看到第三项完成，但按原序提交时，排头的结果要到第 8 秒才有。把界面进度和历史写回分开，能提早给人反馈，也能保留稳定的配对。</p>
@@ -514,7 +544,7 @@
           </div>
         </div>
         <div class="prose cx-cost" data-reveal>
-          <h3>代价</h3>
+          <h3>少带一份声明，多等一次发现</h3>
           <p>按需公布让模型多了一步搜索，偶尔会搜不到本该用的工具，这时要检查工具的名字和描述能不能被搜到。有序回注意味着一个慢工具会让排在它后面的结果等着进入历史。Codex 在这里选择了确定性。</p>
         </div>
         <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“三个工具并行结束，为什么结果仍按模型调用的顺序进入历史？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">执行与回填是两条时间线。允许并行的调用共享执行锁同时启动，要求串行的调用独占；结果进入有序队列，按调用顺序回填，并用 call ID 与调用配对。这样可以按 ID 重建调用与结果的位置关系。工具读取外部状态时，结果的内容仍可能不同。</div></details><details><summary>两个 MCP 服务器同时报 ready，启动耗时一样吗？</summary><div class="ans">比较各自的 <code>durationMs</code>。通知可以一起到达，字段衡量的是各自的启动尝试。缺失或为空表示没有这次测量，不能记成零毫秒。</div></details></div></div>
@@ -526,13 +556,13 @@
       <section class="chapter shell" id="platform" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">DESIGN 05 · ONE KERNEL, MANY SHELLS</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">客户端按身份合并通知与已保存的历史</span></p><h2>一个内核，多个外壳</h2>
-          <p class="lede">客户端断线期间服务端可能继续推进，重连后不能只把旧界面的气泡接在新事件后。先用 Thread、Turn 和 Item 的身份补齐持久内容，再与实时通知对齐。</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">客户端按身份合并通知与已保存的历史</span></p><h2>断线回来，怎样接上刚才那次测试？</h2>
+          <p class="lede">终端断线时测试刚启动，IDE 重连后收到一条“完成”。它属于哪个回合？先用 Thread 找对话、用 Turn 找这一轮，再用 Item 核对刚才启动的工具。</p>
         </header>
         <div class="prose" data-reveal>
-          <h3>朴素做法的问题：把 agent 写进界面</h3>
+          <h3>把执行状态留在界面会发生什么？</h3>
           <p>最省事的做法，是在插件里拦截命令、自己判断危不危险、自己弹窗。可这样换一个客户端就得重写一遍；命令如果在另一台机器上执行，插件根本拦不住。更麻烦的是状态：每个客户端维护自己的一份“当前回合”，断线重连之后就各说各话了。</p>
-          <h3>Codex 的做法：内核做判断，协议传话，客户端只展示</h3>
+          <h3>Core 作决定，各端按协议合并同一条记录</h3>
           <p>Codex 在 Core 维护 Agent 的运行状态：回合循环、上下文、工具、审批策略、历史。App Server 把 Core 包成一套双向 JSON-RPC 协议，它可以嵌在客户端进程里，也可以作为独立服务监听 stdio、Unix socket 或 WebSocket。客户端只做它独有的事：把事件展示给人，把人的回答传回去。</p>
           <p>“双向”是这里的关键。平时是客户端发请求、服务端推事件；需要人拍板时，服务端反过来向客户端发一个带 ID 的请求，客户端弹窗，再用同一个 ID 应答。命令审批和 MCP 服务索取用户输入，走的都是这条反向请求。回到开头的插件：判断要不要审批在 Core，真正拦住命令在执行宿主，插件只负责问人和回话。换一个客户端，回合语义和审批关联都不用变，变的只是展示方式。</p>
           <p>协议本身也不靠手写维护。服务端的每个协议结构体同时派生 JSON Schema 和 TypeScript 类型，客户端可以从正在运行的那个二进制生成 schema，几个客户端不会各自抄一份接口、慢慢走样。</p>
@@ -551,7 +581,7 @@
           <div class="machine-body surface-layout"><div class="surface-choices"><button class="cbtn" type="button" data-surface="cli">CLI</button><button class="cbtn" type="button" data-surface="ide">IDE</button><button class="cbtn" type="button" data-surface="appserver">App Server</button><button class="cbtn" type="button" data-surface="sdk">SDK</button><button class="cbtn" type="button" data-surface="exec">codex exec</button><button class="cbtn" type="button" data-surface="action">GitHub Action</button></div><dl class="surface-detail"><div><dt>契约</dt><dd data-surface-contract></dd></div><div><dt>最适合</dt><dd data-surface-best></dd></div><div><dt>连接方式</dt><dd data-surface-transport></dd></div></dl></div>
         </div>
         <div class="prose cx-cost" data-reveal>
-          <h3>代价</h3>
+          <h3>客户端和服务端要谈妥版本</h3>
           <p>协议层是额外的一跳，也是额外的版本面：字段和可选能力要以正在运行的那个版本生成的 schema 为准，客户端得处理能力协商，实验性字段还可能变动。换来的是所有外壳共享同一份事实源，任何一个客户端都不必、也不应该另造一套回合或 Item 的语义。</p>
         </div>
         <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“CI 里为什么通常不直接接一个完整的 App Server 富客户端？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">CI 要的契约是一次进出、可重试、退出码清晰；它通常没有审批人，也不需要维护界面投影。只有确实需要双向审批、历史恢复和细粒度事件流时，才值得接入完整的 App Server。</div></details><details><summary>两个窗口都可操作，为什么刚才的“标为已读”失败？</summary><div class="ans">新结果使 revision 变化。先读当前状态，确认用户实际看过哪些结果，再决定是否提交新的已读操作。</div></details></div></div>
@@ -563,13 +593,13 @@
       <section class="chapter shell" id="customization" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">DESIGN 06 · EXTENSIONS &amp; SUBAGENTS</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 07</span><span class="maxim-text">告诉、连接、强制分开放，子代理只能收紧权限</span></p><h2>扩展和子代理，都关在同一条边界里</h2>
-          <p class="lede">团队提了四个需求：提交前按统一约定检查；把发版核对清单沉淀成固定流程；让 Codex 能查公司的工单系统；禁止访问网络。最省事的做法是全写进 AGENTS.md。过了一周，又有人想把补测试和改文档分给两个子代理并行去做。这些需求看起来都是“让 agent 多做点事”，Codex 却把它们放在了完全不同的位置。</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 07</span><span class="maxim-text">告诉、连接、强制分开放，子代理只能收紧权限</span></p><h2>谁能改规则，谁能改代码？</h2>
+          <p class="lede">你要把观星项目的回归测试交给两位助手，一位补用例，另一位改文档。它们都需要读项目约定，只有一位需要连接工单系统。如何让它们遵守同一条禁网规则？</p>
         </header>
         <div class="prose" data-reveal>
-          <h3>朴素做法的问题：一切都写进提示词</h3>
+          <h3>把所有要求写进一页说明够用吗？</h3>
           <p>把规则、流程、外部连接都写成提示词，模型“知道”了，却没有任何东西保证它照做；文件越写越长，末尾还可能被预算挤掉。子代理也一样：最省事的是复制一份完整上下文，再给它和父代理一样的权限。结果子代理一开始就塞满无关的噪声，还可能拿到比父代理更大的权力。</p>
-          <h3>Codex 的做法：按“告诉、连接、强制”分层</h3>
+          <h3>交代任务、连接工具、强制执行各有位置</h3>
           <p>Codex 按“谁来执行、在哪生效”给扩展分了位置。要模型知道的仓库约定写进 <strong>AGENTS.md</strong>：可信项目的指令从项目根到当前目录逐层拼接，总量受字节预算约束。可复用的流程做成 <strong>Skill</strong>，按需加载，可以声明它依赖的工具和 MCP。外部系统通过 <strong>MCP</strong> 接入，连接只提供入口，能不能执行仍由权限和沙箱决定。要在生命周期节点跑确定性的脚本，用 <strong>Hook</strong>。而“禁止访问网络”这种硬约束，必须交给权限规则和沙箱：写进 AGENTS.md 只是告诉，不是强制。</p>
           <p>配置和项目指令还走两套不同的合并规则，最容易记反。配置是<strong>覆盖</strong>：打包默认、用户、项目、会话参数逐层合并，越靠后优先级越高，旧式托管配置还可能压过会话参数；企业 requirements 不参与覆盖，越界的值直接被拒绝。项目指令是<strong>拼接</strong>：从根到当前目录逐层收集，局部 override 只替换同一目录的主文件。下面的判定器有四道题，第三道最容易答错。</p>
           <p><strong>换一种继承方式会漏掉什么</strong>　父线程从工具结果发现旧接口仍有人使用。即使选了 <code>fork_turns=all</code>，也不能假设原始工具输出整段传给了子线程。把待验证的接口、目标版本和可读的证据位置写进委派内容。再核对子线程是否有权读取那份材料。</p>
@@ -620,7 +650,7 @@
             </div>
           </div>
         <div class="prose cx-cost" data-reveal>
-          <h3>代价</h3>
+          <h3>哪些背景应该跟着子任务一起走？</h3>
           <p>分层让每种需求都有去处，代价是要先分清一件事属于告诉、连接还是强制。筛选后的继承替子代理省掉了噪声，也意味着父代理的推理过程不会传下去，交接时得把要解决的问题和怎样验证结果写清楚。</p>
         </div>
         <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“AGENTS.md 是不是写得越长越保险？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">不是。它按目录逐层拼接，总量受字节预算约束，越长越可能把真正重要的末尾挤掉。仓库约定留在 AGENTS.md，可复用流程放 Skill，外部系统走 MCP，事件检查用 Hook，硬性限制交给权限策略和沙箱。</div></details><details><summary>同一个 <code>send_message</code>，为什么 V3 可能返回槽位不足？</summary><div class="ans">V2 只排队。V3 给空闲 worker 发消息可尝试启动新回合，启动需要执行槽位。已运行的 worker 可以接收在途输入。判断前先核对目标和所用版本。</div></details></div></div>
@@ -632,8 +662,8 @@
       <section class="chapter shell" id="practice" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">CLOSING · FAILURE &amp; THE WHOLE PICTURE</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">重试之前，先找最后一条可见事实</span></p><h2>失败时只信最后一条事实，再回头看全局</h2>
-          <p class="lede">一轮重试之前，记下最后一次模型请求、工具已写入的结果，以及执行宿主的真实状态。工具返回和外部状态对不上时，用工件或业务回执判定该补记录、续跑，还是等待核对。</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">重试之前，先找最后一条可见事实</span></p><h2>最后一条能证实的记录在哪里？</h2>
+          <p class="lede">行程刷新恢复正常，终端却在提交测试报告时断了线。重连后只有工具调用，没有返回结果。先找出可核对的工作区文件、回合终态和远端回执，再决定要重跑测试，还是只补一份记录。</p>
         </header>
         <div class="prose" data-reveal>
           <h3>重试从历史重建，不从断点续传</h3>
@@ -674,8 +704,8 @@
             </div>
           </div>
         <div class="prose" data-reveal>
-          <h3>回到全局图：Codex 强在哪</h3>
-          <p>把前面七章合起来看，Codex 的强处不是某个单点技巧，而是第一章那条原则在每一层都执行到底：每一层只相信自己拥有的事实。</p>
+          <h3>测试报告丢失时，把证据按归属排开</h3>
+          <p>终端里的退出码、历史里的工具结果、服务端的回合终态，各自都可能已经存在。先确认它们是否指向同一次执行，再找最早缺失的一条。这样可以把“补显示”和“再执行”分开。</p>
         </div>
         <figure class="cx-figure" data-reveal>
           <svg viewBox="0 0 720 300" role="img" aria-labelledby="cx-recap-title">
@@ -694,9 +724,10 @@
         </figure>
         <div class="prose" data-reveal>
           <p>这让模型可以犯错，而系统不会因此失控：模型以为做完了，内核会再看一眼队列；模型忘了，账本还在；模型写出危险命令，沙箱先拦下；子代理再能干，也越不过父代理的边界。也正因为如此，Codex 才敢让模型在真实仓库里连续工作几个小时。</p>
-          <p>读下一个 harness 时，可以带着同样的七个问题去读：谁判停，几份账，边界落在哪一层，内核和界面怎么分，工具怎么公布，子代理怎么收紧，失败时信什么。答案不同的地方，就是那个项目的设计取舍。</p>
+          <p>把车次查询换成一次配置修改，快的工具还应该先启动吗？去<a href="/grok#grok-path">给 Grok 的文件操作排顺序</a>，看路径冲突怎样改变原来的两条时间线。</p>
         </div>
         <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/openai/codex/blob/eddf6d54f2ba8a7599ceab8b80fbfef077a5dcb6/codex-rs/core/src/responses_retry.rs#L133-L233">重试与降级</a> · <a href="https://github.com/openai/codex/blob/eddf6d54f2ba8a7599ceab8b80fbfef077a5dcb6/codex-rs/core/src/session/turn.rs#L2230-L2313">重建采样请求</a> · <a href="https://github.com/openai/codex/blob/eddf6d54f2ba8a7599ceab8b80fbfef077a5dcb6/codex-rs/core/src/tools/executed_tool_calls/request_metadata.rs#L120-L182">执行元数据</a> · <a href="https://github.com/openai/codex/blob/eddf6d54f2ba8a7599ceab8b80fbfef077a5dcb6/codex-rs/rmcp-client/src/http_client_adapter.rs#L552-L582">MCP HTTP 回复处理</a></p></details>
+        <p class="pp-recall" data-pp-recall="codex-order" hidden><span></span> <a href="#codex-order">回到刚才的选择</a></p>
         <p class="lesson-result" data-reveal><strong>课程完成：</strong>失败先找最后一条可见事实，再决定交给模型、重试、等用户还是结束回合；重试的安全来自事实和幂等。Codex 的六项核心设计，都是“每一层只信自己拥有的事实”的落地。</p>
         <section aria-labelledby="glossary-title" data-reveal><h3 id="glossary-title">速查术语</h3><dl class="gloss"><div><dt>Thread</dt><dd>包含身份、运行设置和多个 Turn 的会话容器，可选择持久化。</dd></div><div><dt>Turn</dt><dd>一次用户请求及 Agent 随后完成的全部工作。</dd></div><div><dt>Item</dt><dd>消息、命令、文件变更或工具调用等最小输入输出单元。</dd></div><div><dt>Base Instructions</dt><dd>会话级模型行为基线，与动态上下文和活跃历史分层。</dd></div><div><dt>Active History</dt><dd>Agent Loop 为下一次模型请求维护的可替换工作集。</dd></div><div><dt>Rollout</dt><dd>持久化 Thread 的事实日志，常规路径追加记录。</dd></div><div><dt>Compaction</dt><dd>生成 checkpoint 并替换 active history；不会把完整 transcript 改写成一个文件摘要。</dd></div><div><dt>Memories</dt><dd>跨 Thread 提取与整理的长期事实层，不替代精确 resume。</dd></div><div><dt>PermissionProfile</dt><dd>运行时有效的文件系统、网络与沙箱执行方式。</dd></div><div><dt>AskForApproval</dt><dd>决定哪些工具操作可以发起审批的策略。</dd></div><div><dt>Hook</dt><dd>在 Codex 生命周期节点运行的确定性脚本或 MCP 处理器。</dd></div></dl></section>
         <section class="source-notes" aria-labelledby="sources-title" data-reveal><span class="label-mono">VERSION BOUNDARY · CODEX eddf6d54f2ba</span><h3 id="sources-title">继续查证</h3><p>按纽约时间 2026-12-11 核对 <code>openai/codex</code> 主线提交 <code>eddf6d54f2ba</code>。Git 记录的提交时间为 2026-12-11 23:24 UTC（纽约时间 18:24）。本地检出没有匹配的发行标签。</p><div><a href="https://developers.openai.com/api/reference/java/resources/responses/methods/compact">Responses Compaction</a><a href="https://learn.chatgpt.com/docs/customization/memories">Memories</a><a href="https://learn.chatgpt.com/docs/app-server">App Server</a><a href="https://learn.chatgpt.com/docs/agent-configuration/agents-md">AGENTS.md</a><a href="https://learn.chatgpt.com/docs/agent-approvals-security">安全与审批</a><a href="https://learn.chatgpt.com/docs/config-file/config-reference">配置参考</a></div><details class="course-evidence"><summary>源码快照与协议验证</summary><ul><li><a href="https://github.com/openai/codex/blob/eddf6d54f2ba8a7599ceab8b80fbfef077a5dcb6/codex-rs/core/src/session/turn.rs#L742-L769">核心回合循环</a></li><li><a href="https://github.com/openai/codex/blob/eddf6d54f2ba8a7599ceab8b80fbfef077a5dcb6/codex-rs/app-server-protocol/src/protocol/v2/turn.rs#L333">Steer 参数</a></li><li><a href="https://github.com/openai/codex/blob/eddf6d54f2ba8a7599ceab8b80fbfef077a5dcb6/codex-rs/core/src/tasks/mod.rs#L1321">中断收尾</a></li><li><a href="https://github.com/openai/codex/blob/eddf6d54f2ba8a7599ceab8b80fbfef077a5dcb6/codex-rs/core/src/tools/router.rs#L301">工具路由</a></li></ul><p>上一版快照 <code>6fd58416e313</code> 于纽约时间 2026-11-21 核对，早期基线为 <code>498d40b29f60</code>。沿当前提交检查请求入口、回合循环与历史投影，再用所运行二进制的 <code>codex app-server generate-json-schema</code> 生成协议定义。</p><div><a href="https://github.com/openai/codex/commit/eddf6d54f2ba8a7599ceab8b80fbfef077a5dcb6">本轮源码提交</a></div></details></section>
@@ -704,5 +735,6 @@
     </main>
     <footer class="site"><div class="shell"><span>Codex 是怎么设计的</span><div><a href="/grok">Grok Build</a> · <a href="/deepseek">DeepSeek Harness</a> · <a href="/pi">Pi Agent</a> · <a href="/opencode">OpenCode</a> · <a href="/openclaw">OpenClaw</a> · <a href="/hermes">Hermes Agent</a> · <a href="#top">返回顶部 ↑</a></div></div></footer>
     <script type="module" src="/src/main.ts"></script>
+    <script type="module" src="/src/projects-play/codex.ts"></script>
   </body>
 </html>

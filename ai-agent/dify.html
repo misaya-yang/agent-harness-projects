@@ -21,6 +21,7 @@
     <link href="/src/styles/course.css" rel="stylesheet" />
     <link href="/src/styles/codex.css" rel="stylesheet" />
     <link href="/src/styles/dify.css" rel="stylesheet" />
+    <link href="/src/styles/projects-play.css" rel="stylesheet" />
     <script>
       document.documentElement.classList.add("js");
       try {
@@ -68,8 +69,12 @@
           <p class="eyebrow label-mono">项目课程 · 工作流与 Agent</p>
           <h1>Dify 如何接住<span class="alt">一笔退票？</span></h1>
           <p class="sub">旅客先问退票费，十分钟后才按下确认。这时，给他查价的进程已经退出了。接手的机器凭什么知道该从哪里继续，又怎样避免退两次钱？</p>
+          <div class="hero-cta">
+            <a class="btn-primary" href="#df-resume">让两个进程同时恢复 <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="btn-secondary" href="#boundary">沿订单 T17 走一遍</a>
+            <a class="btn-secondary" href="/start#recovery">回顾退票算例</a>
+          </div>
           <ul class="hero-outcomes" aria-label="读完这门课你能讲清"><li>从节点配置判断下一步由谁执行</li><li>区分人的确认、工作流的恢复和票款到账</li><li>判断重试能带回哪些状态，何时必须先对账</li></ul>
-          <div class="hero-actions"><a class="btn primary" href="#boundary">沿订单 T17 走一遍</a><a class="btn" href="/start#recovery">回顾退票算例</a></div>
         </div></div>
         <div class="hero-meta label-mono" aria-label="课程范围"><span>DIFY · 6370002fa435</span><span>6 章 · 6 个实验</span><span>同一订单的六个工程决策</span></div>
         <div class="maxim-board" data-reveal>
@@ -94,7 +99,7 @@
           <p>这家票务系统把查价、等确认、退款拆成三个节点。第一步只给只读工具。第二步收集用户选择。只有确认分支能到达第三步，第三步还要重新核对用户、订单和报价。这样即使模型把“先别退”读反了，也拿不到退款接口。</p>
           <p>Dify 用图描述这些节点的先后关系。这个版本把图执行交给独立的 Graphon 引擎，启动时一起注册引擎自带的节点和 Dify 自己的节点。图决定何时轮到某个节点，Agent 可以在节点允许的范围内选择工具。哪些工具可用，仍要由应用配置和服务端权限共同决定。</p>
           <h3>同一张画布，三种执行入口</h3>
-          <p>迁移老应用时，一个容易踩的坑是只看 <code>version=2</code>。这个数字曾经标记旧 Agent 的工具参数格式。对图中的 <code>agent</code> 节点，还得查 <code>agent_node_kind</code>，才能分辨它要走哪个实现。</p></div>
+          <p>把旧图和新图并排。若两边都写 <code>version=2</code>，还要从哪里辨认？这个数字曾经标记旧 Agent 的工具参数格式。对图中的 <code>agent</code> 节点，还得查 <code>agent_node_kind</code>，才能分辨它要走哪个实现。新版显式写入 <code>dify_agent</code>，远端入口标成 <code>external_a2a</code>。</p></div>
         <div class="machine" id="df-boundary" data-reveal>
           <div class="machine-bar"><span class="title"><strong>保持 version = 2，切换节点配置</strong></span></div>
           <div class="machine-body">
@@ -126,9 +131,11 @@
           </div>
         </div>
         <div class="prose" data-reveal><p>用户选择会被存进表单。恢复时节点按所选动作的 ID 选择出边。“确认”和“放弃”可以走向完全不同的下一步。真正改变票务状态的接口还没有被调用。</p>
-          <p>过期还有两种含义。节点等待超时 <code>TIMEOUT</code> 时，节点以成功状态结束，选中专用的 <code>__timeout</code> 出边，应用可以沿这条边发送提醒。全局过期 <code>EXPIRED</code> 则直接终止图执行。把两者都接到自动退款，会把沉默误当成授权。</p></div>
+          <p>过期还有两种含义。节点等待超时 <code>TIMEOUT</code> 时，节点以成功状态结束，选中专用的 <code>__timeout</code> 出边，应用可以沿这条边发送提醒。全局过期 <code>EXPIRED</code> 则直接终止图执行。把两者都接到自动退款，会把沉默误当成授权。</p>
+          <h3>旅客在截止前按下按钮，为什么还会被拒？</h3>
+          <p>设表单 21:00 关闭。旅客提前一秒点击，服务在数据库里等锁，拿到锁时刚好 21:00。这个版本先锁运行，再锁表单，取锁后才按数据库时钟判断。达到任一截止时间就拒收。排查这笔工单，要找的是拿锁后的判定时间。</p></div>
         <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>监控显示人工输入节点成功，能否据此认定旅客已经同意退款？</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="answer"><p>不能。超时也可能让节点成功结束，用户主动放弃同样会产生有效提交。先读表单状态，再读选中动作，最后核对批准绑定的订单和金额。</p></div></details></div></div>
-        <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/core/workflow/nodes/human_input_v2/node.py#L91-L162">展示、暂停和出边</a> · <a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/services/human_input_v2/submission_service.py#L470-L510">提交前提</a> · <a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/services/workflow_run_agg.py#L375-L411">保存执行现场</a></p></details>
+        <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/core/workflow/nodes/human_input_v2/node.py#L91-L162">展示、暂停和出边</a> · <a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/services/human_input_v2/submission_service.py#L470-L510">提交前提</a> · <a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/services/workflow_run_agg.py#L375-L411">保存执行现场</a> · <a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/tests/unit_tests/repositories/human_input_v2/test_form_repository.py#L430-L480">锁内截止时间测试</a></p></details>
         <p class="lesson-result" data-reveal><strong>本章小结</strong>　从界面事件、表单选择到图上的分支，每一层能证明的事情都不同。</p>
       </section>
       <section class="chapter shell" id="resume" data-spy>
@@ -137,22 +144,42 @@
           <p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">一次暂停只能被领走一次，外部写入还要单独核实</span></p><h2>两台机器同时收到恢复通知，谁能继续？</h2>
           <p class="lede">旅客点了确认，两台工作进程先后收到恢复通知。它们都能读到同一个暂停现场 P7，也都看见运行处于 PAUSED。如果各自照着读到的状态往下走，可能发出两次退款。</p>
         </header>
+        <div class="machine" id="df-resume" data-reveal>
+          <div class="machine-bar"><span class="title"><strong>谁能领走 P7？</strong></span></div>
+          <div class="machine-body project-play">
+          <p>通知指向同一笔运行。甲已经读到 P7。让乙先拿锁，或者让工作流先走到下一张表单。每走一步，看一眼中间的数据库记录。</p>
+          <noscript><p>甲乙都读 P7，甲先拿锁并通过核验，乙就看到 RUNNING。若两人都读完 P7，另一个进程抢先恢复并走到 P8，则两人都要放弃旧快照。若乙到此时才读，拿到的就是 P8。</p></noscript>
+          <form hidden autocomplete="off" aria-label="谁能领走 P7？">
+            <div class="pp-view" data-pp-view></div>
+            <p class="pp-result" data-pp-result role="status" aria-atomic="true"></p>
+            <div class="pp-scrub"><button type="button" data-shift="-1">上一步</button><input type="range" name="tick" min="0" max="2" value="0" aria-label="认领时序"><button type="button" data-shift="1">下一步</button></div>
+            <fieldset><legend>换个时序看结局</legend><label><input type="radio" name="race" value="a" checked><span>甲先加锁</span></label><label><input type="radio" name="race" value="b"><span>乙先加锁</span></label><label><input type="radio" name="race" value="stop"><span>停止请求先到</span></label><label><input type="radio" name="race" value="move"><span>两人读完才换 P8</span></label><label><input type="radio" name="race" value="late"><span>乙读之前就换 P8</span></label></fieldset>
+            <button type="button" data-pp-reset>↺ 还原</button>
+          </form>
+          <div class="pp-note">换到 P8 的两个例子里，另一个进程已恢复 P7。对比乙先读和晚读，关键在于持锁时核对的是哪一次暂停。　<a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/tasks/app_generate/workflow_execute_task.py#L613-L644">看读取 ↗</a> · <a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/repositories/sqlalchemy_api_workflow_run_repository.py#L1697-L1744">看锁内判定 ↗</a></div>
+        </div>
+        </div>
         <div class="prose" data-reveal><h3>把读到的状态当作候选，再争取执行权</h3>
+          <p>一次确认为什么会出现两条通知？表单提交成功后，发送恢复任务可能中断。即时消息入口收到同一收件人、同一动作和相同原始输入的重送，可以保留第一次提交时间，再补发一次恢复任务。</p>
           <p>原生恢复任务带的是工作流运行 ID。进程据此加载当时有效的暂停记录，读出快照。真正改变执行权时，它再锁住数据库里的运行记录，检查运行仍然暂停、没有停止请求，当前暂停仍是刚读到的那一次，而且还没有恢复过。</p>
           <p>假设甲先拿到锁，满足条件就记下恢复时间，把状态改为 <code>RUNNING</code>。乙随后获得锁，必须重新检查条件。即使它在十毫秒前已经读到 <code>PAUSED</code>，那也只是当时的事实。数据库这一步把两个都可能继续的进程收敛成一个。</p></div>
-        <div class="machine" id="df-resume" data-reveal>
-          <div class="machine-bar"><span class="title"><strong>两个进程都读完了 P7</strong></span></div>
-          <div class="machine-body">
-            <div class="df-display" aria-hidden="true"><dl><div><dt>持锁时的运行</dt><dd>暂停于 P7</dd></div><div><dt>甲</dt><dd>认领成功</dd></div><div><dt>乙</dt><dd>已在运行</dd></div></dl></div>
-            <form class="df-controls" hidden><fieldset><legend>开始认领前发生了什么</legend><label><input type="radio" name="race" value="a" checked><span>甲先加锁</span></label><label><input type="radio" name="race" value="b"><span>乙先加锁</span></label><label><input type="radio" name="race" value="move"><span>已暂停到 P8</span></label><label><input type="radio" name="race" value="stop"><span>已请求停止</span></label></fieldset><button class="cbtn" type="button" data-lab-reset>恢复初始值</button></form>
-            <div class="df-finding" aria-live="polite" aria-atomic="true"><strong>一次认领成功</strong><p>甲把运行改为 RUNNING，乙重新检查时已不满足暂停条件。</p></div>
-          </div>
-        </div>
         <div class="prose" data-reveal><h3>为什么还要核对暂停 ID？</h3>
           <p>甲恢复后，工作流可能又停在第二张表单 P8。此时状态也叫 PAUSED。乙手上仍是 P7 的快照，只检查状态就可能用旧进度覆盖新现场。对比暂停 ID 才能拒绝这次过时的认领。若通知到得更晚，任务一开始就加载了 P8，那是另一种情形，不能从通知条数推断旧暂停被执行了两次。</p>
           <p>还有一个更难的时间点。甲已经获得执行权，向票务系统发出 180 元退款，写回结果前断电。即使乙从未执行，钱也可能已退。下游仍需用同一笔业务操作号查回执或去重。可以回到<a href="/start#recovery">断线实验</a>，比较换号和原号重试。</p></div>
+        <figure class="project-play" id="df-ledger">
+          <h3>只认领一次，会付两次钱吗？</h3>
+          <p>另开一次推演。甲已经发出 180 元退款，回执在路上丢了。假设票务端只按操作号去重，没有总额校验。你先做什么？</p>
+          <noscript><p>假设原号 R17 实际已入账。用同号查回执，或由该示例服务识别同号重送，入账都为 180 元。换号重送会产生第二笔，合计 360 元。</p></noscript>
+          <form hidden autocomplete="off" aria-label="只认领一次，会付两次钱吗？">
+            <div class="pp-view" data-pp-view></div>
+            <p class="pp-result" data-pp-result role="status" aria-atomic="true"></p>
+            <fieldset><legend>处理未确认的操作 R17</legend><label><input type="radio" name="action" value="query"><span>查 R17 回执</span></label><label><input type="radio" name="action" value="same"><span>仍用 R17 重送</span></label><label><input type="radio" name="action" value="new"><span>换 R18 重送</span></label></fieldset>
+            <button type="button" data-pp-reset>↺ 还原</button>
+          </form>
+          <figcaption class="pp-note">本例预设首次退款实际已入账，界面先隐藏这个事实。票务端的规则是课堂假设，Dify 的恢复锁无法替它去重。　<a href="/start#recovery">对照退票算例</a></figcaption>
+        </figure>
         <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>如果两台机器都读到了 P7，应该把整个退款请求包进数据库行锁吗？</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="answer"><p>锁只协调同一数据库里的状态。远端接口可能在本地事务回滚后仍然入账，长时间占锁还会延迟停止请求。应分别验证谁认领了暂停，以及票务系统认出了哪笔操作。</p></div></details></div></div>
-        <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/tasks/app_generate/workflow_execute_task.py#L628-L644">加载恢复上下文</a> · <a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/repositories/sqlalchemy_api_workflow_run_repository.py#L1697-L1744">持锁核对和状态迁移</a> · <a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/repositories/sqlalchemy_api_workflow_run_repository.py#L1186-L1250">快照的保存方式</a></p></details>
+        <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/tasks/app_generate/workflow_execute_task.py#L628-L644">加载恢复上下文</a> · <a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/repositories/sqlalchemy_api_workflow_run_repository.py#L1697-L1744">持锁核对和状态迁移</a> · <a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/repositories/sqlalchemy_api_workflow_run_repository.py#L1186-L1250">快照的保存方式</a> · <a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/tests/unit_tests/services/human_input_v2/test_im_webhook_runtime.py#L487-L520">相同确认补发恢复任务</a></p></details>
         <p class="lesson-result" data-reveal><strong>本章小结</strong>　先读现场，再在持锁时验证它是否仍有效。一次成功认领，只能回答谁有资格继续。</p>
       </section>
       <section class="chapter shell" id="scope" data-spy>
@@ -172,9 +199,10 @@
           </div>
         </div>
         <div class="prose" data-reveal><p>在允许延续的对话里，节点配置换代、执行走到不同的并行分支，也能把状态隔开。作为 Workflow Tool 被调用时，调用标识又多划了一条边界，同一次调用里的循环可以保留工作，两个独立调用各有归属。单节点预览没有正式运行 ID 时，则按节点执行 ID 隔离。</p>
+          <p>把运行中的节点从第 1 代切到第 2 代，会不会带偏这张暂停中的工单？首次接手时，节点已经保存绑定、会话策略和代际。恢复要核对这份记录，不能只看现在编辑器里的草稿。</p>
           <p>复用减少了重复下载与处理，同时把过期数据带回来的可能性也提高了。即使能读到旧报价，处理退款前仍需核对票号、生效日期和报价有效期。<a href="/memory#taxonomy">持久记忆</a>和工作区复用解决的也是不同问题。</p></div>
         <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>同一次工具调用内部循环了三次，是否因此需要三个新工作区？</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="answer"><p>仅凭三次循环不能得出这个结论。工具调用的身份没变时，循环本身不会另划一个调用范围。还要核对实际绑定和工作区的归属键。</p></div></details></div></div>
-        <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/core/workflow/nodes/agent_v2/session_store.py#L39-L87">选择工作区归属</a> · <a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/core/workflow/nodes/agent_v2/session_store.py#L90-L133">会话范围和快照</a></p></details>
+        <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/core/workflow/nodes/agent_v2/session_store.py#L39-L87">选择工作区归属</a> · <a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/core/workflow/nodes/agent_v2/session_store.py#L90-L133">会话范围和快照</a> · <a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/core/workflow/nodes/agent_v2/session_store.py#L233-L322">恢复时校验绑定</a></p></details>
         <p class="lesson-result" data-reveal><strong>本章小结</strong>　能否复用先看归属，再看状态有没有成功保存。归属相同也不能证明文件一定存在或仍有效。</p>
       </section>
       <section class="chapter shell" id="retry" data-spy>
@@ -194,6 +222,7 @@
           </div>
         </div>
         <div class="prose" data-reveal><p>把滑杆拖到最右端。额度用完，模型仍可能根据已有结果把字符串改成数字。这与能再查一次是两回事。再切到“响应流中断”，节点没有完整的终态，无法按同一种输出类型错误处理。当前路径会返回失败，让上层依据已有记录判断如何恢复。</p>
+          <p>比如第一次已查两次，第二次纠正输出前只剩一次查询。即使后端另开一次运行，仍要带上已用次数。这里用来区分纠正尝试的标识和<a href="#df-ledger">退款去重的操作号</a>用途不同，给退款换号会有另一种后果。</p>
           <p>格式正确也有上限。模型给出的 <code>200</code> 和 <code>20</code> 都是数字。要拦住十倍的差错，需要用订单价格乘以适用费率重新核对。这里的核算属于业务层。</p></div>
         <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>三次额度已经用完，重答为什么仍有意义？</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="answer"><p>缺的是合规的表达时，可以利用保留的信息修正。缺的是一条必须重新查询的证据时，继续要求模型猜数字只会掩盖问题。应该结束这次尝试，说明还缺什么证明。</p></div></details></div></div>
         <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/core/workflow/nodes/agent_v2/agent_node.py#L375-L404">继承会话与工具占用</a> · <a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/core/workflow/nodes/agent_v2/agent_node.py#L472-L548">终态、输出校验和失败决策</a> · <a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/tests/unit_tests/core/workflow/nodes/agent_v2/test_agent_node.py#L827-L889">重试额度测试</a></p></details>
@@ -219,11 +248,14 @@
         <div class="prose" data-reveal><h3>找对处理这项工作的进程</h3>
           <p>仓库里有几种名字很像的运行组件。Dify Agent 的 Python 服务承接模型和工具的运行，Go 编写的 <code>shellctl</code> 管理沙箱内的进程和工作目录。对接另一家 A2A 服务时，负责推进远端命令和唤醒工作流的则是专用的 Python Celery worker。看到外部调用长时间没有进展，先核实开关、队列和这个 worker 的消费状态。</p>
           <aside class="course-update"><span>部署细节</span><h3>单个子进程何时回收？</h3><p>这个提交的专用 Docker 入口使用 prefork 进程池，预取倍数为 1。未覆盖配置时，子进程的任务数回收阈值为 2,000，内存回收阈值为 1,048,576 KiB。后者约束子进程回收，不能拿来当整个容器的硬内存上限，也不能据此推算同时能跑多少会话。</p></aside>
+          <h3>远端结果到了，本地为什么没动？</h3>
+          <p>沿第 3 章核对过的<a href="#df-resume">认领时序</a>往下查。这个版本的外部任务唤醒路径允许在发布租约过期后，对还没被认领的检查点重发恢复通知。示例快照中的租约是 120 秒。若运行已转为 RUNNING，处理方式就变了。结果一直无人消费时，要等到原逻辑截止时间，再把对应运行和调用节点标为失败。两条路径都不需要重发退款。</p>
           <h3>回到旅客的问题</h3>
           <p>用户关心的始终是“我的钱退了吗”。表单记录能证明同意，暂停记录能查谁接手，任务 ID 能向远端追问。只有进一步查到订单 T17 对应的业务回执，核对金额 180 元且只发生一笔，才能向用户确认本例的退款结果。</p>
-          <p>换一套系统再试一次。读 <a href="/opencode#loop">OpenCode 的执行接续</a>和 <a href="/grok#agents">Grok Build 的任务回报</a>，各找出一个“任务已经开始，但上层还没有拿到结果”的中间状态。</p></div>
+          <p>换一套系统再试一次。读 <a href="/opencode#loop">OpenCode 的输入受理</a>、<a href="/opencode#oc-restart">脚本接续</a>和 <a href="/grok#agents">Grok Build 的任务回报</a>，各找出一个“任务已经开始，但上层还没有拿到结果”的中间状态。</p></div>
         <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>连接中断后立即换一个操作号重发，能保证用户最终只退一笔吗？</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="answer"><p>不能。原请求可能已经被远端受理。已知任务 ID 就查原任务，结果未知就按业务操作号对账。即使远端任务显示完成，也要核对它返回的业务结果。</p></div></details></div></div>
-        <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/services/external_agents/README.md#L37-L64">远端协议和恢复边界</a> · <a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/tests/unit_tests/repositories/external_agents/test_runtime_repository.py#L903-L954">业务发送次数的测试</a> · <a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/external_agent_worker_app.py#L29-L104">专用进程初始化</a> · <a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/docker/entrypoint.sh#L11-L34">部署入口与阈值</a> · <a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/dify-agent-runtime/internal/server/api.go#L20-L47">沙箱服务</a></p></details>
+        <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/services/external_agents/README.md#L37-L64">远端协议和恢复边界</a> · <a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/tests/unit_tests/repositories/external_agents/test_runtime_repository.py#L903-L954">业务发送次数的测试</a> · <a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/external_agent_worker_app.py#L29-L104">专用进程初始化</a> · <a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/docker/entrypoint.sh#L11-L34">部署入口与阈值</a> · <a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/dify-agent-runtime/internal/server/api.go#L20-L47">沙箱服务</a> · <a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/adapters/external_agents/workflow_wake.py#L130-L224">外部任务唤醒</a> · <a href="https://github.com/langgenius/dify/blob/6370002fa435abe25d579a299216bb33f7968d54/api/tests/unit_tests/repositories/external_agents/test_runtime_repository.py#L1729-L1795">恢复进程中断的断言</a></p></details>
+        <p class="pp-recall" data-pp-recall="df-resume" hidden><span></span> <a href="#df-resume">回到刚才的选择</a></p>
         <p class="lesson-result" data-reveal><strong>本章小结</strong>　把确认、执行权、任务进度和业务回执分开记录。只有证据能支持的状态，才可以展示给用户。</p>
       </section>
     </main>

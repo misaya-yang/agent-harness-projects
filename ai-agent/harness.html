@@ -9,6 +9,7 @@
   <link rel="icon" href="/atlas-mark.svg" type="image/svg+xml" />
   <link href="/src/styles/course.css" rel="stylesheet" />
   <link href="/src/styles/topic.css" rel="stylesheet" />
+  <link href="/src/styles/topic-play.css" rel="stylesheet" />
   <script>document.documentElement.classList.add("js");try{const t=localStorage.getItem("codex-atlas-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("rm");</script>
 </head>
 <body class="topic-page" data-agent="harness" data-track="topic">
@@ -24,7 +25,7 @@
         <div data-reveal>
           <p class="eyebrow label-mono">TOPIC / RUNTIME · LOOP · STATE · CONTROL</p>
           <h1>Agent Harness：<span class="alt">从一个 while 循环到可恢复的运行时</span></h1>
-          <p class="sub">模型只决定下一步做什么。发请求、执行工具、保存进度、决定何时停下，都由包在模型外面的运行时完成，这层运行时叫 harness。本专题从一个 30 行的循环出发，每章补上一样生产环境迟早会逼你补的部件。</p>
+          <p class="sub">朋友们改到月湖集合。助手刚发通知就断线了，日志只写着“开始发送”。<a href="#hn-crash">再发一遍，还是先查回执？</a>模型能提出下一步，真正发出请求、保存进度、决定何时停下的，是包在模型外面的运行时。这层程序叫 harness。</p>
           <ul class="hero-outcomes" aria-label="学完本专题你将能够">
             <li>写出最小 Agent 循环，并指出它缺的五样东西</li>
             <li>用 Σ(base + d·i) 估算一次运行的 token 与成本，并据此设定停止预算</li>
@@ -120,7 +121,7 @@
         </div>
         <p class="topic-note predict"><strong>先猜：</strong>下面这个回合有两次模型调用。第二次请求比第一次多出的 token，主要是什么？</p>
         <div class="machine" id="hn-turn" data-reveal><div class="machine-bar"><span class="title"><span class="led" data-led></span><strong>一次回合步进机</strong></span><span class="label-mono" data-phase>idle</span></div><div class="machine-body loop-layout"><ol class="m-steps" data-steps><li data-no="01">append user message</li><li data-no="02">build request #1</li><li data-no="03">model → tool_use × 2</li><li data-no="04">validate &amp; authorize</li><li data-no="05">execute c1 ‖ c2</li><li data-no="06">append results in call order</li><li data-no="07">check stop conditions</li><li data-no="08">build request #2</li><li data-no="09">model → final text</li><li data-no="10">persist &amp; return</li></ol><div><div class="m-controls"><button class="cbtn primary" type="button" data-run>▶ 连续</button><button class="cbtn" type="button" data-step>单步 →</button><button class="cbtn" type="button" data-reset>重置</button></div><p class="stage-note" data-note>单步执行一次带两个工具调用的回合，观察哪些事由模型决定、哪些由 harness 完成。</p></div><div class="loop-logwrap stream-log elog" data-log aria-live="polite"></div></div></div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>模型的一次回复里既有一段文字“我先看看配置文件”，又有一个 <code>read_file</code> 调用。循环应该把这段文字当作最终答案返回吗？</p><p><strong>答案：</strong>不应该。只要回复里有调用请求（Anthropic 的 <code>stop_reason</code> 是 <code>tool_use</code>），文字就只是过程说明。harness 要执行调用、回填结果、再发一次请求。没有新调用时也得看结束原因。正常收尾、达到输出上限和流中断要分别处理，半句输出不能直接当成交付。</p><p><strong>带走一句话：</strong>模型只提议下一步，循环、执行与停止都是 harness 的责任。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>模型的一次回复里既有一段文字“我先看看配置文件”，又有一个 <code>read_file</code> 调用。循环应该把这段文字当作最终答案返回吗？</strong></p><p>不应该。只要回复里有调用请求（Anthropic 的 <code>stop_reason</code> 是 <code>tool_use</code>），文字就只是过程说明。harness 要执行调用、回填结果、再发一次请求。没有新调用时也得看结束原因。正常收尾、达到输出上限和流中断要分别处理，半句输出不能直接当成交付。</p><p>在<a href="#hn-turn">步进机</a>停到第 3 步。此刻如果关掉宿主，磁盘上会多出哪两个工具的结果？一个都没有。看清这个瞬间，才知道排查“没读到配置”该从哪一侧下手。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/codex#loop">Codex · Agent Loop</a><a href="/pi#loop">Pi · 回合循环</a><a href="/hermes#loop">Hermes · 三段式回合</a><a href="https://misaya-academy.netlify.app/lessons/8-3.html">算法站 8-3 · 工具调用与 Agent 架构</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 循环的来源与协议</summary><ul>
           <li><a href="https://arxiv.org/abs/2210.03629">Yao et al., 2022 · ReAct: Synergizing Reasoning and Acting in Language Models</a></li>
@@ -197,7 +198,7 @@
           </div>
         </div>
         <p class="topic-note">计算假设：输入 3 美元 / 百万 token，缓存读取按 0.1 倍计（本例费率，实际依模型而定），忽略缓存写入的溢价；每步输出 300 token，15 美元 / 百万 token。价格是教学示例。</p>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>一个任务平均 40 步、花 7 美元。产品经理要求把 max_turns 放宽到 80，“最多也就贵一倍”。对吗？</p><p><strong>答案：</strong>不对。按 base = 8k、d = 2.5k 计，80 步的总输入是 40 步的 3.76 倍。二次项 d·n(n−1)/2 主导了成本。更有效的做法是压低 d（截断和分页工具输出、清理旧结果），再配合成本上限和无进展检测，而不是只调回合数。</p><p><strong>带走一句话：</strong>若每步固定新增且保留全部历史，累计输入包含平方项。压缩、截断和缓存会改变实际费用，放宽上限也不等于每次都跑满。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>一个任务平均 40 步、花 7 美元。产品经理要求把 max_turns 放宽到 80，“最多也就贵一倍”。对吗？</strong></p><p>不对。按 base = 8k、d = 2.5k 计，80 步的总输入是 40 步的 3.76 倍。二次项 d·n(n−1)/2 主导了成本。更有效的做法是压低 d（截断和分页工具输出、清理旧结果），再配合成本上限和无进展检测，而不是只调回合数。</p><p>把历史增长单独拎出来算。跑满 40 步，新增内容被重复读了 0 + … + 39 = 780 份。跑满 80 步就是 3,160 份。仅这一项就涨到约 4.05 倍，实际账单还要加上固定输入和输出，再算缓存折扣。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/openclaw#budget">OpenClaw · 重试与预算分账</a><a href="/hermes#compaction">Hermes · 缓存与压缩</a><a href="/context#cache">上下文专题 · 顺序与缓存</a><a href="https://misaya-academy.netlify.app/lessons/7-4.html">算法站 7-4 · 推理服务与前缀缓存</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 停止条件与成本</summary><ul>
           <li><a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic · Building effective agents：用迭代上限等停止条件保持可控</a></li>
@@ -285,7 +286,7 @@
             </div>
           </div>
         </div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>用户在 <code>c2</code> 执行前按了取消。为了让下一次请求能发出去，最省事的做法是把助手消息里的 <code>c2</code> 调用删掉。可以吗？</p><p><strong>答案：</strong>不可以。删掉调用等于改写模型说过的话，模型下一轮会以为自己从没打算调用 <code>c2</code>。正确做法是保留调用，补一条合成结果，比如 <code>is_error: true</code>、“cancelled by user before start”。如果调用已经开始执行，还要附上已经产生的输出，并标明副作用可能已经发生。</p><p><strong>带走一句话：</strong>同步批次逐项交回结果。异步协议允许同一调用先报进度，再以最终结果结算。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>用户在 <code>c2</code> 执行前按了取消。为了让下一次请求能发出去，最省事的做法是把助手消息里的 <code>c2</code> 调用删掉。可以吗？</strong></p><p>不可以。删掉调用等于改写模型说过的话，模型下一轮会以为自己从没打算调用 <code>c2</code>。正确做法是保留调用，补一条合成结果，比如 <code>is_error: true</code>、“cancelled by user before start”。如果调用已经开始执行，还要附上已经产生的输出，并标明副作用可能已经发生。</p><p>把两条结果都改名为“查询成功”，只留下 ID。只要你还能说清哪次查到了天气、哪次查到了车票，这段记录就经得起乱序。再把 ID 抹掉，靠先后顺序猜一次试试。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/pi#tools">Pi · 按调用顺序写回结果</a><a href="/openclaw#settle">OpenClaw · 中断时为跳过的调用补结果</a><a href="/codex#protocol">Codex · 协议与 Item 配对</a><a href="/grok#protocol">Grok · 协议层</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 调用与结果的格式要求</summary><ul>
           <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">Claude API 文档 · Handle tool calls：结果必须紧跟调用，tool_result 排在文字之前</a></li>
@@ -296,7 +297,7 @@
     </section>
 
     <section class="chapter band-edge" id="state" data-spy><div class="shell">
-        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · STATE &amp; RECOVERY</span><p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">先查本地提交点，再核对外部效果</span></p><h2>进程在 npm install 跑到一半时被杀掉。重启后，要不要再跑一遍？</h2><p class="lede">重启后先看最后一条已经持久写入的记录。如果只有“安装已开始”，真正的进程可能尚未启动，也可能已经完成并修改了工作区。这段不确定性决定了能否安全重做。</p></header>
+        <header class="chapter-head" data-reveal><span class="label-mono">CHAPTER 04 · STATE &amp; RECOVERY</span><p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">先查本地提交点，再核对外部效果</span></p><h2>进程在 npm install 跑到一半时被杀掉。重启后，要不要再跑一遍？</h2><p class="lede">重启后先看最后一条已经持久写入的记录。如果只有“安装已开始”，真正的进程可能尚未启动，也可能已经完成并修改了工作区。这段不确定性决定了能否安全重做。换个更容易看清后果的例子，<a href="#hn-crash">你会给观星群再发一遍集合通知吗</a>？</p></header>
         <div class="spread" data-reveal>
           <article class="prose">
             <h3>状态是事件折叠出来的</h3>
@@ -369,13 +370,24 @@
               </div></fieldset>
             </div>
             <div class="calc-view">
-              <dl class="calc-readouts"><div class="is-key"><dt>恢复动作</dt><dd data-out="action">重跑前核实目标不变且可安全重复</dd></div><div><dt>日志能证明</dt><dd data-out="known">c1 已开始，结果不在日志里</dd></div><div><dt>最后一条事件</dt><dd data-out="last">tool_started c1</dd></div></dl>
+              <div class="play-presets">
+                <p>改到月湖集合。通知发完了吗？先对比 C 和 D 的本地记录，再查同一通知号的远端回执。</p>
+                <input type="hidden" value="0" data-var="receipt">
+                <div class="calc-presets">
+                  <button class="cbtn" type="button" data-preset='{"point":2,"kind":2,"receipt":0}'>C · 暂未查到</button>
+                  <button class="cbtn" type="button" data-preset='{"point":3,"kind":2,"receipt":0}'>D · 暂未查到</button>
+                  <button class="cbtn" type="button" data-preset='{"point":3,"kind":2,"receipt":1}'>D · 确认已送达</button>
+                  <button class="cbtn" type="button" data-preset='{"point":3,"kind":2,"receipt":2}'>D · 已终止，未送达</button>
+                  <button class="cbtn" type="button" data-preset='{"point":2,"kind":1,"receipt":0}'>复原</button>
+                </div>
+              </div>
+              <dl class="calc-readouts" aria-live="polite"><div class="is-key"><dt>恢复动作</dt><dd data-out="action">重跑前核实目标不变且可安全重复</dd></div><div><dt>日志能证明</dt><dd data-out="known">c1 有启动记录，结果尚未落盘</dd></div><div><dt>最后一条事件</dt><dd data-out="last">tool_started c1</dd></div></dl>
               <div data-view><table class="mini-table"><thead><tr><th>#</th><th>事件</th><th>状态</th></tr></thead><tbody><tr class=""><td class="num">e1</td><td>user_message</td><td>已落盘</td></tr><tr class=""><td class="num">e2</td><td>request_started #1</td><td>已落盘</td></tr><tr class=""><td class="num">e3</td><td>assistant_message: call c1</td><td>已落盘</td></tr><tr class=""><td class="num">e4</td><td>tool_started c1</td><td>已落盘</td></tr><tr class="is-drop"><td class="num">e5</td><td>tool_finished c1 + result</td><td>丢失 / 未发生</td></tr><tr class="is-drop"><td class="num">e6</td><td>request_started #2</td><td>丢失 / 未发生</td></tr></tbody></table></div><!--/view-->
-              <p class="stage-note" data-note>崩溃点 C 与 D 在日志里完全相同：都停在 tool_started。工具其实跑完了没有，日志回答不了，只能看工具类型或查外部状态。</p>
+              <p class="stage-note" data-note>崩溃点 C 与 D 在日志里完全相同，都停在 tool_started。先切到发通知的例子，看看哪种回执能让你改变决定。</p>
             </div>
           </div>
         </div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>日志停在 <code>tool_started c1</code>，c1 是 <code>git push</code>。为了保险起见再 push 一次，反正 git 会拒绝重复推送。这样处理对吗？</p><p><strong>答案：</strong>不能直接重试。当前分支指向和远端状态都可能已改变。先核对原先要交付的提交与目标分支。换成发消息或创建工单，再执行一遍就是重复的副作用。正确流程是：写一条“状态未知”的合成结果，查询外部状态（比如远端分支是否已有该 SHA），再决定是否补做；能带幂等键的接口一律带上。</p><p><strong>带走一句话：</strong>写在执行之前的开始记录只证明宿主准备启动。先核实影响，再按当前授权和重放条件决定下一步。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>日志停在 <code>tool_started c1</code>，c1 是 <code>git push</code>。为了保险起见再 push 一次，反正 git 会拒绝重复推送。这样处理对吗？</strong></p><p>不能直接重试。当前分支指向和远端状态都可能已改变。先核对原先要交付的提交与目标分支。换成发消息或创建工单，再执行一遍就是重复的副作用。正确流程是：写一条“状态未知”的合成结果，查询外部状态（比如远端分支是否已有该 SHA），再决定是否补做；能带幂等键的接口一律带上。</p><p>给恢复程序出道难题。远端已包含原提交，分支顶端却已经多了同事的一次提交。只比较顶端 ID 会误判失败，还要核对目标提交是否已进入这条分支的历史，以及本次操作的回执。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/hermes#state">Hermes · 转录与恢复</a><a href="/pi#sessions">Pi · 追加式会话树</a><a href="/codex#state">Codex · 持久化与恢复</a><a href="/openclaw#state">OpenClaw · 状态与接手</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 事件日志、租约与幂等</summary><ul>
           <li><a href="https://martinfowler.com/eaaDev/EventSourcing.html">Martin Fowler · Event Sourcing</a></li>
@@ -467,7 +479,7 @@
             </div>
           </div>
         </div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>回到本章场景：429（带 retry-after）、断网、测试失败。哪个不该由 harness 自动重试？</p><p><strong>答案：</strong>测试失败。它是模型可修复的错误，应该作为 <code>is_error</code> 结果交回模型，由模型读输出、改代码。短期限流与可安全重复的读取断网，可由一层负责退避。提交业务动作后断网则要先对账。至于“账单翻了几倍”，原因是三层各自重试：先确定每类错误由哪一层负责，再给整次运行设一个共享的重试预算。</p><p><strong>带走一句话：</strong>先分类再重试：传输错误退避重试，可修复错误交回模型，致命错误停下。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>回到本章场景：429（带 retry-after）、断网、测试失败。哪个不该由 harness 自动重试？</strong></p><p>测试失败。它是模型可修复的错误，应该作为 <code>is_error</code> 结果交回模型，由模型读输出、改代码。短期限流与可安全重复的读取断网，可由一层负责退避。提交业务动作后断网则要先对账。至于“账单翻了几倍”，原因是三层各自重试：先确定每类错误由哪一层负责，再给整次运行设一个共享的重试预算。</p><p>“重试两次”和“最多尝试两次”差一次。若外层和内层都写了前一句，一次故障最坏会触发 3 × 3 = 9 次底层请求。在日志里给每次尝试编号，看看哪一层还在偷偷加次数。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/openclaw#budget">OpenClaw · 重试是安全决策</a><a href="/hermes#transports">Hermes · 错误分类与回退</a><a href="/codex#loop">Codex · 采样重试与工具结果</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 错误码、退避与幂等键</summary><ul>
           <li><a href="https://platform.claude.com/docs/en/api/errors">Claude API 文档 · Errors：SDK 重试哪些状态码、retry-after 与额度上限的 429</a></li>
@@ -541,7 +553,7 @@
           </div>
         </div>
         <p class="topic-note">实验里的规则是教学设定：读文件 allow，<code>rm -rf</code> deny，其余 ask；默认用户在弹窗里总是点“允许”。真实产品的模式名称与默认规则各不相同，请对照项目课程。</p>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>沙箱设为“工作区可写 · 禁网”，审批改成“全部自动允许”，curl 能连上网吗？</p><p><strong>答案：</strong>不能。审批模式只改变第二层，网络限制是内核在进程级别执行的。要联网，只能改沙箱策略（例如把目标域名加入网络白名单），或者走 harness 提供的“在沙箱外运行”申请。反过来，关掉沙箱、只靠审批也不安全：进程仍可能继承远超本次任务需要的宿主权限。</p><p><strong>带走一句话：</strong>审批决定“这次做不做”，沙箱决定“最多能做到哪”；两层互相不能替代。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>沙箱设为“工作区可写 · 禁网”，审批改成“全部自动允许”，curl 能连上网吗？</strong></p><p>不能。审批模式只改变第二层，网络限制是内核在进程级别执行的。要联网，只能改沙箱策略（例如把目标域名加入网络白名单），或者走 harness 提供的“在沙箱外运行”申请。反过来，关掉沙箱、只靠审批也不安全：进程仍可能继承远超本次任务需要的宿主权限。</p><p>把验收条件写成能观察到的结果。一次已获允许的测试请求在禁网环境里应连接失败，另一次用户拒绝的请求连子进程都不该出现。两条都返回“失败”，依据却不同。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/codex#safety">Codex · 沙箱 × 审批</a><a href="/grok#safety">Grok · 权限 × 沙箱</a><a href="/opencode#permission">OpenCode · 审批裁决</a><a href="/openclaw#approval">OpenClaw · 权限分层</a><a href="/tools#security">工具专题 · 工具安全</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 权限与沙箱</summary><ul>
           <li><a href="https://www.anthropic.com/engineering/claude-code-sandboxing">Anthropic · Beyond permission prompts：文件系统与网络隔离缺一不可</a></li>
@@ -609,7 +621,7 @@ onUserInterrupt(() =&gt; turn.abort(<span class="s">"user"</span>));
             </div>
           </div>
         </div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>工具正在跑一个 3 分钟的测试，用户说“停，换方案”。harness 应该立刻 SIGKILL 吗？</p><p><strong>答案：</strong>不必。测试可能写快照、数据库或临时文件。对可管理的子进程先请求正常终止，给它短暂的清理时间，超时再按策略强制结束。为这个调用写一条 interrupted 结果，附上已有的输出。之后把用户的新指令作为下一次请求的输入。如果正在跑的是写文件或部署这类操作，还要在结果里写明“副作用可能已部分发生”，让模型先核对状态。</p><p><strong>带走一句话：</strong>中断改变的是接下来做什么；已经发生的事要如实写进历史。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>工具正在跑一个 3 分钟的测试，用户说“停，换方案”。harness 应该立刻 SIGKILL 吗？</strong></p><p>不必。测试可能写快照、数据库或临时文件。对可管理的子进程先请求正常终止，给它短暂的清理时间，超时再按策略强制结束。为这个调用写一条 interrupted 结果，附上已有的输出。之后把用户的新指令作为下一次请求的输入。如果正在跑的是写文件或部署这类操作，还要在结果里写明“副作用可能已部分发生”，让模型先核对状态。</p><p>最难处理的是交叉到达的两条消息。屏幕先显示“正在取消”，一秒后测试进程报告正常退出。要同时留下取消请求和实际退出码，否则读日志的人会无端多跑一遍测试。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/pi#queues">Pi · Steer / Follow-up / Abort</a><a href="/openclaw#settle">OpenClaw · 中断不破坏历史</a><a href="/hermes#loop">Hermes · steer、redirect 与 interrupt</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 取消信号</summary><ul>
           <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/AbortController">MDN · AbortController</a></li>
@@ -683,7 +695,7 @@ onUserInterrupt(() =&gt; turn.abort(<span class="s">"user"</span>));
             </div>
           </div>
         </div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>上线提示缓存后，成本降了 70%，延迟只降了 8%。是不是缓存没生效？</p><p><strong>答案：</strong>未必。前缀命中可降低输入费用与部分预填充耗时。网络、排队也计入 TTFT，解码和工具用时不会因此按相同比例下降。如果 trace 显示这两块占了九成以上，延迟就只会小幅下降。要确认缓存是否生效，看 <code>cache_read_input_tokens</code> 在总输入里的占比，而不是看总延迟。</p><p><strong>带走一句话：</strong>只看最终答案没法调优；按 span 拆开时间和 token，才知道该优化哪一段。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>上线提示缓存后，成本降了 70%，延迟只降了 8%。是不是缓存没生效？</strong></p><p>未必。前缀命中可降低输入费用与部分预填充耗时。网络、排队也计入 TTFT，解码和工具用时不会因此按相同比例下降。如果 trace 显示这两块占了九成以上，延迟就只会小幅下降。要确认缓存是否生效，看 <code>cache_read_input_tokens</code> 在总输入里的占比，而不是看总延迟。</p><p>把<a href="#hn-waterfall">默认的 12 步</a>算一次。每步首个 token 早到 0.7 秒，总共只省 8.4 秒。两个独立的 4 秒工具改成并行，每步省 4 秒，全程省 48 秒。你会先改哪一段？</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/hermes#state">Hermes · 规范转录与 API sidecar</a><a href="/pi#sessions">Pi · 从条目重建上下文</a><a href="/eval#trajectory">评测专题 · 轨迹分析</a><a href="https://misaya-academy.netlify.app/lessons/7-4.html">算法站 7-4 · 推理服务：TTFT 与解码</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · trace 约定与用量字段</summary><ul>
           <li><a href="https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-spans.md">OpenTelemetry · GenAI spans（semantic-conventions-genai 仓库）</a></li>
@@ -728,7 +740,7 @@ onUserInterrupt(() =&gt; turn.abort(<span class="s">"user"</span>));
         <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>为什么不能让模型自己调用 git_push，而要交给 harness？</h4><div class="qa"><details><summary>展开参考答案</summary><div class="ans"><p>push 是不可撤回、而且会触发外部系统（CI）的副作用。交给模型，push 的时机就取决于模型当时的判断，没法统一加前置条件。由 harness 执行时，可以先检查“测试已通过、本次运行还没 push 过、补丁只改了允许的路径”，再执行，并写好 intent 事件以便恢复。模型负责生成补丁，harness 负责提交，职责边界和第 1 章一致。</p></div></details></div></div>
         <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>进程在 git push 之后、写入结果之前崩溃。恢复时怎么知道 push 有没有成功？</h4><div class="qa"><details><summary>展开参考答案</summary><div class="ans"><p>日志停在 <code>tool_started push</code>，单靠日志判断不了。push 之前要先写 intent 事件，记下本地提交的 SHA 和目标分支。恢复时用 <code>git ls-remote</code> 查远端分支：已经是这个 SHA，就补写“已完成”的结果；若已前移，检查原提交是否已包含在远端历史里。即使仍指向旧值，也要排除先成功后被回退的可能，复核目标、当前授权和是否仍需提交。无法确认就保留未知状态。这就是“先核对外部状态，再决定是否补做”。</p></div></details></div></div>
         <div class="interview" data-reveal><span class="label-mono">CHECK YOUR MODEL</span><h4>怎样证明这个机器人单次运行的成本有上限？</h4><div class="qa"><details><summary>展开参考答案</summary><div class="ans"><p>有三重保证。一是公式：给定 base、d 的上限和 max_turns，总输入不超过 n·base + d·n(n−1)/2，乘以单价就是理论上限。二是硬上限：运行中累计 usage，超过美元预算立即停止，并为被跳过的调用补结果。三是控制 d：工具输出有截断上限，d 才有界，公式才成立。再加上“同一 PR 每天最多 2 次运行”，就把跨轮次的放大也封住了。</p></div></details></div></div>
-        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>判断题：</strong>如果只能改一处，先改哪一处？</p><p><strong>答案：</strong>先改停止条件，具体是“同一失败签名重复出现就停止”和“同一 PR 每天最多 2 次运行”。正是这两条的缺失，让一个不稳定的测试变成了 2 小时的循环。第二步把 push 收回 harness，第三步截断测试输出、压低 d。权限收紧同样必要，但它防的是另一类事故。</p><p><strong>带走一句话：</strong>评审 harness 时，先问四件事：它怎样停，谁执行副作用，崩溃后从哪里继续，每一步花了多少。</p></div>
+        <div class="decision" data-reveal><span class="label-mono">CHAPTER CHECK</span><p><strong>如果只能改一处，先改哪一处？</strong></p><p>先改停止条件，具体是“同一失败签名重复出现就停止”和“同一 PR 每天最多 2 次运行”。正是这两条的缺失，让一个不稳定的测试变成了 2 小时的循环。第二步把 push 收回 harness，第三步截断测试输出、压低 d。权限收紧同样必要，但它防的是另一类事故。</p><p>拿昨晚第一个失败的提交做回放。固定代码和环境，第一次红、第二次绿。此时最有用的交付物是两次运行的版本、失败断言和复现条件。若机器人仍提交了补丁，你已经抓到了一个很便宜的回归用例。</p></div>
         <div class="cross-links" data-reveal><span class="label-mono">对照</span><a href="/codex#environments">Codex · 执行环境</a><a href="/openclaw#budget">OpenClaw · 预算分账</a><a href="/hermes#practice">Hermes · 综合判断</a><a href="/eval#environments">评测专题 · 评测环境</a></div>
         <details class="course-evidence" data-reveal><summary>参考资料 · 长时运行的 harness</summary><ul>
           <li><a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">Anthropic · Effective harnesses for long-running agents</a></li>

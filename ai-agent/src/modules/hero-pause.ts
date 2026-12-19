@@ -10,19 +10,29 @@ export function initHeroPause(): void {
   const btn = document.querySelector<HTMLButtonElement>("[data-loop-pause]");
   if (!fig || !btn) return;
 
-  const setPaused = (paused: boolean): void => {
-    fig.classList.toggle("is-paused", paused);
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  let paused = motion.matches;
+  let visible = false;
+  // A chapter change can hide the hero while the SVG remains in the DOM.
+  // Temporary suspension must never override the reader's own pause choice.
+  const update = (): void => {
+    const suspend = paused || !visible || document.hidden;
+    fig.classList.toggle("is-paused", suspend);
     btn.setAttribute("aria-pressed", String(paused));
     btn.textContent = paused ? "▶ 恢复" : "⏸ 暂停";
-    svg?.pauseAnimations?.();
-    if (!paused) svg?.unpauseAnimations?.();
+    if (suspend) svg?.pauseAnimations?.();
+    else svg?.unpauseAnimations?.();
   };
 
   btn.addEventListener("click", () => {
-    setPaused(!fig.classList.contains("is-paused"));
+    paused = !paused;
+    update();
   });
-
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    setPaused(true);
-  }
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    update();
+  }).observe(fig);
+  document.addEventListener("visibilitychange", update);
+  motion.addEventListener("change", () => { paused = motion.matches; update(); });
+  update();
 }

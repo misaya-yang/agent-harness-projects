@@ -29,12 +29,28 @@
     <main id="main">
       <section class="atlas-hero atlas-wrap" aria-labelledby="atlas-title">
         <div class="atlas-hero-copy">
-          <p class="atlas-kicker" lang="en">Agent Kernel Atlas</p>
-          <h1 id="atlas-title">Agent Harness<br>工程手册</h1>
-          <p class="atlas-lede">用户只问退票费，模型却要把票退掉。谁来拦？如果钱已经退了，回执却丢了，又该从哪儿接着做？接手一张模拟订单，试着给 Agent 写下执行规则。</p>
-          <div class="atlas-hero-actions"><a class="atlas-primary" href="/start" data-case-start>从退票案例开始</a><a class="atlas-text-link" href="#route">按推荐路线学 <span aria-hidden="true">→</span></a></div>
+          <p class="atlas-kicker"><span class="night-copy">工具并发与任务委派</span><span class="ticket-copy">执行权限与故障恢复</span></p>
+          <h1 id="atlas-title"><span class="night-copy">今晚去哪儿<br>看星星？</span><span class="ticket-copy">只查退票费，<br>先别退票。</span></h1>
+          <div class="night-copy">
+            <p class="atlas-lede">想看到 21:30，最晚 22:30 到家。点一个观星地，让 Agent 查云量和末班车。两件事能一起做，还需要两位助手吗？</p>
+            <div class="atlas-hero-actions"><a class="atlas-primary" href="/night#map">试着排行程</a><a class="atlas-text-link" href="#route">按推荐路线学</a></div>
+          </div>
+          <div class="ticket-copy">
+            <p class="atlas-lede">用户只问退票费，模型却要把票退掉。谁来拦？如果钱已经退了，回执却丢了，又该从哪儿接着做？</p>
+            <div class="atlas-hero-actions"><a class="atlas-primary" href="/start" data-case-start>从退票案例开始</a><a class="atlas-text-link" href="#route">按推荐路线学</a></div>
+          </div>
+          <fieldset class="case-picker"><legend>换个情境</legend>
+            <label><input type="radio" name="case" value="stars" checked>观星计划</label>
+            <label><input type="radio" name="case" value="ticket">退票咨询</label>
+          </fieldset>
         </div>
-        <figure class="run-figure" data-run-figure data-step="model">
+        <figure class="home-map night-copy">
+          <img fetchpriority="high" alt="从家出发，越过山岭去北山，或沿湖走到月湖和旧码头。" src="/night-atlas.webp" srcset="/night-atlas-740.webp 740w, /night-atlas-1120.webp 1120w, /night-atlas.webp 1642w" sizes="(max-width: 720px) 94vw, (max-width: 1270px) 52vw, 640px" width="1642" height="958">
+          <a class="map-place map-peak" href="/night?place=peak#map">北山</a>
+          <a class="map-place map-lake" href="/night?place=lake#map">月湖</a>
+          <a class="map-place map-pier" href="/night?place=pier#map">旧码头</a>
+        </figure>
+        <figure class="run-figure ticket-copy" data-run-figure data-step="model">
           <figcaption><strong>查一次退票费</strong><span>订单 T17</span></figcaption>
           <svg viewBox="0 0 448 150" role="img" aria-label="模型接到询价请求，宿主核对动作后只允许查价工具执行。结果回到模型，用户得到报价，原票仍然有效。">
             <defs><marker id="run-head" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="6" refY="4" orient="auto"><path d="M1 1 7 4 1 7" fill="none" stroke="context-stroke"/></marker></defs>
@@ -52,8 +68,17 @@
           <p class="run-explanation" aria-live="polite">“只查退票费，先别退票。”用户允许查询费用，还要保留原票。</p>
         </figure>
       </section>
+      <section class="quick-studies atlas-wrap" aria-labelledby="quick-studies-title">
+        <h2 id="quick-studies-title">想先试哪一个？</h2>
+        <ul>
+          <li><a href="/rag#rg-evidence"><span>检索与引用</span><strong>看论文原表，哪句话能写进笔记？</strong></a></li>
+          <li><a href="/dify#df-resume"><span>工作流恢复</span><strong>两个进程同时醒来，谁能继续？</strong></a></li>
+          <li><a href="/memory#mm-delete"><span>记忆管理</span><strong>明信片删了，助手还记得吗？</strong></a></li>
+          <li><a href="/agent-applications/multi-agent#scene"><span>面试 QA</span><strong>把八秒缩成五秒，为什么没加人？</strong></a></li>
+        </ul>
+      </section>
       <section class="atlas-route atlas-wrap" id="route" aria-labelledby="route-title">
-        <div class="atlas-section-head"><div><h2 id="route-title">推荐路线</h2><p>每一站读一个关键章节，再用不同项目的实现验证自己的判断。选择站点，查看本节和相关算法课。</p></div><p class="route-progress" data-route-progress>9 站 · 进度记在本浏览器</p></div>
+        <div class="atlas-section-head"><div><h2 id="route-title">推荐路线</h2><p>第一次学，可以从最小循环出发。选一站，看看它解决什么问题，再到真实项目里验证。</p></div><p class="route-progress" data-route-progress>9 站 · 进度记在本浏览器</p></div>
         <div class="route-layout">
           <figure class="route-map">
           <svg viewBox="0 0 640 232" role="group" aria-label="推荐学习路线，共 9 站：最小循环、工具、上下文、权限与沙箱、记忆、对照 Codex、评测、多 Agent、Personal Agent。选中一站查看为什么排在这里。">
@@ -70,7 +95,7 @@
         </div>
       </section>
       <section class="atlas-topics atlas-wrap" id="topics" aria-labelledby="topics-title">
-        <div class="atlas-section-head"><div><h2 id="topics-title">技术专题</h2><p>与具体项目无关的通用做法。前七个专题各 9 章，Personal Agent 6 章，每章从故障现场出发，用推算、代码草图和参数实验讲清机制，再链接到项目课程里的真实实现。</p></div></div>
+        <div class="atlas-section-head"><div><h2 id="topics-title">技术专题</h2><p>挑一个你想弄懂的决定。先在实验里试两种做法，再走进项目源码，看作者为什么这样选。</p></div></div>
         <div class="atlas-topic-cards">
           <a class="topic-card" href="/harness"><span class="topic-card-top"><b>01</b>TOPIC / RUNTIME<small>9 章</small></span><strong>Agent Harness</strong><span class="topic-card-question">一个 while 循环还要补上哪些部件，才能停得住、断得起、查得清？</span><span class="topic-card-chapters">最小循环 · 停止与预算 · 状态与恢复 · 权限 · 可观测性</span><span class="project-arrow" aria-hidden="true">↗</span></a>
           <a class="topic-card" href="/tools"><span class="topic-card-top"><b>02</b>TOPIC / ACTIONS<small>9 章</small></span><strong>工具管理</strong><span class="topic-card-question">模型怎样读取工具定义？工具从 5 个涨到 120 个时怎样选择、执行和防注入？</span><span class="topic-card-chapters">工具定义 · 参数校验 · 规模与选择 · 结果回注 · MCP</span><span class="project-arrow" aria-hidden="true">↗</span></a>

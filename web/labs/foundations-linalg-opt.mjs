@@ -1,5 +1,6 @@
 // Labs for 0.1 (linear algebra) and 0.6 (optimization). Matrices are small enough to decompose exactly in the
 // browser; optimizer runs use the same update rules as PyTorch, on a quadratic whose curvature we choose.
+import { dragInFigure } from "./geometry-controls.mjs";
 import { f2, f3, pct, sci, grid, clamp, xy, normals, figure, text } from "./math-kit.mjs";
 
 /* ---------- 0.1 SVD of a 2×2 matrix ---------- */
@@ -17,85 +18,100 @@ function svd2(a, b, c, d) {
   return { s1, s2, v1, v2, u1, u2, th, reflect: u1[0] * u2[1] - u1[1] * u2[0] < 0 };
 }
 const STAGES = [
-  ["① 输入：单位圆", "琥珀与绿色箭头是右奇异向量 v₁、v₂：A 会把它们送到椭圆的两条主轴上。"],
-  ["② 乘 Vᵀ：旋转", "Vᵀ 是旋转，圆还是圆；v₁、v₂ 被转到坐标轴上。"],
-  ["③ 乘 Σ：沿坐标轴拉伸", "Σ 是对角阵：横轴拉伸 σ₁ 倍，纵轴拉伸 σ₂ 倍，圆变成正放的椭圆。"],
-  ["④ 乘 U：对齐输出方向", "U 把坐标轴对齐到左奇异向量。方向可以旋转，也可能发生镜像翻转。"],
+  ["输入", "圆上的两点关于第一条主轴对称。它们沿这条轴的投影相同，沿另一条轴的分量正好相反。"],
+  ["转正 · Vᵀ", "转动坐标后，两点的横坐标一样，高度一正一负。旋转保留点间距。"],
+  ["拉伸 · Σ", "横坐标乘 σ₁，纵坐标乘 σ₂。两点原本就只有高度不同，所以间距只受第二个倍率影响。"],
+  ["输出 · U", "最后一步可以旋转或翻转，只改变朝向，无法恢复上一步丢掉的差别。"],
 ];
 const svdLab = {
-  title: "SVD 怎样把单位圆变成椭圆？",
-  question: "拖动 2×2 矩阵 A 的四个元素，把单位圆分三步送到椭圆：先乘 Vᵀ，再乘 Σ，最后乘 U。看奇异值、谱范数和条件数怎么变，再把它截断成秩 1。",
+  title: "把圆压成一条线，哪两个点会重合？",
+  question: "在单位圆上拖动金点，蓝环始终和它对称。切到「只留长轴」，再看输出端还能不能分清它们。",
   controls: [
-    { key: "a", label: "A₁₁", min: -2, max: 2, step: 0.1, initial: 1.4, format: v => v.toFixed(1) },
-    { key: "b", label: "A₁₂", min: -2, max: 2, step: 0.1, initial: 0.9, format: v => v.toFixed(1) },
-    { key: "c", label: "A₂₁", min: -2, max: 2, step: 0.1, initial: 0.2, format: v => v.toFixed(1) },
-    { key: "d", label: "A₂₂", min: -2, max: 2, step: 0.1, initial: 1, format: v => v.toFixed(1) },
-    { key: "stage", label: "分解步骤", initial: "3", options: [{ value: "0", label: "① 单位圆" }, { value: "1", label: "② Vᵀ" }, { value: "2", label: "③ Σ" }, { value: "3", label: "④ U" }] },
-    { key: "rank", label: "秩", initial: "full", options: [{ value: "full", label: "完整" }, { value: "one", label: "截断成秩 1" }] },
+    { key: "angle", label: "金点与第一主轴的转角", min: 0, max: 360, step: 1, initial: 55, unit: "°" },
+    { key: "rank", label: "保留方向", initial: "full", options: [{ value: "full", label: "完整" }, { value: "one", label: "只留长轴" }] },
+    { key: "stage", label: "看到哪一步", initial: "3", options: [{ value: "0", label: "① 输入" }, { value: "1", label: "② Vᵀ" }, { value: "2", label: "③ Σ" }, { value: "3", label: "④ U" }] },
+    ...["a", "b", "c", "d"].map((key, i) => ({ key, label: ["A₁₁", "A₁₂", "A₂₁", "A₂₂"][i], min: -2, max: 2, step: 0.1, initial: [1.4, 0.9, 0.2, 1][i], format: v => v.toFixed(1) })),
   ],
   presets: [
-    { label: "剪切", values: { a: 1, b: 1, c: 0, d: 1 } },
-    { label: "两列几乎平行", values: { a: 1, b: 1, c: 1, d: 1.1 } },
-    { label: "纯旋转", values: { a: 0.8, b: -0.6, c: 0.6, d: 0.8 } },
-    { label: "带翻转", values: { a: 1.2, b: 0.4, c: 0.6, d: -0.9 } },
+    { label: "沿短轴输入", values: { a: 2, b: 0, c: 0, d: 0.5, angle: 90, stage: "3", rank: "one" } },
+    { label: "剪切", values: { a: 1, b: 1, c: 0, d: 1, rank: "full" } },
+    { label: "两列几乎平行", values: { a: 1, b: 1, c: 1, d: 1.1, rank: "full", stage: "3" } },
+    { label: "纯旋转", values: { a: 0.8, b: -0.6, c: 0.6, d: 0.8, rank: "full" } },
+    { label: "带翻转", values: { a: 1.2, b: 0.4, c: 0.6, d: -0.9, rank: "full" } },
   ],
   check: {
-    question: "把 A 调成两列几乎平行（预设“两列几乎平行”），椭圆和 σ₂ 怎么变？这对求解 Ax = b 意味着什么？",
-    answer: "两列几乎平行时单位圆被压成细长的椭圆：σ₁ ≈ 2.05，σ₂ ≈ 0.05，条件数约 42。解 x = A⁻¹b 时，b 沿 u₂ 方向的一点误差会被放大 1/σ₂ ≈ 20 倍。截断成秩 1 只丢掉 σ₂ 那一份，误差 ‖A − A₁‖₂ = σ₂，所以这个矩阵“几乎就是秩 1”。",
+    question: "把 A 调成两列几乎平行，椭圆和 σ₂ 怎么变？这对求解 Ax = b 意味着什么？",
+    answer: "两列几乎平行时单位圆被压成细长的椭圆。σ₁ ≈ 2.05，σ₂ ≈ 0.05，条件数约 42。解 x = A⁻¹b 时，b 沿 u₂ 方向的一点误差会被放大 1/σ₂ ≈ 20 倍。截断成秩 1 只丢掉 σ₂ 那一份，误差 ‖A − A₁‖₂ = σ₂。",
   },
-  evaluate({ a, b, c, d, stage, rank }) {
+  bind(scene, applyValues) {
+    dragInFigure(scene, applyValues, "[data-svd-axis]", ({ x, y }, data) => {
+      if (Math.hypot(x, y) < 5) return;
+      const angle = Math.round((Math.atan2(-y, x) - Number(data.svdAxis)) * 180 / Math.PI);
+      return { angle: (angle + 360) % 360 };
+    });
+  },
+  evaluate({ a, b, c, d, stage, rank, angle = 55 }) {
     const k = Number(stage), one = rank === "one";
-    const { s1, s2: rawS2, v1, v2, u1, u2, reflect } = svd2(a, b, c, d);
-    const s2 = one ? 0 : rawS2;
-    // Where a point of the plane is after stage k: x → Vᵀx → ΣVᵀx → UΣVᵀx.
-    const vt = p => [v1[0] * p[0] + v1[1] * p[1], v2[0] * p[0] + v2[1] * p[1]];
-    const sig = p => [s1 * p[0], s2 * p[1]];
-    const uu = p => [u1[0] * p[0] + u2[0] * p[1], u1[1] * p[0] + u2[1] * p[1]];
-    const map = p => k === 0 ? p : k === 1 ? vt(p) : k === 2 ? sig(vt(p)) : uu(sig(vt(p)));
-    // Scale so the final ellipse fills the plane; the dashed unit circle keeps the size reference.
-    const S = Math.min(62, 140 / Math.max(s1, 1.05)), ox = 172, oy = 170, R = 150 / S;
-    const px = x => xy(ox + clamp(x, -R, R) * S), py = y => xy(oy - clamp(y, -R, R) * S);
-    const shape = "M" + grid(0, 2 * Math.PI, 121).map(t => { const [x, y] = map([Math.cos(t), Math.sin(t)]); return `${px(x)} ${py(y)}`; }).join(" L") + "Z";
-    const arrow = (p, cls, head, label) => {
-      const [x, y] = p, n = Math.hypot(x, y);
-      if (n < 1e-6) return "";
-      const lx = x + x / n * 0.32, ly = y + y / n * 0.32;
-      return `<path d="M${px(0)} ${py(0)} L${px(x)} ${py(y)}" class="${cls}" marker-end="url(#${head})"/>${text(px(lx), py(ly) + 4, label, "lab-fig-label", "middle")}`;
-    };
-    const names = [["v₁", "v₂"], ["Vᵀv₁", "Vᵀv₂"], ["σ₁e₁", "σ₂e₂"], ["σ₁u₁", "σ₂u₂"]][k];
-    const basis = [[1, 0], [0, 1]].map((e, i) => {
-      const [x, y] = map(e);
-      return `<path d="M${px(0)} ${py(0)} L${px(x)} ${py(y)}" class="lab-fig-basis"/><circle cx="${px(x)}" cy="${py(y)}" r="3" class="lab-fig-basis-dot"><title>${k === 3 ? (one ? "A₁" : "A") : ""}e${i ? "₂" : "₁"}</title></circle>`;
-    }).join("");
-    const kappa = s2 > 1e-9 ? s1 / s2 : Infinity, det = a * d - b * c;
-    const row = (x, y) => `${x < 0 ? "−" : " "}${Math.abs(x).toFixed(2)}  ${y < 0 ? "−" : " "}${Math.abs(y).toFixed(2)}`;
-    const deg = v => (Math.atan2(v[1], v[0]) * 180 / Math.PI).toFixed(0) + "°";
-    const body = `<defs>
-        <marker id="svd-a" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" class="lab-fill-amber"/></marker>
-        <marker id="svd-b" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" class="lab-fill-sage"/></marker>
-      </defs>
-      <rect x="${px(-R)}" y="${py(R)}" width="${xy(2 * R * S)}" height="${xy(2 * R * S)}" rx="14" class="lab-fig-plane"/>
-      <path d="M${px(-R)} ${py(0)} H${px(R)} M${px(0)} ${py(-R)} V${py(R)}" class="lab-fig-gridline"/>
-      <circle cx="${px(0)}" cy="${py(0)}" r="${S}" class="lab-fig-ghost"/>
-      <path d="${shape}" class="lab-fig-shape"/>
-      ${basis}${arrow(map(v1), "lab-fig-axis-vec", "svd-a", names[0])}${one && k >= 2 ? "" : arrow(map(v2), "lab-fig-axis-vec is-second", "svd-b", names[1])}
-      <g data-stack="350 -338 337 665">
-      <g transform="translate(372 34)">
-        ${text(0, 0, STAGES[k][0], "lab-fig-title")}
-        ${text(0, 30, "A =", "lab-fig-mono")}${text(36, 22, `⎡${row(a, b)} ⎤`, "lab-fig-mono")}${text(36, 40, `⎣${row(c, d)} ⎦`, "lab-fig-mono")}
-        ${text(0, 76, `σ₁ = ${f2(s1)}　σ₂ = ${f2(rawS2)}${one ? "（已截掉）" : ""}`, "lab-fig-value")}
-        ${text(0, 98, `v₁ 朝 ${deg(v1)}，u₁ 朝 ${deg(u1)}${reflect ? "；U 含一次翻转" : ""}`, "lab-fig-note")}
-        ${text(0, 128, `谱范数 ‖A‖₂ = σ₁ = ${f2(s1)}`, "lab-fig-note")}
-        ${text(0, 148, `条件数 κ = σ₁/σ₂ = ${sci(rawS2 > 1e-9 ? s1 / rawS2 : Infinity)}`, "lab-fig-note")}
-        ${text(0, 168, `|det A| = σ₁σ₂ = ${f2(Math.abs(det))}（面积缩放倍数）`, "lab-fig-note")}
-        ${one ? `${text(0, 202, "秩 1 近似 A₁ = σ₁u₁v₁ᵀ", "lab-fig-title")}${text(0, 224, `误差 ‖A − A₁‖₂ = σ₂ = ${f2(rawS2)}`, "lab-fig-value")}${text(0, 244, s1 ? "只保留最大奇异值，最终得到一条线段" : "两个奇异值都是零，最后只剩原点", "lab-fig-note")}` : ""}
-        ${text(0, 282, "虚线圆：单位圆　灰点：e₁、e₂ 的去向", "lab-fig-note")}
-      </g>
+    const { s1, s2, v1, v2, u1, u2, th, reflect } = svd2(a, b, c, d);
+    const short = one ? 0 : s2;
+    const scale = Math.min(90, 109 / Math.max(s1, 1));
+    const unit = [[1, 0], [0, 1]];
+    // Draw in the right singular basis. The two points have coordinates
+    // (cos α, ±sin α), so the lost component is exact even at α = 90°.
+    const axes = [[v1, v2], unit, unit, [u1, u2]];
+    const lengths = [1, 1, short, short];
+    const rad = angle * Math.PI / 180;
+    const gap = 2 * Math.abs(Math.sin(rad));
+    const loss = gap * s2 / 2;
+    function panel(step, input) {
+      const [e, f] = axes[step], major = step < 2 ? 1 : s1, minor = lengths[step];
+      const point = (t, r = minor) => [0, 1].map(i =>
+        xy((i ? -scale : scale) * (major * Math.cos(t) * e[i] + r * Math.sin(t) * f[i])));
+      const line = (a, b) => `M${a.join(" ")} L${b.join(" ")}`;
+      const orientation = -Math.atan2(e[1], e[0]) * 180 / Math.PI;
+      const outline = (r, cls, factor = 1) => r < 1e-9
+        ? `<path d="${line(point(0), point(Math.PI))}" class="${cls}"/>`
+        : `<ellipse rx="${xy(major * scale * factor)}" ry="${xy(r * scale * factor)}" transform="rotate(${orientation})" class="${cls}"/>`;
+      const [p, q] = [point(rad), point(-rad)];
+      const ghost = one && step >= 2 && s2 > 1e-9;
+      const extra = input ? `data-svd-axis="${th}" style="touch-action:none;cursor:crosshair"` : "";
+      const mesh = minor < 1e-9 ? "" : [1, 2, 3].map(n => outline(minor, "", n / 4)).join("");
+      const axis = point(0);
+      const distance = gap * minor;
+      const heading = input ? "单位圆" : STAGES[step][0];
+      return `<g transform="translate(${input ? 150 : 470} 143)">
+        ${text(0, -126, heading, "lab-fig-title", "middle")}
+        <path d="M-122 0H122M0 -116V116" class="lab-fig-gridline"/>
+        ${step >= 2 ? `<circle r="${xy(scale)}" class="lab-fig-ghost"/>` : ""}
+        ${ghost ? `<g fill="none">${outline(s2, "lab-fig-basis")}</g>
+          <path d="${line(point(rad, s2), point(-rad, s2))}" class="lab-fig-cond-line"/>` : ""}
+        ${outline(minor, "lab-fig-shape")}
+        <g stroke="var(--lab-blue)" stroke-opacity=".27" fill="none">${mesh}</g>
+        <path d="${line(point(Math.PI), axis)}" stroke="var(--lab-amber)" stroke-width="1.4" stroke-dasharray="5 3"/>
+        <circle cx="${axis[0]}" cy="${axis[1]}" r="2.6" class="lab-fill-amber"/>
+        <path d="${line([0, 0], q)}" class="lab-stroke-blue" stroke-width="1.6"/>
+        <path d="${line([0, 0], p)}" class="lab-fig-axis-vec"/>
+        <path d="${line(p, q)}" class="lab-fig-basis"/>
+        <circle r="2.7" class="lab-fill-ink"/>
+        <circle cx="${q[0]}" cy="${q[1]}" r="8.2" class="lab-stroke-blue" fill="var(--lab-stage)" stroke-width="2.6"/>
+        <circle cx="${p[0]}" cy="${p[1]}" r="16" fill="url(#svd-halo)"/>
+        <circle cx="${p[0]}" cy="${p[1]}" r="5.7" class="lab-fill-amber" stroke="var(--lab-stage)" stroke-width="1.5"/>
+        ${text(0, 137, distance < 1e-9 ? "两点重合 · 间距 0" : "两点间距 " + (distance < .01 ? sci(distance) : f2(distance)), "lab-fig-value", "middle")}
+        ${input ? `<circle r="${xy(scale + 24)}" fill="transparent" ${extra}/>` : ""}
       </g>`;
+    }
+    const body = `<defs><radialGradient id="svd-halo"><stop stop-color="var(--lab-amber)" stop-opacity=".8"/><stop offset="1" stop-color="var(--lab-amber)" stop-opacity="0"/></radialGradient></defs>
+      ${panel(0, true)}<g data-stack="300 -320 292 584">${panel(k, false)}</g>`;
+    const error = loss < 1e-9 ? "0" : loss < .01 ? sci(loss) : f3(loss);
+    const relation = gap < 1e-9 ? "金点在对称轴上，两个输入本来就重合。转到 90° 再试试。"
+      : one ? "保留长轴时，两个输入只留下共同的投影，后面的运算再也无法把它们分开。"
+      : s2 < 1e-9 ? "这个矩阵本身就没有第二个方向，两点在拉伸这一步合为一点。"
+      : `原来的间距乘上短轴倍率 ${f3(s2)}，就是输出间距。${reflect ? "这次 U 还做了一次翻转。" : ""}`;
     return {
-      type: "svg", svg: figure(640, 340, "单位圆经过 Vᵀ、Σ、U 三步变成椭圆", body),
-      readout: `σ₁ = ${f2(s1)}，σ₂ = ${f2(rawS2)}，条件数 ${sci(rawS2 > 1e-9 ? s1 / rawS2 : Infinity)}${one ? `；秩 1 近似的误差 = σ₂ = ${f2(rawS2)}` : ""}`,
-      explanation: !s1 ? "零矩阵把所有输入都送到原点。两个奇异值都为零，没有逆矩阵，也没有唯一的主方向。" : `${STAGES[k][1]}${k === 3 && !one ? `椭圆的长半轴 σ₁ = ${f2(s1)} 是 A 能把单位向量拉到的最长长度（谱范数），短半轴 σ₂ = ${f2(rawS2)} 是最短长度。` : ""}${one ? "截断后只保留 σ₁u₁v₁ᵀ：所有输入都被投到 v₁ 上，再沿 u₁ 输出。Eckart–Young 定理保证，在所有秩 1 矩阵里它离 A 最近。" : ""}${Number.isFinite(kappa) && kappa > 20 ? "条件数很大：椭圆又细又长，沿短轴方向的信息几乎被压没了。" : ""}`,
+      type: "svg", svg: figure(620, 292, `金点转角 ${angle}°，输入间距 ${f3(gap)}，${STAGES[k][0]}后间距 ${f3(gap * lengths[k])}`, body),
+      caption: `金色虚线为第一主轴，两图同尺度。A 的两行是 (${a}, ${b})、(${c}, ${d})。${one && k >= 2 && s2 > 1e-9 ? "灰色虚线保留截断前的轮廓。" : ""}`,
+      readout: `${one ? "只留长轴后" : "若只留长轴"}，金点的最终位置偏移 ${error}。原矩阵 σ₁ = ${f2(s1)}，σ₂ = ${f2(s2)}，条件数 ${sci(s2 > 1e-9 ? s1 / s2 : Infinity)}。`,
+      explanation: !s1 ? "零矩阵把所有输入都送到原点。两个奇异值都为零，没有逆矩阵，也没有唯一的主方向。" : STAGES[k][1] + relation,
     };
   },
 };
@@ -199,7 +215,7 @@ const lowRank = {
     return {
       type: "svg", svg: figure(640, 320, "原矩阵、低秩近似与奇异值谱", body),
       readout: `秩 ${k}：保留能量 ${pct(kept / total)}，相对误差 ${pct(rel)}，存储 ${pct(params / (N * N), 0)}`,
-      explanation: `误差只由被丢掉的奇异值决定：‖A − A_k‖_F² = Σᵢ>ₖ σᵢ²，‖A − A_k‖₂ = σₖ₊₁ = ${f3(parts[k]?.s ?? 0)}。${M.note}${k * 2 >= N ? "k 超过 12 之后，k(m + n) 已经比 mn 还多，低秩表示不再省存储。" : ""}`,
+      explanation: `误差只由被丢掉的奇异值决定：‖A − A_k‖_F² = Σᵢ>ₖ σᵢ²，‖A − A_k‖₂ = σₖ₊₁ = ${f3(parts[k]?.s ?? 0)}。${M.note}${k * 2 >= N ? "k 达到 12 时，k(m + n) 已等于 mn。再增加秩，两个因子比原矩阵还占空间。" : ""}`,
     };
   },
 };
@@ -235,7 +251,7 @@ function race(kappa, angle, eta, adamLr, steps) {
 const RUNNERS = [["sgd", "SGD", "rose"], ["mom", "动量 β = 0.9", "blue"], ["adam", "Adam", "amber"]];
 const optimizerRace = {
   title: "优化器赛跑：SGD、动量与 Adam 走进一条窄谷",
-  question: "损失是一个二次型 f = ½xᵀHx，H 的两个特征值是 1 和 1/κ。条件数 κ 越大，山谷越窄长。三个优化器从同一点出发，看谁先到谷底；再把山谷转 45°，看 Adam 的优势还剩多少。",
+  question: "损失是一个二次型 f = ½xᵀHx，H 的两个特征值是 1 和 1/κ。条件数 κ 越大，山谷越窄长。把山谷与起点一起转 45°，观察三个优化器的轨迹和最终损失。",
   controls: [
     { key: "logK", label: "条件数 κ", min: 0, max: 3, step: 0.1, initial: 2, format: v => sci(10 ** v) },
     { key: "rot", label: "山谷方向", initial: "aligned", options: [{ value: "aligned", label: "沿坐标轴" }, { value: "rotated", label: "转 45°" }] },
@@ -251,7 +267,7 @@ const optimizerRace = {
   ],
   check: {
     question: "SGD 的学习率为什么不能超过 2/λ_max？这时平坦方向每一步只走多远？",
-    answer: "沿特征方向 i，SGD 的更新是 xᵢ ← (1 − ηλᵢ)xᵢ。陡峭方向要求 |1 − ηλ_max| < 1，即 η < 2/λ_max，否则来回震荡并发散。平坦方向每步只缩小 (1 − ηλ_min) ≈ 1 − 2/κ，要走约 κ 步才能收敛：条件数直接决定了步数。动量把平坦方向的有效步长放大约 1/(1 − β) 倍；Adam 按每个坐标的梯度尺度归一化，山谷沿坐标轴时几乎抹平了条件数，转 45° 后两个坐标的梯度尺度差不多，优势就小了。",
+    answer: "沿特征方向 i，SGD 的更新是 xᵢ ← (1 − ηλᵢ)xᵢ。要让陡峭方向收敛，需要 |1 − ηλ_max| < 1。达到上界 2/λ_max 时等幅振荡，超过才会发散。平坦方向每步只缩小 (1 − ηλ_min) ≈ 1 − 2/κ，要走约 κ 步才能收敛：条件数直接决定了步数。动量把平坦方向的有效步长放大约 1/(1 − β) 倍；Adam 按每个坐标的梯度尺度归一化，山谷沿坐标轴时几乎抹平了条件数，转 45° 后两个坐标的梯度尺度差不多，优势就小了。",
   },
   evaluate({ logK, rot, eta, adamLr, steps }) {
     const kappa = 10 ** logK, angle = rot === "rotated" ? Math.PI / 4 : 0;
@@ -270,7 +286,7 @@ const optimizerRace = {
         <circle cx="${px(bound(end[0]))}" cy="${py(bound(end[1]))}" r="4" class="lab-fill-${color}"/>`;
     }).join("");
     // Loss curves on a log axis.
-    const cx = 374, cy = 40, cw = 248, ch = 132;
+    const cx = 374, cy = 40, cw = 248, ch = 120;
     const finals = Object.fromEntries(RUNNERS.map(([key]) => [key, runs[key].losses.at(-1)]));
     const lo = -8, hi = Math.max(1, Math.ceil(Math.log10(f0) + 0.3));
     const ly = v => xy(cy + ch - (clamp(Math.log10(Math.max(v, 1e-12)), lo, hi) - lo) / (hi - lo) * ch);

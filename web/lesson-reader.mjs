@@ -153,6 +153,7 @@ export function setupLessonReader(record, save, get, set) {
     (reload && (!location.hash || fragment()?.closest("[data-part]")?.dataset.part === position?.section));
   const savedPart = parts.find(part => part.dataset.part === (position?.section || "lesson-intro"));
   displaySection(resume && savedPart ? savedPart : fragment()?.closest("[data-part]"));
+  reader.classList.add("reader-ready");
   if (resume && position) {
     if (Array.isArray(position.open)) {
       for (const fold of folds) fold.open = position.open.includes(foldId(fold));

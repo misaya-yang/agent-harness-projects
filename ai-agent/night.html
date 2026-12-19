@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>今晚去哪儿看星星？ · Agent 工程手册</title>
+  <meta name="description" content="在夜间地图上选一个观星地，排好查天气和查车次的先后，再决定要不要请一位助手读长报告。">
+  <link rel="canonical" href="https://harness.lvy-u.chatgpt.site/night">
+  <link rel="icon" href="/atlas-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/styles/night.css">
+  <script>try { if (localStorage.getItem("codex-atlas-theme") === "light") document.documentElement.dataset.theme = "light"; } catch {}</script>
+</head>
+<body class="home-page review-page night-page">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="atlas-head">
+    <a class="atlas-brand" href="/"><img src="/atlas-mark.svg" width="32" height="32" alt="">Agent 工程手册</a>
+    <div data-series-nav data-variant="top"><a href="/#topics">技术专题</a></div>
+    <button class="theme-btn" type="button" data-theme-toggle aria-label="切换阅读主题"><span aria-hidden="true" data-theme-icon>☀</span><span data-theme-label>浅色模式</span></button>
+  </header>
+  <div class="night-layout">
+    <nav class="night-rail" aria-label="观星课目录">
+      <a href="/multi-agent#when">多 Agent</a>
+      <a href="#map" aria-current="location"><span>01</span>选一个观星地</a>
+      <a href="#timing"><span>02</span>同时查两件事</a>
+      <a href="#delegate"><span>03</span>请一位助手</a>
+      <a href="#memory"><span>04</span>明天还记得吗？</a>
+    </nav>
+    <main id="main" class="night-lesson">
+      <section id="map" aria-labelledby="night-title">
+        <h1 id="night-title">今晚去哪儿看星星？</h1>
+        <p class="night-wish">我不开车，想看到 <span data-stay>21:30</span>，最晚 <span data-home>22:30</span> 到家<span data-margin-wish></span>。</p>
+        <div class="night-atlas">
+          <figure class="night-chart" aria-label="点选地图上的观星地">
+            <img src="/night-atlas.webp" srcset="/night-atlas-740.webp 740w, /night-atlas-1120.webp 1120w, /night-atlas.webp 1642w" sizes="(max-width: 800px) calc(100vw - 36px), (max-width: 980px) 64vw, (max-width: 1430px) 54vw, 814px" width="1642" height="958" alt="从海湾小城的家出发，三条线路分别通往北山、月湖与旧码头。" fetchpriority="high">
+            <svg class="night-north" aria-hidden="true" viewBox="0 0 50 70" stroke="currentColor" fill="none">
+              <text x="25" y="14" text-anchor="middle" stroke="none" fill="currentColor">N</text>
+              <circle cx="25" cy="43" r="16"/>
+              <path d="M25 20 28 40 47 43 28 46 25 65 22 46 3 43 22 40Z"/>
+              <path d="M25 20V43L22 40ZM25 65V43L28 46ZM3 43H25L22 46ZM47 43H25L28 40Z" fill="currentColor"/>
+            </svg>
+            <svg class="night-paths" aria-hidden="true" viewBox="0 0 1642 958">
+              <path data-route="peak" d="M222 766 C248 717 256 729 274 691 S321 662 310 615 S330 561 312 536 Q267 495 303 468 C344 435 391 440 418 402 S454 386 481 350 Q507 323 468 286 T448 223 C475 196 469 160 498 142 Q507 131 490 94"/>
+              <path data-route="pier" d="M222 766 C288 776 246 808 352 821 C438 839 411 746 514 742 S622 800 725 770 Q785 754 834 777 T941 742 C974 706 1031 735 1094 709 S1178 724 1234 731 C1262 734 1284 777 1325 783 L1380 790"/>
+              <path data-route="lake" class="chosen" d="M222 766 C258 704 302 698 341 692 C398 687 411 644 480 642 C538 638 606 665 662 616 S731 603 721 551 Q711 521 754 506 C804 489 744 484 810 459 S896 445 920 414 C939 392 891 375 980 352 S1078 334 1143 329 Q1194 326 1208 306 Q1220 286 1325 280"/>
+            </svg>
+            <span class="night-pin night-house"><span>家</span></span>
+            <button type="button" class="night-pin" value="peak" aria-pressed="false" disabled><span>北山</span></button>
+            <button type="button" class="night-pin" value="lake" aria-pressed="true" disabled><span>月湖</span></button>
+            <button type="button" class="night-pin" value="pier" aria-pressed="false" disabled><span>旧码头</span></button>
+          </figure>
+          <div class="night-clues">
+            <h2>查到的线索</h2>
+            <fieldset data-focus disabled class="night-layers">
+              <legend class="sr-only">在地图上显示</legend>
+              <button type="button" value="cloud" aria-pressed="false">看云量</button>
+              <button type="button" value="bus" aria-pressed="false">看末班车</button>
+            </fieldset>
+            <div class="night-stops">
+              <button type="button" value="peak" aria-pressed="false" disabled>
+                <strong>北山</strong><span>云量 5%<small>20:40 发车 · 21:30 到家</small></span>
+              </button>
+              <button type="button" value="lake" class="available" aria-pressed="true" disabled>
+                <strong>月湖</strong><span>云量 15%<small>21:40 发车 · 22:20 到家</small></span>
+              </button>
+              <button type="button" value="pier" aria-pressed="false" disabled>
+                <strong>旧码头</strong><span>云量 8%<small>22:00 发车 · 22:50 到家</small></span>
+              </button>
+            </div>
+            <div class="night-pick">
+              <button type="button" data-pick disabled><span>选月湖</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+              <p data-result role="status">回程还余 10 分钟。</p>
+            </div>
+          </div>
+        </div>
+        <div class="night-choices">
+          <span data-follow>如果可以晚半小时回家呢？</span>
+          <fieldset class="night-switch" data-deadline disabled>
+            <legend class="sr-only">最晚到家时间</legend>
+            <button type="button" value="1350" aria-pressed="true">22:30</button>
+            <button type="button" value="1380" aria-pressed="false">23:00</button>
+          </fieldset>
+          <details class="night-more">
+            <summary>调整观星时间和余量</summary>
+            <div class="night-settings">
+              <label><input type="checkbox" data-early disabled>愿意提前到 20:30 离开</label>
+              <label><input type="checkbox" data-reserve disabled>到家至少留 15 分钟余量</label>
+            </div>
+          </details>
+        </div>
+        <p class="night-change" data-change role="status" hidden></p>
+        <div data-ticket class="night-ticket" hidden>
+          <h3>我的观星行程</h3>
+          <p data-itinerary></p>
+          <p data-reason></p>
+          <div class="night-links"><a download data-save>下载行程单</a><a href="#timing">回放助手的三次调用</a></div>
+        </div>
+        <p class="night-fine">小城、云量和车次均为虚构。三处都能按时抵达，返程各有一班车，站点就在观星处。</p>
+      </section>
+      <section id="timing" aria-labelledby="timing-title">
+        <h2 id="timing-title">查天气和查车次，谁需要等谁？</h2>
+        <div class="night-race">
+          <div class="night-timeline">
+            <span>查云量 <small>4 秒</small></span><span>查车次 <small>3 秒</small></span>
+            <div class="night-tracks">
+              <svg viewBox="0 0 800 120" preserveAspectRatio="none" aria-hidden="true">
+                <path data-wire="weather" d="M0 30H400"/>
+                <path data-wire="bus" d="M0 90H300"/>
+                <path data-wait="weather" d="M400 30V60"/>
+                <path data-wait="bus" d="M300 90H400V60"/>
+                <path data-wire="merge" d="M400 60H500"/>
+              </svg>
+              <div class="night-join" style="left:50%">合并 1 秒</div>
+              <input class="night-start" type="range" min="0" max="3" value="0" aria-label="查云量的开始秒数" data-weather-start disabled>
+              <input class="night-start" type="range" min="0" max="4" value="0" aria-label="查车次的开始秒数" data-bus-start disabled>
+              <i class="night-cursor" style="left:62.5%" aria-hidden="true"></i>
+              <div class="night-ticks" aria-hidden="true"><span>0</span><span>2</span><span>4</span><span>6</span><span>8 秒</span></div>
+            </div>
+          </div>
+          <div class="night-duration">
+            <strong data-duration>5 秒</strong>
+            <span data-equation>max(4, 3) + 1</span>
+          </div>
+        </div>
+        <div class="night-choices">
+          <fieldset class="night-switch" data-order disabled>
+            <legend class="sr-only">安排两次调用</legend>
+            <button type="button" value="sequence" aria-pressed="false">依次查</button>
+            <button type="button" value="parallel" aria-pressed="true">同时查</button>
+            <button type="button" value="linked" aria-pressed="false">车次依赖天气</button>
+          </fieldset>
+          <span class="night-fine" data-drag>拖动两个圆点，改变查询的开始时间。</span>
+        </div>
+        <p class="night-copy" data-schedule role="status">两次查询一起发出。第 3 秒，车次回来了，还得等 1 秒才能拿到云量。再花 1 秒合并，一个助手就能把 8 秒缩到 5 秒。</p>
+        <div class="night-playback">
+          <label for="scrub">第 <output for="scrub">5</output> 秒</label>
+          <input type="range" min="0" max="5" step="1" value="5" id="scrub" aria-label="回放时间" disabled>
+          <button type="button" data-play disabled>重播</button>
+        </div>
+        <dl class="night-trace" aria-live="polite">
+          <div><dt>查云量 <small>0–4 秒</small></dt><dd>月湖云量 15%</dd></div>
+          <div><dt>查车次 <small>0–3 秒</small></dt><dd>21:40 发车，22:20 到家</dd></div>
+          <div><dt>合并行程 <small>4–5 秒</small></dt><dd>月湖可行，还余 10 分钟</dd></div>
+        </dl>
+        <details class="night-note"><summary>换成查两篇论文，哪一步得等？</summary>
+          <p>两篇论文各用什么方法，可以同时读。要说哪种方法更好，得等两份记录都回来，再核对测试集和指标。决定交卷时间的是耗时最长的依赖链，叫作<strong>关键路径</strong>。把较快那篇再读快一点，总时间可能一秒也没变。</p>
+        </details>
+        <div class="night-links"><a href="/tools#execution" data-trip>工具怎样并发执行</a><a href="/grok#workspace">Grok 如何安排工作区任务</a><a href="/codex#tools" data-trip>在 Codex 里重排这两次调用</a></div>
+      </section>
+      <section id="delegate" aria-labelledby="delegate-title">
+        <h2 id="delegate-title">两次查询只要一个人，什么时候多请一位？</h2>
+        <p class="night-copy">把刚才的天气查询换成一份两万字的《海湾夜报》。你还想接着问附近哪里能吃晚饭，愿意让整份天气报告一直占着对话窗口吗？</p>
+        <div class="night-choices">
+          <fieldset class="night-switch" data-reader disabled>
+            <legend class="sr-only">谁读天气报告</legend>
+            <button type="button" value="solo" aria-pressed="true">主助手自己读</button>
+            <button type="button" value="worker" aria-pressed="false">交给子 Agent</button>
+          </fieldset>
+        </div>
+        <dl class="night-report">
+          <div><dt>主窗口保留</dt><dd data-kept>两万字原文和车次</dd></div>
+          <div><dt>交接成本</dt><dd data-overhead>无需交接</dd></div>
+          <div><dt>总用时</dt><dd data-report-time>7 秒</dd></div>
+        </dl>
+        <p class="night-fine">第 0 秒同时启动天气任务和车次查询。假定读报告用 6 秒，查车次用 3 秒，合并用 1 秒。委派另算派单、回传各 1 秒。</p>
+        <fieldset class="night-handoff" hidden disabled>
+          <legend>子 Agent 交回哪一份？</legend>
+          <label><input type="radio" name="report" value="brief" checked>只给结论</label>
+          <label><input type="radio" name="report" value="cited">附上时段和出处</label>
+        </fieldset>
+        <blockquote data-report>今晚 20:00–22:00，月湖云量 15%（《海湾夜报》第 14 页）。山路和水边的照明情况待核实。</blockquote>
+        <p class="night-copy" data-verdict role="status">观星时段有预报，月湖也有合适的返程车。可以列入行程，照明情况仍需单独核实。</p>
+        <details class="night-note"><summary>面试追问 · 多花两秒换来了什么？</summary>
+          <p>查两件互不依赖的事，一个 Agent 就能同时发起调用。请子 Agent 的收益在于<strong>上下文隔离</strong>。它可以单独翻遍两万字，只把影响行程的几行交回来。整份报告仍然有人要读，还多了一来一回的通信。若工具能直接按地点和时段摘出带出处的预报，先试那条更短的路。</p>
+        </details>
+        <div class="night-links"><a href="/multi-agent#when">算算拆分值不值</a><a href="/multi-agent#delegation">写一份委派简报</a><a href="/context#isolation">哪些内容要隔离</a></div>
+      </section>
+      <section id="memory" aria-labelledby="memory-title">
+        <h2 id="memory-title">“我<mark>今天</mark>不开车。”明天还记得吗？</h2>
+        <p class="night-copy">明早又要去车站。助手该直接排除开车这条路吗？试着决定，今晚的话能管多久。</p>
+        <fieldset class="night-switch" data-memory disabled>
+          <legend class="sr-only">如何处理今晚的约束</legend>
+          <button type="button" value="once" aria-pressed="true">仅本次</button>
+          <button type="button" value="ask" aria-pressed="false">以后再问</button>
+        </fieldset>
+        <blockquote data-next>“明早可以坐公交、打车或自己开车。你更想选哪一种？”</blockquote>
+        <p class="night-copy" data-scope role="status">今晚的行程结束，出行限制就到期。第二天重新比较可用的交通方式。</p>
+        <p class="night-fine">这里只演示两次对话，不会为你写入长期偏好。</p>
+        <div class="night-links"><a href="/memory#write">什么时候值得写入记忆</a><a href="/personal#context">个人助手应该带上什么</a></div>
+        <div class="night-ending">
+          <h3 data-closing>把月湖的夜色留在相册里</h3>
+          <p>换一个词，找找哪一张照片最像今晚。相册里是三张意境相近的示例照片。</p>
+          <div class="night-links"><a data-album href="https://misaya-academy.netlify.app/album.html?photo=lake">下一堂 · 用一句话选照片</a><a href="#map">回到观星地图</a></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="/src/night.ts"></script>
+</body>
+</html>

@@ -15,6 +15,7 @@
     <link href="/src/styles/course.css" rel="stylesheet" />
     <link href="/src/styles/codex.css" rel="stylesheet" />
     <link href="/src/styles/grok.css" rel="stylesheet" />
+    <link href="/src/styles/projects-play.css" rel="stylesheet" />
     <script>
       document.documentElement.classList.add("js");
       try { const t = localStorage.getItem("codex-atlas-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
@@ -57,20 +58,21 @@
       <section class="hero shell" id="top" data-spy>
         <div class="hero-grid">
           <div data-reveal>
-            <p class="eyebrow label-mono">项目课程 · 一张全局图 · 六个设计押注</p>
-            <h1>Grok Build 是怎么设计的，<span class="alt">为什么它的状态不会乱。</span></h1>
-            <p class="sub">模型只负责提议下一步。让它在真实仓库里连续改代码、跑命令、派子代理，靠的是模型外面那层程序，也就是 harness。Grok Build 是 xAI 的编程 agent，可以跑在终端里，也可以接进 IDE 和远端客户端，源码用 Rust 写成并公开同步。这门课先给你一张全局图，再讲它押注的六个设计：每个设计防的是哪种故障，朴素做法错在哪里，Grok 怎么做，又付出了什么代价。</p>
-            <ul class="hero-outcomes" aria-label="读完这门课你能讲清"><li>Grok Build 由哪几部分组成，为什么关键状态都只有一个写者</li><li>一轮工作由谁宣布结束，取消之后晚到的结果为什么不算数</li><li>一批工具里有一个被拒，其余调用为什么命运不同</li><li>审批和 OS 沙箱各管什么，为什么沙箱要施加到整个进程</li><li>会话怎样只追加、可回退、可压缩，子代理完成后父代理何时醒来</li></ul>
+            <p class="eyebrow label-mono">项目课程 · 文件依赖与版本取证</p>
+            <h1>Grok Build 测试通过了。<span class="alt">测的是哪一版？</span></h1>
+            <p class="sub">你把观星程序的配置从 v1 改到 v2，后台测试几乎同时启动。终端报喜，用户还是看到了旧车次。试着替 Grok 排一次文件读写，再用工作区的记录决定这份补丁能不能合。</p>
             <div class="hero-cta">
-              <a class="btn-primary" href="#architecture">先看全局图 <span class="arrow" aria-hidden="true">→</span></a>
-              <a class="btn-secondary" href="#grok-atlas">六个押注一览</a>
+              <a class="btn-primary" href="#grok-path">排一次读写 <span class="arrow" aria-hidden="true">→</span></a>
+              <a class="btn-secondary" href="#architecture">先看全局图</a>
+              <a class="btn-secondary" href="#grok-atlas" data-pp-map>按章节读</a>
             </div>
+            <ul class="hero-outcomes" aria-label="读完这门课你能讲清"><li>Grok Build 由哪几部分组成，为什么关键状态都只有一个写者</li><li>一轮工作由谁宣布结束，取消之后晚到的结果为什么不算数</li><li>一批工具里有一个被拒，其余调用为什么命运不同</li><li>审批和 OS 沙箱各管什么，为什么沙箱要施加到整个进程</li><li>会话怎样只追加、可回退、可压缩，子代理完成后父代理何时醒来</li></ul>
           </div>
           <figure class="hero-loop" data-hero-loop data-reveal data-reveal-delay="120"><svg viewBox="0 0 480 360" role="img" aria-labelledby="grok-hero-title grok-hero-desc"><title id="grok-hero-title">Grok Build 回合闭环</title><desc id="grok-hero-desc">输入排队、会话裁决、模型采样、工具执行与状态回填组成闭环，数据包沿路径持续移动。</desc><circle class="ring" cx="240" cy="180" r="128" /><g class="hnode"><circle cx="240" cy="48" r="38"/><text x="240" y="44" text-anchor="middle">输入</text><text class="hno" x="240" y="61" text-anchor="middle">QUEUE</text></g><g class="hnode"><circle cx="365" cy="140" r="38"/><text x="365" y="136" text-anchor="middle">裁决</text><text class="hno" x="365" y="153" text-anchor="middle">TURN</text></g><g class="hnode"><circle cx="318" cy="288" r="38"/><text x="318" y="284" text-anchor="middle">采样</text><text class="hno" x="318" y="301" text-anchor="middle">MODEL</text></g><g class="hnode"><circle cx="162" cy="288" r="38"/><text x="162" y="284" text-anchor="middle">执行</text><text class="hno" x="162" y="301" text-anchor="middle">TOOL</text></g><g class="hnode"><circle cx="115" cy="140" r="38"/><text x="115" y="136" text-anchor="middle">回填</text><text class="hno" x="115" y="153" text-anchor="middle">STATE</text></g><circle class="packet" cx="240" cy="52" r="5"><animateTransform attributeName="transform" type="rotate" from="0 240 180" to="360 240 180" dur="7s" repeatCount="indefinite" /></circle></svg><figcaption><span>session actor / live map</span><button class="pause-btn" type="button" data-loop-pause aria-pressed="false">⏸ 暂停</button></figcaption></figure>
         </div>
-        <div class="hero-meta label-mono" aria-label="课程范围"><span>PUBLIC SOURCE · 2bdd1d6a6369</span><span>8 章 · 11 个实验</span><span>全局图 → 设计押注 → 代价 → 查证</span></div>
+        <div class="hero-meta label-mono" aria-label="课程范围"><span>PUBLIC SOURCE · 2bdd1d6a6369</span><span>8 章 · 11 个实验</span><span>同一条路径 → 两个版本 → 一次验证</span></div>
         <div class="maxim-board" id="grok-atlas" data-reveal>
-          <div class="maxim-board-head"><span class="label-mono">一张图 · 六个押注 · 一个收束</span><p>每章讲 Grok Build 的一个设计决定，标题上方那句话就是这一章的结论。读法很简单：先看它要防的故障，朴素做法错在哪里，再看 Grok 的答案和代价。术语用到时才出现，类型名和源码位置都收在每章末尾的“查证源码”里。</p></div>
+          <div class="maxim-board-head"><span class="label-mono">一份配置，两处版本</span><p>第 3 章把两个调用排在时间线上，第 4 章拿退出码和版本对照。再到第 7 章，把查旧版的工作派给子代理，追踪它的结果先到了谁手里。</p></div>
           <ol class="maxim-list">
             <li><a href="#architecture"><span class="maxim-no">01</span><span class="maxim-text">一份状态一个写者，一个完成一个出处</span></a></li>
             <li><a href="#turn"><span class="maxim-no">02</span><span class="maxim-text">模型说完不算数，终态由会话裁决</span></a></li>
@@ -88,14 +90,15 @@
       <section class="chapter shell" id="architecture" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">OVERVIEW · WHAT THE HARNESS ADDS</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">一份状态一个写者，一个完成一个出处</span></p><h2>先看全局：Grok Build 在模型外面加了什么</h2>
-          <p class="lede">一个能干活的 coding agent，最小版本只有一个循环：把用户的话和工具清单发给模型；模型要调用工具，就执行它，把结果拼回去再问；模型不再调用工具，就把回复交给用户。这个循环一个晚上就能写完，也能在演示里跑通。可一旦让它进真实仓库、开几个小时、同时接终端和 IDE，它会在好几个地方同时出问题。</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 01</span><span class="maxim-text">一份状态一个写者，一个完成一个出处</span></p><h2>终端和 IDE 同时改配置，谁写下最后一笔？</h2>
+          <p class="lede">终端要求更新观星地点，IDE 同时取消刚才的操作。你看到两边各有一条“成功”。先在图上指出谁能改会话状态，再指出谁拥有磁盘上的文件。两条证据要分别找。</p>
         </header>
         <div class="prose" data-reveal>
-          <h3>最小循环会在七个地方坏掉</h3>
+          <h3>同一会话里有几种“完成”？</h3>
+          <p>最小程序会把模型提议的动作逐个执行，把结果放回消息里，再问模型下一步。现在加上取消、并行和多端接入。每次听见“完成”，都要找到是谁交付了什么。</p>
           <p>头一个是<strong>谁宣布结束</strong>。最小循环把“模型这一步没调用工具”当成完成，可外面也许还有一个检查脚本想让它再验证一遍；你按了取消，路上那次模型请求的结果晚到几百毫秒，照样被写进历史。第二个是<strong>工具批次</strong>：模型一次发出三个调用，全串行太慢，全并发又会让同时读写同一个文件的调用互相踩踏，三个审批框一起弹出来。第三个是<strong>副作用证据</strong>：工具返回了 success，或者模型说“已经改好了”，不等于磁盘上真的变了，一条放进后台的测试可能还在跑。</p>
           <p>第四个是<strong>越界</strong>：你点了“允许”，只说明你同意了这一次，并没有规定这条命令最多能碰到什么。第五个是<strong>会话本身</strong>：一个内存里的消息数组既当存档又当请求，进程一崩就没了，写到一半失败了也不知道该不该重写，历史越来越长还会撑爆上下文窗口。第六个出现在产品化之后：要派<strong>子代理</strong>分头干活，要让终端、IDE 和远端客户端接入同一个会话。第七个是<strong>失败重试</strong>：请求失败时原样重发，或者一律压缩历史，往往把问题弄得更糟。</p>
-          <p>Grok Build 的整套设计，可以看成对这七处的回答。下面把最小循环和 Grok 的结构画在一起，点左边任意一个红点，右边会亮出由谁接住它。</p>
+          <p>先点“2 工具批次”，看谁能让两个调用错开执行。再点“3 成功没发生”，看哪一层能拿出文件内容和退出状态。这两份证据有不同的主人。</p>
           <p><strong>一个写者到底管到哪里</strong>　终端和 IDE 都想给同一会话发消息。两边都能提交输入，会话 Actor 依次处理并决定接下来推进哪个回合。把 Actor 理解成独自处理一份状态的收件人即可。这个串行顺序不要求磁盘读取、模型请求和其他会话也排成一队。</p>
         </div>
         <div class="machine" id="grok-overview" data-reveal>
@@ -186,14 +189,14 @@
       <section class="chapter shell" id="turn" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">DESIGN 01 · WHO ENDS THE TURN</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">模型说完不算数，终态由会话裁决</span></p><h2>一轮工作由会话裁决结束，取消撤销的是归属</h2>
-          <p class="lede">客户端取消 A，随后发起 B。A 的模型请求却在这时返回成功。会话要先查请求登记是否仍然有效，才能决定是否接纳它。若 A 还启动过写文件的工具，磁盘上的效果要另查。</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 02</span><span class="maxim-text">模型说完不算数，终态由会话裁决</span></p><h2>被取消的请求晚回来了一步</h2>
+          <p class="lede">你在终端取消 A，随后在 IDE 提交 B。A 的结果却比取消消息晚到。会话要凭什么拒收旧结果？如果 A 还让工具改过配置，取消后磁盘会恢复吗？</p>
         </header>
         <div class="prose" data-reveal>
-          <h3>朴素做法的问题：把沉默当终点，把取消当不再等待</h3>
+          <h3>按下取消，已经发出的请求会怎样？</h3>
           <p>最小循环只有一种结束：模型这一步没有调用工具。这会混淆几种性质完全不同的结局。模型认为做完了，值得让外部检查再验证一遍；模型在原地反复读同一个文件，必须立刻停下；步数用完了，应该交还给人；你按了取消，更是另一回事。如果这些都叫“结束了”，外层就分不清哪一种可以续跑、哪一种续跑就是死循环。</p>
           <p>取消也有同样的问题。朴素的取消只是“不再等这次请求”，可请求已经发出去了，结果迟早会回来。它晚到时如果照常写进历史、计入用量，你看到的就是一段“取消之后又冒出来”的回答，下一次请求还会带着它。</p>
-          <h3>Grok 的做法：三层循环，四种终态</h3>
+          <h3>三层循环怎样交出四种终态</h3>
           <p>Grok 把一次工作拆成三种尺度。最外层是<strong>会话 actor</strong>，它串行接纳你的输入，同一会话同一时刻只有一个写者。中间是 <strong>round</strong>：同一个输入可能跑好几轮，配置了 Stop hook 或设定了目标（goal）时，外层可以让它再来一轮，Stop hook 每个回合最多续跑 8 次。最里层是<strong>采样步</strong>：一次模型流式输出，加上它提出的一批工具调用，结果回到历史后再采样。</p>
           <p>模型某一步不再调用工具时，会话先在这个安全点处理你中途插的话：插话只在工具批次结束后、循环开头和交还给你之前这几个点被取出，没赶上的会变成一条独立的新输入。然后会话给出终态，而终态有四类：<strong>完成</strong>（模型正常结束、输出被截断或拒绝回答）、<strong>取消</strong>、<strong>步数耗尽</strong>、<strong>原地打转</strong>。只有“完成”会触发 Stop hook；步数耗尽和原地打转直接返回，不进入任何续跑判断。</p>
           <p><strong>把取消放在提交前后比较</strong>　若模型流先显示两个片段，随后取消撤销归属，最后才到达成功响应，界面曾显示过片段仍不代表完整回答获准写入。若会话早已提交完成，再来的取消也不能抹掉既有记录。定位时对照请求 ID、归属检查和提交时刻。</p>
@@ -240,7 +243,7 @@
         </div>
         <div class="machine" id="grok-events" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>ACP 取消场景</strong></span><span class="label-mono" data-phase>0/12</span></div><div class="machine-body"><div class="m-controls"><button class="cbtn primary" type="button" data-play>▶ 播放</button><button class="cbtn" type="button" data-restart>↻ 重播</button></div><div class="stream-log elog" data-log aria-live="polite"></div></div></div>
         <div class="prose cx-cost" data-reveal>
-          <h3>代价</h3>
+          <h3>等待时间还要算上收尾检查</h3>
           <p>结束权完全在宿主，客户端就不能把模型最后一段文字当成完成，必须等会话发出终态事件。Stop hook 让回合可以被外部脚本延长，所以一次输入的耗时上限要算上最多 8 次续跑。原地打转的阈值是经验值：确实需要反复执行同一个调用的任务，也会先收到提醒，正确的做法是改用后台任务，而不是紧密轮询。</p>
         </div>
         <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“模型一直在读同一个文件，又配了一个‘测试没过就继续’的 Stop hook，会不会无限循环？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">不会。连续相同的读取先收到提醒，到阈值后会话直接给出“原地打转”终态，这类终态不运行 Stop hook，也不进 goal 和恢复路径。即使模型每次都正常完成，Stop hook 在一个回合里最多也只能续跑 8 次。</div></details></div></div>
@@ -252,13 +255,27 @@
       <section class="chapter shell" id="tools" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">DESIGN 02 · PREPARE IN ORDER, RUN IN PARALLEL</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">顺序准备，已获准且互不冲突的调用可并行</span></p><h2>一批工具：按顺序问，并行地跑</h2>
-          <p class="lede">同批工具里有读取、修改和一次用户拒绝。跟踪三个顺序，分别是审批出现的次序、工具真正启动和完成的次序，以及最终写入历史的次序。它们回答的是不同问题。</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 03</span><span class="maxim-text">顺序准备，已获准且互不冲突的调用可并行</span></p><h2>两种写法，指向同一个文件</h2>
+          <p class="lede">同一路径上的读取和写入即使错开时间，也有两种顺序。先读后写和先写后读，读到的值可能不同。把同一批里获准的两项换成别名、异名和脚本，看看锁能识别哪些依赖。</p>
         </header>
+        <figure class="project-play" id="grok-path">
+          <h3>给两次文件操作排个先后</h3>
+          <p>甲读 app.toml，乙准备改 ./app.toml。两个调用都已获准。把乙换成另一个文件，或交给一段内部也会写配置的脚本。</p>
+          <noscript><p>甲先取锁，读到的是旧值。乙先取锁，甲随后能读到写入后的值。两次都花 7 秒。改为操作不同文件，在没有其他依赖的前提下可重叠到 4 秒。</p></noscript>
+          <form hidden autocomplete="off" aria-label="给两次文件操作排个先后">
+            <div class="pp-view" data-pp-view></div>
+            <p class="pp-result" data-pp-result role="status" aria-atomic="true"></p>
+            <fieldset><legend>乙传给工具的参数</legend><label><input type="radio" name="path" value="alias" checked><span>./app.toml</span></label><label><input type="radio" name="path" value="other"><span>sky.toml</span></label><label><input type="radio" name="path" value="shell"><span>只有脚本命令</span></label></fieldset>
+            <fieldset data-writer><legend>文件操作</legend><label><input type="radio" name="mode" value="write" checked><span>写入</span></label><label><input type="radio" name="mode" value="read"><span>读取</span></label></fieldset>
+            <fieldset data-first><legend>共用一把锁时，假设谁先拿到</legend><label><input type="radio" name="first" value="a" checked><span>甲先</span></label><label><input type="radio" name="first" value="b"><span>乙先</span></label></fieldset>
+            <button type="button" data-pp-reset>↺ 还原</button>
+          </form>
+          <figcaption class="pp-note">图只画获准后的执行段。甲用 4 秒、乙用 3 秒，演示一种可能的排程。批内互斥不指定谁先，脚本内部的依赖要另行检查。<a href="#grok-rewind">继续查测试版本</a>。　<a href="https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/session/acp_session_tests/parallel_dispatch_tests.rs#L471-L505">查路径别名 ↗</a> · <a href="https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/session/acp_session_tests/parallel_dispatch_tests.rs#L535-L549">查脚本参数 ↗</a></figcaption>
+        </figure>
         <div class="prose" data-reveal>
-          <h3>朴素做法的问题：全串行太慢，全并发太乱</h3>
+          <h3>排队等审批时，后面的工具能动吗？</h3>
           <p>最省事的实现是一个接一个执行，可一批里常有几个互不相干的读取和搜索，串行就是白白排队。反过来全部并发，又有三个麻烦：同时读写同一个文件的调用会互相踩踏；三个审批框一起弹出来，你没法逐个判断；某个调用被拒后什么也没留下，下一次请求里这条调用没有对应的结果，模型看不出它发生了什么。</p>
-          <h3>Grok 的做法：两个阶段，各用各的顺序</h3>
+          <h3>先逐项准备，再派发获准的调用</h3>
           <p>Grok 把一批调用分成两段。<strong>准备阶段按模型给出的顺序串行</strong>：每个调用依次经过 PreToolUse hook、权限规则和审批，审批框一次只出现一个。<strong>执行阶段并行</strong>：获准的调用可以并发，结果按调用 ID 和原调用配对。程序从可识别的参数里取出路径并归一化，比如把 <code>./app.toml</code> 和 <code>app.toml</code> 归到同一个路径。这一批有获准的调用要写这个路径时，其他解析到同一路径的调用也必须先拿锁，包括读取。</p>
           <p>被拒的调用也一定留下结果，而且不同的拒绝有不同的后果。<strong>你在审批框里点拒绝</strong>，表达的是“先停一下”：后面还没准备的调用不再弹窗，直接拿到“因前面被拒而取消”的结果；已经获准的照常执行；这一轮随后以“权限被拒”结束，交还给你。<strong>规则拒绝</strong>只说明这一条不合规：它拿到“未执行”加原因，同批其他调用照常准备，回合继续。在审批框里<strong>改为留言</strong>时，后续调用同样取消，你的话作为一条用户消息写进历史，回合继续。</p>
           <p><strong>让第二项分别被两种方式拒绝</strong>　A 已获准读取，B 申请编辑，C 还没准备。若 B 命中规则拒绝，B 返回未执行，C 仍可继续准备。若用户在 B 的审批框明确拒绝，后面的 C 被取消，但已获准的 A 仍可能执行。测试应逐项核对回执和回合终态。</p>
@@ -339,7 +356,7 @@
         <div class="prose" data-reveal><p>下面的图谱列出六类扩展。点一类，看它改变的是哪一层、在哪道关被检查，以及常见的误用。</p></div>
         <div class="machine" id="grok-extensions" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>扩展边界图谱</strong></span><span class="label-mono" data-status>选择能力</span></div><div class="machine-body atlas-layout"><div class="atlas-choices" data-choices><button class="layer-row" type="button" data-key="rules">AGENTS.md</button><button class="layer-row" type="button" data-key="skills">Skills</button><button class="layer-row" type="button" data-key="mcp">MCP</button><button class="layer-row" type="button" data-key="plugins">Plugins</button><button class="layer-row" type="button" data-key="hooks">Hooks</button><button class="layer-row" type="button" data-key="memory">Memory</button></div><div class="atlas-detail" data-detail><span class="label-mono">CAPABILITY</span><h3>这类扩展改变的是哪一层？</h3><p>点左边任意一类，这里给出它改变的层、检查它的关口和常见误用。</p></div></div></div>
         <div class="prose cx-cost" data-reveal>
-          <h3>代价</h3>
+          <h3>脚本里藏着一条锁看不见的依赖</h3>
           <p>串行准备意味着一批里有好几个需要审批的调用时，你得一个个回答，不能一眼批完。批内锁只认得出能从参数里解析出路径的调用：一条 shell 命令在脚本里改了 <code>app.toml</code>，锁看不见它。hooks 失败一律放行，只有 hook 明确返回 deny 才会拦截（唯一的例外是改写后的参数通不过工具 schema），所以一个超时或崩溃的安全 hook 挡不住任何东西；需要硬性禁止的事，应该写成 deny 规则。</p>
         </div>
         <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“同一批里，你拒绝了第二个调用和规则拒绝了第二个调用，第三个调用的命运一样吗？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans"><p>你拒绝时，第三个调用不再准备，直接拿到“因前面被拒而取消”的结果，这一轮以“权限被拒”结束。规则拒绝时，第二个调用拿到“未执行”加原因，第三个照常准备、执行，回合继续。两种情况下第一个已获准的调用都照常执行，每个调用都有一条结果。</p><p>现在切回“全部获准”。如果测试启动时会读 <code>app.toml</code>，③ 报绿就验证了 ② 的补丁吗？批内锁只管能取到路径的读写调用。验证补丁需要先等到写入完成，再发出测试调用。</p></div></details></div></div>
@@ -351,13 +368,26 @@
       <section class="chapter shell" id="workspace" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">DESIGN 03 · WHOSE FACT IS SUCCESS</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">句柄、退出码和文件差异各自能证明什么</span></p><h2>副作用归 Workspace，“成功”要分层取证</h2>
-          <p class="lede">工具说“成功”时，从返回值追到任务要交付的事实。编辑工具退出成功、文件内容真的改变、验证真的跑在那份改动上，分别要不同的证据。</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 04</span><span class="maxim-text">句柄、退出码和文件差异各自能证明什么</span></p><h2>一次绿灯能证明哪一版通过了测试？</h2>
+          <p class="lede">工具返回了一个编号，几分钟后你又看到了退出码 0。先确定它在什么工作区跑过哪份文件，再决定能否合入补丁。只回退对话会改变这份结论吗？</p>
         </header>
+        <figure class="project-play" id="grok-rewind">
+          <h3>测试是绿的，能合入这次修改吗？</h3>
+          <p>第 7 轮把观星配置从 v1 改成 v2，对话里也记下了这次修改。后台任务 J9 却可能在旧检出上运行。你可以回退到第 7 轮开始前，再查测试记录。</p>
+          <noscript><p>只退文件，测试若跑过 v1，便能解释当前文件，却与仍记着 v2 的对话分开。只退对话，v1 的测试就无法证明磁盘上的 v2 已通过。</p></noscript>
+          <form hidden autocomplete="off" aria-label="测试是绿的，能合入这次修改吗？">
+            <div class="pp-view" data-pp-view></div>
+            <p class="pp-result" data-pp-result role="status" aria-atomic="true"></p>
+            <fieldset><legend>回退范围</legend><label><input type="radio" name="scope" value="none" checked><span>保留现状</span></label><label><input type="radio" name="scope" value="files"><span>只退文件</span></label><label><input type="radio" name="scope" value="chat"><span>只退对话</span></label><label><input type="radio" name="scope" value="all"><span>两者都退</span></label></fieldset>
+            <fieldset><legend>J9 可核实的证据</legend><label><input type="radio" name="tested" value="job"><span>刚拿到任务号</span></label><label><input type="radio" name="tested" value="v1" checked><span>v1 通过</span></label><label><input type="radio" name="tested" value="v2"><span>v2 通过</span></label></fieldset>
+            <button type="button" data-pp-reset>↺ 还原</button>
+          </form>
+          <figcaption class="pp-note">这里假设回退成功且无人同时编辑。既有测试记录仍属于当时的版本。<a href="#grok-path">查看脚本为何可能读到旧文件</a>。　<a href="https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/session/acp_session_impl/rewind.rs#L121">核对回退范围 ↗</a></figcaption>
+        </figure>
         <div class="prose" data-reveal>
-          <h3>朴素做法的问题：把一句“成功”当成事实</h3>
+          <h3>把已经启动当成已经完成</h3>
           <p>最小循环里，工具返回什么，模型就信什么；模型说什么，界面就显示什么。于是“调用正常返回”“命令已经启动”“进程跑完了”“磁盘上的文件确实变了”被压成了同一个词。只要其中有一层是异步的，比如命令被放进后台，这个词就会提前出现。</p>
-          <h3>Grok 的做法：一个窄接口，一条证据阶梯</h3>
+          <h3>沿 Workspace 找到真正执行命令的那台机器</h3>
           <p>Grok 把文件、进程和版本库的副作用都收进 <strong>Workspace</strong>。工具不直接碰磁盘和进程，而是通过它提供的操作接口；这个接口有两种形态，一种直接持有本机的工作区句柄，另一种是代理，经 RPC 把操作转给远端机器。对会话来说两者是同一个接口，所以“副作用发生在哪里”有唯一答案。</p>
           <p>命令工具有前台和后台两种执行方式。前台阻塞到命令结束；后台立刻返回一个任务 ID。还有一个默认关闭的开关：打开后，前台命令等到时限还没结束，会被转入后台继续跑，而不是被杀掉。也就是说，同一条 <code>npm test</code>，回来的可能是退出状态，也可能只是一个任务句柄。开头的场景正是后者：工具如实报告了“已经开始”，是读的人把它当成了“已经完成”。</p>
           <p><strong>两次成功之间缺一份证据</strong>　后台测试给出句柄后，等待它的退出状态。若返回 0，再核对运行目录和检出的版本。远端工作区跑的是旧分支时，命令成功、测试成功和本地补丁尚未验证可以同时成立。把三者写清，就知道下一步要换版本而非改测试。</p>
@@ -383,7 +413,7 @@
         <div class="prose" data-reveal><p>下面的路由台列出四种副作用。点一种，看它经过哪些组件，拿什么当完成证据。</p></div>
         <div class="machine" id="grok-workspace" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>副作用路由台</strong></span><span class="label-mono">LOCAL / REMOTE READY</span></div><div class="machine-body pmap-layout"><div class="layer-stack" data-layers><button class="layer-row" type="button" data-key="file"><span>编辑文件</span><span class="label-mono">FS</span></button><button class="layer-row" type="button" data-key="command"><span>运行测试</span><span class="label-mono">PTY</span></button><button class="layer-row" type="button" data-key="background"><span>后台服务</span><span class="label-mono">TASK</span></button><button class="layer-row" type="button" data-key="rewind"><span>回退修改</span><span class="label-mono">CHECKPOINT</span></button></div><div class="pmap-detail" data-detail><span class="label-mono">ROUTE</span><h4>这种副作用经过哪些组件？</h4><p>点左边任意一种，这里给出它的路径和完成证据。</p></div></div></div>
         <div class="prose cx-cost" data-reveal>
-          <h3>代价</h3>
+          <h3>版本、差异和测试输出都需要取证</h3>
           <p>证据要一级一级去取：句柄要再查一次，退出状态要再看一次，diff 要再读一次，每一步都花时间和上下文。只回文件、只回对话让两边可以错开，这是能力，也意味着回退之后要自己确认文件和对话对得上。回退还可能部分成功：冲突的文件、Git 恢复失败的情况，都需要人来判断。</p>
         </div>
         <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“工具显示成功，但文件没变。先查会话层还是执行层？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">先查执行层及其证据。看回执是退出状态还是任务句柄：如果是句柄，拿它查任务是否结束；如果已经结束，再核对命令实际的工作目录和 Workspace 里的 diff。会话层只在“该执行的调用根本没执行”时才是首查对象。</div></details></div></div>
@@ -395,13 +425,13 @@
       <section class="chapter shell" id="safety" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">DESIGN 04 · TWO GATES</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">审批管这一次，沙箱管这个进程</span></p><h2>两道门：审批管这一次，沙箱管整个进程</h2>
-          <p class="lede">你在 Linux 上用 strict 沙箱启动 Grok，又打开了 always-approve，让它自己装依赖。审批框一个也没弹，<code>npm install</code> 却连不上网。换到 Mac 上，同样的配置，安装成功了。是审批坏了，还是沙箱坏了？</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 05</span><span class="maxim-text">审批管这一次，沙箱管这个进程</span></p><h2>命令不再询问，联网就一定成功吗？</h2>
+          <p class="lede">你换一台 Linux 机器想复现旧版，打开 strict 沙箱并让 Grok 自动批准安装依赖。没有审批框，安装却连不上网。换到另一台 Mac 又能安装。先查平台上的隔离能力，再去看审批记录。</p>
         </header>
         <div class="prose" data-reveal>
-          <h3>朴素做法的问题：一个确认框管所有事</h3>
+          <h3>确认框能约束后续子进程吗？</h3>
           <p>最常见的安全设计是执行前弹一个确认框。它有两个毛病。一是它问的是“这一次可以吗”，没有回答“这条命令最多能碰到什么”：一句看起来无害的测试命令，测试脚本里照样可以删文件、往外发数据。二是它只能拦住经过它的东西：agent 自己进程里的文件读写工具，根本不经过“执行命令”这一步。</p>
-          <h3>Grok 的做法：两道独立的门</h3>
+          <h3>审批看调用，沙箱约束进程</h3>
           <p><strong>第一道门是审批</strong>，回答“这一次允许吗”。一个调用依次经过五步：PreToolUse hook 可以先拒绝；权限规则里 deny 压过一切，其次 ask，再次 allow；之前在本项目里记住的授权；内置的只读放行；最后由权限模式决定是问你、放行还是拒绝。模式有 default、acceptEdits、auto、dontAsk 和 always-approve 等几种。always-approve 在第二步之后短路，但 deny 规则和 hooks 仍然在它之前生效；组织还可以在 requirements 配置里直接禁用这个模式。</p>
           <p><strong>第二道门是 OS 沙箱</strong>，回答“这个进程最多能碰什么”。它默认关闭，可选 workspace、devbox、read-only、strict 等配置。关键在于施加的位置：沙箱在启动时用 Linux 的 Landlock 或 macOS 的 Seatbelt 施加到<strong>整个 grok 进程</strong>，而不是逐条命令。进程内的文件工具因此一样受约束，子进程继承同样的限制。施加之后不可回收，恢复一个会话时沿用它原来的沙箱配置，要求换成别的配置会被拒绝。</p>
           <p><strong>怎样识别进程级限制</strong>　弹窗允许后仍失败，先核对工具是否真的进入执行。如果启动时已施加限制，同一进程里的文件工具也可能受它约束。先看目标系统是否启用了对应后端和实际加载的配置，别把 Linux 实验台的结果套给所有平台。</p>
@@ -440,7 +470,7 @@
         <div class="prose" data-reveal><p>下面的实验台把两道门拆开：选一个操作、一种审批模式和一种已经生效的 Linux 沙箱，看右边的判定路径先在哪道门停下。试试“联网命令 + always-approve + strict”，它就是开头的场景。</p></div>
         <div class="machine" id="grok-safety" data-reveal><div class="machine-bar"><span class="title"><span class="led"></span><strong>权限 × 沙箱实验台</strong></span><span class="label-mono">policy trace</span></div><div class="machine-body sim-layout"><div><div class="sim-group"><span class="label-mono">01 · 操作</span><div class="seg-row" data-op><button class="cbtn" type="button" data-v="read">读文件</button><button class="cbtn" type="button" data-v="edit">改代码</button><button class="cbtn" type="button" data-v="network">联网命令</button></div></div><div class="sim-group"><span class="label-mono">02 · 审批模式</span><div class="seg-row" data-mode><button class="cbtn" type="button" data-v="default">default</button><button class="cbtn" type="button" data-v="auto">auto</button><button class="cbtn" type="button" data-v="dontAsk">dontAsk</button><button class="cbtn" type="button" data-v="always-approve">always-approve</button></div></div><div class="sim-group"><span class="label-mono">03 · Linux 上已生效的沙箱</span><div class="seg-row" data-sandbox><button class="cbtn" type="button" data-v="off" aria-pressed="true">off</button><button class="cbtn" type="button" data-v="read-only" aria-pressed="false">read-only</button><button class="cbtn" type="button" data-v="strict" aria-pressed="false">strict</button></div></div></div><div><div class="verdict-badge" data-verdict="ask"><span data-verdict-label>等待选择</span></div><ol class="trace-list" data-trace><li>选择操作和审批模式。样例均在项目目录内，且没有额外规则、授权或钩子。</li></ol></div></div></div>
         <div class="prose cx-cost" data-reveal>
-          <h3>代价</h3>
+          <h3>同一个配置在不同平台上有边界</h3>
           <p>沙箱默认关闭，不主动打开就只有审批这一道门。子进程断网只在 Linux 上有效；agent 进程自己发出的 HTTP 请求，比如网页搜索和模型 API 调用，任何配置下都不拦。施加沙箱需要较新的内核（Landlock 要求 5.13 以上），施加失败时内置配置只告警、继续启动，只有自定义配置会拒绝启动。开了沙箱的会话在进程内运行，不再借用本机共享的 leader 进程。</p>
         </div>
         <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“always-approve 是不是什么都放行？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">不是。always-approve 只在审批流水线的第二步之后短路：PreToolUse hook 和 deny 规则仍然先生效，匹配到的 shell ask 规则也照样提示。它和沙箱完全无关，沙箱生效时，越界写入和 Linux 上的子进程联网依然失败。组织还可以在 requirements 配置里禁用这个模式。</div></details></div></div>
@@ -452,13 +482,13 @@
       <section class="chapter shell" id="sessions" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">DESIGN 05 · RECOVERABLE SESSIONS</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">日志只追加，失败分三态</span></p><h2>会话可恢复：日志只追加，写入失败分三态</h2>
-          <p class="lede">会话保存工作目录切换时失败，重试前先看追加操作是否确认未提交、已经提交，还是无法判定。相同错误提示下，重复写入和直接跳过各有可能把历史写错。</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 06</span><span class="maxim-text">日志只追加，失败分三态</span></p><h2>切回旧工作区时，记录到底写进去了吗？</h2>
+          <p class="lede">你把目录从 v2 切到 v1，追加记录时却收到错误。立刻重试可能写两次，直接跳过可能漏掉一次。先把“确认没写”“已经写入”和“无法判定”分别放进恢复流程。</p>
         </header>
         <div class="prose" data-reveal>
-          <h3>朴素做法的问题：一个数组既当存档又当请求</h3>
+          <h3>改写会话数组后还剩什么证据？</h3>
           <p>最小循环把对话放在内存里的一个消息数组中，需要持久化时整体写一遍。这个数组同时扮演三个角色：发给模型的请求、给用户看的历史、崩溃后恢复的依据。三者的需求是冲突的：请求要短，历史要全，恢复要准。回退时删掉几条，审计就断了；压缩时替换成摘要，恢复就丢了细节；写到一半失败，又只有“成功”和“失败”两种答案。</p>
-          <h3>Grok 的做法：一本只追加的事件日志</h3>
+          <h3>从追加日志重建会话视图</h3>
           <p>对工作目录切换，失败也要带提交证据。能判定写入前失败时可以再次提交。判定已写入时按原 generation 认领，不追加重复记录。无法判定时先读现有持久记录再判断。普通对话缓存则可以按事件记录重建。</p>
           <p>每个会话的目录里有两个文件。<code>updates.jsonl</code> 是唯一的事实依据，只追加；对话记录文件 <code>chat_history.jsonl</code> 是从它派生的缓存，需要时可以整份重建，重建时先写临时文件再改名替换。回退不删日志，而是追加一条回退标记；压缩也不删，而是追加一条压缩检查点。跨过压缩点回退时，内存和对话缓存里已经没有原始消息了，会话就顺着 <code>updates.jsonl</code> 重放，遇到检查点和回退标记分别处理。</p>
           <p>关键写入的结果也不只两种。工作目录切换的严格追加针对对话记录文件。它和前面用于重建会话的事件日志要分开看。这里按固定顺序进行：先拿文件锁；查这个切换的代际编号是否已经在文件里，在就返回“已经存在”；写入这一行，出错就是<strong>没写</strong>；刷新缓冲、同步文件、同步父目录，这三步出错就是<strong>写了但没确认落盘</strong>；还有一种是结果无法判定。调用方据此决定下一步：只有“没写”可以直接重试，“已经存在”说明重试是安全的空操作，“写了”不能再写一遍。</p>
@@ -498,7 +528,7 @@
         <div class="machine" id="grok-context" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>上下文压力表</strong></span><span class="label-mono" data-status>42%</span></div><div class="machine-body"><div class="ctx-bar" aria-label="上下文占用"><span class="cseg seg-system" data-fill></span><span class="cseg seg-free"></span></div><div class="ctx-meta"><span>估算占用 <strong data-percent>42%</strong></span><span>策略 <strong data-policy>继续采样</strong></span></div><div class="m-controls"><button class="cbtn" type="button" data-add="12">+ 文件上下文</button><button class="cbtn" type="button" data-add="18">+ 工具输出</button><button class="cbtn primary" type="button" data-compact>执行 compact</button><button class="cbtn" type="button" data-reset>重置</button></div><p class="stage-note" data-note>使用 85% 回退阈值做演示。手动压缩可低于阈值触发，成功后的占用变化仅为示意。</p></div></div>
         <aside class="course-update"><span>源码更新 · 按配置启用的 Memory V2</span><h3>Memory V2 把捕获与整理分开。</h3><p>启用 V2 后，会话捕获先向 <code>observations/_inbox</code> 发布不可变观察。整理阶段维护 <code>topics</code> 和生成的 <code>MEMORY.md</code>。会话固定当前 rollout 阶段，捕获与批量整理分别受配置控制。观察可先发布，主题或汇总要等整理完成。</p><p><strong>面试追问：</strong>为什么一次对话刚结束时的观察，不应直接等同于已整理的长期知识？</p><a href="/#topic-memory">返回「记忆与恢复」主题 ↗</a></aside>
         <div class="prose cx-cost" data-reveal>
-          <h3>代价</h3>
+          <h3>跨过压缩点回退要重放哪些记录？</h3>
           <p>只追加意味着日志只会变长，回退越多、压缩越多，标记就越多；跨压缩点回退要顺着日志重放，比普通回退慢。摘要终究会丢细节，丢掉最近的工作尾巴也意味着模型可能要重新读某些文件。三态写入把判断交给了调用方，每个关键写入点都要认真处理“已提交但未确认”这种结局。</p>
         </div>
         <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“压缩之后，agent 还记得项目规则，却忘了有个后台子代理在跑。问题出在哪？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans">项目规则是逐字放回的，所以还在；后台子代理属于运行态，应该出现在压缩后重新生成的系统提醒里。先查这段提醒有没有生成、里面有没有列出运行中的子代理。摘要只负责较早的语义历史，不承担恢复现场的职责。</div></details></div></div>
@@ -510,13 +540,13 @@
       <section class="chapter shell" id="agents" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">DESIGN 06 · SUBAGENTS AND CARRIERS</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 07</span><span class="maxim-text">协作越多，越要守住单写者</span></p><h2>子代理和多界面：协作越多，越要守住单写者</h2>
-          <p class="lede">协调者调用调查子代理后，工具可以先返回。父会话仍要区分“子任务有终态”和“父会话已经接到结果”。同一份结果重复到达时，也应回到会话持有的任务身份核对。</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 07</span><span class="maxim-text">协作越多，越要守住单写者</span></p><h2>孙任务查到了旧版本，谁先收到摘要？</h2>
+          <p class="lede">根会话把调查派给甲，甲又让乙去查测试日志。乙已经结束，根会话却没有动静。跟着这份摘要找直接派发者、阻塞等待者和父会话，看看谁真的收到了它。</p>
         </header>
         <div class="prose" data-reveal>
-          <h3>朴素做法的问题：把子代理当函数，把完成当返回值</h3>
+          <h3>从返回一个任务号到收到结果</h3>
           <p>最直观的子代理实现是一次函数调用：派出去，等返回值。可后台子代理不会让父代理干等，它的完成发生在父代理忙别的事、甚至用户已经叫停的时候。如果完成就等于“把结果塞给父代理，让模型继续”，那么用户按下 Ctrl+C 之后，模型还会被一个迟到的结果重新唤醒。多个子代理同时完成、同时有人在等、同时有人取消，这些状态如果散落在几处共享变量里，就会出现竞态。</p>
-          <h3>Grok 的做法：一个协调 actor，一道唤醒闸门</h3>
+          <h3>协调器决定交给谁，发送时还要再检查</h3>
           <p>每个子代理都是一个完整的子会话。整棵任务树由一个单写者的<strong>子代理协调 actor</strong> 管理：准入队列、待启动、运行中和已完成的子代理、阻塞等待者、前台时限、取消，以及结果最终怎么交付，全归它。源码注释特意写明，这个模块里没有任何共享的可变状态。并发子代理默认最多 32 个，超过的默认排队而不是失败。要求隔离工作树时，如果创建失败，会退回共享工作区继续；恢复一个子代理时，如果复制历史失败，则直接放弃这次启动。</p>
           <p>子代理完成后，协调 actor 先确定完成摘要应送往哪个会话。根会话能被自己直接派出的子代理唤醒。若调查子代理又派了一个后台子任务，启用完成缓冲时，子任务的结果留给仍在运行的直接派发者。对于可向根会话呈现的完成事件，还要检查七项条件。阻塞等待者已经收件、任务被取消，或者父会话的命令通道关闭，都可以拦下唤醒。</p>
           <p><strong>任务结束了，为什么父会话没说话</strong>　沿同一个任务 ID 查三件事。先看任务有没有终态，再看是否尝试排入一条唤醒输入，最后看完成提示是否写进了父会话。比如唤醒输入已经排队，用户发来的新消息却把它挤掉了。任务仍已完成，这次唤醒也确实尝试过，结果可以在回合之间作为提醒补送。</p>
@@ -573,7 +603,7 @@
         </div>
         <div class="machine" id="grok-surfaces" data-reveal><div class="machine-bar"><span class="title"><span class="led is-run"></span><strong>运行表面交换台</strong></span><span class="label-mono" data-status>In-process TUI</span></div><div class="machine-body surface-layout"><div class="surface-choices" data-choices><button class="cbtn" type="button" data-key="tui">In-process TUI</button><button class="cbtn" type="button" data-key="headless">Headless relay</button><button class="cbtn" type="button" data-key="acp">ACP / stdio</button><button class="cbtn" type="button" data-key="serve">Computer Hub</button><button class="cbtn" type="button" data-key="leader">Leader</button></div><dl class="surface-detail" data-detail><div><dt>消费者</dt><dd>开发者</dd></div><div><dt>输入</dt><dd>交互式 Prompt</dd></div><div><dt>输出</dt><dd>全屏 Scrollback</dd></div><div><dt>共享内核</dt><dd>Session + Agent + Workspace</dd></div></dl></div></div>
         <div class="prose cx-cost" data-reveal>
-          <h3>代价</h3>
+          <h3>共享工作区里的改动如何避免相互覆盖？</h3>
           <p>异步交付多了排队和去重。合成输入排队时，父会话还没把结果记为已报告。若它先通过别的途径收到了同一任务的结果，出队时会跳过重复唤醒。要求隔离工作树却创建失败时，子代理会退回共享工作区继续，几个子代理可能同时改同一份文件。共享 leader 省了资源，也多了一层进程边界；开了沙箱的会话就不走 leader。</p>
         </div>
         <div class="interview" data-reveal><span class="label-mono">CHAPTER CHECK</span><h4>“根会话派 A，A 派后台子任务 B。B 成功时，根会话空闲、通道也开着。谁能收到 B 的结果？”</h4><div class="qa"><details><summary>展开判断与答案</summary><div class="ans"><p>启用完成缓冲且 A 还在运行时，B 的完成摘要留给 A。根会话不会因 B 结束而自动唤醒。先查实际派发关系，再查自动唤醒的条件。</p><p>换成 A 结束。假如它的唤醒输入排队后被一条用户消息挤掉，A 的结果仍未报告。测试覆盖的路径会在回合之间补送一份摘要。查父会话里有没有这条摘要，才能判断结果是否交付。</p></div></details></div></div>
@@ -585,8 +615,8 @@
       <section class="chapter shell" id="practice" data-spy>
         <header class="chapter-head" data-reveal>
           <span class="label-mono">CLOSING · FAILURE &amp; THE WHOLE PICTURE</span>
-          <p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">先问谁能修，再动手恢复</span></p><h2>失败时先分类，再回头看全局</h2>
-          <p class="lede">你贴了三张截图让 Grok 排查界面问题，请求发出去没多久就失败了。错误可能是“请求体太大”，可能是“超出上下文窗口”，也可能只是上传时连接被掐断。三种错误看起来都是“请求太大”，可正确的处理一个是丢图，一个是压缩，一个要看情况。Grok 怎么区分？</p>
+          <p class="chapter-maxim"><span class="maxim-no">心法 08</span><span class="maxim-text">先问谁能修，再动手恢复</span></p><h2>三张截图没发出去，应该重试哪一步？</h2>
+          <p class="lede">你把配置、测试结果和旧界面各截了一张图。请求失败时，同事建议“压缩一下再发”。先区分单次请求体太大、会话超窗和上传中断，选错处理方式会白等一轮。</p>
         </header>
         <div class="prose" data-reveal>
           <h3>恢复动作会改写请求，所以先分类</h3>
@@ -601,8 +631,8 @@
         <div class="interview" data-reveal><span class="label-mono">PROBLEM SET 01 · 循环诊断</span><h4>“模型连续读取同一份内容，应该在哪一层止损？”</h4><div class="qa"><details><summary>展开答题骨架</summary><div class="ans"><p><strong>先看动作签名：</strong>工具名加上规范化、排序后的参数组成签名，整批调用再排序。只读重复先提醒，到阈值后返回“原地打转”终态，这个终态不能被外层续跑。</p><p><strong>验证：</strong>同样几个调用换了顺序，仍应被识别为同一步；硬停之后，goal 和 Stop hook 都不应重新点火。</p></div></details></div></div>
         <div class="interview" data-reveal><span class="label-mono">PROBLEM SET 02 · 取消诊断</span><h4>“按下取消之后，界面上又冒出一段完整的回答。哪里出了问题？”</h4><div class="qa"><details><summary>展开答题骨架</summary><div class="ans"><p><strong>先定位：</strong>这段回答属于哪次请求，这次请求在取消时有没有被清掉归属。</p><p><strong>关键证据：</strong>正常情况下，取消清掉流归属表里的登记，晚到的成功结果被视为已撤销，结果和用量都不提交。如果它仍然出现，要么是展示层把一个被撤销的流式增量留在了屏幕上，要么取消没有走到清除归属这一步。</p><p><strong>结论：</strong>先区分“界面显示过”和“写进了历史”，再查归属。</p></div></details></div></div>
         <div class="prose" data-reveal>
-          <h3>回到全局图：Grok Build 强在哪</h3>
-          <p>把前面七章合起来看，Grok Build 的强处不是某个单点技巧，而是第一章那条原则在每一个环节都执行到底：一份状态只有一个写者，一个“完成”只有一个出处。下面八个问题，各有唯一的事实源。</p>
+          <h3>版本对不上时，沿着写入者找证据</h3>
+          <p>如果页面仍显示 v1，先问写文件的调用实际动过哪份配置。若磁盘已经是 v2，再核对后台测试拿到的工作目录和版本。最后查会话是否接收了这份结果。</p>
         </div>
         <figure class="cx-figure" data-reveal>
           <svg viewBox="0 0 720 340" role="img" aria-labelledby="gk-recap-title">
@@ -622,9 +652,10 @@
         </figure>
         <div class="prose" data-reveal>
           <p>这让模型可以犯错，而系统不会因此失控：模型以为做完了，终态仍由会话裁决；你按了取消，迟到的结果自动作废；工具说成功，证据要到 Workspace 去取；点了允许，沙箱照样守着进程的边界；进程崩了，事件日志还在；子代理再多，也只有一个协调者在改任务树。Grok Build 敢让模型长时间在真实仓库里工作，靠的是这些不需要模型配合的约束。</p>
-          <p>读下一个 harness 时，可以带着同样的八个问题去读：谁裁决结束，晚到的结果怎么处理，并行怎么不乱，副作用的证据在哪，边界落在哪一层，什么是唯一事实，子代理怎么交付，失败时信什么。答案不同的地方，就是那个项目的设计取舍。</p>
+          <p>把“读写同一文件”换成“两次独立读取”，到<a href="/codex#codex-order">Codex 交换两个调用的位置</a>。这次没有文件冲突，为什么快结果也可能先等一秒？</p>
         </div>
         <details class="course-evidence" data-reveal><summary>查证源码</summary><p><a href="https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-sampler/src/retry.rs#L93-L143">错误分类</a> · <a href="https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/session/acp_session_impl/sampler_turn.rs#L1270-L1294">token 超窗交回会话压缩</a> · <a href="https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-sampler/src/actor/request_task.rs#L366-L434">掐包时的剥图条件</a> · <a href="https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/session/acp_session_impl/turn.rs#L2704-L2720">每回合各自独立的恢复预算</a></p></details>
+        <p class="pp-recall" data-pp-recall="grok-path" hidden><span></span> <a href="#grok-path">回到刚才的选择</a></p>
         <p class="lesson-result" data-reveal><strong>课程完成：</strong>失败先分类，再决定交给模型、交给会话压缩、等待还是停下；证据不足时不做有损恢复，每种恢复只花自己的预算。Grok Build 的六个设计押注，都是“一份状态一个写者，一个完成一个出处”的落地。</p>
         <section aria-labelledby="glossary-title" data-reveal><h3 id="glossary-title">速查术语</h3><dl class="gloss"><div><dt>SessionActor</dt><dd>在会话专用线程上编排回合的单写者 actor，负责接纳输入、调度采样和工具、裁决终态。</dd></div><div><dt>ChatStateActor</dt><dd>独占对话历史、用量和持久化的 actor，按顺序处理命令。</dd></div><div><dt>TurnOutcome</dt><dd>把完成、取消、步数耗尽与原地打转分开的终态词汇。</dd></div><div><dt>Stationarity</dt><dd>按规范化、排序后的调用签名检测“动作没有进展”，先提醒，后硬停。</dd></div><div><dt>流归属</dt><dd>每次模型请求的登记，取消或回退时清除；没有登记的结果不提交。</dd></div><div><dt>批内锁</dt><dd>同批获准的写入和解析到同一路径的其他获准调用共用的锁。</dd></div><div><dt>Workspace</dt><dd>文件、进程和版本库副作用的统一接口，可以是本机，也可以经 RPC 连到远端。</dd></div><div><dt>updates.jsonl</dt><dd>每个会话只追加的事件日志，是唯一事实依据；回退和压缩都只追加标记。</dd></div><div><dt>三态写入</dt><dd>把没写、写了但未确认落盘和无法判定分开，另加“已存在”表示重复追加。</dd></div><div><dt>Full replace</dt><dd>压缩时整体替换历史：规则逐字放回，旧历史交给摘要，运行态重新生成。</dd></div><div><dt>Wake gate</dt><dd>检查可呈现的后台子代理完成事件是否允许尝试唤醒父会话。</dd></div><div><dt>Leader</dt><dd>本机共享的常驻进程，多个客户端经 Unix 套接字接入，只许新版本替换旧版本。</dd></div></dl></section>
         <section class="source-notes" aria-labelledby="sources-title" data-reveal><span class="label-mono">VERSION BOUNDARY · GROK BUILD 2bdd1d6a6369</span><h3 id="sources-title">继续查证</h3><p>本课基于 <code>xai-org/grok-build</code> 公开同步仓的固定提交。服务端行为只讨论客户端可观察到的部分。</p><details class="course-evidence" id="grok-sources">
@@ -644,5 +675,6 @@
     </main>
     <footer class="site"><div class="shell"><span>Grok Build 是怎么设计的</span><div><a href="/codex">Codex</a> · <a href="/deepseek">DeepSeek Harness</a> · <a href="/pi">Pi Agent</a> · <a href="/opencode">OpenCode</a> · <a href="/openclaw">OpenClaw</a> · <a href="/hermes">Hermes Agent</a> · <a href="#top">返回顶部 ↑</a></div></div></footer>
     <script type="module" src="/src/grok.ts"></script>
+    <script type="module" src="/src/projects-play/grok.ts"></script>
   </body>
 </html>

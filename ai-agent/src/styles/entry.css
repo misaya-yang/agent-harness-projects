@@ -1,0 +1,21 @@
+@import "./tokens.css";
+@import "./base.css";
+
+.home-page {font: 1rem/1.7 var(--ff-body); color: var(--text); background:var(--canvas)}
+.home-page main {padding:0}
+.home-page [hidden] {display:none!important}
+.atlas-wrap {width:min(1120px,calc(100% - 80px));margin-inline:auto}
+.atlas-head {position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:40px;min-height:66px;padding:10px max(40px,calc((100% - 1120px)/2));background:var(--paper-nav);border-bottom:1px solid var(--line)}
+.atlas-brand {display:inline-flex;align-items:center;gap:10px;font:600 1.13rem var(--ff-display);color:var(--text);text-decoration:none;white-space:nowrap}
+.atlas-head nav {margin-left:auto;display:flex;gap:24px}.atlas-head nav a,.atlas-foot a {color:var(--text-2);font-size:.88rem;text-decoration:none}
+.atlas-head a:hover,.atlas-foot a:hover{color:var(--accent)}
+.home-page .theme-btn {border:1px solid var(--line-strong);background:var(--paper-panel);border-radius:9px;padding:6px 11px;color:var(--text-2);font-size:.8rem;display:inline-flex;gap:6px;align-items:center}
+.atlas-primary,.atlas-text-link {text-decoration:none;font-weight:560}
+.atlas-primary {background:var(--accent);color:var(--on-accent);padding:9px 18px;border-radius:9px}.atlas-primary:hover{filter:brightness(1.06)}
+.home-page .skip-link{position:fixed;z-index:20;top:6px;left:8px;transform:translateY(-150%);padding:8px 12px;border-radius:7px;background:var(--paper-panel);color:var(--text)}
+.home-page .skip-link:focus-visible{transform:none}
+@media(max-width:720px){
+ .atlas-wrap{width:calc(100% - 36px)}.atlas-head{gap:13px;padding:9px 16px;min-height:54px}.atlas-head nav{gap:14px}.atlas-head .theme-btn{width:34px;height:34px;justify-content:center}.atlas-head [data-theme-label]{display:none}.atlas-head nav a{font-size:.79rem}.atlas-brand{font-size:1rem;gap:6px}.atlas-brand img{width:26px;height:26px}
+}
+@media(max-width:440px){.atlas-head nav{gap:10px}}
+:root[data-theme="dark"] .home-page .theme-btn {background:var(--control-surface);border-color:transparent}

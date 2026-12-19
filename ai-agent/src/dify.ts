@@ -1,3 +1,4 @@
+import { initDifyRace } from "./projects-play/dify";
 import { initTheme } from "./modules/theme";
 import { initSeriesNav } from "./modules/series-nav";
 import { initNavMenu } from "./modules/navmenu";
@@ -55,15 +56,7 @@ initChapterReader({
       default: return { lane: 0, title: "确认分支 · 待复核", note: "按确认动作的 ID 选择下一步。票务服务还要核对订单 T17 与 180 元退款金额。" };
     }
   }),
-  resume: lab("resume", data => {
-    const race = data.get("race");
-    if (race === "move") return { rows: ["暂停于 P8", "旧快照", "旧快照"], title: "两次认领都被拒绝", note: "两台机器拿的都是 P7。运行又暂停了，但当前等待已经换成 P8。" };
-    if (race === "stop") return { rows: ["已请求停止", "拒绝", "拒绝"], title: "停止请求先到", note: "运行即使还显示 PAUSED，已有的停止请求也会挡住恢复。" };
-    const first = race === "a" ? "甲" : "乙";
-    const results = ["认领成功", "已在运行"];
-    return { rows: ["暂停于 P7", ...(first === "甲" ? results : results.reverse())], title: first + "取得执行权",
-      note: first + "把运行改为 RUNNING，后来者再检查时已不满足条件。退款是否到账仍要看票务回执。" };
-  }),
+  resume: initDifyRace,
   scope: lab("scope", data => {
     switch (data.get("scope")) {
       case "fresh": return { rows: ["运行 R1", "运行 R2", "不同"], title: "只在本次运行内复用", note: "延续已关闭。虽然聊天窗口没变，第二次运行也不会自动接用 R1 的工作区。" };

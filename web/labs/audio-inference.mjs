@@ -149,48 +149,101 @@ const bestOfLab = {
   },
 };
 
-function thoughtCurve(u0, decay, corrupt, cost) {
-  let p = 0.6;
+import { figure, text, xy } from "./math-kit.mjs";
+
+function thoughtCurve(p, u0, decay, corrupt, cost) {
   const rows = [];
   for (let i = 0; i <= 20; i++) {
-    rows.push({ step: i, p, utility: p - cost * i });
-    p = p * (1 - corrupt) + (1 - p) * u0 * Math.exp(-decay * i);
+    const fixed = (1 - p) * u0 * Math.exp(-decay * i);
+    const lost = p * corrupt;
+    rows.push({ step: i, p, utility: p - cost * i, fixed, lost });
+    p += fixed - lost;
   }
   return rows;
 }
+const count = rate => (1000 * rate).toFixed(1);
+
+function revisionFlow({ step, p, fixed, lost }, last) {
+  const after = p + fixed - lost;
+  const correct = "var(--lab-teal)", wrong = "var(--lab-rose)";
+  const size = 120, start = 32, gap = 24;
+  const band = (left, right, weight, color, opacity) => {
+    const y1 = xy(start + left), y2 = xy(start + right);
+    const y3 = xy(y2 + size * weight), y4 = xy(y1 + size * weight);
+    return `<path fill="${color}" fill-opacity="${opacity}" d="M23 ${y1} C147 ${y1} 149 ${y2} 273 ${y2}
+      V${y3} C149 ${y3} 147 ${y4} 23 ${y4} Z"/>`;
+  };
+  const bar = (x, fraction) => `<rect x="${x}" y="${start}" width="9" height="${xy(size * fraction)}" rx="1.5" fill="${correct}"/>
+    <rect x="${x}" y="${xy(start + gap + size * fraction)}" width="9" height="${xy(size * (1 - fraction))}" rx="1.5" fill="${wrong}"/>`;
+  const keep = p - lost;
+  const stillWrong = 1 - p - fixed;
+  const label = (x, y, value, align) => text(x, y, value, "lab-fig-title", align);
+  const body =
+    band(0, 0, keep, correct, .22) +
+    band(size * (p + fixed) + gap, size * (after + lost) + gap, stillWrong, wrong, .22) +
+    band(size * keep, size * after + gap, lost, wrong, .9) +
+    band(size * p + gap, size * keep, fixed, correct, .9) +
+    bar(14, p) + bar(273, after) +
+    label(8, 18, `对 ${count(p)}`, "start") + label(288, 18, `对 ${count(after)}`, "end") +
+    label(8, 200, `错 ${count(1 - p)}`, "start") + label(288, 200, `错 ${count(1 - after)}`, "end") +
+    label(148, 18, `修回 +${count(fixed)}`, "middle") +
+    label(148, 200, `改错 −${count(lost)}`, "middle") +
+    (last ? "" : `<rect width="296" height="210" fill="transparent" style="cursor:pointer" data-next-round="${step + 1}"/>`);
+  return figure(296, 210, `每千题中从 ${count(p)} 题正确变为 ${count(after)} 题正确，修回 ${count(fixed)} 题，改错 ${count(lost)} 题`, body);
+}
+
 const thinkingLab = {
-  title: "顺序思考：什么时候停止更值？",
-  question: "固定起点正确率 60%，每轮有机会修正错误，也可能把正确答案改错；修正率随轮数衰减，改错率固定。曲线画出群体正确率和减去每轮成本后的效用，从 0 到 20 轮选择固定停止点。",
+  title: "还有一轮检查机会，要用吗？",
+  question: "点答题流向图再查一轮，沿曲线往左拖可以反悔。替这 1,000 道题找个得分最高的交卷时间。换成初答 95% 的题组，还值得检查吗？",
+  scrub: { key: "rounds" },
+  bind(scene, applyValues) {
+    scene.addEventListener("click", event => {
+      const next = event.target.closest("[data-next-round]");
+      if (next) applyValues({ rounds: Number(next.dataset.nextRound) });
+    });
+  },
   controls: [
-    { key: "rounds", label: "思考轮数", min: 0, max: 20, step: 1, initial: 3 },
-    { key: "u0", label: "第一轮修错率 u₀", min: 0, max: 0.5, step: 0.01, initial: 0.3, format: v => v.toFixed(2) },
+    { key: "rounds", label: "已检查的轮数", min: 0, max: 20, step: 1, initial: 0 },
+    { key: "initial", label: "初答正确率", min: 0.05, max: 1, step: 0.05, initial: .6, format: pct },
+    { key: "u0", label: "首轮修回错题的概率", min: 0, max: 0.5, step: 0.01, initial: 0.3, format: pct },
     { key: "decay", label: "修错率衰减 d", min: 0, max: 0.6, step: 0.01, initial: 0.35, format: v => v.toFixed(2) },
-    { key: "corrupt", label: "每轮改错率 v", min: 0, max: 0.2, step: 0.01, initial: 0.04, format: v => v.toFixed(2) },
-    { key: "cost", label: "每轮成本 λ（正确率单位）", min: 0, max: 0.02, step: 0.001, initial: 0.005, format: v => v.toFixed(3) },
+    { key: "corrupt", label: "每轮把对题改错的概率", min: 0, max: 0.2, step: 0.01, initial: 0.04, format: pct },
+    { key: "cost", label: "每轮成本折合", min: 0, max: 0.02, step: 0.001, initial: 0.005, format: v => `${1000 * v} 分` },
   ],
   presets: [
-    { label: "正文：第 3 轮", values: { rounds: 3, u0: 0.3, decay: 0.35, corrupt: 0.04, cost: 0.005 } },
-    { label: "过度思考：第 12 轮", values: { rounds: 12, u0: 0.3, decay: 0.35, corrupt: 0.04, cost: 0.005 } },
-    { label: "无改错风险", values: { rounds: 12, u0: 0.3, decay: 0.35, corrupt: 0, cost: 0.005 } },
-    { label: "高成本", values: { rounds: 5, u0: 0.3, decay: 0.35, corrupt: 0.04, cost: 0.02 } },
+    { label: "初答 95%", values: { rounds: 0, initial: .95, u0: .3, decay: .35, corrupt: .04, cost: .005 } },
+    { label: "第 3 轮交卷", values: { rounds: 3, initial: .6, u0: .3, decay: .35, corrupt: .04, cost: .005 } },
+    { label: "拖到第 12 轮", values: { rounds: 12, initial: .6, u0: .3, decay: .35, corrupt: .04, cost: .005 } },
+    { label: "锁住已答对的题", values: { rounds: 3, initial: .6, u0: .3, decay: .35, corrupt: 0, cost: .005 } },
+    { label: "提高成本", values: { rounds: 3, initial: .6, u0: .3, decay: .35, corrupt: .04, cost: .02 } },
   ],
   check: {
     question: "为什么第 12 轮可能比第 3 轮差？这里的最佳轮数是否代表能预知每条题何时答对？",
     answer: "后期修错率下降，而每轮仍可能把正确答案改错，群体正确率因而可能下降。最佳轮数只是在这个已知分布上，0–20 轮中使平均正确率减成本最大的固定轮数；实际应在验证集估计，再到独立测试集评估，不能读取每题真值。",
   },
-  evaluate({ rounds, u0, decay, corrupt, cost }) {
-    const rows = thoughtCurve(u0, decay, corrupt, cost), cur = rows[rounds];
+  evaluate({ rounds, initial = .6, u0, decay, corrupt, cost }) {
+    const rows = thoughtCurve(initial, u0, decay, corrupt, cost), cur = rows[rounds];
     const best = rows.reduce((a, b) => b.utility > a.utility ? b : a);
     const bottom = Math.min(0, Math.floor(Math.min(...rows.map(r => r.utility)) * 10) * 10);
+    const last = rounds === rows.length - 1;
+    const from = last ? rows[rounds - 1] : cur;
+    const change = from.fixed - from.lost - cost;
+    const gain = Math.abs(change) < .00005 ? "收支近乎持平" :
+      `${change > 0 ? "净赚" : "净亏"} ${count(Math.abs(change))} 分`;
     return {
-      type: "lines", xLabel: "顺序思考轮数", yLabel: "正确率 / 成本调整效用（百分点）", domainX: [0, 20], domainY: [bottom, 100],
-      series: [
-        { label: "群体正确率", points: rows.map(r => [r.step, 100 * r.p]) },
-        { label: "效用 = 正确率 − 每轮成本", points: rows.map(r => [r.step, 100 * r.utility]) },
+      type: "panels", panels: [
+        { shape: "lines", title: `${rounds} 轮后交卷，效用 ${count(cur.utility)} 分`,
+          xLabel: "检查轮数", yLabel: "每千题得分", domainX: [0, 20], domainY: [10 * bottom, 1000],
+          series: [
+            { label: "正确题数", points: rows.map(r => [r.step, 1000 * r.p]) },
+            { label: "扣除总成本", points: rows.map(r => [r.step, 1000 * r.utility]) },
+          ],
+          point: { x: rounds, y: 1000 * cur.utility, label: `${rounds} 轮` } },
+        { shape: "svg", title: `${last ? "回看" : "预测"}第 ${from.step + 1} 轮，${gain}`, svg: revisionFlow(from, last) },
       ],
-      point: { x: rounds, y: 100 * cur.p, label: `${rounds} 轮` },
-      readout: `${rounds} 轮：正确率 ${pct(cur.p)}，效用 ${(100 * cur.utility).toFixed(1)}；0–20 轮固定停止策略中效用最高为 ${best.step} 轮（${(100 * best.utility).toFixed(1)}）`,
-      explanation: `每轮修正概率递减，改错概率为 ${pct(corrupt)}；成本按每轮 ${(100 * cost).toFixed(1)} 个百分点计。该最优轮数来自群体平均，不需要也不能假设预知单题答案。`,
+      caption: "答对一题得一分。虚线是预计答对的题数，实线扣除了累计成本。交叉的两股分别是从错到对、从对到错的题，带宽表示期望题数。",
+      readout: `${rounds} 轮后正确率 ${pct(cur.p)}。${last ? "最后" : "再查"}一轮，预计修回 ${count(from.fixed)} 题，改错 ${count(from.lost)} 题，扣掉 ${1000 * cost} 分成本后${gain}。`,
+      explanation: `在 0 到 20 轮里，${best.step === 0 ? "直接交卷" : `检查 ${best.step} 轮`}最早达到最高效用 ${count(best.utility)} 分。每轮只从还错的题里找机会修回，同时答对的题有 ${pct(corrupt)} 的概率被改错。这是整批题共用的停止点，部署时无法预知单题正误。`,
     };
   },
 };

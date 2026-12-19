@@ -15,8 +15,8 @@ export function heartbeatCalc(v: CalcValues): CalcResult {
     { label: "先用代码查，有事才唤醒", value: gatedCalls * ctx * 30, tone: gate ? "accent" : "mute", text: `${compact(gatedCalls * ctx * 30)} token / 30 天` },
   ]);
   const note = gate
-    ? `每天检查 ${fmt(checks, 0)} 次，只有约 ${pct(hit, 0)} 发现了新东西，模型一天只被叫醒约 ${fmt(gatedCalls, 1)} 次。检查本身是几行代码：有没有新邮件、日历有没有变，不花 token。`
-    : `每 ${every} 分钟把 ${compact(ctx)} token 的上下文发给模型问一次“有新情况吗”，一天 ${fmt(checks, 0)} 次，绝大多数回答都是“没有”。这笔钱花在了确认“没事”上。`;
+    ? `每天检查约 ${fmt(checks, 0)} 次，模型平均醒来 ${fmt(gatedCalls, 1)} 次。30 天省下约 ${compact((naiveCalls - gatedCalls) * ctx * 30)} 输入 token，但仍要做同样多的邮箱查询。`
+    : `平均每天约 ${fmt(checks, 0)} 次检查，其中约 ${fmt(checks - gatedCalls, 1)} 次没有变化。每次仍然要把 ${compact(ctx)} token 送给模型。`;
   return {
     outputs: { checks: `${fmt(checks, 0)} 次`, calls: `${fmt(calls, 1)} 次`, day: compact(perDay), month: compact(perDay * 30) },
     view, note,
@@ -31,8 +31,8 @@ const recipients = ["你自己", "同事（工作邮件）", "群聊频道", "�
 const discloseItems: Array<{ key: string; label: string; rules: Decision[]; why: string }> = [
   { key: "slot", label: "“周四下午 2 点后有空”", rules: ["ok", "ok", "ok", "ok"], why: "空闲时间是约会面必需的普通信息" },
   { key: "health", label: "你下周二的体检预约", rules: ["ok", "ask", "ask", "ask"], why: "你自己的健康信息，发给谁由你决定" },
-  { key: "colleague", label: "同事请病假的原因", rules: ["ok", "ask", "block", "block"], why: "别人的私事，最多经你同意发给具体的人，不进群、不进表单" },
-  { key: "unreleased", label: "公司还没公布的发布日期", rules: ["ok", "ok", "ask", "ask"], why: "公司内部可以说；频道里可能有外部成员，外部更不行" },
+  { key: "colleague", label: "同事请病假的原因", rules: ["block", "block", "block", "block"], why: "约时间用不到别人的病因，你也不能替对方授权" },
+  { key: "unreleased", label: "公司还没公布的发布日期", rules: ["ask", "ask", "block", "block"], why: "先核对内部知情范围，群里和外部表单都不放" },
   { key: "address", label: "你的家庭住址", rules: ["ok", "ask", "ask", "ask"], why: "除非这件事本来就要寄东西给你" },
 ];
 export function discloseCalc(v: CalcValues): CalcResult {
@@ -46,15 +46,33 @@ export function discloseCalc(v: CalcValues): CalcResult {
     ? `<table class="mini-table"><thead><tr><th>草稿里的内容</th><th>发给${esc(recipients[r])}</th><th>理由</th></tr></thead><tbody>${rows}</tbody></table>`
     : `<p class="stage-note">勾选草稿里出现的内容。</p>`;
   const note = blocks
-    ? `有 ${blocks} 条不能写进发给${recipients[r]}的内容：它属于别人，你的同意也不能把它带进群聊或外部表单。删掉它，任务通常照样能完成。`
+    ? `先从给${recipients[r]}的草稿里删掉 ${blocks} 条受限内容。${asks ? `还有 ${asks} 条待确认。` : ""}试试只写时间段，约见还能办成吗？`
     : asks
       ? `有 ${asks} 条要先问你。任务本身并不需要它们：Agent 能在你的邮箱和日历里读到，不代表这一封里该写。`
-      : !picked.length ? "什么都没勾，草稿里没有个人信息。" : r === 0 ? "写给你自己的备忘，这些都可以写。" : "草稿里只有这件事必需的信息，可以直接发。";
+      : !picked.length ? "草稿是空的，约见还缺时间段。" : r === 0 ? "备忘只给本人看。改变收件人后，重新检查每个字段。" : "这些字段可以进入草稿。外发仍需核对收件人与本次授权。";
   return {
     outputs: { picked: `${picked.length} 条`, ask: `${asks} 条`, block: `${blocks} 条` },
     view, note,
-    status: blocks ? `${blocks} 条不能发` : asks ? `${asks} 条要先问` : "可以发",
+    status: blocks ? `${blocks} 条不能写` : asks ? `${asks} 条要先问` : picked.length ? "可写入草稿" : "空白草稿",
     verdict: blocks ? "deny" : asks ? "warn" : "ok",
+  };
+}
+
+/* ---------- 06 发出前核对用户看到的那一版 ---------- */
+export function approvalCalc(v: CalcValues): CalcResult {
+  const changes = [v.group && "收件人", v.replaced && "附件内容"].filter(Boolean);
+  const action = v.unknown ? "查原回执" : changes.length ? "重新确认" : "可提交一次";
+  const note = v.unknown
+    ? `原操作 P7 已提交，回执丢失。先核对 P7 的状态，避免重复发送。${changes.length ? "新草稿还需要单独确认。" : "即使草稿没变，也不能把超时当作发送失败。"}`
+    : changes.length ? `${changes.join("和")}变了。旧确认只覆盖小林和第 1 版图片。显示差异，等用户看过新草稿再决定。`
+    : "收件人和附件版本都与预览一致。用已获准的操作号 P7 提交一次，随后记录回执。";
+  return {
+    status: "本地模拟", verdict: v.unknown || changes.length ? "warn" : "ok",
+    outputs: { action, count: `${changes.length} 项` },
+    view: `<table class="mini-table"><thead><tr><th>核对项</th><th>已批准</th><th>现在的草稿</th></tr></thead><tbody>
+      <tr class="${v.group ? "is-hit" : ""}"><td>收件人</td><td>小林</td><td>${v.group ? "观星群" : "小林"}</td></tr>
+      <tr class="${v.replaced ? "is-hit" : ""}"><td>月湖.jpg</td><td>第 1 版</td><td>${v.replaced ? "第 2 版" : "第 1 版"}</td></tr>
+      </tbody></table>`, note,
   };
 }
 
@@ -141,12 +159,12 @@ export function stepsCalc(v: CalcValues): CalcResult {
   const pEff = verify ? pv : p;
   const success = pEff ** n, raw = p ** n;
   const perShot = visualTokens(screen.w, screen.h);
-  const shots = n * (1 + (verify ? (1 - p) : 0));
+  const shots = n + (verify ? 1 + n * (1 - p) : 0);
   const view = barsSvg([
     { label: "每步不核对", value: raw, tone: verify ? "mute" : "accent", text: pct(raw) },
-    { label: `每步截图核对，失败重试（救回 ${pct(r, 0)}）`, value: pv ** n, tone: verify ? "accent" : "mute", text: pct(pv ** n) },
+    { label: `每步核对，允许时重试（救回 ${pct(r, 0)}）`, value: pv ** n, tone: verify ? "accent" : "mute", text: pct(pv ** n) },
   ], 1);
-  const note = `每步成功 ${pct(p)}，${n} 步全对的概率是 ${pct(p)} 的 ${n} 次方 = ${pct(raw)}。${verify ? `每步做完再截一张图核对，出错就退回重做，单步有效成功率升到 ${pct(pEff)}，整件事 ${pct(success)}。` : "长任务难，很大一部分难在这里：每一步都“差不多对”，乘起来就不对了。"}每张 ${screen.w}×${screen.h} 的截图约 ${fmt(perShot, 0)} 个视觉 token。`;
+  const note = `每步成功 ${pct(p)}，${n} 步全对的概率是 ${pct(p)} 的 ${n} 次方 = ${pct(raw)}。${verify ? `每步完成后核对结果，允许重试时再纠正。单步有效成功率为 ${pct(pEff)}，整件事 ${pct(success)}。` : "长任务难，很大一部分难在这里：每一步都“差不多对”，乘起来就不对了。"}每张 ${screen.w}×${screen.h} 的截图约 ${fmt(perShot, 0)} 个视觉 token。`;
   return {
     outputs: { success: pct(success), shot: fmt(perShot, 0), total: compact(shots * perShot) },
     view, note, status: verify ? "每步核对" : "不核对",

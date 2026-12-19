@@ -6,6 +6,9 @@ import { atlasLinks, atlasOrigin, atlasSection } from "./atlas-links.mjs";
 import { available, lessons, lessonById, modules, learningOrder, stages } from "./curriculum.mjs";
 import { prerequisites, techMapSection } from "./tech-map.mjs";
 import { primerBody } from "./primer.mjs";
+import { roseContent, roseOutline } from "./rose.mjs";
+import { albumContent, albumOutline } from "./album.mjs";
+import { workshopShelf, moduleExperiment, openExperiment } from "./experiences.mjs";
 import { readings } from "./research.mjs";
 import { recap } from "./prerequisite-notes.mjs";
 
@@ -25,7 +28,9 @@ function icon(name, size = 18) {
 }
 
 function courseLinks(activeModule, showResume) {
-  return `<div class="course-links"><a href="/start.html">${icon("notebook-pen", 16)}入门算例 · 从一句话开始</a>
+  return `<div class="course-links"><a href="/rose.html">${icon("sparkles", 16)}流匹配 · 让星星开花</a>
+    <a href="/album.html">${icon("images", 16)}图文检索 · 星空相册</a>
+    <a href="/start.html">${icon("notebook-pen", 16)}入门算例 · 从一句话开始</a>
     <a href="/research.html">${icon("book-open", 16)}前沿研读</a>${modules.map(module =>
     `<a href="${module.url}"${module === activeModule ? ' class="current-module"' : ""}><span class="module-code">${module.id}</span>${module.title}</a>`
   ).join("")}<a class="all-courses" href="/#modules">${icon("library-big", 16)}全部课程${icon("arrow-right", 14)}</a>
@@ -61,6 +66,7 @@ function shell({ name, summary = description, url, type = "public", activeModule
   ${id ? '<link rel="stylesheet" href="/labs.css">' : ""}
   ${type === "roadmap" ? '<link rel="stylesheet" href="/tech-map.css">' : ""}
   ${type === "primer" ? '<link rel="stylesheet" href="/primer.css"><script type="module" src="/primer.js"></script>' : ""}
+  ${type === "rose" || type === "album" ? `<link rel="stylesheet" href="/${type}.css"><script type="module" src="/${type}.js"></script>` : ""}
   ${hasLabs ? `<link rel="modulepreload" href="/labs/client.js"><script type="module" src="/labs/lesson-${id}.js"></script>` : ""}
   <script type="module" src="/app.js"></script>
   ${type === "roadmap" ? '<script type="module" src="/tech-map.js"></script>' : ""}
@@ -157,14 +163,15 @@ export function homePage() {
     <section class="study-hero" aria-labelledby="hero-title">
       <div class="study-hero-copy">
         <h1 id="hero-title">AI 算法研习</h1>
-        <p>“只查退票费，先别退票。”模型怎么读出这层区别？从两个数开始，亲手算一次注意力，再看它怎样从错误中学习。</p>
-        <div class="study-actions">${start("/start.html", "从算例开始", "data-resume data-intro")}${softLink("/roadmap.html", "学习路线")}${softLink("/research.html", "前沿研读")}</div>
+        <p>把这朵玫瑰吹散，挑一颗星跟着它走。它从没见过整朵花，怎么知道该落在哪片花瓣上？</p>
+        <div class="study-actions">${start("/rose.html", "让星星开花")}${softLink("#workshops", "换个问题")}<a class="cosmos-link" href="/start.html" data-resume data-intro>从算例开始</a></div>
         <p class="hero-facts">${modules.length} 个模块 · ${available.length} 篇课文 · ${Object.keys(labDefinitions).length} 个互动实验</p>
       </div>
       <div class="rose-anchor rose-anchor--home" data-rose-anchor data-rose-follow="0.8" aria-hidden="true"></div>
     </section>
+    ${workshopShelf()}
     <section class="catalog-section" id="modules" aria-labelledby="modules-title" data-rose-quiet>
-      <h2 id="modules-title">课程库</h2>
+      <div class="catalog-heading"><h2 id="modules-title">课程库</h2><nav aria-label="按主题阅读">${softLink("/roadmap.html", "学习路线")}${softLink("/research.html", "前沿研读")}</nav></div>
       <ol class="module-directory">${modules.map(module => {
         const items = liveLessons(module.lessons);
         return `<li><a href="${module.url}"><span class="row-id">${module.id}</span><span class="directory-text"><strong>${module.title}</strong><small>${module.description}</small></span><span class="directory-count">${items.length} 篇课文</span></a></li>`;
@@ -179,6 +186,20 @@ export function primerPage() {
     body: primerBody(atlasOrigin) });
 }
 
+export const studios = [
+  { type: "rose", url: "/rose.html", title: "这颗星知道自己要去哪儿吗？", keywords: "流匹配 · Flow Matching",
+    summary: "吹散星点，追踪一颗星。看同一批噪声走 1、4、16 步怎样变成玫瑰，再亲手算出速度场。",
+    lesson: "4.2", content: roseContent, outline: roseOutline },
+  { type: "album", url: "/album.html", title: "照片里没写「夏夜」，怎么也能搜到？", keywords: "图文检索 · CLIP",
+    summary: "用一句话从星空相册里找照片。转动向量，比较点积和余弦，给自己留一张明信片。",
+    lesson: "3.1", content: albumContent, outline: albumOutline },
+];
+
+export function studioPage(studio) {
+  return shell({ name: studio.title, summary: studio.summary, url: studio.url, type: studio.type,
+    activeModule: lessonById.get(studio.lesson).module, outline: studio.outline(), body: studio.content() });
+}
+
 function readingLink(reading) {
   return `<a href="/research.html#${reading.id}">${escape(reading.title)}</a>`;
 }
@@ -186,6 +207,8 @@ function readingLink(reading) {
 export function researchPage() {
   const overview = readings.map(item => `<li><span>${escape(item.topic)}</span>${readingLink(item)}</li>`).join("");
   const essays = readings.map(item => {
+    const [example, action] = item.practice ?? [];
+    const practice = example ? `<a href="${example.startsWith("/lessons/") ? "" : atlasOrigin}${example}">${escape(action)} →</a>` : "";
     const sources = item.refs.map(([ref, label]) => `<a href="https://arxiv.org/abs/${ref}" target="_blank" rel="noreferrer">${escape(label)} ↗</a>`);
     const courses = item.lessons.map(id => {
       const lesson = lessonById.get(id);
@@ -195,7 +218,7 @@ export function researchPage() {
       <h2>${escape(item.title)}</h2><p>${escape(item.observation)}</p><p>${escape(item.finding)}</p>
       <p class="research-refs">${sources.join(" · ")}</p>
       <details><summary>${escape(item.question)} ${icon("chevron-down", 16)}</summary><p>${escape(item.answer)}</p></details>
-      <div class="research-courses">相关课程 ${courses.join("")}</div>
+      <div class="research-courses">${practice}相关课程 ${courses.join("")}</div>
       <a class="research-back" href="#contents">↑ 返回选题</a>
     </article>`;
   }).join("");
@@ -213,6 +236,7 @@ export function modulePage(module) {
     body: `<main class="academy-page" id="main">
       ${breadcrumb()}
       ${pageHeading(module.title, module.description)}
+      ${moduleExperiment(module)}
       <div class="module-study-bar"><p class="study-facts">${module.id} · ${items.length} 篇课文 · 约 ${studyHours(items)} 小时${pending ? ` · ${pending} 篇规划中` : ""}</p>
       ${items.length ? start(items[0].url, "开始本模块", `data-resume data-scope="${lessonIds(items)}"`) : ""}</div>
       ${lessonList(module.lessons, { questions: true })}
@@ -274,8 +298,9 @@ export function reviewPage() {
   }).join("");
   const json = JSON.stringify(deck).replace(/</g, "\\u003c");
   return shell({ name: "复习卡", summary: "把每个互动实验的迁移检验题做成间隔重复卡片，隔几天考一次，答错的卡更早再见。", url: "/review.html", type: "review", body: `<main class="academy-page review-page" id="main" data-review>
-    ${pageHeading("复习卡", "读懂一课不等于记住。这里把每个互动实验后的检验题做成卡片：先在心里作答，再翻开对照。想起来了，下次隔得更久；没想起来，明天再见。")}
+    ${pageHeading("复习卡", "先用自己的话讲一遍。说不清的地方，回到实验里换个条件再试。")}
     <section class="review-panel" aria-label="复习概况">
+      <details class="review-record"><summary>查看复习记录</summary>
       <dl class="review-stats">
         <div><dt>本轮待练</dt><dd data-due>—</dd></div>
         <div><dt>已掌握</dt><dd><span data-mastered>0</span><small> / ${deck.length}</small></dd></div>
@@ -285,6 +310,7 @@ export function reviewPage() {
         ${boxes.map((label, i) => `<div class="review-box" data-box="${i + 1}"><span>${label}</span><i aria-hidden="true"></i><output>0</output></div>`).join("")}
         <div class="review-box is-fresh"><span>未见过</span><i aria-hidden="true"></i><output data-fresh>${deck.length}</output></div>
       </div>
+      </details>
       <fieldset class="review-scope"><legend>出题范围</legend>
         <label><input type="radio" name="review-scope" value="done" checked><span>已学完的课</span></label>
         <label><input type="radio" name="review-scope" value="all"><span>全部课程</span></label>
@@ -326,6 +352,7 @@ export function lessonPage(lesson, rendered) {
   const completed = `<button type="button" class="study-button" data-complete aria-pressed="false">${icon("check", 16)}<span>标记学完</span></button>`;
   const topic = lessonTopics(lesson.id);
   const labs = rendered.labs.map(id=>({ id: labAnchor(id), title: labDefinitions[id].title }));
+  const experiment = openExperiment(lesson, labs);
   const sources = lessonSources[lesson.id] ?? [];
   const related = readings.filter(item => item.lessons.includes(lesson.id));
   const outline = `<nav class="lesson-outline" aria-label="本课目录"><h2>本课目录</h2><ol>${rendered.parts.map(part =>
@@ -359,7 +386,7 @@ export function lessonPage(lesson, rendered) {
         <h1 class="article-page-title">${escape(lesson.title)}</h1>
         ${topic ? `<p class="lesson-lead">${escape(topic.lead)}</p>` : ""}
         <div class="lesson-meta"><span>${priorityLabel(lesson)} · ${hoursLabel(lesson.hours)}</span>
-        ${labs.length ? `<a class="lab-skip" href="#${labs[0].id}">${icon("sliders-horizontal",14)}动手实验</a>` : ""}
+        ${experiment ? `<a class="lab-skip" href="${experiment[0]}">${icon("sliders-horizontal",14)}${experiment[1]}</a>` : ""}
         ${rendered.intro && topic ? `<details class="intro-notes"><summary id="course-notes">课前笔记${icon("chevron-down", 13)}</summary><div class="article-prose lesson-intro">${rendered.intro}</div></details>` : ""}</div>
         ${!topic ? `<div class="article-prose lesson-intro" id="course-notes">${rendered.intro}</div>` : ""}
         ${support ? `<details class="lesson-support"><summary>用到的前置知识</summary>${support}</details>` : ""}
@@ -382,4 +409,4 @@ export function lessonPage(lesson, rendered) {
   </main>` });
 }
 
-export const allPaths = ["/", "/start.html", "/research.html", "/roadmap.html", "/review.html", "/progress.html", ...modules.map(module => module.url), ...lessons.filter(lesson => lesson.url).map(lesson => lesson.url)];
+export const allPaths = ["/", "/start.html", ...studios.map(item => item.url), "/research.html", "/roadmap.html", "/review.html", "/progress.html", ...modules.map(module => module.url), ...lessons.filter(lesson => lesson.url).map(lesson => lesson.url)];

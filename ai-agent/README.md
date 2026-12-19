@@ -2,6 +2,10 @@
 
 面向已有编程经验、希望练习 Agent 设计和架构面试的读者。入门实战（`/start`）用同一笔模拟订单练授权、证据选择、恢复和评测。随后可以沿九站推荐路线学核心章节，或直接查阅 8 个技术专题与 8 门项目课。六个方向共 137 道面试题，支持分组回读、每轮五题的口述练习与薄弱题重练。自评保存在当前浏览器。
 
+[观星案例](https://harness.lvy-u.chatgpt.site/night)让读者自己挑地点、排查询、试着交接一份天气报告。天气、车次、时间和报告都为虚构。地点可以一路带到 Codex 的工具调度课和算法站的星空相册。对照[多代理面试题](https://harness.lvy-u.chatgpt.site/agent-applications/multi-agent#scene)，同样的 4 秒、3 秒和 1 秒为什么有时加成 8 秒，有时只用等 5 秒？
+
+六个面试方向各有一场可以改条件的推演。137 道题都可以练习回答、应对追问和换场景复述。原题自评、当前轮次和场景条件保存在当前浏览器，不需要账号或录音。
+
 前七个技术专题各 9 章，Personal Agent 6 章，从故障现场出发，用推算、从零写出的代码草图和参数实验讲清机制，再链接到项目课程与算法站的对应章节：
 
 - **Agent Harness**：最小循环、停止与预算、消息协议、状态与恢复、错误与重试、权限、插话与中断、可观测性。
@@ -46,24 +50,27 @@ npm run preview    # 预览 Sites 构建产物
 | 算法学习站 | 仓库根目录 | `dist/` | [Netlify](https://misaya-academy.netlify.app) · [Sites](https://ai-algorithm-academy.lvy-u.chatgpt.site) |
 | Agent 工程手册 | `ai-agent/` | Netlify 使用 `dist-netlify/`，Sites 使用 `dist/` 中的 Worker | [Netlify](https://misaya-agent-atlas.netlify.app) · [Sites](https://harness.lvy-u.chatgpt.site) |
 
-本次采用手动发布，Netlify 只上传目标站点的静态目录。如接入 Git 构建，Agent 项目的 base 设为 `ai-agent`，构建命令和发布目录见 `netlify.toml`。Sites 用各站自己的 `.openai/hosting.json`，更新 Agent Sites 源仓时以 `ai-agent/` 子树作为独立项目根。
+两个站点默认各自发布到原有的 Sites 项目。仅在明确要求 Netlify 时，才上传指定站点的静态目录。如接入 Git 构建，Agent 项目的 base 设为 `ai-agent`，构建命令和发布目录见 `netlify.toml`。Sites 用各站自己的 `.openai/hosting.json`，更新 Agent Sites 源仓时以 `ai-agent/` 子树作为独立项目根。
 
 ## 结构
 
 - `index.html`、`src/route.ts` —— 推荐路线、课程、面试题和故障对照
 - `start.html`、`src/start.ts` —— 退票案例和交互推演
+- `night.html`、`src/night.ts`、`src/modules/night-model.ts` —— 观星地图、查询排程、报告交接及行程参数
+- `src/projects-play/` —— 八门项目课中的 11 处情景推演，包含 Dify 原有认领实验的升级
+- `src/modules/interview-scenes.ts`、`src/modules/interview-play.ts` —— 六个方向的面试现场与条件计算
 - `src/interview-links.ts`、`src/modules/interview-practice.ts` —— 章节与面试题的双向链接、口述练习
 - `harness.html`、`tools.html`、`context.html`、`memory.html`、`rag.html`、`eval.html`、`multi-agent.html`、`personal.html` —— 八个技术专题（前七个各 9 章，Personal Agent 6 章），交互逻辑在 `src/topics/`
 - `src/topic-catalog.ts` —— 技术专题的章节 id、名称与分组；导航、学习进度与课程目录都从这里读取
 - `src/modules/topic-kit.ts`、`src/styles/topic.css` —— 专题共用的步进机、选择题、参数实验与代码草图样式；写作规范见 [docs/topic-authoring.md](docs/topic-authoring.md)
-- `codex.html` —— Codex 课程（8 章、12 个交互实验）
-- `grok.html` —— Grok Build 课程（8 章、11 个交互实验）
-- `deepseek.html` —— DeepSeek Harness 课程（9 章、10 个交互实验）
-- `pi.html` —— Pi Agent 课程（8 章、13 个交互实验）
-- `opencode.html` —— OpenCode 课程（8 章、11 个交互实验）
-- `openclaw.html` —— OpenClaw 课程（8 章、11 个交互实验）
-- `hermes.html` —— Hermes Agent 课程（9 章、10 个交互实验）
-- `dify.html` —— Dify 工作流与 Agent（6 章、6 个实验）
+- `codex.html` —— Codex 课程（8 章，回合继续和并发结果回写）
+- `grok.html` —— Grok Build 课程（8 章，路径冲突和回退）
+- `deepseek.html` —— DeepSeek Harness 课程（9 章，断点与已保存消息）
+- `pi.html` —— Pi Agent 课程（8 章，上下文搜索）
+- `opencode.html` —— OpenCode 课程（8 章，重启后如何接回任务）
+- `openclaw.html` —— OpenClaw 课程（8 章，回执丢失）
+- `hermes.html` —— Hermes Agent 课程（9 章，稳定前缀）
+- `dify.html` —— Dify 工作流与 Agent（6 章，恢复认领与对账）
 - `src/styles/` —— 设计令牌（tokens）→ 基础（base）→ 版式（layout）→ 装置（machine）
 - `src/modules/` —— 各交互教学装置（回合步进机、事件流、沙箱模拟器、上下文计量、平台架构图、两份账实验台、扩展图谱与客户端交换台）
 

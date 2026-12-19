@@ -39,7 +39,7 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         preserveEntrySignatures: "strict",
         input: {
-          app: "index.html", start: "start.html", codex: "codex.html", grok: "grok.html", deepseek: "deepseek.html",
+          app: "index.html", start: "start.html", night: "night.html", codex: "codex.html", grok: "grok.html", deepseek: "deepseek.html",
           pi: "pi.html", opencode: "opencode.html", openclaw: "openclaw.html", hermes: "hermes.html", dify: "dify.html",
           harness: "harness.html", tools: "tools.html", context: "context.html", memory: "memory.html",
           rag: "rag.html", eval: "eval.html", "multi-agent": "multi-agent.html", personal: "personal.html",

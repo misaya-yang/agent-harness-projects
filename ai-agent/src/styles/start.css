@@ -1,4 +1,5 @@
-@import "./review.css";
+@import "./entry.css";
+@import "./entry-nav.css";
 
 html:has(.case-study) { scroll-behavior: auto; }
 .home-page .case-study {

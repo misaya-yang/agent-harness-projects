@@ -131,3 +131,7 @@
   .series-option { grid-template-columns: 24px minmax(0, 1fr); }
   .series-meta { display: none; }
 }
+
+.series-panel .series-try { display:flex; gap:8px 18px; flex-wrap:wrap; margin:0 8px 6px; padding:8px 0 12px; border-bottom:1px solid var(--line); }
+.series-panel .series-try a { color:var(--accent); text-underline-offset:4px; font-size:.9rem; text-decoration:none; }
+.series-panel .series-try a:hover { text-decoration:underline; }

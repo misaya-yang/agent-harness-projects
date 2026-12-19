@@ -147,11 +147,18 @@ function activate(figure, lab) {
     if (getColumns) inspectCurve(scene, getColumns, model);
     diagram?.layout();
   }
-  function calculate() {
+  function parameters() {
     const state = {};
     for (const control of lab.controls) {
       const field = fields.find(el => el.dataset.key === control.key && (el.type !== "radio" || el.checked));
       state[control.key] = control.options ? control.options.find(o=>String(o.value) === field.value).value : Number(field.value);
+    }
+    return state;
+  }
+  function calculate() {
+    const state = parameters();
+    for (const control of lab.controls) {
+      const field = fields.find(el => el.dataset.key === control.key);
       if (field.type === "range") field.style.setProperty("--fill", ((Number(field.value) - Number(field.min)) / (Number(field.max) - Number(field.min)) * 100).toFixed(2) + "%");
       const output = outputs.find(el=>el.dataset.value === control.key);
       if (output) output.value = control.format ? control.format(state[control.key]) : String(state[control.key]) + (control.unit ?? "");
@@ -162,6 +169,7 @@ function activate(figure, lab) {
     explanation.textContent = model.explanation;
     caption.textContent = model.caption ?? "";
     caption.hidden = !model.caption;
+    compare(state);
   }
   form.addEventListener("input", calculate);
   form.addEventListener("change", () => { announcement.textContent = readout.textContent; });
@@ -175,6 +183,42 @@ function activate(figure, lab) {
     calculate();
     announcement.textContent = model.readout;
   }
+  // Keep the reference independent of live DOM and SVG updates. A comparison
+  // belongs to this experiment on this visit, not to the user's study record.
+  const hold = form.querySelector("[data-hold]");
+  const baseline = figure.querySelector("[data-baseline]");
+  const swap = baseline.querySelector("[data-swap]");
+  let held = null;
+  function capture() {
+    held = parameters();
+    baseline.querySelector("[data-held-readout]").textContent = readout.textContent;
+  }
+  function compare(state) {
+    if (!held) return;
+    const delta = lab.controls.filter(c => state[c.key] !== held[c.key]).map(c => {
+      const label = v => c.options?.find(o => o.value === v)?.label ??
+        (c.format ? c.format(v) : String(v) + (c.unit ?? ""));
+      return `${c.label}从 ${label(held[c.key])} 改为 ${label(state[c.key])}`;
+    });
+    baseline.querySelector("[data-changes]").textContent = delta.length
+      ? "对照组 · " + delta.join("，") : "已记下这组结果。改一个条件，看看差在哪儿。";
+    swap.hidden = delta.length === 0;
+    baseline.querySelector("[data-held-readout]").hidden = !delta.length;
+  }
+  hold.addEventListener("click", () => {
+    if (held) held = null;
+    else { capture(); compare(held); }
+    hold.textContent = held ? "取消对照" : "留作对照";
+    hold.setAttribute("aria-pressed", String(!!held));
+    baseline.hidden = !held;
+    announcement.textContent = held ? "已保留当前结果，请改动一个条件。" : "已取消对照。";
+  });
+  swap.addEventListener("click", () => {
+    const previous = held;
+    if (!previous) return;
+    capture();
+    applyValues(previous);
+  });
   form.addEventListener("reset", event => {
     event.preventDefault();
     applyValues(Object.fromEntries(lab.controls.map(c=>[c.key,c.initial])));
@@ -212,6 +256,8 @@ function activate(figure, lab) {
       applyValues(lab.presets[Number(button.dataset.preset)].values);
     });
   }
+  // Keep gesture handling on the scene, which survives SVG replacements.
+  lab.bind?.(scene, applyValues);
   form.hidden = false;
   // Intrinsically sized figures already contain the exact initial plot and readout.
   // A browser may restore non-default controls when navigating back to a lesson.

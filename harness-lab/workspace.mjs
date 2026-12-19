@@ -1,7 +1,20 @@
 import { randomUUID } from "node:crypto";
-import { cp, mkdtemp, readdir, rm, stat } from "node:fs/promises";
+import { cp, lstat, mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
+
+const copyFixture = (fixture, destination) => cp(fixture, destination, {
+  recursive: true,
+  force: true,
+  filter: async source => {
+    if (source !== fixture && basename(source) === ".git") return false;
+    const entry = await lstat(source);
+    if (!entry.isDirectory() && !entry.isFile()) {
+      throw new TypeError("Fixture entries must be regular files or directories; links and special files are not copied.");
+    }
+    return true;
+  },
+});
 
 /**
  * Copy a clean fixture snapshot into a unique temporary directory per run.
@@ -15,12 +28,12 @@ export async function prepareIsolatedWorkspace(fixtureDir, options = {}) {
   const resolvedFixture = resolve(fixtureDir);
   let info;
   try {
-    info = await stat(resolvedFixture);
+    info = await lstat(resolvedFixture);
   } catch (error) {
     throw new Error(`Fixture directory does not exist: ${resolvedFixture}`, { cause: error });
   }
   if (!info.isDirectory()) {
-    throw new Error(`Fixture path is not a directory: ${resolvedFixture}`);
+    throw new Error(`Fixture path is not a directory (symbolic links are not allowed): ${resolvedFixture}`);
   }
 
   const adapterTag = String(options.adapter ?? "harness").replace(/[^a-zA-Z0-9_-]/g, "-");
@@ -32,7 +45,12 @@ export async function prepareIsolatedWorkspace(fixtureDir, options = {}) {
     throw new Error("Isolated workspace path must not equal source fixture directory");
   }
 
-  await cp(resolvedFixture, workspacePath, { recursive: true, force: true });
+  try {
+    await copyFixture(resolvedFixture, workspacePath);
+  } catch (error) {
+    await rm(workspacePath, { recursive: true, force: true });
+    throw error;
+  }
 
   let cleaned = false;
   const workspace = {
@@ -53,7 +71,7 @@ export async function prepareIsolatedWorkspace(fixtureDir, options = {}) {
       await Promise.all(
         entries.map(entry => rm(join(workspacePath, entry), { recursive: true, force: true })),
       );
-      await cp(resolvedFixture, workspacePath, { recursive: true, force: true });
+      await copyFixture(resolvedFixture, workspacePath);
       return workspacePath;
     },
 
@@ -62,8 +80,8 @@ export async function prepareIsolatedWorkspace(fixtureDir, options = {}) {
      */
     async cleanup() {
       if (cleaned) return;
-      cleaned = true;
       await rm(workspacePath, { recursive: true, force: true });
+      cleaned = true;
     },
 
     get isCleaned() {

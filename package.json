@@ -8,7 +8,9 @@
     "preview": "node scripts/preview.mjs",
     "harness:preflight": "node harness-lab/preflight.mjs",
     "harness:run": "node harness-lab/cli.mjs",
-    "test:harness": "node --test harness-lab/tests/*.test.mjs"
+    "report:harness": "node harness-lab/report.mjs",
+    "test:harness": "node --test harness-lab/tests/*.test.mjs",
+    "test:harness-lab": "npm run test:harness"
   },
   "engines": {
     "node": ">=22"

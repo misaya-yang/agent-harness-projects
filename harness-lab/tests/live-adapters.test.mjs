@@ -1,6 +1,7 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { chmod, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { chmod, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createCodexAdapter, createOpenCodeAdapter } from "../adapters/index.mjs";
@@ -69,6 +70,8 @@ describe("Live adapters: codex & opencode contract tests", () => {
       assert.equal(capturedCall.command, "codex");
       assert.deepEqual(capturedCall.args, ["exec", "--json", "--model", "gpt-5-codex", "Summarize notes.txt"]);
       assert.equal(capturedCall.cwd, ws.path);
+      assert.equal(execFileSync("git", ["-C", ws.path, "rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim(), await realpath(ws.path));
+      assert.equal(execFileSync("git", ["-C", ws.path, "rev-parse", "--is-inside-work-tree"], { encoding: "utf8" }).trim(), "true");
 
       const events = adapter.normalizeEvents(raw, { workspaceId: ws.id, taskId: "t1" });
       for (const event of events) {

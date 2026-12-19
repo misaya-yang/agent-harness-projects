@@ -32,9 +32,33 @@ export class CodexAdapter extends HarnessAdapter {
         installHint:
           "Install the Codex CLI (`npm i -g @openai/codex`) and ensure `codex` is on PATH, or run offline with `--adapter mock` or `--adapter replay`.",
       }),
+      checkBinary("git", {
+        ...options,
+        installHint: "Install Git; Codex checks for a Git workspace even for temporary fixtures.",
+      }),
       ...checkCredentials({ requiredEnv: this.requiredEnv }, options),
     ];
     return buildPreflightReport(this, checks);
+  }
+
+  async prepareWorkspace(task, options = {}) {
+    const workspace = await super.prepareWorkspace(task, options);
+    try {
+      // Codex requires a Git working tree by default. Keep that check enabled.
+      // Only initialize a new repository inside this run's temporary copy.
+      const git = await execCliProcess("git", ["init", "--quiet", "--template="], {
+        cwd: workspace.path,
+        env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot },
+        timeoutMs: 10_000,
+      });
+      if (git.exitCode !== 0 || git.error || git.timedOut) {
+        throw new Error("Could not initialize the temporary Codex Git workspace.");
+      }
+      return workspace;
+    } catch (error) {
+      await workspace.cleanup();
+      throw error;
+    }
   }
 
   buildArgs(task, options = {}) {

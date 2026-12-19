@@ -1,0 +1,32 @@
+name: Harness Lab (offline)
+
+on:
+  pull_request:
+    paths:
+      - 'harness-lab/**'
+      - 'ai-agent/scripts/source-snapshots.json'
+      - 'ai-agent/src/modules/eval-stats.*'
+      - 'ai-agent/src/topics/eval.ts'
+      - 'package.json'
+      - '.github/workflows/harness-lab.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm run test:harness
+      - name: Run and report a graded offline task
+        run: |
+          set -o pipefail
+          node harness-lab/cli.mjs run --adapter mock,replay --task harness-lab/fixtures/list-entries.task.json --run-records |
+            node harness-lab/report.mjs --validate-only -

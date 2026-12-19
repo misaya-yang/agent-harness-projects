@@ -2,7 +2,8 @@ import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { prepareIsolatedWorkspace } from "../workspace.mjs";
 
@@ -66,6 +67,49 @@ describe("Workspace isolation helper", () => {
     // Source fixture must remain byte-for-byte identical
     const afterDigest = await snapshotDirectoryDigest(SAMPLE_FIXTURE);
     assert.equal(afterDigest, beforeDigest);
+  });
+
+  test("ignores source Git metadata when copying and resetting fixtures", async () => {
+    const fixture = await mkdtemp(join(tmpdir(), "harness-source-"));
+    try {
+      await writeFile(join(fixture, ".git"), "gitdir: original-repo\n");
+      await writeFile(join(fixture, "sample"), "keep me");
+      const ws = await prepareIsolatedWorkspace(fixture);
+      try {
+        assert.equal(existsSync(join(ws.path, ".git")), false);
+        await ws.reset();
+        assert.equal(existsSync(join(ws.path, ".git")), false);
+        assert.equal(await readFile(join(ws.path, "sample"), "utf8"), "keep me");
+        assert.equal(await readFile(join(fixture, ".git"), "utf8"), "gitdir: original-repo\n");
+      } finally {
+        await ws.cleanup();
+      }
+    } finally {
+      await rm(fixture, { recursive: true, force: true });
+    }
+  });
+
+  test("rejects symbolic links in fixtures without leaving a partial copy", { skip: process.platform === "win32" }, async () => {
+    const temp = await mkdtemp(join(tmpdir(), "harness-link-check-"));
+    try {
+      const fixture = join(temp, "fixture");
+      const work = join(temp, "work");
+      const marker = join(temp, "synthetic-marker.txt");
+      await mkdir(fixture);
+      await mkdir(work);
+      await writeFile(marker, "test marker");
+      await symlink(marker, join(fixture, "link"));
+      await assert.rejects(prepareIsolatedWorkspace(fixture, { baseTempDir: work }), /links and special files are not copied/);
+      assert.deepEqual(await readdir(work), []);
+      assert.equal(await readFile(marker, "utf8"), "test marker");
+
+      const link = join(temp, "fixture-link");
+      await symlink(fixture, link);
+      await assert.rejects(prepareIsolatedWorkspace(link, { baseTempDir: work }), /symbolic links are not allowed/);
+      assert.deepEqual(await readdir(work), []);
+    } finally {
+      await rm(temp, { recursive: true, force: true });
+    }
   });
 
   test("throws clear error when fixture directory is missing", async () => {

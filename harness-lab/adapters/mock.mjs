@@ -106,7 +106,7 @@ export class MockAdapter extends HarnessAdapter {
 
     push(EVENT_TYPES.MESSAGE, {
       role: "assistant",
-      text: `[mock] Completed "${rawResult?.prompt ?? ""}" across ${(rawResult?.entries ?? []).length} workspace entries.`,
+      text: (rawResult?.entries ?? []).join("\n"),
     });
 
     if (rawResult?.stderr) {

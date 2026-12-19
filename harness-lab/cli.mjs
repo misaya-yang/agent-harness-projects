@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url";
 import { defaultRegistry } from "./adapters/registry.mjs";
 import { formatPreflightReport } from "./preflight.mjs";
 import { compareAdapters } from "./runner.mjs";
+import { loadScoredTask, scoreRun } from "./task.mjs";
 
 const DEFAULT_FIXTURE = resolve(import.meta.dirname, "fixtures/sample-task");
 
@@ -13,6 +14,7 @@ function printUsage(stream) {
       "Usage:",
       "  node harness-lab/cli.mjs list",
       "  node harness-lab/cli.mjs run --adapter <slug[,slug]> [--fixture <dir>] [--prompt <text>] [--trace <path>] [--json]",
+      "  node harness-lab/cli.mjs run --adapter <slug[,slug]> --task <descriptor.json> --run-records",
       "",
       "Examples:",
       "  node harness-lab/cli.mjs run --adapter mock",
@@ -49,6 +51,9 @@ export async function main(argv = process.argv.slice(2), io = { stdout: process.
   let prompt = "Inspect notes.txt and summarize the three harness invariants.";
   let tracePath;
   let json = false;
+  let taskPath;
+  let runRecords = false;
+  let looseTaskOptions = false;
 
   for (let i = 0; i < rest.length; i++) {
     const arg = rest[i];
@@ -59,12 +64,22 @@ export async function main(argv = process.argv.slice(2), io = { stdout: process.
         return 2;
       }
       adapters.push(...value.split(",").map(s => s.trim()).filter(Boolean));
-    } else if (arg === "--fixture") {
-      fixtureDir = resolve(rest[++i] ?? "");
-    } else if (arg === "--prompt") {
-      prompt = rest[++i] ?? "";
-    } else if (arg === "--trace") {
-      tracePath = rest[++i];
+    } else if (["--fixture", "--prompt", "--trace", "--task"].includes(arg)) {
+      const value = rest[++i];
+      if (!value || value.startsWith("--")) {
+        io.stderr.write(`Error: Missing value for ${arg}\n`);
+        return 2;
+      }
+      if (arg === "--task") {
+        taskPath = value;
+      } else {
+        looseTaskOptions = true;
+        if (arg === "--fixture") fixtureDir = resolve(value);
+        if (arg === "--prompt") prompt = value;
+        if (arg === "--trace") tracePath = value;
+      }
+    } else if (arg === "--run-records") {
+      runRecords = true;
     } else if (arg === "--json") {
       json = true;
     } else {
@@ -77,15 +92,39 @@ export async function main(argv = process.argv.slice(2), io = { stdout: process.
     adapters.push("mock");
   }
 
-  const results = await compareAdapters({
-    adapters,
-    task: {
-      id: "cli-task",
-      fixtureDir,
-      prompt,
-      tracePath,
-    },
-  });
+  if (runRecords !== Boolean(taskPath) || (runRecords && (json || looseTaskOptions))) {
+    io.stderr.write("Error: Use --task <descriptor.json> with --run-records, not with --json, --fixture, --prompt, or --trace.\n");
+    return 2;
+  }
+
+  let scoredTask;
+  let results;
+  try {
+    if (runRecords) scoredTask = await loadScoredTask(taskPath);
+    // Do not give the adapter access to the grader's expected answer.
+    const task = scoredTask
+      ? { id: scoredTask.id, fixtureDir: scoredTask.fixtureDir, prompt: scoredTask.prompt, tracePath: scoredTask.tracePath }
+      : { id: "cli-task", fixtureDir, prompt, tracePath };
+    results = await compareAdapters({ adapters, task });
+  } catch (error) {
+    io.stderr.write(`Harness run failed: ${error.message}\n`);
+    return 1;
+  }
+
+  if (runRecords) {
+    let allPassed = true;
+    for (const result of results) {
+      if (!result.preflight.ok) {
+        allPassed = false;
+        io.stderr.write(`${result.adapter} preflight failed: ${result.preflight.hints.join("; ")}\n`);
+        continue;
+      }
+      const record = scoreRun(scoredTask, result);
+      io.stdout.write(`${JSON.stringify(record)}\n`);
+      allPassed &&= record.success;
+    }
+    return allPassed ? 0 : 1;
+  }
 
   if (json) {
     io.stdout.write(`${JSON.stringify(results, null, 2)}\n`);
